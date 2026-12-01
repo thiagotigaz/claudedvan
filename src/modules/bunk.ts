@@ -32,9 +32,14 @@ export const BUNK_OVER_BED = defineModule({
     bunkSleepDeck: { value: 59.5, source: 'design', label: 'Bunk deck top, sleep position', step: 0.5 },
     bunkRaisedDeck: { value: 73, source: 'design', label: 'Bunk deck top, raised position', step: 0.5 },
     bunkMattress: { value: 3, source: 'design', label: 'Bunk mattress thickness', step: 0.5 },
+    frontPosts: {
+      kind: 'choice', value: 'floor', label: 'Front posts stand on',
+      choices: [{ id: 'floor', label: 'The wheel wells' }, { id: 'bed', label: 'The bed frame' }],
+      note: 'Water tanks over the wheel wells switch this to the bed frame on their own.',
+    },
   },
   // the rear and front beams bolt to the inside faces of the posts
-  resolve: (v) => ({ ...v, beamInset: STOCK.post.w }),
+  resolve: (v) => ({ ...v, beamInset: STOCK.post.w, frontPostsOnBed: v.frontPosts === 'bed' ? 1 : 0 }),
   build: (ctx) => {
     const { p, g, t } = ctx;
     const { zone, post, lower, bunk, stretcher, floor, feet, shell, lift } = g;
@@ -169,7 +174,9 @@ export const BUNK_OVER_BED = defineModule({
 
     const parts: PartRow[] = g.parts.filter((x) => BED_GROUPS.has(x.group)).map((x) => ({ ...x, step: PART_STEP[x.id] }));
     const rear = feet.find((f) => f.rear)!;
-    const front = feet.find((f) => !f.rear)!;
+    // the front posts stand on the wheel wells, unless a water tank fills them: then they start at the bed
+    const front = feet.find((f) => !f.rear);
+    const frontD = (post.front.d0 + post.front.d1) / 2;
 
     return {
       solids: b.out,
@@ -190,7 +197,7 @@ export const BUNK_OVER_BED = defineModule({
           step: 'layout',
           how: [
             { text: `Tape the outline of the lower bed: ${fmtIn(lower.length)} across the van, ${fmtIn(p.zoneDepth)} deep, starting ${fmtIn(p.rearGap)} forward of the rear doors.`, show: ['mark-bed'], view: 'top' },
-            { text: `Mark the four post feet, ${fmtIn(Math.abs(rear.leg.x0 + rear.leg.x1) / 2)} each side of the center line. The rear two go on the floor ${fmtIn(rear.d)} forward of the doors. The front two land on top of the wheel tubs, ${fmtIn(front.d)} forward.`, show: ['mark-foot'], view: 'top' },
+            { text: `Mark the four post feet, ${fmtIn(Math.abs(rear.leg.x0 + rear.leg.x1) / 2)} each side of the center line. The rear two go on the floor ${fmtIn(rear.d)} forward of the doors. ${front ? `The front two land on top of the wheel tubs, ${fmtIn(front.d)} forward.` : `The front two start at the bed, ${fmtIn(frontD)} forward, so they need no mark on the floor.`}`, show: ['mark-foot'], view: 'top' },
           ],
         },
       ],
@@ -213,11 +220,11 @@ export const BUNK_OVER_BED = defineModule({
           title: 'Drill the post foot holes, check under the van',
           why: 'The floor is bare: you can see both sides of every hole. Once the floor is down you are drilling blind.',
           how: [
-            { text: `Each rear foot gets two 3/8" holes, ${fmtIn(2.5)} apart along the van, ${fmtIn(Math.abs(rear.bolts[0].x))} out from the center. Each front foot gets the same two holes in the top of the wheel tub.`, show: ['@anchors:post-foot', 'mark-foot'] },
+            { text: `Each rear foot gets two 3/8" holes, ${fmtIn(2.5)} apart along the van, ${fmtIn(Math.abs(rear.bolts[0].x))} out from the center. ${front ? 'Each front foot gets the same two holes in the top of the wheel tub.' : 'The front posts start at the bed, so only the rear two go through the floor.'}`, show: ['@anchors:post-foot', 'mark-foot'] },
             { text: 'Drill a 1/8" pilot at each mark from inside. Push a wire through and find it from underneath.', show: ['@anchors:post-foot', 'mark-foot'] },
             { text: 'Look around each one: frame rails, crossmembers, brake lines, fuel and EVAP lines, wiring, the spare tire. If anything is within 1", slide the foot along the post and drill again.', show: ['@anchors:post-foot'] },
             { text: 'Open the clear ones to 3/8". Deburr, paint the bare edge with primer, let it dry.', show: ['@anchors:post-foot'] },
-            { text: 'For the front feet, take the wheel off or pull the liner and check the bolt tails will clear the tire at full bump.', show: ['wheel-tub'] },
+            ...(front ? [{ text: 'For the front feet, take the wheel off or pull the liner and check the bolt tails will clear the tire at full bump.', show: ['wheel-tub'] }] : []),
           ],
           check: 'Every hole is clear underneath and painted.',
           tools: ['Jack and stands', 'Flashlight', 'Step drill'],
@@ -261,11 +268,13 @@ export const BUNK_OVER_BED = defineModule({
           how: [
             { text: 'Rear feet: from underneath, drill up through each steel hole into the floor plywood, so the holes line up exactly.', show: ['@anchors:post-foot', 'hard-point'] },
             { text: 'Bolt each steel foot down: bolt from the top, then under the van the plate, a fender washer and a nylock nut. Sealant on the plate and in each hole. Snug, do not crush the plywood.', show: ['plate', 'post-foot'] },
-            ctx.has('water')
+            !front
+              ? { text: `Front posts start at the bed, because the water tanks fill the wheel wells. Set the front bed beam on the ledgers now, screw a 2 x 2 x 3/16" steel angle to its front face at ${fmtIn(post.front.base)} under each post, stand the post on it and bolt it to the beam with two 3/8" carriage bolts.`, show: ['post-front', 'bed-beam', 'ledger'] }
+              : ctx.has('water')
               ? { text: 'Front feet: the same, down in the pocket through the water tank: through the plywood pad, the frame and the tub, with the plate inside the wheel arch. Trim the bolt tails to two threads past the nut.', show: ['plate', 'post-foot', 'post-pad'] }
               : { text: 'Front feet: the same through the wheel well lid, the frame and the tub, with the plate inside the wheel arch. Trim the bolt tails to two threads past the nut.', show: ['plate', 'post-foot', 'well'] },
             { text: 'Stand each post in its foot. Plumb it on two faces with a 4 ft level and clamp it.', show: ['post-rear', 'post-front'] },
-            { text: `Square: measure both diagonals between post centers, at the floor and at the top. They must match within 1/8". Rear to front post spacing is ${fmtIn(front.d - rear.d)} at both heights.`, show: ['post-rear', 'post-front'] },
+            { text: `Square: measure both diagonals between post centers, at the floor and at the top. They must match within 1/8". Rear to front post spacing is ${fmtIn(frontD - rear.d)} at both heights.`, show: ['post-rear', 'post-front'] },
             { text: 'Drill and bolt each post to its foot. At the top, fix each post through the wall panel into the furring row behind it with an angle bracket.', show: ['@anchors:post-top', '@anchors:post-foot'] },
           ],
           check: 'Diagonals equal, every post plumb both ways, nothing rocks when you push a post.',

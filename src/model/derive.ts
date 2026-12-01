@@ -82,7 +82,9 @@ export function derive(p: Params) {
   const rearPost = { d0: zone.d0, d1: zone.d0 + STOCK.post.w, base: 0 };
   rearPost.base = overWell(rearPost.d0, rearPost.d1) ? well.h : 0;
   const frontPost = { d0: zone.d1 - STOCK.post.w, d1: zone.d1, base: 0 };
-  frontPost.base = overWell(frontPost.d0, frontPost.d1) ? well.h : 0;
+  // the front posts stand on the wheel well box, or, when a tank fills the wheel well, start at the
+  // bed: bolted to the front bed beam, which sits on ledgers bolted to the wall pillars
+  frontPost.base = p.frontPostsOnBed ? p.lowerDeck - STOCK.deck.t - STOCK.beam.w : overWell(frontPost.d0, frontPost.d1) ? well.h : 0;
   const wallGapLow = p.widthLow / 2 - postOuter;
 
   // ---------------- lower bed heights ----------------
@@ -267,7 +269,7 @@ export function derive(p: Params) {
   // steel plate underneath the van. The front posts stand on the wheel well boxes, so their bolts
   // go through the box lid, a spacer and the top of the steel wheel tub, with the plate inside the arch.
   const fa = STOCK.footAngle;
-  const feet = [rearPost, frontPost].flatMap((pp) =>
+  const feet = [rearPost, ...(p.frontPostsOnBed ? [] : [frontPost])].flatMap((pp) =>
     [-1, 1].map((s) => {
       const c = (pp.d0 + pp.d1) / 2;
       const inner = s * postInner;
@@ -334,9 +336,9 @@ export function derive(p: Params) {
   const L = fmtIn;
   const parts: PartRow[] = [
     { id: 'post-rear', group: 'Posts and rails', name: 'Rear posts', stock: STOCK.post.name, item: 'lumber-2x4', qty: 2, size: L(p.postTop - rearPost.base), len: p.postTop - rearPost.base, note: 'Steel foot bolted through the floor to a plate under the van, bolted to the rear bed beam, top fixed to the wall furring.' },
-    { id: 'post-front', group: 'Posts and rails', name: 'Front posts', stock: STOCK.post.name, item: 'lumber-2x4', qty: 2, size: L(p.postTop - frontPost.base), len: p.postTop - frontPost.base, note: frontPost.base ? 'Stand on the wheel well box. Steel foot bolted through the wheel tub, bolted to the front bed beam, top fixed to the wall furring.' : 'Steel foot bolted through the floor. Floor to post top.' },
-    { id: 'post-foot', group: 'Posts and rails', name: 'Post feet', stock: STOCK.footAngle.name, qty: 4, size: L(fa.len), note: 'Two 3/8" holes in the floor leg, one in the post leg. Prime and paint.' },
-    { id: 'plate', group: 'Posts and rails', name: 'Backing plates', stock: STOCK.plate.name, qty: 4, size: `${L(STOCK.plate.w)} x ${L(STOCK.plate.len)}`, note: 'Under the van for the rear posts, inside the wheel arch for the front posts. Holes match the foot. Paint them.' },
+    { id: 'post-front', group: 'Posts and rails', name: 'Front posts', stock: STOCK.post.name, item: 'lumber-2x4', qty: 2, size: L(p.postTop - frontPost.base), len: p.postTop - frontPost.base, note: p.frontPostsOnBed ? 'Start at the bed: bolted to the front face of the front bed beam with two carriage bolts and a steel angle under the foot, top fixed to the wall furring. The wheel well below is a water tank.' : frontPost.base ? 'Stand on the wheel well box. Steel foot bolted through the wheel tub, bolted to the front bed beam, top fixed to the wall furring.' : 'Steel foot bolted through the floor. Floor to post top.' },
+    { id: 'post-foot', group: 'Posts and rails', name: 'Post feet', stock: STOCK.footAngle.name, qty: feet.length, size: L(fa.len), note: 'Two 3/8" holes in the floor leg, one in the post leg. Prime and paint.' },
+    { id: 'plate', group: 'Posts and rails', name: 'Backing plates', stock: STOCK.plate.name, qty: feet.length, size: `${L(STOCK.plate.w)} x ${L(STOCK.plate.len)}`, note: p.frontPostsOnBed ? 'Under the van for the rear posts. Holes match the foot. Paint them.' : 'Under the van for the rear posts, inside the wheel arch for the front posts. Holes match the foot. Paint them.' },
     { id: 'guide', group: 'Posts and rails', name: 'Guide rails', stock: STOCK.angle.name, qty: 4, size: L(p.postTop - stretcher.top), len: p.postTop - stretcher.top, note: 'One per post, from the bunk rest up. Flat leg on the inboard post face, free leg pointing inboard at the outer edge.' },
     { id: 'stretcher', group: 'Posts and rails', name: 'Bunk rests (stretchers)', stock: STOCK.stretcher.name, item: 'lumber-2x4', qty: 2, size: L(p.zoneDepth), len: p.zoneDepth, note: `On edge across the inboard post faces, top at ${L(stretcher.top)}. The bunk sits on these.` },
     { id: 'pegs', group: 'Posts and rails', name: 'Parking pegs', stock: '1/2 steel pin', qty: 4, size: '5"', note: `Through each post at ${L(pegH)} to hold the raised bunk.` },

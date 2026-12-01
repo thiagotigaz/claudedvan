@@ -142,3 +142,13 @@ describe('derive for a bed without posts', () => {
     expect(g.lower.middle).toBe(g.lower.beams[1]);
   });
 });
+
+describe('front posts on the bed', () => {
+  const g = derive({ ...DEFAULT_PARAMS, frontPostsOnBed: 1 });
+  it('start at the bottom of the bed beams and only the rear posts go through the floor', () => {
+    expect(g.post.front.base).toBeCloseTo(g.lower.beamBottom);
+    expect(g.feet).toHaveLength(2);
+    expect(g.feet.every((f) => f.rear)).toBe(true);
+    expect(g.anchors.filter((a) => a.type === 'post-foot')).toHaveLength(4);
+  });
+});
