@@ -25,8 +25,12 @@ the same PR. When you find new work you won't do now, add it with enough context
 
 - Swapped items don't change 3D sizes: fridges, batteries and tanks swapped on the Budget page
   keep the default item's size and bay-fit result. Read sizes per catalog id (`src/modules/hardware.ts`).
-- Van profiles: research docs and sources for the Transit 250 High Roof first (ADR-0010,
-  `docs/MISSION.md`), then the other Transit lengths and roofs, Sprinter, ProMaster.
+- Van profiles (ADR-0010, `docs/MISSION.md`): `docs/vans/transit-148-hr.md` is written, but it
+  is unfinished. No Ford document could be read, so all 17 values are still `estimate` (the three
+  unsourced `spec` values were demoted). Open: read Ford's Body Builder Layout Book / BEMM and
+  promote values to `spec` with a `ref` (the doc's "Open gaps" lists them); add `ref?: string` to
+  `NumDef` in `src/engine/types.ts`; then the other Transit lengths and roofs, the Sprinter, the
+  ProMaster (`docs/vans/` has no doc for it yet).
 - Sliding door height into the van profiles (`slideHeight`); the cabinets module uses an estimate.
 - Factory roof points drawn evenly spaced; use Ford's real positions.
 - Share a build by link (recipe in the URL), open read-only with "make a copy" (`docs/MISSION.md`).
