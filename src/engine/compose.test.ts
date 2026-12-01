@@ -18,9 +18,11 @@ describe('sample recipes', () => {
     });
   }
 
-  it('the family build passes every check', () => {
-    expect(compose(family).checks.filter((c) => c.status === 'fail')).toEqual([]);
-  });
+  for (const r of RECIPES) {
+    it(`${r.name} passes every check`, () => {
+      expect(compose(r).checks.filter((c) => c.status === 'fail')).toEqual([]);
+    });
+  }
 });
 
 describe('every module in every van', () => {

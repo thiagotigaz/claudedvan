@@ -1,11 +1,18 @@
 import type { Geo } from '../model/derive';
 import type { Pt } from '../engine/types';
 
+/** Which wall: -1 driver, 1 passenger. */
+export const sideName = (side: number) => (side < 0 ? 'driver' : 'passenger');
+
 /**
  * Paths through the wall cavity, just outboard of the pillar faces, behind the panels.
  * A route is built from moves: along the wall, up or down the wall, across the ceiling.
+ *
+ * `overDoor`: a move along the passenger wall that would pass the sliding door opening goes up
+ * and over it, in the wall above the door, instead. Wires use it. Water never runs that high, so
+ * its routes leave it off.
  */
-export function router(g: Geo, H: number) {
+export function router(g: Geo, H: number, opts: { overDoor?: boolean } = {}) {
   const IN = 0.4; // how far outboard of the pillar face a run sits
   const wallX = (side: number, h: number) => side * (g.shell.pillarAt(h) + IN);
   const ceil = H + g.shell.ceilingBuild + 0.3;
@@ -33,6 +40,23 @@ export function router(g: Geo, H: number) {
     },
     /** move forward or back along the wall at the current height */
     along(d: number) {
+      const door = g.shell.slider;
+      const passes = Math.min(cur.d, d) < door.d1 && Math.max(cur.d, d) > door.d0;
+      if (opts.overDoor && cur.side > 0 && cur.h < H && passes) {
+        const h = cur.h;
+        // along the wall to just short of the opening, up into the wall above it, along, and down past it
+        const edge = d > cur.d ? door.d0 - 2 : door.d1 + 2;
+        if (d > cur.d ? cur.d < edge : cur.d > edge) {
+          cur.d = edge;
+          push([wallX(cur.side, cur.h), cur.h, edge]);
+        }
+        api.to(H);
+        cur.d = d;
+        push([wallX(cur.side, H), H, d]);
+        // back down once past the opening; a stop inside it stays up, and the door check reports it
+        if (d < door.d0 || d > door.d1) api.to(h);
+        return api;
+      }
       cur.d = d;
       push([wallX(cur.side, cur.h), cur.h, d]);
       return api;

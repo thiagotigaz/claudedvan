@@ -1,37 +1,58 @@
 import { boxes, runFeet } from '../engine/geom';
 import { defineModule, type BomLine, type Ctx, type Fixture, type Pt, type Run, type Solid } from '../engine/types';
 import { fmtIn } from '../model/format';
-import { router } from './route';
+import type { Params } from '../model/params';
+import { router, sideName } from './route';
 
 /** Feet per roll or kit, for the cables this module buys. */
 const ROLL: Record<string, number> = { 'wire-14-2': 100, 'wire-10-2': 100, 'wire-12-3': 100, 'wire-2awg': 25, 'wire-speaker': 100, 'cable-4awg': 25 };
 
 /**
- * Where the batteries, fuses and inverter go later. Driver side, behind the wheel well,
- * outboard of anything under the bed. Every run starts here.
+ * Where the batteries, fuses and inverter go later. Behind a rear wheel well, outboard of
+ * anything under the bed, on the side `p.baySide` picks (driver by default). Every run starts here.
  */
 export function bayOf({ g, has }: Pick<Ctx, 'g' | 'has'>) {
-  const x1 = -g.p.betweenWells / 2;
-  const x0 = -g.p.widthLow / 2;
+  const side = g.p.baySide > 0 ? 1 : -1;
+  const [x0, x1] = side < 0 ? [-g.p.widthLow / 2, -g.p.betweenWells / 2] : [g.p.betweenWells / 2, g.p.widthLow / 2];
   const d0 = has('bed') ? g.post.rear.d1 + 0.5 : 4;
   const d1 = g.well.d0 - 0.5;
   const top = has('bed') ? g.lower.ledger.bottom - 1 : 16;
   const d = (d0 + d1) / 2;
   // wires leave the bay and climb inside the hollow pillar nearest to it, where nothing gets screwed
   const riser = g.shell.pillars.reduce((a, c) => (Math.abs(c - d) < Math.abs(a - d) ? c : a));
-  return { x0, x1, d0, d1, top, center: [(x0 + x1) / 2, top / 2, d] as Pt, d, riser };
+  return { side, x0, x1, d0, d1, top, center: [(x0 + x1) / 2, top / 2, d] as Pt, d, riser };
 }
 
-/** Route from the bay up into the wiring chase, along it, then to the fixture. */
+/** The walls the wire chase runs on: -1 driver, 1 passenger. */
+export const chaseWalls = (p: Pick<Params, 'chaseSide'>): number[] => (p.chaseSide === 0 ? [-1, 1] : [p.chaseSide > 0 ? 1 : -1]);
+
+/**
+ * Route from the bay up its riser pillar into the wiring chase, along it, then to the fixture.
+ * The run follows the chase on the fixture's own wall when there is one there. Getting to the
+ * other wall, it goes up and over the ceiling, never under the floor: at the riser when the chase
+ * is on the far wall, or at the fixture when the fixture is across from the chase. Along the
+ * passenger wall it goes over the sliding door opening, never through it.
+ */
 export function wire(ctx: Ctx, chase: number, f: Pick<Fixture, 'x' | 'h' | 'd'>): Pt[] {
   const bay = bayOf(ctx);
   const H = ctx.p.interiorHeight;
-  const r = router(ctx.g, H).start(-1, bay.top - 2, bay.d, bay.center).along(bay.riser).to(chase).along(f.d);
+  const walls = chaseWalls(ctx.p);
+  const ceiling = f.h >= H - 1;
+  const wall = f.x === 0 ? bay.side : Math.sign(f.x);
+  const pick = (want: number) => (walls.includes(want) ? want : walls.includes(bay.side) ? bay.side : walls[0]);
+  const chaseWall = pick(ceiling ? bay.side : wall);
+  const r = router(ctx.g, H, { overDoor: true }).start(bay.side, bay.top - 2, bay.d, bay.center).along(bay.riser);
+  if (chaseWall === bay.side) r.to(chase);
+  else r.across(chase);
+  r.along(f.d);
   const end: Pt = [f.x, f.h, f.d];
-  if (f.h >= H - 1) return r.overTo(f.x).end(end);
-  if (f.x < 0) return r.to(f.h).end(end);
+  if (ceiling) return r.overTo(f.x).end(end);
+  if (wall === chaseWall) return r.to(f.h).end(end);
   return r.across(f.h).end(end);
 }
+
+/** Words for where the chase runs, for the instructions. */
+export const chaseWords = (p: Pick<Params, 'chaseSide'>) => (p.chaseSide === 0 ? 'on both walls' : `on the ${sideName(p.chaseSide)} wall`);
 
 export const rolls = (item: string, ft: number) => Math.max(1, Math.ceil(ft / (ROLL[item] ?? 100)));
 
@@ -43,14 +64,28 @@ export const ELECTRICAL_STAR = defineModule({
   id: 'electrical-star',
   slot: 'electrical',
   name: 'Home runs from one bay',
-  blurb: 'Every wire starts at one electrical bay behind the driver-side wheel well and runs alone to its socket, light or appliance. Easy to find, fuse and change. Uses more wire than chaining.',
+  blurb: 'Every wire starts at one electrical bay behind a rear wheel well and runs alone to its socket, light or appliance. Easy to find, fuse and change. Uses more wire than chaining.',
   params: {
-    chase: { value: 40, min: 20, source: 'design', label: 'Height of the wire chase on the driver wall', note: 'Wires run high, water runs low. Keep it above the bed.', step: 1 },
+    side: {
+      kind: 'choice', value: 'driver', label: 'Electrical bay side',
+      choices: [{ id: 'driver', label: 'Driver side, behind the wheel well' }, { id: 'passenger', label: 'Passenger side, behind the wheel well' }],
+      note: 'Put it on the side with the most power-hungry things, or across from the water tank.',
+    },
+    chaseWall: {
+      kind: 'choice', value: 'bay', label: 'Wire chase on',
+      choices: [{ id: 'bay', label: 'The same wall as the bay' }, { id: 'other', label: 'The other wall' }, { id: 'both', label: 'Both walls' }],
+      note: 'A wire to the other wall crosses over the ceiling. With a chase on both walls it crosses once, next to the bay.',
+    },
+    chase: { value: 40, min: 20, source: 'design', label: 'Height of the wire chase', note: 'Wires run high, water runs low. Keep it above the bed.', step: 1 },
   },
-  resolve: (v) => ({ wireChase: v.chase }),
+  resolve: (v) => {
+    const baySide = v.side === 'passenger' ? 1 : -1;
+    return { wireChase: v.chase, baySide, chaseSide: v.chaseWall === 'both' ? 0 : v.chaseWall === 'other' ? -baySide : baySide };
+  },
   build: (ctx, v) => {
     const { g, p } = ctx;
     const bay = bayOf(ctx);
+    const baySide = sideName(bay.side);
     const b = boxes('layout');
     b.add('bay', 'future', bay.x0, bay.x1, 0, bay.top, bay.d0, bay.d1);
 
@@ -61,7 +96,7 @@ export const ELECTRICAL_STAR = defineModule({
     const starter: Fixture = { id: 'starter', label: 'To the starter battery', note: 'Continues under the bench to the driver seat base, for a DC-DC charger later.', system: 'main', step: 'layout', x: -(p.widthLow / 2 - 4), h: 4, d: g.shell.length + 4 };
     runs.push({
       id: 'run-main', system: 'main', label: 'Charging cable, 2 AWG pair', from: 'Electrical bay', to: starter.label, step: 'wires', item: 'wire-2awg',
-      pts: router(g, p.interiorHeight).start(-1, bay.top - 2, bay.d, bay.center).along(bay.riser).to(v.chase - 2).along(g.shell.length).to(6).end([starter.x, starter.h, starter.d]),
+      pts: [...wire(ctx, v.chase - 2, { x: -(g.halfAt(6) - 0.25), h: 6, d: g.shell.length }).slice(0, -1), [starter.x, starter.h, starter.d]],
     });
 
     // wire to buy, per cable
@@ -88,7 +123,7 @@ export const ELECTRICAL_STAR = defineModule({
       runs,
       fixtures: [starter],
       bom,
-      extend: [{ step: 'layout', how: [{ text: `Tape the electrical bay on the driver side behind the wheel well: ${fmtIn(bay.x1 - bay.x0)} wide, ${fmtIn(bay.d1 - bay.d0)} long. Every wire starts here, and climbs inside the pillar ${fmtIn(bay.riser)} forward of the doors.`, show: ['bay'], view: 'top' }] }],
+      extend: [{ step: 'layout', how: [{ text: `Tape the electrical bay on the ${baySide} side behind the wheel well: ${fmtIn(bay.x1 - bay.x0)} wide, ${fmtIn(bay.d1 - bay.d0)} long. Every wire starts here, and climbs inside the pillar ${fmtIn(bay.riser)} forward of the doors.`, show: ['bay'], view: 'top' }] }],
       steps: [
         {
           id: 'wires', phase: 'rough', order: 30, view: 'side', hours: 10, needs: ['insulate', 'rivnuts', 'fan'],
@@ -96,7 +131,7 @@ export const ELECTRICAL_STAR = defineModule({
           why: 'A wire pulled now costs a few dollars. After the panels go on it costs a weekend.',
           how: [
             { text: `${runs.length} runs, every one starting at the electrical bay. None of them gets connected yet.`, show: ['bay'] },
-            { text: `From the bay, up inside the hollow pillar ${fmtIn(bay.riser)} from the rear doors, so no screw into the bed or a panel can reach them. Then along the chase at ${fmtIn(v.chase)} on the driver wall, and on to each socket, light and appliance. To the other wall over the ceiling, never under the floor.`, show: ['@runs:dc', '@runs:ac', '@runs:main'] },
+            { text: `From the bay, up inside the hollow pillar ${fmtIn(bay.riser)} from the rear doors, so no screw into the bed or a panel can reach them. Then along the chase at ${fmtIn(v.chase)} ${chaseWords(p)}, and on to each socket, light and appliance. To the other wall over the ceiling, never under the floor${chaseWalls(p).includes(1) ? ', and over the sliding door opening, never through it' : ''}.`, show: ['@runs:dc', '@runs:ac', '@runs:main'] },
             { text: 'Loom wherever a wire passes through a pillar hole, and a grommet in the hole.', show: ['pillar', '@runs:dc', '@runs:ac', '@runs:main'] },
             { text: 'Leave 3 ft of tail at both ends, coil it and tape it to the pillar.', show: ends },
             { text: 'Label both ends with the name in this list. Fix wires to the pillars with printed clips every 12".', show: ends },
@@ -143,15 +178,16 @@ export const SPEAKERS = defineModule({
       { id: `spk-bed-${s}`, label: `Speaker, bed, ${s < 0 ? 'driver' : 'passenger'} side`, system: 'spk' as const, cable: 'wire-speaker', step: 'layout', x: s * (g.halfAt(hBed) - 0.25), h: hBed, d: dBed },
       { id: `spk-aisle-${s}`, label: `Speaker, aisle, ${s < 0 ? 'driver' : 'passenger'} side`, system: 'spk' as const, cable: 'wire-speaker', step: 'layout', x: s * (g.halfAt(v.height) - 0.25), h: v.height, d: dAisle },
     ]);
-    // subwoofer: passenger side under the bed, behind the wheel well, across from the electrical bay
+    // subwoofer: under the bed, behind the wheel well, across from the electrical bay
     const solids: Solid[] = [];
     const power: Fixture[] = [];
+    const bay = bayOf(ctx);
+    const subSide = -bay.side;
     if (v.sub === 'yes') {
-      const bay = bayOf(ctx);
       const sub = { x0: -bay.x1, x1: -bay.x0, d0: bay.d0, d1: Math.min(bay.d1, bay.d0 + 16), h: Math.min(14, bay.top) };
       const c = { x: (sub.x0 + sub.x1) / 2, d: (sub.d0 + sub.d1) / 2 };
-      spots.push({ id: 'sub', label: 'Subwoofer signal', system: 'spk', cable: 'wire-speaker', step: 'layout', x: g.halfAt(sub.h) - 0.25, h: sub.h, d: c.d });
-      power.push({ id: 'sub-power', label: 'Subwoofer 12V power', note: 'Fused at the bay. A remote-on wire can share the speaker cable.', system: 'dc', cable: 'wire-10-2', step: 'layout', x: g.halfAt(sub.h - 2) - 0.25, h: sub.h - 2, d: c.d + 2 });
+      spots.push({ id: 'sub', label: 'Subwoofer signal', system: 'spk', cable: 'wire-speaker', step: 'layout', x: subSide * (g.halfAt(sub.h) - 0.25), h: sub.h, d: c.d });
+      power.push({ id: 'sub-power', label: 'Subwoofer 12V power', note: 'Fused at the bay. A remote-on wire can share the speaker cable.', system: 'dc', cable: 'wire-10-2', step: 'layout', x: subSide * (g.halfAt(sub.h - 2) - 0.25), h: sub.h - 2, d: c.d + 2 });
       const box = boxes('speaker-wire');
       box.add('subwoofer', 'future', sub.x0, sub.x1, 0, sub.h - 1, sub.d0, sub.d1);
       solids.push(...box.out);
@@ -167,7 +203,7 @@ export const SPEAKERS = defineModule({
         { item: 'speakers', qty: 2, step: 'speaker-wire', later: true, for: 'two pairs' },
         ...(v.sub === 'yes' ? [{ item: 'subwoofer', qty: 1, step: 'speaker-wire', later: true }] : []),
       ],
-      info: { subwoofer: { name: 'Subwoofer', note: 'Under the bed, passenger side. Bought later; its wires go in now.', items: ['subwoofer'] } },
+      info: { subwoofer: { name: 'Subwoofer', note: `Under the bed, ${sideName(subSide)} side. Bought later; its wires go in now.`, items: ['subwoofer'] } },
       steps: [
         {
           id: 'speaker-wire', phase: 'rough', order: 40, view: 'side', hours: 2, needs: ['insulate'],

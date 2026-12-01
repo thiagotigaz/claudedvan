@@ -114,6 +114,8 @@ export interface Solid {
   layer?: 'wall' | 'ceiling';
   /** hidden from this step on, because something covers it */
   until?: string;
+  /** filled in by compose: the module that added it */
+  module?: string;
 }
 
 /** A ribbon that follows the wall curve, `offset` inches outboard of the finished wall face. Side 0 is the ceiling, `offset` inches above it, across the full width. */
