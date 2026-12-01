@@ -25,7 +25,7 @@ export const transit130mr: VanProfile = {
   wheelbase: 130,
   roof: 'Medium roof',
   name: 'Ford Transit 130 medium roof',
-  blurb: 'Cargo van, regular length, medium roof: about 72 inches of headroom inside, taller than the low roof but well short of the 148 high roof. The cargo length is about 17.7 inches shorter than the regular 148, and the roof is lower than the high roof, so the sample build (the bunk, overhead cabinets, galley and tanks) may not fit; the checks say what does not. All numbers are estimates until measured.',
+  blurb: 'Cargo van, regular length, medium roof: about 72 inches of headroom inside, taller than the low roof but well short of the 148 high roof. The cargo length is about 17.7 inches shorter than the regular 148, and the roof is lower than the high roof, so the sample build (the bunk, overhead cabinets, galley and tanks) may not fit; the checks say what does not. Numbers were seen only on 2025 and 2026 pages, not checked year by year, and a Ford lineup table says this body is not offered in 2026, so check your year. All numbers are estimates until measured.',
   params: {
     heightBare: { value: 72, min: 50, source: 'estimate', label: 'Floor rib tops to roof bows', note: `Dealer and builder pages list 72.0" max cargo height for the 130 medium roof (Cornerstone Ford 2025, thevansmith, Eurocampers; seen as search excerpts; ${SEEN}). Upfit Supply lists 70" (its own measurement). Ford may measure from the floor, not the rib tops. See docs/vans/transit-130-mr.md.` },
     widthLowBare: { value: 71.5, min: 50, source: 'estimate', label: 'Pillar face to pillar face, below the curve', note: `${SHARED} Ford's 70.2" interior width is to the trim, not the pillars.` },

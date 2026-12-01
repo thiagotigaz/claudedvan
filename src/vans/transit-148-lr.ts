@@ -17,7 +17,7 @@ export const transit148lr: VanProfile = {
   make: 'Ford',
   wheelbase: 148,
   roof: 'Low roof',
-  blurb: 'Cargo van, regular long body, low roof: about 57 inches of headroom inside, so nobody stands up. The body is the same as the 148 high roof with a lower roof, so most numbers are copied from it. Most of the sample build (the bunk, overhead cabinets, roof gear) will not fit; the checks say so. All numbers are estimates until measured.',
+  blurb: 'Cargo van, regular long body, low roof: about 57 inches of headroom inside, so nobody stands up. The body is the same as the 148 high roof with a lower roof, so most numbers are copied from it. Most of the sample build (the bunk, overhead cabinets, roof gear) will not fit; the checks say so. Published numbers cover 2015 to 2026 but were seen only on 2025 and 2026 pages, so check your year. All numbers are estimates until measured.',
   params: {
     heightBare: { value: 56.9, min: 50, source: 'estimate', label: 'Floor rib tops to roof bows', note: 'A dealer page that copies Ford\'s table lists 56.9" max cargo height for the 148 low roof; Ford\'s own table was not opened. Ford may measure from the floor, not the rib tops. Upfit Supply lists 53". See docs/vans/transit-148-lr.md.', ref: DEALER },
     widthLowBare: { value: 71.5, min: 50, source: 'estimate', label: 'Pillar face to pillar face, below the curve', note: `${INHERITED} Ford's 70.2" interior width is to the trim, not the pillars.` },
