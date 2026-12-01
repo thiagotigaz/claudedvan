@@ -260,7 +260,9 @@ export const BUNK_OVER_BED = defineModule({
           how: [
             { text: 'Rear feet: from underneath, drill up through each steel hole into the floor plywood, so the holes line up exactly.', show: ['@anchors:post-foot', 'hard-point'] },
             { text: 'Bolt each steel foot down: bolt from the top, then under the van the plate, a fender washer and a nylock nut. Sealant on the plate and in each hole. Snug, do not crush the plywood.', show: ['plate', 'post-foot'] },
-            { text: 'Front feet: the same through the wheel well lid, the frame and the tub, with the plate inside the wheel arch. Trim the bolt tails to two threads past the nut.', show: ['plate', 'post-foot', 'well'] },
+            ctx.has('water')
+              ? { text: 'Front feet: the same, down in the pocket through the water tank: through the plywood pad, the frame and the tub, with the plate inside the wheel arch. Trim the bolt tails to two threads past the nut.', show: ['plate', 'post-foot', 'post-pad'] }
+              : { text: 'Front feet: the same through the wheel well lid, the frame and the tub, with the plate inside the wheel arch. Trim the bolt tails to two threads past the nut.', show: ['plate', 'post-foot', 'well'] },
             { text: 'Stand each post in its foot. Plumb it on two faces with a 4 ft level and clamp it.', show: ['post-rear', 'post-front'] },
             { text: `Square: measure both diagonals between post centers, at the floor and at the top. They must match within 1/8". Rear to front post spacing is ${fmtIn(front.d - rear.d)} at both heights.`, show: ['post-rear', 'post-front'] },
             { text: 'Drill and bolt each post to its foot. At the top, fix each post through the wall panel into the furring row behind it with an angle bracket.', show: ['@anchors:post-top', '@anchors:post-foot'] },

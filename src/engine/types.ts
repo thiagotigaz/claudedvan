@@ -259,6 +259,7 @@ export const SLOTS = [
   { id: 'vent', name: 'Roof fan', required: false },
   { id: 'bed', name: 'Bed', required: false },
   { id: 'underbed', name: 'Under the bed', required: false },
+  { id: 'water', name: 'Water tanks', required: false },
   { id: 'galley', name: 'Galley', required: false },
   { id: 'bathroom', name: 'Bathroom', required: false },
   { id: 'climate', name: 'Air conditioning', required: false },
