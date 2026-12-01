@@ -10,6 +10,9 @@ import type { VanProfile } from '../engine/types';
 export const transit148hr: VanProfile = {
   id: 'transit-148-hr',
   name: 'Ford Transit 148 high roof',
+  make: 'Ford',
+  wheelbase: 148,
+  roof: 'High roof',
   blurb: '2015 and later. Passenger or cargo. Walls lean in toward the roof, so the top is narrower than the floor.',
   params: {
     heightBare: { value: 81.5, min: 50, source: 'estimate', label: 'Floor rib tops to roof bows', note: '81.5" is the commonly quoted cargo height for the 148 high roof; not yet read from a Ford document. Sources disagree (79" on one builder page). See docs/vans/transit-148-hr.md.' },

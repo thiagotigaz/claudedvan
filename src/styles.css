@@ -348,6 +348,11 @@ tr.done td { opacity: 0.6; }
 .sample { text-align: left; display: grid; gap: 4px; padding: 10px 12px; border-radius: 8px; }
 .sample span { color: var(--muted); font-size: 12.5px; }
 .sample.on { border-color: var(--now); box-shadow: inset 0 0 0 1px var(--now); background: var(--bg); }
+.vangroups { display: grid; gap: 14px; }
+.vanmake h3 { margin: 0 0 6px; font-size: 15px; }
+.vanwheelbase { margin: 0 0 10px 0; }
+.vanwheelbase h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.sample .vanname { font-weight: 600; }
 .options { display: grid; gap: 6px; }
 .option { display: grid; grid-template-columns: 20px 1fr auto; gap: 2px 8px; align-items: baseline; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .option.on { border-color: var(--now); background: var(--bg); }

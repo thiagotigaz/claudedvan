@@ -8,7 +8,9 @@ import { choicesFor, compose, sanitizeRecipe, valuesFor, withModule, type Projec
 import { SLOTS, type ParamDef, type Recipe, type Value } from '../engine/types';
 import { usd } from '../model/format';
 import { RECIPES } from '../recipes';
-import { VANS } from '../vans';
+import { vanGroups } from '../vans';
+
+const VAN_GROUPS = vanGroups();
 
 function ParamInput({ k, def, value, changed, onChange }: { k: string; def: ParamDef; value: Value; changed: boolean; onChange: (v: Value | undefined) => void }) {
   return (
@@ -335,12 +337,25 @@ export function SetupPage({ recipe, setRecipe, project }: { recipe: Recipe; setR
 
             <section className="card">
               <h2>Van</h2>
-              <div className="samples">
-                {VANS.map((v) => (
-                  <button key={v.id} type="button" className={`sample${v.id === recipe.van ? ' on' : ''}`} onClick={() => setRecipe({ ...recipe, van: v.id })}>
-                    <strong>{v.name}</strong>
-                    <span>{v.blurb}</span>
-                  </button>
+              <div className="vangroups">
+                {VAN_GROUPS.map((m) => (
+                  <div key={m.make} className="vanmake">
+                    <h3>{m.make}</h3>
+                    {m.wheelbases.map((w) => (
+                      <div key={w.wheelbase} className="vanwheelbase">
+                        <h4>{w.wheelbase}&quot; wheelbase</h4>
+                        <div className="samples">
+                          {w.vans.map((v) => (
+                            <button key={v.id} type="button" className={`sample${v.id === recipe.van ? ' on' : ''}`} onClick={() => setRecipe({ ...recipe, van: v.id })}>
+                              <strong>{v.roof}</strong>
+                              <span className="vanname">{v.name}</span>
+                              <span>{v.blurb}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 ))}
               </div>
               <details>
