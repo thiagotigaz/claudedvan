@@ -22,6 +22,8 @@ No Brazil or Europe vans yet.
 
 ## How a van gets added
 
+The contributor guide, with what each profile number means, where the body builder guides are and a PR checklist, is [`vans/README.md`](vans/README.md).
+
 1. **Research.** Write `docs/vans/<van-id>.md`: every dimension the van profile needs (see
    `src/vans/transit-148-hr.ts` for the list), each with its value in inches, where it was found
    (a URL), and how sure it is. Prefer the manufacturer's body builder / upfitter guides and spec
