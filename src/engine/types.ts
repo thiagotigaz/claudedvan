@@ -221,6 +221,44 @@ export interface PartRow {
   note?: string;
 }
 
+/** Something that draws power from the house battery, for the energy budget. */
+export interface Load {
+  id: string;
+  label: string;
+  /** average draw while it runs, watts at the battery */
+  watts: number;
+  hoursPerDay: number;
+  /** step that installs it */
+  step?: string;
+}
+
+/** Something that charges the house battery every day: panels, an alternator charger. */
+export interface Charge {
+  id: string;
+  label: string;
+  kind: 'solar' | 'alternator';
+  /** rated watts: panel watts, or charger amps times 12.8 V */
+  watts: number;
+}
+
+/** A box another module needs inside the electrical bay. The power system packs it with its own. */
+export interface BayItem {
+  part: string;
+  label: string;
+  step: string;
+  /** along the van, tall, and out from the wall, inches */
+  size: [len: number, tall: number, deep: number];
+  later?: boolean;
+}
+
+/** Everything every module added, for a module that can only judge the whole build. */
+export interface Whole {
+  loads: Load[];
+  charges: Charge[];
+  bay: BayItem[];
+  solids: Solid[];
+}
+
 /** What a module adds to the build. Every list is optional. */
 export interface Contribution {
   steps?: Step[];
@@ -236,6 +274,14 @@ export interface Contribution {
   parts?: PartRow[];
   info?: Record<string, PartInfo>;
   checks?: Check[];
+  /** daily power draw, for the energy budget */
+  loads?: Load[];
+  /** daily charging, for the energy budget */
+  charges?: Charge[];
+  /** boxes for the electrical bay, placed by the power system */
+  bay?: BayItem[];
+  /** runs once every module has contributed, for checks that need the whole build (the energy budget, what fits the bay) */
+  settle?: (all: Whole) => Pick<Contribution, 'checks' | 'solids'>;
 }
 
 export interface Ctx {
@@ -265,6 +311,8 @@ export const SLOTS = [
   { id: 'bathroom', name: 'Bathroom', required: false },
   { id: 'climate', name: 'Air conditioning', required: false },
   { id: 'media', name: 'TV', required: false },
+  { id: 'power', name: 'Batteries and charging', required: false },
+  { id: 'solar', name: 'Solar', required: false },
   { id: 'audio', name: 'Speakers', required: false },
   { id: 'storage', name: 'Overhead storage', required: false },
   { id: 'electrical', name: 'Electrical rough-in', required: false },

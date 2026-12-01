@@ -158,6 +158,7 @@ export const PLATFORM_BED = defineModule({
         { type: 'beam-end', label: 'Beam to ledger', note: 'An A35 angle at each beam end, screwed into the ledger.', color: '--a-beam' },
       ],
       fixtures,
+      loads: fixtures.map((f) => (f.fitting === 'usb-socket' ? { id: f.id, label: 'USB charging', watts: 10, hoursPerDay: 2 } : { id: f.id, label: 'Reading lights', watts: 3, hoursPerDay: 2 })),
       parts,
       bom,
       checks,

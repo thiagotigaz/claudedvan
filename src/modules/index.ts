@@ -12,6 +12,8 @@ import { PEX_ROUGHIN } from './plumbing';
 import { TOILET_CABINET, WET_BATH } from './bathroom';
 import { ROOF_AC_12V, ROOF_AC_120V } from './climate';
 import { CEILING_TV } from './media';
+import { LIFEPO4_12V, POWER_STATION } from './power';
+import { SOLAR_FLEX, SOLAR_RIGID } from './solar';
 
 /**
  * Every module the tool knows. To add one: write it next to these, export it, list it here.
@@ -35,6 +37,10 @@ export const MODULES: ModuleDef[] = [
   ROOF_AC_120V,
   CEILING_TV,
   OVERHEAD_CABINETS,
+  LIFEPO4_12V,
+  POWER_STATION,
+  SOLAR_RIGID,
+  SOLAR_FLEX,
   ELECTRICAL_STAR,
   SPEAKERS,
   PEX_ROUGHIN,

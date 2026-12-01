@@ -5,7 +5,7 @@ import type { Params } from '../model/params';
 import { router, sideName } from './route';
 
 /** Feet per roll or kit, for the cables this module buys. */
-const ROLL: Record<string, number> = { 'wire-14-2': 100, 'wire-10-2': 100, 'wire-12-3': 100, 'wire-2awg': 25, 'wire-speaker': 100, 'cable-4awg': 25 };
+const ROLL: Record<string, number> = { 'wire-14-2': 100, 'wire-10-2': 100, 'wire-12-3': 100, 'wire-2awg': 25, 'wire-speaker': 100, 'cable-4awg': 25, 'wire-pv-10': 50 };
 
 /**
  * Where the batteries, fuses and inverter go later. Behind a rear wheel well, outboard of
@@ -197,6 +197,7 @@ export const SPEAKERS = defineModule({
     return {
       solids,
       fixtures: [...spots, ...power],
+      loads: [{ id: 'audio', label: 'Speakers', watts: v.sub === 'yes' ? 30 : 10, hoursPerDay: 2, step: 'speaker-wire' }],
       runs,
       bom: [
         { item: 'wire-speaker', qty: rolls('wire-speaker', ft), step: 'speaker-wire', for: `${ft} ft in ${runs.length} runs` },

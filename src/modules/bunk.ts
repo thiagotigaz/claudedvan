@@ -182,6 +182,7 @@ export const BUNK_OVER_BED = defineModule({
         { type: 'post-top', label: 'Post top', note: 'Angle bracket through the wall panel into a furring row.', color: '--a-top' },
       ],
       fixtures,
+      loads: fixtures.map((f) => (f.fitting === 'usb-socket' ? { id: f.id, label: 'USB charging', watts: 10, hoursPerDay: 2 } : { id: f.id, label: 'Reading lights', watts: 3, hoursPerDay: 2 })),
       parts,
       bom,
       extend: [

@@ -125,6 +125,7 @@ export const GALLEY_LATER = defineModule({
         ...(ctx.fixtures.some((f) => f.id === 'tank') ? [] : [{ id: 'tank', label: 'Fresh water tank', note: 'Under the counter. Every water line starts here.', system: 'cold' as const, step: 'layout', x: X(8), h: 8, d: d0 + 18 }]),
       ],
       checks: at.checks,
+      loads: [{ id: 'fridge', label: 'Fridge', watts: 45, hoursPerDay: 10 }, { id: 'pump', label: 'Water pump', watts: 50, hoursPerDay: 0.25 }, { id: 'usb-galley', label: 'USB charging', watts: 10, hoursPerDay: 2 }],
       bom: [
         ...(ctx.fixtures.some((f) => f.id === 'tank') ? [] : [{ item: 'fresh-tank', qty: 1, step: 'galley', later: true }]),
         { item: 'grey-tank', qty: 1, step: 'galley', later: true },
@@ -574,6 +575,11 @@ export const GALLEY_BUILD = defineModule({
       solids: b.out,
       fixtures,
       anchors,
+      loads: [
+        ...(fridge ? [{ id: 'fridge', label: 'Fridge', watts: 45, hoursPerDay: 10 }] : []),
+        ...(v.sink !== 'none' ? [{ id: 'pump', label: 'Water pump', watts: 50, hoursPerDay: 0.25 }] : []),
+        { id: 'usb-galley', label: 'USB charging', watts: 10, hoursPerDay: 2 },
+      ],
       anchorTypes: [
         { type: 'galley-wall', label: 'Galley to wall furring', note: 'Screws through the end panels and dividers into the furring rows.', color: '--a-top' },
         { type: 'galley-floor', label: 'Galley to floor', note: 'Angle brackets into the floor plywood.', color: '--a-carcass' },

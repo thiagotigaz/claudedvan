@@ -3,6 +3,7 @@ import { CompareBuilds, type Build } from '../components/CompareBuilds';
 import { LayoutMap } from '../components/LayoutMap';
 import { groupOf, groupSlots, type GroupId } from '../components/slotGroups';
 import { recipeKey, whatIfs, type Summary } from '../components/whatIf';
+import { ahPerDay } from '../engine/energy';
 import { choicesFor, compose, sanitizeRecipe, valuesFor, withModule, type Project } from '../engine/compose';
 import { SLOTS, type ParamDef, type Recipe, type Value } from '../engine/types';
 import { usd } from '../model/format';
@@ -39,6 +40,40 @@ function ParamInput({ k, def, value, changed, onChange }: { k: string; def: Para
         />
       )}
     </label>
+  );
+}
+
+/** What every module draws in a day, grouped by name, for the energy budget the checks use. */
+function EnergyTable({ project }: { project: Project }) {
+  const rows = new Map<string, { watts: number; hours: number; ah: number; n: number }>();
+  for (const l of project.loads) {
+    const r = rows.get(l.label) ?? { watts: l.watts, hours: l.hoursPerDay, ah: 0, n: 0 };
+    r.ah += ahPerDay(l);
+    r.n += 1;
+    rows.set(l.label, r);
+  }
+  const total = [...rows.values()].reduce((s, r) => s + r.ah, 0);
+  return (
+    <details>
+      <summary>Power use per day <span className="muted">· {Math.round(total)} Ah at 12V</span></summary>
+      <div className="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Load</th><th className="num">Watts</th><th className="num">Hours a day</th><th className="num">Ah a day</th></tr>
+          </thead>
+          <tbody>
+            {[...rows].sort((a, b) => b[1].ah - a[1].ah).map(([label, r]) => (
+              <tr key={label}>
+                <td>{label}{r.n > 1 ? ` x ${r.n}` : ''}</td>
+                <td className="num">{Math.round(r.watts)}</td>
+                <td className="num">{r.hours}</td>
+                <td className="num">{r.ah < 10 ? r.ah.toFixed(1) : Math.round(r.ah)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
   );
 }
 
@@ -365,6 +400,7 @@ export function SetupPage({ recipe, setRecipe, project }: { recipe: Recipe; setR
                   </li>
                 ))}
               </ul>
+              {project.loads.length > 0 && <EnergyTable project={project} />}
             </section>
 
             <section className="card">

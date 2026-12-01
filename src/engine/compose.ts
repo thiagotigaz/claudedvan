@@ -8,7 +8,7 @@ import { packBoards, runFeet } from './geom';
 import { doorCheck } from './layout';
 import {
   PHASES, SLOTS,
-  type Anchor, type AnchorType, type BomLine, type Check, type Ctx, type Fixture, type ModuleDef, type ParamDefs,
+  type Anchor, type AnchorType, type BayItem, type BomLine, type Charge, type Check, type Contribution, type Ctx, type Fixture, type Load, type ModuleDef, type ParamDefs,
   type PartInfo, type PartRow, type PhaseId, type Recipe, type Run, type SlotId, type Solid, type Step, type Surface, type Value,
 } from './types';
 
@@ -94,6 +94,9 @@ export interface Project {
   parts: PartRow[];
   info: Record<string, PartInfo>;
   checks: Check[];
+  /** what draws power every day, and what charges the battery */
+  loads: Load[];
+  charges: Charge[];
   problems: string[];
   totals: { now: number; later: number; contingency: number; byStep: Map<string, number>; byModule: Map<string, number> };
 }
@@ -165,6 +168,10 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   const checks: Check[] = [];
   const slotOrder = new Map<string, number>();
   const extensions: { step: string; how: Step['how'] }[] = [];
+  const loads: Load[] = [];
+  const charges: Charge[] = [];
+  const bay: BayItem[] = [];
+  const settles: NonNullable<Contribution['settle']>[] = [];
   for (const [i, m] of [{ def: BASE, values: {} }, ...modules].entries()) {
     const c = m.def.build(ctx, m.values as never);
     slotOrder.set(m.def.id, i);
@@ -179,6 +186,16 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
     lines.push(...(c.bom ?? []).map((l) => ({ ...l, module: m.def.id })));
     parts.push(...(c.parts ?? []));
     Object.assign(info, c.info);
+    checks.push(...(c.checks ?? []));
+    loads.push(...(c.loads ?? []));
+    charges.push(...(c.charges ?? []));
+    bay.push(...(c.bay ?? []));
+    if (c.settle) settles.push(c.settle);
+  }
+  // ---- checks that need the whole build: the energy budget, what fits in the bay ----
+  for (const settle of settles) {
+    const c = settle({ loads, charges, bay, solids: [...solids] });
+    solids.push(...(c.solids ?? []));
     checks.push(...(c.checks ?? []));
   }
 
@@ -263,7 +280,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   }
 
   return {
-    recipe, van, modules, p, g, steps, stepIndex, solids, surfaces, runs, fixtures, anchors, anchorTypes, bom, parts, info, checks, problems,
+    recipe, van, modules, p, g, steps, stepIndex, solids, surfaces, runs, fixtures, anchors, anchorTypes, bom, parts, info, checks, loads, charges, problems,
     totals: { now, later, contingency: Math.round((now * recipe.contingency) / 100), byStep, byModule },
   };
 }
