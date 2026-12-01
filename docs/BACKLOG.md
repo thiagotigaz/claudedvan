@@ -50,20 +50,37 @@ the same PR. When you find new work you won't do now, add it with enough context
   Fold this into the `slideHeight` item below.
 - Swapped items don't change 3D sizes: fridges, batteries and tanks swapped on the Budget page
   keep the default item's size and bay-fit result. Read sizes per catalog id (`src/modules/hardware.ts`).
+- **ProMaster `wellsBare` is probably wrong** (`src/vans/promaster-159-hr.ts`). The profile says
+  49.6", but every source seen says 55.8" to 56" between the wheel wells (`docs/vans/promaster-159-hr.md`).
+  Change it to about 55.8" in its own change: run `npm test`, and re-check the
+  `family-four-promaster` recipe (`src/recipes/index.ts`), whose bunk heights were tuned against the
+  current values, and the bay-fit checks, which use `wellsBare` (`betweenWells` in `src/engine/compose.ts`).
+  The doc and profile edits that added `docs/vans/promaster-159-hr.md` were made without being able
+  to run the tests (metadata and notes only, no value changed).
 - Van profiles (ADR-0010, `docs/MISSION.md`): `docs/vans/transit-148-hr.md` is written, but it
   is unfinished. No Ford document could be read, so all 17 values are still `estimate` (the three
   unsourced `spec` values were demoted). Open: read Ford's Body Builder Layout Book / BEMM and
-  promote values to `spec` with a `ref` (the doc's "Open gaps" lists them); add `ref?: string` to
-  `NumDef` in `src/engine/types.ts`; then the other Transit lengths and roofs, the Sprinter, the
-  ProMaster (`docs/vans/` has no doc for it yet).
+  promote values to `spec` with a `ref` (the doc's "Open gaps" lists them); then the other Transit
+  lengths and roofs, the Sprinter, and the other ProMaster lengths and roofs. `NumDef.ref?: string`
+  already exists in `src/engine/types.ts`, so item 5 of that doc's "Open gaps" is stale and can be
+  deleted.
+- Van profiles: **ProMaster 159 HR** research is in `docs/vans/promaster-159-hr.md` (2026-12-01),
+  but it is unfinished: no Ram document could be read (Ram's body builder guide was not found; the
+  Ram spec PDFs came back binary or 404, dealer and upfit pages returned 403 or script only), so
+  all 17 values are `estimate`. Only `heightBare`, `widthLowBare` and `wellsBare` carry a `ref`
+  (vandimensions.com, a third-party database, read). Still open: read Ram's body builder / upfitter
+  guide or spec sheet in a browser and promote `widthLowBare`, `wellsBare`, `doorOpening`,
+  `slideWidth` (and `heightBare` if the definition matches) to `spec`; settle the cargo height
+  (76.0 / 77.1 / 77.6" by source) and whether anything changed after the 2023 refresh (no
+  dimensional change to the 159 HR was confirmed); the owner measures the structural values.
 - Van profiles: the Transit lineup matrix now exists (`docs/vans/transit-lineup.md`, 2026-12-01),
   but it is provisional. Ford's spec PDFs and model page blocked the research tool (403), so their
   numbers were seen only as search excerpts, and the Ford body builders layout book was not found.
   Still open: open the Ford PDFs in a browser and confirm the cells; find the layout book; fill the
   gaps listed in the matrix (2015–2019, AWD floor/ride height, alternator by year, drive type per
-  row). Then write the per-van dimension docs, starting with `docs/vans/transit-148-hr.md` (the
-  250 High Roof), then the other Transit lengths and roofs, Sprinter, ProMaster (ADR-0010,
-  `docs/MISSION.md`). No profile value changes until its source is documented.
+  row). Then write the per-van dimension docs for the other Transit lengths and roofs, the
+  Sprinter and the other ProMaster lengths (ADR-0010, `docs/MISSION.md`). No profile value changes
+  until its source is documented.
 - Van profiles (ADR-0010, `docs/MISSION.md`): the Transit 250 High Roof **options and weights**
   research is in `docs/vans/transit-250-hr-options.md` (2025 Ford rows, seen as search excerpts:
   Ford's own PDFs returned 403, so open them in a browser to confirm). Still open: the
@@ -78,6 +95,9 @@ the same PR. When you find new work you won't do now, add it with enough context
   `docs/MISSION.md`), then the other Transit lengths and roofs, Sprinter, ProMaster. Done so far:
   Transit 148 extended high roof (`docs/vans/transit-148el-hr.md`), but only `heightBare` and
   `wellsBare` have a published source; the rest are estimates to confirm against Ford's Body
+  Builders Layout Book or by measuring (the doc lists which). The Transit 148 HR
+  (`docs/vans/transit-148-hr.md`) and ProMaster 159 HR (`docs/vans/promaster-159-hr.md`) have
+  research docs, but no value in either profile is `spec` yet.
   Builders Layout Book or by measuring (the doc lists which). Also done (2026-12-01): Transit 130
   low roof and Transit 148 low roof (`docs/vans/transit-130-lr.md`, `docs/vans/transit-148-lr.md`),
   all values `estimate`; see the low roof items above. Still without a profile: the medium roof on
