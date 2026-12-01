@@ -1,0 +1,23 @@
+# Architecture and design decisions
+
+One file per decision, numbered, never renumbered. Each says what was decided, why, what else was
+considered, and whether it still holds. When a decision changes, write a new ADR that supersedes
+the old one and mark the old one `Superseded by ADR-NNNN`; don't rewrite history.
+
+Agents: read these before changing anything they touch. If your change contradicts one, stop and
+write the superseding ADR in the same PR, or ask the owner.
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-adopt-adrs.md) | Record decisions as ADRs | Accepted |
+| [0002](0002-framework-vans-modules-recipes.md) | The app is a framework: van profiles, swappable modules per slot, recipes | Accepted |
+| [0003](0003-build-order-by-phase.md) | Every part belongs to a step; steps sit in fixed phases | Accepted |
+| [0004](0004-units-and-coordinates.md) | Inches, and one coordinate system everywhere | Accepted |
+| [0005](0005-bed-structure.md) | Bed on wall ledgers and beams; rear post feet through the floor on steel plates | Accepted |
+| [0006](0006-bunk-safety.md) | The rope only lifts the bunk; nothing printed carries a person | Accepted |
+| [0007](0007-wiring-and-water-routing.md) | One electrical bay, home runs, wires high, water low, cross under the floor | Accepted |
+| [0008](0008-catalog-and-trusted-stores.md) | Prices from shared catalog files; several options per part, best value first | Accepted |
+| [0009](0009-ready-made-water-tanks.md) | Ready-made water tanks over the wheel wells; front posts start at the bed | Accepted, being built |
+| [0010](0010-van-data-must-be-sourced.md) | Every van number has a source or stays an estimate | Accepted |
+| [0011](0011-hosting-and-voice.md) | Static site on claudedvan.com; voice-over recorded offline | Accepted |
+| [0012](0012-owner-family-build.md) | The owner's own build: what is picked and why | Accepted, changes often |

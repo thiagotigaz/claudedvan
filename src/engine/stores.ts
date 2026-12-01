@@ -1,8 +1,9 @@
 /**
- * The stores the owner trusts. Catalog links go to one of these; a part sold only by its maker
- * may link the maker's own site if its Notes start with "Maker only:".
+ * The stores the owner buys from first. Parts can also list reputable specialty or maker sites as
+ * alternatives in the same Group; the default row for each part is the best value, preferably
+ * from one of these. Avoid unknown websites.
  */
-export const STORES = ['amazon.com', 'homedepot.com', 'lowes.com', 'grainger.com', 'aliexpress.com', 'aliexpress.us'];
+export const PREFERRED_STORES = ['amazon.com', 'homedepot.com', 'lowes.com', 'grainger.com', 'aliexpress.com', 'aliexpress.us', 'etrailer.com'];
 
 export const hostOf = (url: string) => {
   try {
@@ -12,9 +13,8 @@ export const hostOf = (url: string) => {
   }
 };
 
-/** True when a catalog link goes to a trusted store, or to the maker of a maker-only part. */
-export const linkAllowed = (link: string, notes: string) => {
-  if (!link) return true;
+/** True when a link goes to one of the preferred stores. */
+export const preferredStore = (link: string) => {
   const host = hostOf(link);
-  return STORES.some((s) => host === s || host.endsWith(`.${s}`)) || /^Maker only:/i.test(notes.trim());
+  return PREFERRED_STORES.some((s) => host === s || host.endsWith(`.${s}`));
 };

@@ -10,6 +10,13 @@ Local Vite + React + TypeScript app for a year-long Ford Transit camper build. S
 - `npm run voice` records the ElevenLabs voice-over into `public/voice/` (key in `.env`, not in git). `--dry-run` prints the cost first. See README "Voice-over".
 - `npm run shots` screenshots every page into `.shots/` with headless Chrome. Dev server must be running. The Build page goes through `scripts/shot3d.mjs` (DevTools protocol), because plain `--screenshot` often captures WebGL blank. A blank frame now and then is headless flakiness; retake it before debugging.
 
+## Read first
+
+1. `docs/MISSION.md`: where the product is going.
+2. `docs/OWNER.md`: who it's for, what they asked for, how they like answers.
+3. `docs/adrs/`: every decision made so far and why. Don't contradict one without a new ADR.
+4. `docs/BACKLOG.md`: open work, most important first. Update it in the same PR as your change.
+
 ## Mission
 
 Read `docs/MISSION.md` first. The app is becoming a shareable planner for any US van, starting
@@ -24,7 +31,7 @@ URL for every number, then the van profile.
 - **Every 3D thing, shopping line and part belongs to a step.** Steps sit in fixed phases (prep, floor, rough, close, furniture, finish), so nothing that goes inside a wall can come after the panels. Shared step ids are listed in the README.
 - New geometry gets a test. `src/engine/compose.test.ts` composes every module in every van; keep it passing.
 - A van parameter's `source` stays `estimate` until it has a published source (`spec`, with the URL in `ref`) or the user says they measured it on the real van (`measured`). Never invent a number: an unsourced value is `estimate` with a note that says it is a guess.
-- Prices live in `data/catalog.csv` and purchases in `data/purchases.csv`; keep the column names, the app reads them by header. Modules compute quantities, they never hard-code a price.
+- Prices live in `data/catalog*.csv` (one file per area, ids unique across files) and purchases in `data/purchases.csv`; keep the column names, the app reads them by header. Modules compute quantities, they never hard-code a price. Several buying options per part, best value as the default, preferred stores first (ADR-0008).
 - View code uses the primitives in `src/draw/prims.tsx`, which take y pointing up. Do not write raw negative y values in views.
 - Text in drawings is sized in inches (it zooms with the drawing). Close-up views wrap their content in `ScaleCtx` to shrink text.
 - **After changing any view or page, run `npm run shots` and look at the PNGs.** Check for labels overlapping linework or each other, and that the 3D steps show what they say. The user rejected an earlier drawing for being unreadable; legibility is the acceptance test.
