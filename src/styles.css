@@ -127,7 +127,9 @@ h1, h2, h3, p { margin: 0; }
 .whatif { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--fail); font-size: 13px; font-weight: 600; }
 .sharebanner, .sharenotice { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); border-left: 4px solid var(--dim); font-size: 13px; }
 .sharebanner span, .sharenotice span { flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere; }
-.sharebanner span em { color: var(--muted); font-style: normal; }
+.sharebanner span em { color: var(--muted); font-size: 12px; font-style: normal; }
+.sharebanner button { flex: none; }
+input:disabled, select:disabled, input[readonly] { opacity: 0.6; cursor: default; }
 .sharenotice { border-left-color: var(--fail); }
 
 /* ---------- drawings page ---------- */
