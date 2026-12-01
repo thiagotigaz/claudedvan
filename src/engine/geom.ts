@@ -44,8 +44,9 @@ const KERF = 0.125;
 /** First-fit-decreasing: which cuts go on which board. Cuts longer than a board are split. */
 export function packBoards(cuts: number[], board: number): number[][] {
   const pieces = cuts.flatMap((c) => {
+    if (!Number.isFinite(c)) return [];
     if (c <= board) return [c];
-    const n = Math.ceil(c / (board - KERF));
+    const n = Math.min(1000, Math.ceil(c / (board - KERF)));
     return Array.from({ length: n }, () => c / n);
   });
   const out: { left: number; cuts: number[] }[] = [];
@@ -68,6 +69,7 @@ export function sheets(rects: [number, number][], waste = 1.2): number {
 }
 
 const SHEET: [number, number] = [48, 96];
+const MAX_SPLITS = 8;
 
 /**
  * How many 4x8 sheets a list of panels needs. Panels too big for a sheet are split in half
@@ -77,14 +79,20 @@ const SHEET: [number, number] = [48, 96];
 export function sheetsFor(panels: [number, number][]): { sheets: number; split: boolean } {
   let split = false;
   const fits = ([a, b]: [number, number]) => (a <= SHEET[0] && b <= SHEET[1]) || (b <= SHEET[0] && a <= SHEET[1]);
-  const queue = panels.map(([a, b]) => [Math.min(a, b), Math.max(a, b)] as [number, number]);
+  // a panel with a side that is not a real, positive length (a module that cannot fit in its van)
+  // is not cut from a sheet at all; the module reports the misfit as a check
+  const queue = panels
+    .filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b) && a > 0 && b > 0)
+    .map(([a, b]) => [Math.min(a, b), Math.max(a, b), 0] as [number, number, number]);
   const parts: [number, number][] = [];
   while (queue.length) {
-    const p = queue.pop()!;
-    if (fits(p)) parts.push(p);
+    const [a, b, depth] = queue.pop()!;
+    // Halving only the long side never fits a panel wider than a sheet both ways, so stop after
+    // a few splits (a real panel needs three at most) and let it take a sheet of its own.
+    if (fits([a, b]) || depth >= MAX_SPLITS) parts.push([a, b]);
     else {
       split = true;
-      queue.push([p[0], p[1] / 2], [p[0], p[1] / 2]);
+      queue.push([a, b / 2, depth + 1], [a, b / 2, depth + 1]);
     }
   }
   // shelves across the 48" width, stacked along the 96" length
