@@ -251,3 +251,17 @@ describe('catalog', () => {
     }
   });
 });
+
+describe('the family build under a medium roof', () => {
+  const statusOf = (van: string, id: string) => compose({ ...family, van }).checks.find((c) => c.id === id)?.status;
+
+  it('composes on the Transit 148 medium roof, and the bunk checks say the posts and bunk do not fit', () => {
+    expect(compose({ ...family, van: 'transit-148-mr' }).problems).toEqual([]);
+    for (const id of ['postheight', 'topgap', 'kids']) expect(statusOf('transit-148-mr', id), id).not.toBe('ok');
+    expect(statusOf('transit-148-mr', 'postheight')).toBe('fail');
+  });
+
+  it('the same checks are fine under the 148 high roof', () => {
+    for (const id of ['postheight', 'topgap', 'kids']) expect(statusOf('transit-148-hr', id), id).toBe('ok');
+  });
+});

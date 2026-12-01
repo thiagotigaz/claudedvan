@@ -10,7 +10,7 @@ const PART_STEP: Record<string, string> = {
   'bunk-frame': 'bunk', 'bunk-deck': 'bunk', 'bunk-mattress': 'mattresses', glide: 'bunk', blocks: 'lift', cleat: 'lift', rope: 'lift',
 };
 const BED_GROUPS = new Set(['Posts and rails', 'Lower bed', 'Upper bunk', 'Lift']);
-const BED_CHECKS = new Set(['rollover', 'situp', 'kids', 'topgap', 'railreach', 'lowerlen', 'bunklen', 'lift']);
+const BED_CHECKS = new Set(['rollover', 'situp', 'kids', 'topgap', 'railreach', 'postheight', 'lowerlen', 'bunklen', 'lift']);
 const ANCHOR_STEP: Record<string, string> = { wall: 'ledgers', 'post-beam': 'beams', 'post-foot': 'post-holes', 'post-top': 'posts' };
 
 /**
