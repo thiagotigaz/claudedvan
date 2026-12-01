@@ -5,6 +5,7 @@ import { groupOf, groupSlots, type GroupId } from '../components/slotGroups';
 import { recipeKey, whatIfs, type Summary } from '../components/whatIf';
 import { ahPerDay } from '../engine/energy';
 import { choicesFor, compose, sanitizeRecipe, valuesFor, withModule, type Project } from '../engine/compose';
+import { shareHash } from '../engine/share';
 import { SLOTS, type ParamDef, type Recipe, type Value } from '../engine/types';
 import { usd } from '../model/format';
 import { RECIPES } from '../recipes';
@@ -279,6 +280,17 @@ export function SetupPage({ recipe, setRecipe, project }: { recipe: Recipe; setR
       setMsg('Select the text below and copy it.');
     }
   };
+  const copyLink = async () => {
+    const link = window.location.origin + window.location.pathname + window.location.search + shareHash(recipe);
+    try {
+      await navigator.clipboard.writeText(link);
+      setMsg('Link copied.');
+    } catch {
+      // no clipboard (insecure page or denied): show the link so it can be copied by hand
+      setJson(link);
+      setMsg('Select the link below and copy it.');
+    }
+  };
   const importJson = () => {
     try {
       const parsed = JSON.parse(json) as Partial<Recipe>;
@@ -441,8 +453,9 @@ export function SetupPage({ recipe, setRecipe, project }: { recipe: Recipe; setR
 
             <section className="card">
               <h2>Share this build</h2>
-              <p className="sub">A build is a small piece of JSON: the van, the modules and the values you changed. Copy it to share, paste one to load it.</p>
+              <p className="sub">A build is a small piece of JSON: the van, the modules and the values you changed. Copy a link anyone can open to see it, or copy the JSON and paste one to load it. A link leaves out your finished steps and any swapped parts.</p>
               <div className="sharebar">
+                <button type="button" onClick={copyLink}>Copy share link</button>
                 <button type="button" onClick={exportJson}>Copy as JSON</button>
                 <button type="button" onClick={importJson} disabled={!json.trim()}>Load pasted JSON</button>
                 <label className="inline">
