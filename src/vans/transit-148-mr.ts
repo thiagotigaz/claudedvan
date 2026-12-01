@@ -20,6 +20,9 @@ const INHERITED = 'Guess: copied from the regular 148 high roof, which is the sa
 
 export const transit148mr: VanProfile = {
   id: 'transit-148-mr',
+  make: 'Ford',
+  wheelbase: 148,
+  roof: 'Medium roof',
   name: 'Ford Transit 148 medium roof',
   blurb: 'Cargo van, regular long body, medium roof: about 72 inches of factory cargo height, about 69 inches finished after the floor and ceiling go in. Whether you can stand depends on how tall you are and how thick your floor and ceiling are. The body is the same as the 148 high roof with a lower roof, so most numbers are copied from it. The sample build (the bunk, overhead cabinets, roof gear) may not fit under this roof; the checks say what does not. All numbers are estimates until measured.',
   params: {
