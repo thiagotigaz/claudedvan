@@ -1,6 +1,7 @@
 import { boxes, SIDES, sheets } from '../engine/geom';
 import { defineModule, type Contribution, type Ctx, type SolidKind, type Step } from '../engine/types';
 import { fmtIn } from '../model/format';
+import { WELL_SIDE } from '../model/params';
 
 /** Each floor layer, cut around the wheel wells. */
 function layers(ctx: Ctx, list: [part: string, kind: SolidKind, step: string, h0: number, h1: number][]) {
@@ -16,7 +17,9 @@ function layers(ctx: Ctx, list: [part: string, kind: SolidKind, step: string, h0
     b.add(part, kind, -W, W, h0, h1, well.d1, L);
   }
   b.at('wells');
-  for (const s of SIDES) b.add('well', 'well', s * well.x0, s * well.x1, 0, well.h, well.d0, well.d1);
+  // with water tanks over the wells, only the frame goes on the tub: the tank is the box
+  if (ctx.has('water')) for (const s of SIDES) b.add('well-frame', 'lumber', s * (well.x0 + WELL_SIDE), s * well.x1, well.tubTop, well.tubTop + 1.5, well.d0 + 0.5, well.d1 - 0.5);
+  else for (const s of SIDES) b.add('well', 'well', s * well.x0, s * well.x1, 0, well.h, well.d0, well.d1);
   return b.out;
 }
 
@@ -25,18 +28,24 @@ const floorArea = (ctx: Ctx) => {
   return g.shell.length * p.widthLow - 2 * (g.well.x1 - g.well.x0) * (g.well.d1 - g.well.d0);
 };
 
-const wellsStep: Step = {
-  id: 'wells', phase: 'floor', order: 50, view: 'aisle', hours: 5, needs: ['floor-vinyl'],
-  title: 'Box the wheel wells',
-  how: [
-    { text: 'Glue insulation scraps onto the steel tubs.', show: ['wheel-tub'] },
-    { text: 'Glue a 1 1/2" frame of 2x4 offcuts flat on top of each tub with PL Premium. The front post feet bolt through it, so make it solid where the posts land.', show: ['wheel-tub'] },
-    { text: 'Build a 1/2" plywood box over each tub: one side panel and a lid screwed to the frame. Glue and screw the side to the floor plywood. No screws into the tub: the only holes there are the post foot bolts.', show: ['well'] },
-  ],
-  check: 'The lid is level and stands on the frame, not on the side panel alone.',
-};
+const wellsStep = (ctx: Ctx): Step => ({
+  id: 'wells', phase: 'floor', order: 50, view: 'aisle', hours: ctx.has('water') ? 3 : 5, needs: ['floor-vinyl'],
+  title: ctx.has('water') ? 'Frame the wheel wells for the tanks' : 'Box the wheel wells',
+  how: ctx.has('water')
+    ? [
+        { text: 'Glue insulation scraps onto the steel tubs.', show: ['wheel-tub'] },
+        { text: 'Glue a 1 1/2" frame of 2x4 offcuts flat on top of each tub with PL Premium. The water tank sits on it and the front post feet bolt through it, so make it solid where the posts land.', show: ['well-frame'] },
+        { text: 'No plywood box: the water tank is the box. It goes in with the furniture, on a foam pad on this frame. No screws into the tub: the only holes there are the post foot bolts.', show: ['well-frame', 'wheel-tub'] },
+      ]
+    : [
+        { text: 'Glue insulation scraps onto the steel tubs.', show: ['wheel-tub'] },
+        { text: 'Glue a 1 1/2" frame of 2x4 offcuts flat on top of each tub with PL Premium. The front post feet bolt through it, so make it solid where the posts land.', show: ['wheel-tub'] },
+        { text: 'Build a 1/2" plywood box over each tub: one side panel and a lid screwed to the frame. Glue and screw the side to the floor plywood. No screws into the tub: the only holes there are the post foot bolts.', show: ['well'] },
+      ],
+  check: ctx.has('water') ? 'The frame is flat: a straightedge across it does not rock anywhere.' : 'The lid is level and stands on the frame, not on the side panel alone.',
+});
 
-const wellsBom = (ctx: Ctx) => [{ item: 'ply-half', qty: 1, step: 'wells', for: 'wheel well boxes' }].filter(() => ctx.g.well.h > 0);
+const wellsBom = (ctx: Ctx) => [{ item: 'ply-half', qty: 1, step: 'wells', for: 'wheel well boxes' }].filter(() => ctx.g.well.h > 0 && !ctx.has('water'));
 
 /** Foam in the rib valleys, foam board, plywood, vinyl. Everything glued. */
 export const FLOOR_FOAM_PLY = defineModule({
@@ -90,7 +99,7 @@ export const FLOOR_FOAM_PLY = defineModule({
             { text: 'Cover it with cardboard or Ram Board for the rest of the build.', show: ['floor-vinyl'] },
           ],
         },
-        wellsStep,
+        wellsStep(ctx),
       ],
       bom: [
         { item: 'xps-half', qty: sheets([[area, 1]], 1.1) + 1, step: 'floor-insulate', for: 'floor plus one sheet ripped into valley strips' },
@@ -106,6 +115,7 @@ export const FLOOR_FOAM_PLY = defineModule({
         'floor-ply': { name: 'Plywood subfloor', note: 'Glued to the foam. Cabinets screw into this.', items: ['ply-half', 'splines'] },
         'floor-vinyl': { name: 'Vinyl', note: 'Glue-down sheet or plank.', items: ['vinyl'] },
         well: { name: 'Wheel well box', note: 'Plywood box over the steel tub, on a solid frame. The front posts stand on it.', items: ['ply-half'] },
+        'well-frame': { name: 'Wheel tub frame', note: '2x4 offcuts glued flat on the steel tub. The water tank sits on it, the front posts bolt through it.' },
       },
     };
   },
@@ -153,7 +163,7 @@ export const FLOOR_PLY_ONLY = defineModule({
           title: 'Glue-down vinyl',
           how: [{ text: 'Glue-down sheet or plank only. Cover it with cardboard for the rest of the build.', show: ['floor-vinyl'] }],
         },
-        wellsStep,
+        wellsStep(ctx),
       ],
       bom: [
         { item: 'floor-mat', qty: 1, step: 'floor-insulate', for: 'under the plywood' },
@@ -168,6 +178,7 @@ export const FLOOR_PLY_ONLY = defineModule({
         'floor-ply': { name: 'Plywood floor', note: 'Glued to the rib tops.', items: ['ply-pine-3-4'] },
         'floor-vinyl': { name: 'Vinyl', items: ['vinyl'] },
         well: { name: 'Wheel well box', note: 'Plywood box over the steel tub, on a solid frame.', items: ['ply-half'] },
+        'well-frame': { name: 'Wheel tub frame', note: '2x4 offcuts glued flat on the steel tub. The water tank sits on it.' },
       },
     };
   },

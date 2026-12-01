@@ -13,6 +13,7 @@ export const RECIPES: Recipe[] = [
       vent: 'maxxfan',
       bed: 'bunk-over-bed',
       underbed: 'slab-drawers',
+      water: 'wheel-well-tanks',
       galley: 'galley-build',
       bathroom: 'toilet-cabinet',
       storage: 'overhead-cabinets',
@@ -136,6 +137,7 @@ export const RECIPES: Recipe[] = [
     },
     values: {
       'wet-bath.depth': 26,
+      'wet-bath.length': 25,
       'galley-later.depth': 20,
       'electrical-star.side': 'passenger',
       'electrical-star.chaseWall': 'both',

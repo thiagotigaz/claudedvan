@@ -36,7 +36,9 @@ const FLOOR_KINDS = new Set<Solid['kind']>(['future', 'ply', 'lumber', 'drawer',
 function place(ctx: Ctx, length: number, depth: number, sideId: string, position: string) {
   const { g, p } = ctx;
   const side = sideId === 'driver' ? -1 : 1;
-  const d0 = position === 'front' ? g.shell.length - 1 - length : (ctx.has('bed') ? g.zone.d1 : 20) + 1;
+  // ahead of the bed, but never on top of the wheel well (or the water tank over it)
+  const behind = Math.max(ctx.has('bed') ? g.zone.d1 : 20, g.well.d1) + 1;
+  const d0 = position === 'front' ? g.shell.length - 1 - length : behind;
   const d1 = d0 + length;
   const outer = (side * p.widthLow) / 2;
   const inner = outer - side * depth;

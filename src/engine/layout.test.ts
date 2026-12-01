@@ -151,7 +151,7 @@ describe('bathroom placement', () => {
   it('on the driver side ahead of the bed, it lands on the galley', () => {
     const p = compose(withValues(family, { 'toilet-cabinet.side': 'driver' }));
     expect(check(p, 'bath-room').status).toBe('fail');
-    expect(check(p, 'bath-room').value).toMatch(/galley/);
+    expect(check(p, 'bath-room').value).toMatch(/galley|fridge/);
   });
 
   it('a wet bath on the driver side puts its stubs and fan on the driver wall', () => {

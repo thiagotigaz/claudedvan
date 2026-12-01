@@ -16,6 +16,7 @@ import { LIFEPO4_12V, POWER_STATION } from './power';
 import { SOLAR_FLEX, SOLAR_RIGID } from './solar';
 import { DIESEL_COMBI, DIESEL_HEATER, SHORE_HEAT } from './heat';
 import { WATER_HEATER_120V, WATER_HEATER_PROPANE } from './hotwater';
+import { WHEEL_WELL_TANKS } from './water';
 
 /**
  * Every module the tool knows. To add one: write it next to these, export it, list it here.
@@ -31,6 +32,7 @@ export const MODULES: ModuleDef[] = [
   SLAB_DRAWERS,
   OPEN_GARAGE,
   DRAWER_BANK,
+  WHEEL_WELL_TANKS,
   GALLEY_LATER,
   GALLEY_BUILD,
   TOILET_CABINET,

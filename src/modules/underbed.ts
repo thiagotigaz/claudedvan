@@ -22,7 +22,7 @@ export const SLAB_DRAWERS = defineModule({
     stoveBay: { value: 7, source: 'design', label: 'Clear height above the slab', step: 0.25 },
   },
   resolve: (v) => ({ ...v }),
-  build: ({ g, open }) => {
+  build: ({ g, open, has }) => {
     const { zone, lower, drawers, slab, shelf, partition } = g;
     const cT = drawers.carcassT;
     const b = boxes('layout');
@@ -95,7 +95,7 @@ export const SLAB_DRAWERS = defineModule({
             { text: `Two 3/4" birch sides ${fmtIn(lower.beamBottom)} tall and ${fmtIn(g.p.zoneDepth)} deep, one against each wheel well box.`, show: ['carcass'] },
             { text: `A cross partition ${fmtIn(partition.d0)} from the rear doors. The middle bed beam sits on it, so its top must be exactly at ${fmtIn(lower.beamBottom)}.`, show: ['partition'] },
             { text: 'A center divider between the two front drawers, and the fixed shelf above the stove bay.', show: ['divider', 'shelf'] },
-            { text: 'Angle brackets into the floor plywood, screws into the wheel well boxes. Nothing into the steel.', show: ['@anchors:carcass'] },
+            { text: has('water') ? 'Angle brackets into the floor plywood. Nothing into the steel, and nothing through the water tanks beside it.' : 'Angle brackets into the floor plywood, screws into the wheel well boxes. Nothing into the steel.', show: ['@anchors:carcass'] },
           ],
           check: 'The partition top and both ledger tops are in one level plane.',
         },
@@ -229,7 +229,7 @@ export const DRAWER_BANK = defineModule({
   },
   // the cross partition, and so the middle beam, sits where the slab would have ended
   resolve: (v) => ({ slabLength: v.rearDepth }),
-  build: ({ g, open }, v) => {
+  build: ({ g, open, has }, v) => {
     const { zone, lower, drawers: dr, partition } = g;
     const cT = dr.carcassT;
     const n = Math.max(1, Math.min(3, Math.round(v.across)));
@@ -378,7 +378,7 @@ export const DRAWER_BANK = defineModule({
               ? { text: `A cross partition ${L(partition.d0)} from the rear doors. The middle bed beam sits on it, so its top must be exactly at ${L(top)}.`, show: ['partition'] }
               : { text: 'A 1/2" back across the front end, so nothing slides out into the aisle.', show: ['bank-back'] },
             ...(dividerXs.length ? [{ text: `${numWord(dividerXs.length, true)} divider${dividerXs.length > 1 ? 's' : ''} between the drawer columns, ${L(col)} apart, the same height.${two ? '' : ' The middle beam rests on their tops.'}`, show: ['bank-divider'] }] : []),
-            { text: 'Angle brackets into the floor plywood, screws into the wheel well boxes. Nothing into the steel.', show: ['@anchors:carcass'] },
+            { text: has('water') ? 'Angle brackets into the floor plywood. Nothing into the steel, and nothing through the water tanks beside it.' : 'Angle brackets into the floor plywood, screws into the wheel well boxes. Nothing into the steel.', show: ['@anchors:carcass'] },
           ],
           check: `Every top is at ${L(top)}, in one level plane with both ledgers.`,
         },

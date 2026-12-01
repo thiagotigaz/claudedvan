@@ -6,7 +6,8 @@ import type { Ctx, Recipe, Solid } from './types';
 import { fmtIn } from '../model/format';
 
 const family = RECIPES[0];
-const galley = (id: string, values: Recipe['values'] = {}): Recipe => ({ ...withModule(family, 'galley', id), values: { ...family.values, ...values } });
+// without wheel-well tanks, so the galley is the one that holds the fresh tank
+const galley = (id: string, values: Recipe['values'] = {}): Recipe => ({ ...withModule(withModule(family, 'water', undefined), 'galley', id), values: { ...family.values, ...values } });
 const check = (r: Recipe, id: string) => compose(r).checks.find((c) => c.id === id);
 const GALLEY_FIXTURES = ['fridge', 'pump', 'sink-cold', 'sink-hot', 'tank', 'usb-galley', 'ac-galley'];
 
