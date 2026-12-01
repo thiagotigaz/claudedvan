@@ -23,4 +23,5 @@ shot corner drawings/corner 1600,1000
 shot floor drawings/floor 1600,1000
 shot cutlist cutlist 1400,1300
 shot budget budget 1400,1300
+shot sources sources 1400,1800
 shot setup setup 1400,2400

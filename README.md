@@ -41,6 +41,8 @@ bought writes `data/purchases.csv`, so it only works under `npm run dev`.
 - **Drawings**: dimensioned side, rear, top, corner and floor drawings of the lifting-bunk bed.
 - **Cut list**: every part with its size, and how the cuts pack onto boards.
 - **Budget**: the shopping list, priced from the catalog, grouped by phase or category.
+- **Sources**: for each van, every dimension that links to a published or builder source, with its
+  source kind, and how many of the van's numbers are still estimates.
 
 ## Voice-over
 
@@ -82,7 +84,7 @@ src/recipes/   sample builds
 src/model/     geometry of the bunk bed and the shell, used by the modules and the drawings
 src/scene/     3D components
 src/views/     2D drawing views
-src/pages/     Build, Setup, Drawings, Cut list, Budget
+src/pages/     Build, Setup, Drawings, Cut list, Budget, Sources
 data/          catalog*.csv (prices, shared, one file per area), purchases.csv (what this build has bought)
 ```
 
