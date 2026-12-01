@@ -1,0 +1,42 @@
+import type { VanProfile } from '../engine/types';
+
+/**
+ * Mercedes-Benz Sprinter 144" wheelbase, high roof, cargo van (VS30, 2019 and later). Single rear wheel. Bare steel numbers.
+ * Every value here is an estimate: no Mercedes-Benz document could be read (the Body and Equipment Guideline PDF
+ * answered 403), so nothing is `spec` (ADR-0010).
+ * Research, conflicting sources and open gaps: docs/vans/sprinter-144-hr.md.
+ * To promote a value: read it in a published source and set `source: 'spec'` with that URL in `ref`,
+ * or measure the real van and set `source: 'measured'` (owner only).
+ * A `ref` on an estimate is the page where the number was read (V1 in the doc, a third-party planner site), not a Mercedes document.
+ * Near-vertical walls, a tall roof and a narrow body.
+ */
+const VANOMETRY = 'https://vanometry.com/dimensions/sprinter-van-dimensions';
+const GUESS = 'Guess: no source found. Measure it.';
+
+export const sprinter144hr: VanProfile = {
+  id: 'sprinter-144-hr',
+  make: 'Mercedes-Benz',
+  wheelbase: 144,
+  roof: 'High roof',
+  name: 'Mercedes-Benz Sprinter 144 high roof',
+  blurb: 'Cargo van (VS30), 144" wheelbase, high roof, single rear wheel. About 79" of headroom, but only about 70" wide and about 133" of floor, so it is a tighter fit than a Transit or ProMaster: the sample build will not all fit, and the checks say what does not. No value comes from a Mercedes document yet: every number is an estimate, and half of them are guesses.',
+  params: {
+    heightBare: { value: 79.1, min: 50, source: 'estimate', ref: VANOMETRY, label: 'Floor rib tops to roof bows', note: 'The ref page says 79" (201 cm = 79.1"); dealer pages say 79.1" standing height; one upfit shop says 77.5". All are a published standing height, not floor-rib tops to roof bows. Measure it. See docs/vans/sprinter-144-hr.md.' },
+    widthLowBare: { value: 70.4, min: 50, source: 'estimate', ref: VANOMETRY, label: 'Pillar face to pillar face, below the curve', note: 'Dealer pages say 70.4" max width at the floor; the ref page rounds it to 70". That is the widest point of the box, probably not pillar face to pillar face. Measure it.' },
+    widthTopBare: { value: 64, min: 40, source: 'estimate', label: 'Pillar face to pillar face at the roof', note: `${GUESS} Copied from the Transit 148 high roof.` },
+    curveStartBare: { value: 55, source: 'estimate', label: 'Height where the walls start curving in', note: `${GUESS} About 70% of the roof height. From the steel floor.` },
+    wellsBare: { value: 53.1, source: 'estimate', ref: VANOMETRY, label: 'Between the steel wheel tubs', note: 'Every source says 53.1" (1350 mm) or about 53" between the wheel wells; the ref page says about 53". Single rear wheel only. Measure it.' },
+    wellStart: { value: 27, source: 'estimate', label: 'Wheel tub start, from the rear doors', note: `${GUESS} Copied from the Transit 148 high roof.` },
+    wellLength: { value: 36, source: 'estimate', label: 'Wheel tub length', note: 'One upfit shop (not opened) lists the wheel well as 36" W x 12" H x 9" D; W is read as the length along the van. Measure it.' },
+    wellTub: { value: 12, source: 'estimate', label: 'Wheel tub height above the steel floor', note: 'One upfit shop (not opened) lists the wheel well as 12" high, without saying where from. Measure it.' },
+    doorOpening: { value: 61.2, source: 'estimate', label: 'Rear door opening width', note: 'A dealer page (not opened) lists 61.2" and an upfit shop 61". Measure it.' },
+    slideRear: { value: 80, min: 20, source: 'estimate', label: 'Sliding door opening, rear edge, from the rear doors', note: 'Passenger side. Nothing gets built across the opening. Guess: the 133" floor less the 50" opening less about 3", assuming the opening runs near the front of the floor as on the Transit. No source. Measure it: it decides where a bathroom can go.' },
+    slideWidth: { value: 50, min: 30, source: 'estimate', ref: VANOMETRY, label: 'Sliding door opening width', note: 'The ref page says the side door opening is 50" wide. An upfit shop (not opened) lists 51.5". Measure it.' },
+    floorAboveGround: { value: 27.4, source: 'estimate', label: 'Steel floor above the ground at the rear doors', note: 'A dealer page (not opened) lists 27.4" unloaded, ground to cargo floor. Loaded will be lower. Measure it, loaded.' },
+    floorRib: { value: 0.25, source: 'estimate', label: 'Height of the steel floor ribs', note: `${GUESS} Lay a straightedge across two ribs and measure down to the valley.` },
+    buildLength: { value: 100, min: 60, source: 'estimate', label: 'Rear doors to the back of the seats you keep', note: 'A design choice, not a Mercedes figure: the cargo floor is about 133" long (the ref page) less about 33", the margin the Transit 148 profile leaves. Do not use 133 here.' },
+    wallCavity: { value: 2.5, source: 'estimate', label: 'Pillar face to outer skin', note: `${GUESS} Depth of the wall cavity that holds insulation, wires and pipes.` },
+    pillarFirst: { value: 22, source: 'estimate', label: 'First wall pillar ahead of the rear door frame', note: `${GUESS} Copied from the Transit 148 high roof.` },
+    pillarSpacing: { value: 24, min: 12, source: 'estimate', label: 'Spacing between wall pillars', note: `${GUESS} Measure each pillar and adjust.` },
+  },
+};

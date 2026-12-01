@@ -33,6 +33,6 @@ describe('vanGroups', () => {
 
   it('puts the ProMaster under Ram', () => {
     const ram = groups.find((m) => m.make === 'Ram');
-    expect(ram?.wheelbases.map((w) => w.wheelbase)).toEqual([159]);
+    expect(ram?.wheelbases.map((w) => w.wheelbase)).toEqual([136, 159]);
   });
 });

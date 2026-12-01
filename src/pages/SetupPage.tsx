@@ -12,12 +12,33 @@ import { vanGroups } from '../vans';
 
 const VAN_GROUPS = vanGroups();
 
+/** Short link text for a source URL: its hostname, or "source" if it isn't a parseable URL. */
+function refHost(ref: string): string {
+  try {
+    return new URL(ref).hostname.replace(/^www\./, '');
+  } catch {
+    return 'source';
+  }
+}
+
 function ParamInput({ k, def, value, changed, onChange }: { k: string; def: ParamDef; value: Value; changed: boolean; onChange: (v: Value | undefined) => void }) {
   return (
     <label className={`param${changed ? ' changed' : ''}`} title={def.note}>
       <span className="plabel">
         {def.label}
         {def.kind !== 'choice' && <em className={`src ${def.source}`}>{def.source}</em>}
+        {def.kind !== 'choice' && def.ref && (
+          <a
+            className="srcref"
+            href={def.ref}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`Source for ${def.label}: ${def.ref}`}
+            aria-label={`Source for ${def.label}`}
+          >
+            {refHost(def.ref)} ↗
+          </a>
+        )}
       </span>
       {def.kind === 'choice' ? (
         <select id={`param-${k}`} value={String(value)} onChange={(e) => onChange(e.target.value === def.value ? undefined : e.target.value)}>

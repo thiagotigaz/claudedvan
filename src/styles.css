@@ -233,6 +233,9 @@ summary { cursor: pointer; font-weight: 600; font-size: 13px; }
 .src { font-style: normal; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; padding: 0 5px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); }
 .src.estimate { color: var(--warn); border-color: var(--warn); }
 .src.measured { color: var(--ok); border-color: var(--ok); }
+.srcref { font-size: 10.5px; color: var(--muted); text-decoration: none; }
+.srcref:hover { text-decoration: underline; }
+.srcref:focus-visible { outline: 2px solid var(--muted); outline-offset: 1px; border-radius: 2px; }
 .measure li { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 2px 0; }
 .measure .val { font-family: var(--mono); color: var(--warn); }
 

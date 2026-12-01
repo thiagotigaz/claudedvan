@@ -120,7 +120,7 @@ contingency percent.
 
 ### Add a van
 
-Copy `src/vans/transit-148-hr.ts`, change the numbers and sources, set `make`, `wheelbase` and `roof` so it lands in the right group of the Setup van picker, and list it in `src/vans/index.ts`.
+Copy `src/vans/transit-148-hr.ts`, change the numbers and sources, and set `make`, `wheelbase` and `roof` so it lands in the right group of the Setup van picker; `src/vans/index.ts` finds it automatically.
 
 ### Add a module
 
