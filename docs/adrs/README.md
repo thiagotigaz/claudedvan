@@ -21,3 +21,4 @@ write the superseding ADR in the same PR, or ask the owner.
 | [0010](0010-van-data-must-be-sourced.md) | Every van number has a source or stays an estimate | Accepted |
 | [0011](0011-hosting-and-voice.md) | Static site on claudedvan.com; voice-over recorded offline | Accepted |
 | [0012](0012-owner-family-build.md) | The owner's own build: what is picked and why | Accepted, changes often |
+| [0013](0013-sound-deadening.md) | Sound deadener on the walls, floor and wheel wells | Accepted |

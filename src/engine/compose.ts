@@ -154,7 +154,10 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   const g = derive(p);
   const fixtures: Fixture[] = [];
   const solids: Solid[] = [];
-  const ctx: Ctx = { p, g, t: opts.t ?? 0, open: opts.open ?? false, has, fixtures, solids };
+  // what later modules see as taking up space: not layout marks, and not things a later step
+  // covers up (floor deadener under the foam), which are flat on the steel
+  const inTheWay: Solid[] = [];
+  const ctx: Ctx = { p, g, t: opts.t ?? 0, open: opts.open ?? false, has, fixtures, solids: inTheWay };
 
   // ---- collect every module's contribution ----
   const steps: Step[] = [];
@@ -177,7 +180,9 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
     slotOrder.set(m.def.id, i);
     for (const s of c.steps ?? []) steps.push({ ...s, module: m.def.id });
     extensions.push(...(c.extend ?? []));
-    solids.push(...(c.solids ?? []).map((s) => ({ ...s, module: m.def.id })));
+    const mine = (c.solids ?? []).map((s) => ({ ...s, module: m.def.id }));
+    solids.push(...mine);
+    inTheWay.push(...mine.filter((s) => s.kind !== 'mark' && s.kind !== 'deadener'));
     surfaces.push(...(c.surfaces ?? []));
     runs.push(...(c.runs ?? []).map((r) => ({ ...r, ft: runFeet(r) })));
     fixtures.push(...(c.fixtures ?? []));

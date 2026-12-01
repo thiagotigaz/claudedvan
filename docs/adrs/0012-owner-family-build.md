@@ -30,6 +30,7 @@ garage, are handy, and own a 3D printer. Everything in this file came from them.
 | Media | 24" 12V TV that drops from the ceiling in front of both beds, behind the 2nd-row seats; four speakers and a subwoofer | Owner's request, wires pulled now |
 | Fan | MaxxFan Deluxe, cut before the ceiling | Runs in the rain |
 | Floor | Foam in the rib valleys, foam board, plywood, glue-down vinyl | Quiet, warm, no screws into the steel |
+| Sound | Butyl deadener on the walls (about a third of each panel), the floor (about 60%) and the whole top and inboard face of the wheel tubs | Owner asked for the floor and wheel wells too (ADR-0013) |
 
 ## Consequences
 

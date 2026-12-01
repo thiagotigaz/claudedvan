@@ -1,6 +1,6 @@
 import { boxes, SIDES, sheets } from '../engine/geom';
 import { defineModule, type Anchor, type BomLine, type PartRow, type Surface } from '../engine/types';
-import { STOCK } from '../model/params';
+import { STOCK, WELL_SIDE } from '../model/params';
 import { fmtIn } from '../model/format';
 
 /** Furring rows are never further apart than this, so 1/4" panels stay flat. */
@@ -122,6 +122,33 @@ export const WALLS_PLY = defineModule({
         dead.add('deadener', 'deadener', s * (shell.skinAt(20) - 0.12), s * shell.skinAt(20), 10, 40, c - w / 2, c + w / 2);
       }
     }
+    const wallSqft = dead.out.reduce((sum, q) => sum + (q.h1 - q.h0) * (q.d1 - q.d0), 0) / 144;
+
+    // floor: patches on the flat panels between the ribs, about 60% of the floor, under the foam
+    const steel = -g.floor.top;
+    const floorDead = boxes('deadener');
+    floorDead.as({ until: 'floor-insulate' });
+    const PATCH = { w: 16, l: 18 };
+    const half = p.widthLow / 2 - 3;
+    for (let x = -half; x + PATCH.w <= half; x += PATCH.w + 4) {
+      for (let d = 3; d + PATCH.l <= L - 2; d += PATCH.l + 6) {
+        const onWell = Math.max(Math.abs(x), Math.abs(x + PATCH.w)) > well.x0 && d + PATCH.l > well.d0 && d < well.d1;
+        if (!onWell) floorDead.add('deadener-floor', 'deadener', x, x + PATCH.w, steel, steel + 0.08, d, d + PATCH.l);
+      }
+    }
+    const floorSqft = (floorDead.out.length * PATCH.w * PATCH.l) / 144;
+
+    // wheel tubs: all of the top and the inboard face, the loudest panels in the van
+    const tubDead = boxes('deadener');
+    tubDead.as({ until: 'wells' });
+    const tubX0 = well.x0 + WELL_SIDE;
+    const tubX1 = shell.pillarAt(0);
+    for (const s of SIDES) {
+      tubDead.add('deadener-tub', 'deadener', s * tubX0, s * tubX1, well.tubTop, well.tubTop + 0.08, well.d0 + 1, well.d1 - 1);
+      tubDead.add('deadener-tub', 'deadener', s * (tubX0 - 0.08), s * tubX0, steel, well.tubTop, well.d0 + 1, well.d1 - 1);
+    }
+    const tubSqft = (2 * ((tubX1 - tubX0) + (well.tubTop - steel)) * (well.d1 - well.d0 - 2)) / 144;
+    const deadSqft = wallSqft + floorSqft + tubSqft;
 
     // ---- surfaces: insulation in the cavity, panels on the furring ----
     const surfaces: Surface[] = [];
@@ -142,7 +169,7 @@ export const WALLS_PLY = defineModule({
     const ceilArea = L * p.widthTop;
     const sqft = (wallArea + ceilArea) / 144;
     const bom: BomLine[] = [
-      { item: 'kilmat', qty: 1, step: 'deadener', for: 'big flat panels, about 30% coverage' },
+      { item: 'kilmat', qty: Math.ceil(deadSqft / 36), step: 'deadener', for: `${Math.round(deadSqft)} sq ft: walls ${Math.round(wallSqft)}, floor ${Math.round(floorSqft)}, wheel tubs ${Math.round(tubSqft)}` },
       { item: 'rivnut-tool', qty: 1, step: 'rivnuts' },
       { item: 'rivnut-m6', qty: Math.ceil((m6 * 1.1) / 50), step: 'rivnuts', for: `${m6} for the furring plus spares` },
       { item: 'bolt-m6', qty: Math.ceil((m6 * 1.1) / 100), step: 'furring', for: `${m6} for the furring, plus M6 washers` },
@@ -159,7 +186,7 @@ export const WALLS_PLY = defineModule({
 
     const insulName = v.insulation === 'thinsulate' ? 'Thinsulate' : 'Havelock wool';
     return {
-      solids: [...fur.out, ...dead.out],
+      solids: [...fur.out, ...dead.out, ...floorDead.out, ...tubDead.out],
       anchors: rivnuts,
       anchorTypes: [{ type: 'rivnut', label: 'M6 rivnut', note: 'In a pillar or roof bow, where a furring strip bolts on.', color: '--a-top' }],
       surfaces,
@@ -168,12 +195,16 @@ export const WALLS_PLY = defineModule({
       steps: [
         {
           id: 'deadener', phase: 'prep', order: 30, view: 'side', hours: 3, needs: ['clean'],
-          title: 'Sound deadener on the big panels',
+          title: 'Sound deadener on the walls, floor and wheel wells',
+          why: 'Road noise comes in through the floor and the wheel tubs more than anywhere. Deadener only goes on bare steel, so it has to happen before the floor and the insulation.',
           how: [
-            { text: 'Knock on each wall panel. Where it booms, roll on a patch of butyl deadener.', show: ['deadener'] },
-            { text: 'About a third of each panel is enough. More just adds weight.', show: ['deadener'] },
-            { text: 'Do the rear doors and the wheel tubs too.', show: ['wheel-tub'] },
+            { text: 'Knock on each wall panel. Where it booms, roll on a patch of butyl deadener, about a third of the panel. More just adds weight. Do the rear doors too.', show: ['deadener'] },
+            { text: `Floor: a ${PATCH.w}" x ${PATCH.l}" patch on each flat panel between the ribs, about 60% of the floor. Roll it hard into the valleys so no air stays under it.`, show: ['deadener-floor'] },
+            { text: 'Wheel wells: cover the whole top and the inboard face of each steel wheel tub. They are the loudest panels in the van.', show: ['deadener-tub', 'wheel-tub'] },
+            { text: 'Wipe the steel with isopropyl alcohol first, and warm the deadener with a heat gun on a cold day so it sticks.', show: ['deadener', 'deadener-floor', 'deadener-tub'] },
           ],
+          check: 'Knock again: the panels thud instead of ringing.',
+          tools: ['Hard roller', 'Heat gun', 'Utility knife'],
         },
         {
           id: 'rivnuts', phase: 'rough', order: 10, view: 'side', hours: 5, needs: ['layout', 'clean'],
@@ -230,6 +261,8 @@ export const WALLS_PLY = defineModule({
       info: {
         furring: { name: '1x3 furring', note: 'Bolted to the pillars. The panels screw into it.', items: ['pine-1x3', 'rivnut-m6', 'bolt-m6'] },
         deadener: { name: 'Deadener patch', note: 'Butyl patch on the outer skin.', items: ['kilmat'] },
+        'deadener-floor': { name: 'Floor deadener', note: 'Butyl patches on the floor steel between the ribs, under the foam.', items: ['kilmat'] },
+        'deadener-tub': { name: 'Wheel tub deadener', note: 'Butyl over the top and inboard face of the steel wheel tub.', items: ['kilmat'] },
       },
     };
   },

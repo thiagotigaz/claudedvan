@@ -26,6 +26,7 @@ family build, the step text, or anything they will see.
 - Buying: several options per part, best value first; prefer Amazon, Home Depot, Lowe's,
   Grainger, AliExpress, eTrailer; avoid unknown websites (ADR-0008).
 - Water tanks over the wheel wells, ready-made only (ADR-0009). Heater: VEVOR.
+- Sound deadener on the floor and the wheel wells, not just the walls (ADR-0013).
 - Doesn't like the under-bed drawers (alternatives exist).
 
 ## How they like answers and text
