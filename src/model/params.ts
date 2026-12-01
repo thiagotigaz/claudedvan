@@ -34,8 +34,12 @@ export interface Params {
   floorPly: number;
   floorVinyl: number;
   floorGap: number;
-  /** height of the wire chase along the driver wall */
+  /** height of the wire chase along the wall */
   wireChase: number;
+  /** which side the electrical bay is on: -1 driver, 1 passenger */
+  baySide: number;
+  /** which wall the wire chase runs on: -1 driver, 1 passenger, 0 both */
+  chaseSide: number;
   // wall and ceiling build-up: furring plus panel
   wallBuild: number;
   ceilingBuild: number;

@@ -75,7 +75,7 @@ records everything again.
 ## How it is built
 
 ```
-src/engine/    types, compose (recipe to project), catalog loader, describe (click info), tests
+src/engine/    types, compose (recipe to project), layout (top-down footprints), catalog loader, describe (click info), tests
 src/vans/      one file per van model: bare shell dimensions
 src/modules/   one file per module: options, geometry, steps, parts, shopping list
 src/recipes/   sample builds
@@ -99,6 +99,15 @@ on the real van and change it on the Setup page or in the profile file.
 
 Modules talk to each other through fixtures. The bed, galley and fan ask for a USB socket, a fridge
 feed or a water stub at a point. The electrical and plumbing modules route a run to every one of them.
+
+**Layout options**: the electrical bay goes behind either rear wheel well, with the wire chase on
+its wall, the other wall or both. Wires reach the other wall over the ceiling and pass over the
+sliding door opening, never through it. Water runs low along the wall the tank is on, rises over a
+wheel tub only where it has to, and crosses the van only under the floor, in a rib valley. Hot lines
+start at a water heater when there is one. A bathroom goes on either side, right ahead of the bed
+or at the front by the bench; its checks catch the sliding door, a narrow aisle, or landing on the
+galley. A build-wide check fails if any socket, stub or cabinet stands in the sliding door opening.
+`layout(project)` in `src/engine/layout.ts` returns the floor plan as labeled rectangles.
 
 **Phases** are fixed: prep, floor, rough-in, close, furniture, finish. Every step sits in one of
 them, so wiring always comes before the panels. `compose` sorts the steps and reports any step that

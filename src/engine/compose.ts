@@ -5,6 +5,7 @@ import { BASE } from '../modules/base';
 import { vanById } from '../vans';
 import { CATALOG, PURCHASES, item, type CatalogItem, type Purchase } from './catalog';
 import { packBoards, runFeet } from './geom';
+import { doorCheck } from './layout';
 import {
   PHASES, SLOTS,
   type Anchor, type AnchorType, type BomLine, type Check, type Ctx, type Fixture, type ModuleDef, type ParamDefs,
@@ -57,7 +58,7 @@ export function sanitizeRecipe(raw: unknown, fallback: Recipe): Recipe {
 /** Used when a slot is empty, so the shell and bed geometry always resolve. */
 const FALLBACK: Omit<Params, 'slideRear' | 'slideWidth' | 'interiorHeight' | 'widthLow' | 'widthTop' | 'curveStart' | 'betweenWells' | 'wellStart' | 'wellLength' | 'wellHeight' | 'doorOpening' | 'floorAboveGround' | 'buildLength' | 'wallCavity' | 'pillarFirst' | 'pillarSpacing' | 'floorRib'> = {
   floorFoam: 0, floorPly: 0, floorVinyl: 0, floorGap: 0.25,
-  wallBuild: 0, ceilingBuild: 0, wireChase: 40,
+  wallBuild: 0, ceilingBuild: 0, wireChase: 40, baySide: -1, chaseSide: -1,
   flareDepth: 0, rearGap: 1.5, zoneDepth: 52, beamInset: STOCK.post.w, postTop: 76,
   lowerDeck: 25, lowerMattress: 4, bunkSleepDeck: 59.5, bunkRaisedDeck: 73, bunkMattress: 3,
   slabLength: 26, slabTop: 4.5, stoveBay: 7,
@@ -169,7 +170,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
     slotOrder.set(m.def.id, i);
     for (const s of c.steps ?? []) steps.push({ ...s, module: m.def.id });
     extensions.push(...(c.extend ?? []));
-    solids.push(...(c.solids ?? []));
+    solids.push(...(c.solids ?? []).map((s) => ({ ...s, module: m.def.id })));
     surfaces.push(...(c.surfaces ?? []));
     runs.push(...(c.runs ?? []).map((r) => ({ ...r, ft: runFeet(r) })));
     fixtures.push(...(c.fixtures ?? []));
@@ -180,6 +181,9 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
     Object.assign(info, c.info);
     checks.push(...(c.checks ?? []));
   }
+
+  // ---- nothing in the sliding door opening, whichever module put it there ----
+  checks.push(doorCheck(g, fixtures, solids));
 
   // ---- instructions other modules add to a step, then the step's own closing ones ----
   for (const s of steps) {

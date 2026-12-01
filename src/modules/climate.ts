@@ -1,6 +1,8 @@
 import { boxes } from '../engine/geom';
 import { defineModule, type Ctx } from '../engine/types';
 import { fmtIn } from '../model/format';
+import { bayOf } from './electrical';
+import { sideName } from './route';
 
 /** The middle of the gap between roof bows nearest to `want` that fits a hole and is clear of the roof fan. */
 export function roofGap({ g, solids }: Pick<Ctx, 'g' | 'solids'>, want: number, hole: number) {
@@ -110,6 +112,7 @@ export const ROOF_AC_120V = defineModule({
     const H = p.interiorHeight;
     const { gap, at } = roofGap(ctx, v.at, 14.25);
     const roofTop = g.shell.roof + 2.5;
+    const bay = bayOf(ctx);
     const b = boxes('ac-hole');
     b.add('roof-ac', 'metal', -14, 14, roofTop, roofTop + 13, at - 20, at + 20);
     b.at('ac-finish');
@@ -118,13 +121,13 @@ export const ROOF_AC_120V = defineModule({
       solids: b.out,
       fixtures: [
         { id: 'ac-power', label: 'Air conditioner power, 120V', note: 'Its own 15 A circuit from the inverter and shore power panel.', system: 'ac', cable: 'wire-12-3', step: 'layout', x: 0, h: H, d: at },
-        { id: 'shore', label: 'Shore power inlet', note: 'Driver side, low, near the electrical bay.', system: 'ac', cable: 'wire-12-3', fitting: 'shore-inlet', step: 'layout', x: -(g.halfAt(12) - 0.25), h: 12, d: Math.max(4, g.well.d0 - 6) },
+        { id: 'shore', label: 'Shore power inlet', note: `${sideName(bay.side)[0].toUpperCase()}${sideName(bay.side).slice(1)} side, low, near the electrical bay.`, system: 'ac', cable: 'wire-12-3', fitting: 'shore-inlet', step: 'layout', x: bay.side * (g.halfAt(12) - 0.25), h: 12, d: Math.max(4, g.well.d0 - 6) },
       ],
       checks: [
         { id: 'ac-gap', label: 'Air conditioner hole between roof bows', value: gap ? `${fmtIn(gap[1] - gap[0])} gap` : 'no gap', status: gap ? 'ok' : 'fail', detail: 'Needs a 16 1/4" gap between bows that the fan does not use.' },
         { id: 'ac-power-source', label: 'Air conditioner power', value: 'shore or generator', status: 'warn', detail: 'About 13 A at 120V. Plan campgrounds with hookups or a 2,500 W generator.' },
       ],
-      extend: [{ step: 'layout', how: [{ text: `Mark the air conditioner hole on the ceiling, ${fmtIn(at)} forward of the doors, between roof bows. Mark the shore power inlet low on the driver side.`, show: ['roof-ac', 'shore'], view: 'top' }] }],
+      extend: [{ step: 'layout', how: [{ text: `Mark the air conditioner hole on the ceiling, ${fmtIn(at)} forward of the doors, between roof bows. Mark the shore power inlet low on the ${sideName(bay.side)} side.`, show: ['roof-ac', 'shore'], view: 'top' }] }],
       steps: [
         {
           id: 'ac-hole', phase: 'prep', order: 36, view: 'top', hours: 6, needs: ['layout', 'fan'],
@@ -132,7 +135,7 @@ export const ROOF_AC_120V = defineModule({
           how: [
             { text: `Cut a 14 1/4" square centered ${fmtIn(at)} from the rear doors, between two roof bows.`, show: ['roof-ac'] },
             { text: 'Frame the opening from inside, set the unit on its gasket, clamp it, and seal every screw.', show: ['roof-ac'] },
-            { text: 'Cut the shore power inlet hole low on the driver side and fit the inlet with butyl.', show: ['shore'] },
+            { text: `Cut the shore power inlet hole low on the ${sideName(bay.side)} side and fit the inlet with butyl.`, show: ['shore'] },
           ],
           check: 'Hose test before the ceiling goes in. Measure the van height for parking garages.',
         },
