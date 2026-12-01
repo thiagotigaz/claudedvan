@@ -1,6 +1,7 @@
 # Ford Transit 250, high roof, 148" (regular length): van data
 
 Profile: `src/vans/transit-148-hr.ts` (`transit-148-hr`). Rules: ADR-0010, `docs/MISSION.md`.
+Tie-downs, wall pillars, wiring pass-throughs and roof bows: `docs/vans/transit-148-hr-details.md`.
 
 **Status: unfinished research.** No value in the profile has been read from a Ford document.
 All 17 values are `estimate`, and none has a `ref`. The three values that used to claim `spec`
