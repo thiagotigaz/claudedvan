@@ -1,0 +1,65 @@
+import { vanSources } from '../engine/vanSources';
+import { refHost } from '../model/format';
+import { VANS } from '../vans';
+
+const SOURCES = vanSources(VANS);
+
+/**
+ * Where each van's dimensions come from: every van parameter that links to a published or builder
+ * source, and how many of the van's numbers are still estimates. It only reads the van profiles.
+ */
+export function SourcesPage() {
+  return (
+    <main className="page">
+      <h1>Sources</h1>
+      <p className="lede">
+        Every van dimension that links to where it came from, one van at a time. Values are in inches, as stored in the van profile.
+        An estimate is a number nobody has measured on a real van yet, even if a builder's page is linked. To add a source, set the{' '}
+        <code>ref</code> on that parameter in <code>src/vans/&lt;van&gt;.ts</code>.
+      </p>
+      {SOURCES.map(({ van, rows, estimates, total }) => (
+        <section key={van.id} id={`van-${van.id}`}>
+          <h2>
+            {van.name} <span className={`tag${estimates > 0 ? ' est' : ''}`}>{estimates} of {total} still estimates</span>
+          </h2>
+          {rows.length === 0 ? (
+            <p className="muted small">No linked sources yet.</p>
+          ) : (
+            <div className="tablewrap">
+              <table className="fixed">
+                <colgroup>
+                  <col style={{ width: '38%' }} />
+                  <col style={{ width: '12%' }} />
+                  <col style={{ width: '16%' }} />
+                  <col style={{ width: '34%' }} />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>Parameter</th>
+                    <th className="num">Value (in)</th>
+                    <th>Source kind</th>
+                    <th>Link</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.key}>
+                      <td>{r.label}</td>
+                      <td className="num">{r.value}</td>
+                      <td><em className={`src ${r.source}`}>{r.source}</em></td>
+                      <td>
+                        <a className="srcref" href={r.ref} target="_blank" rel="noopener noreferrer" title={r.ref} aria-label={`Source for ${r.label}`}>
+                          {refHost(r.ref)} ↗
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ))}
+    </main>
+  );
+}

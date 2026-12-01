@@ -13,6 +13,9 @@ const INHERITED = 'Guess: copied from the regular 148 high roof, no source for t
 export const transit148elhr: VanProfile = {
   id: 'transit-148el-hr',
   name: 'Ford Transit 148 extended high roof',
+  make: 'Ford',
+  wheelbase: 148,
+  roof: 'Extended high roof',
   blurb: 'Cargo van, long extended body, high roof only. Published numbers cover 2015 to 2026 but were checked only against 2026 sources; most are still estimates. About 28 inches longer behind the rear wheels than the regular 148. Walls lean in toward the roof.',
   params: {
     heightBare: { value: 81.5, min: 50, source: 'spec', ref: FORD, label: 'Floor rib tops to roof bows', note: 'Ford lists 81.5" max cargo height for the high roof. Ford may measure from the floor, not the rib tops.' },

@@ -5,20 +5,35 @@ import { groupOf, groupSlots, type GroupId } from '../components/slotGroups';
 import { recipeKey, whatIfs, type Summary } from '../components/whatIf';
 import { ahPerDay } from '../engine/energy';
 import { choicesFor, compose, sanitizeRecipe, valuesFor, withModule, type Project } from '../engine/compose';
+import { shareHash } from '../engine/share';
 import { SLOTS, type ParamDef, type Recipe, type Value } from '../engine/types';
-import { usd } from '../model/format';
+import { refHost, usd } from '../model/format';
 import { RECIPES } from '../recipes';
-import { VANS } from '../vans';
+import { vanGroups } from '../vans';
 
-function ParamInput({ k, def, value, changed, onChange }: { k: string; def: ParamDef; value: Value; changed: boolean; onChange: (v: Value | undefined) => void }) {
+const VAN_GROUPS = vanGroups();
+
+function ParamInput({ k, def, value, changed, onChange, readOnly = false }: { k: string; def: ParamDef; value: Value; changed: boolean; onChange: (v: Value | undefined) => void; readOnly?: boolean }) {
   return (
     <label className={`param${changed ? ' changed' : ''}`} title={def.note}>
       <span className="plabel">
         {def.label}
         {def.kind !== 'choice' && <em className={`src ${def.source}`}>{def.source}</em>}
+        {def.kind !== 'choice' && def.ref && (
+          <a
+            className="srcref"
+            href={def.ref}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`Source for ${def.label}: ${def.ref}`}
+            aria-label={`Source for ${def.label}`}
+          >
+            {refHost(def.ref)} ↗
+          </a>
+        )}
       </span>
       {def.kind === 'choice' ? (
-        <select id={`param-${k}`} value={String(value)} onChange={(e) => onChange(e.target.value === def.value ? undefined : e.target.value)}>
+        <select id={`param-${k}`} value={String(value)} disabled={readOnly} onChange={(e) => onChange(e.target.value === def.value ? undefined : e.target.value)}>
           {def.choices.map((c) => (
             <option key={c.id} value={c.id}>{c.label}</option>
           ))}
@@ -31,6 +46,7 @@ function ParamInput({ k, def, value, changed, onChange }: { k: string; def: Para
           value={Number(value)}
           min={def.min ?? 0}
           max={def.max}
+          disabled={readOnly}
           onChange={(e) => {
             // an empty or half-typed field is not a value yet; keep the last good one
             if (e.target.value.trim() === '') return;
@@ -149,6 +165,8 @@ interface SlotProps {
   base: Summary;
   setModule: (slot: SlotDef['id'], id: string | undefined) => void;
   setValue: (key: string, v: Value | undefined) => void;
+  /** a shared build is only shown: every control that edits the build is disabled */
+  readOnly: boolean;
 }
 
 const sameValues = (a: Record<string, Value> = {}, b: Record<string, Value> = {}) => {
@@ -158,17 +176,17 @@ const sameValues = (a: Record<string, Value> = {}, b: Record<string, Value> = {}
 /** A card only redraws when its own module, its prices or its facts change, so typing in one field stays quick. */
 const sameCard = (a: SlotProps, b: SlotProps) =>
   a.slot === b.slot && a.chosen === b.chosen && a.changed === b.changed && a.options === b.options && a.base === b.base &&
-  a.setModule === b.setModule && a.setValue === b.setValue && a.m?.def === b.m?.def && sameValues(a.m?.values, b.m?.values);
+  a.setModule === b.setModule && a.setValue === b.setValue && a.readOnly === b.readOnly && a.m?.def === b.m?.def && sameValues(a.m?.values, b.m?.values);
 
 /** One slot: its options with price and facts, and the chosen module's own options. */
-const SlotCard = memo(function SlotCard({ slot, chosen, m, changed, options, base, setModule, setValue }: SlotProps) {
+const SlotCard = memo(function SlotCard({ slot, chosen, m, changed, options, base, setModule, setValue, readOnly }: SlotProps) {
   const isChanged = changed.split(',');
   const row = (id: string | undefined, name: string, blurb: string) => {
     const s = options.get(`${slot.id}:${id ?? ''}`);
     const on = chosen === id;
     return (
       <label key={id ?? ''} className={`option${on ? ' on' : ''}`}>
-        <input type="radio" name={slot.id} checked={on} onChange={() => setModule(slot.id, id)} />
+        <input type="radio" name={slot.id} checked={on} disabled={readOnly} onChange={() => setModule(slot.id, id)} />
         <span className="oname">{name}</span>
         <span className="oprice mono">{s ? (on ? usd(s.now) : delta(s.now, base.now)) : ''}</span>
         <span className="oblurb">{blurb}</span>
@@ -189,7 +207,7 @@ const SlotCard = memo(function SlotCard({ slot, chosen, m, changed, options, bas
           <div className="paramgrid">
             {Object.entries(m.def.params).map(([k, def]) => {
               const key = `${m.def.id}.${k}`;
-              return <ParamInput key={key} k={key} def={def} value={m.values[k]} changed={isChanged.includes(key)} onChange={(v) => setValue(key, v)} />;
+              return <ParamInput key={key} k={key} def={def} value={m.values[k]} changed={isChanged.includes(key)} onChange={(v) => setValue(key, v)} readOnly={readOnly} />;
             })}
           </div>
         </details>
@@ -198,7 +216,7 @@ const SlotCard = memo(function SlotCard({ slot, chosen, m, changed, options, bas
   );
 }, sameCard);
 
-export function SetupPage({ recipe, setRecipe, project }: { recipe: Recipe; setRecipe: (r: Recipe) => void; project: Project }) {
+export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { recipe: Recipe; setRecipe: (r: Recipe) => void; project: Project; readOnly?: boolean }) {
   const [json, setJson] = useState('');
   const [msg, setMsg] = useState('');
   const [mode, setMode] = useStored<'pick' | 'compare'>('camper-workbench.setup.mode', 'pick');
@@ -209,13 +227,17 @@ export function SetupPage({ recipe, setRecipe, project }: { recipe: Recipe; setR
     latest.current = recipe;
   });
   const setValue = useCallback((key: string, v: Value | undefined) => {
+    if (readOnly) return;
     const r = latest.current;
     const values = { ...r.values };
     if (v === undefined) delete values[key];
     else values[key] = v;
     setRecipe({ ...r, values });
-  }, [setRecipe]);
-  const setModule = useCallback((slot: SlotDef['id'], id: string | undefined) => setRecipe(withModule(latest.current, slot, id)), [setRecipe]);
+  }, [setRecipe, readOnly]);
+  const setModule = useCallback((slot: SlotDef['id'], id: string | undefined) => {
+    if (readOnly) return;
+    setRecipe(withModule(latest.current, slot, id));
+  }, [setRecipe, readOnly]);
 
   // The whole build with each alternative in each slot: about one compose per option. It runs on a
   // deferred copy of the recipe, so a number field takes the keystroke first and the prices follow.
@@ -256,7 +278,19 @@ export function SetupPage({ recipe, setRecipe, project }: { recipe: Recipe; setR
       setMsg('Select the text below and copy it.');
     }
   };
+  const copyLink = async () => {
+    const link = window.location.origin + window.location.pathname + window.location.search + shareHash(recipe);
+    try {
+      await navigator.clipboard.writeText(link);
+      setMsg('Link copied.');
+    } catch {
+      // no clipboard (insecure page or denied): show the link so it can be copied by hand
+      setJson(link);
+      setMsg('Select the link below and copy it.');
+    }
+  };
   const importJson = () => {
+    if (readOnly) return;
     try {
       const parsed = JSON.parse(json) as Partial<Recipe>;
       if (!parsed.van || !parsed.modules) throw new Error('missing van or modules');
@@ -273,7 +307,7 @@ export function SetupPage({ recipe, setRecipe, project }: { recipe: Recipe; setR
       <div className="setuphead">
         <div>
           <h1>
-            <input className="titleinput" value={recipe.name} onChange={(e) => setRecipe({ ...recipe, name: e.target.value })} aria-label="Build name" />
+            <input className="titleinput" value={recipe.name} onChange={(e) => setRecipe({ ...recipe, name: e.target.value })} aria-label="Build name" readOnly={readOnly} />
           </h1>
           <p className="lede">
             Pick a van and one module for each part of the build. Steps, 3D, cut list and budget all follow. Each option shows the
@@ -311,7 +345,7 @@ export function SetupPage({ recipe, setRecipe, project }: { recipe: Recipe; setR
               <h2>Start from a sample</h2>
               <div className="samples">
                 {samples.map(({ recipe: r, project: p }) => (
-                  <button key={r.id} type="button" className={`sample${r.id === recipe.id ? ' on' : ''}`} onClick={() => setRecipe({ ...structuredClone(r), done: recipe.done })}>
+                  <button key={r.id} type="button" className={`sample${r.id === recipe.id ? ' on' : ''}`} disabled={readOnly} onClick={() => setRecipe({ ...structuredClone(r), done: recipe.done })}>
                     <strong>{r.name}</strong>
                     <span>{r.blurb}</span>
                     <span className="mono">{usd(p.totals.now)}</span>
@@ -321,7 +355,7 @@ export function SetupPage({ recipe, setRecipe, project }: { recipe: Recipe; setR
               {sample && changedCount > 0 && (
                 <p className="sub">
                   {changedCount} {changedCount === 1 ? 'value differs' : 'values differ'} from the sample.{' '}
-                  <button type="button" onClick={() => setRecipe({ ...structuredClone(sample), done: recipe.done })}>Reset to the sample</button>
+                  <button type="button" disabled={readOnly} onClick={() => setRecipe({ ...structuredClone(sample), done: recipe.done })}>Reset to the sample</button>
                 </p>
               )}
             </section>
@@ -335,12 +369,25 @@ export function SetupPage({ recipe, setRecipe, project }: { recipe: Recipe; setR
 
             <section className="card">
               <h2>Van</h2>
-              <div className="samples">
-                {VANS.map((v) => (
-                  <button key={v.id} type="button" className={`sample${v.id === recipe.van ? ' on' : ''}`} onClick={() => setRecipe({ ...recipe, van: v.id })}>
-                    <strong>{v.name}</strong>
-                    <span>{v.blurb}</span>
-                  </button>
+              <div className="vangroups">
+                {VAN_GROUPS.map((m) => (
+                  <div key={m.make} className="vanmake">
+                    <h3>{m.make}</h3>
+                    {m.wheelbases.map((w) => (
+                      <div key={w.wheelbase} className="vanwheelbase">
+                        <h4>{w.wheelbase}&quot; wheelbase</h4>
+                        <div className="samples">
+                          {w.vans.map((v) => (
+                            <button key={v.id} type="button" className={`sample${v.id === recipe.van ? ' on' : ''}`} disabled={readOnly} onClick={() => setRecipe({ ...recipe, van: v.id })}>
+                              <strong>{v.roof}</strong>
+                              <span className="vanname">{v.name}</span>
+                              <span>{v.blurb}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 ))}
               </div>
               <details>
@@ -348,7 +395,7 @@ export function SetupPage({ recipe, setRecipe, project }: { recipe: Recipe; setR
                 <p className="sub">Measure each estimate on the real van, type it in, and it is used everywhere.</p>
                 <div className="paramgrid">
                   {Object.entries(van.params).map(([k, def]) => (
-                    <ParamInput key={k} k={`${van.id}.${k}`} def={def} value={vanValues[k]} changed={recipe.values[`${van.id}.${k}`] !== undefined} onChange={(v) => setValue(`${van.id}.${k}`, v)} />
+                    <ParamInput key={k} k={`${van.id}.${k}`} def={def} value={vanValues[k]} changed={recipe.values[`${van.id}.${k}`] !== undefined} onChange={(v) => setValue(`${van.id}.${k}`, v)} readOnly={readOnly} />
                   ))}
                 </div>
               </details>
@@ -380,6 +427,7 @@ export function SetupPage({ recipe, setRecipe, project }: { recipe: Recipe; setR
                           base={what.base}
                           setModule={setModule}
                           setValue={setValue}
+                          readOnly={readOnly}
                         />
                       ))}
                     </div>
@@ -405,13 +453,14 @@ export function SetupPage({ recipe, setRecipe, project }: { recipe: Recipe; setR
 
             <section className="card">
               <h2>Share this build</h2>
-              <p className="sub">A build is a small piece of JSON: the van, the modules and the values you changed. Copy it to share, paste one to load it.</p>
+              <p className="sub">A build is a small piece of JSON: the van, the modules and the values you changed. Copy a link anyone can open to see it, or copy the JSON and paste one to load it. A link leaves out your finished steps and any swapped parts.</p>
               <div className="sharebar">
+                <button type="button" onClick={copyLink}>Copy share link</button>
                 <button type="button" onClick={exportJson}>Copy as JSON</button>
-                <button type="button" onClick={importJson} disabled={!json.trim()}>Load pasted JSON</button>
+                <button type="button" onClick={importJson} disabled={readOnly || !json.trim()}>Load pasted JSON</button>
                 <label className="inline">
                   Spare money
-                  <input type="number" min={0} max={50} value={recipe.contingency} onChange={(e) => setRecipe({ ...recipe, contingency: Number(e.target.value) || 0 })} />%
+                  <input type="number" min={0} max={50} value={recipe.contingency} disabled={readOnly} onChange={(e) => setRecipe({ ...recipe, contingency: Number(e.target.value) || 0 })} />%
                 </label>
                 {msg && <span className="muted">{msg}</span>}
               </div>

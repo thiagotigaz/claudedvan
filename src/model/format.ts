@@ -17,6 +17,15 @@ export function fmtIn(v: number): string {
 export const usd = (v: number) =>
   v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
+/** Short link text for a source URL: its hostname, or "source" if it isn't a parseable URL. */
+export function refHost(ref: string): string {
+  try {
+    return new URL(ref).hostname.replace(/^www\./, '');
+  } catch {
+    return 'source';
+  }
+}
+
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 /** Small counts as words, for step text: 3 -> "three". `cap` starts a sentence with it. */
 export const numWord = (n: number, cap = false): string => {

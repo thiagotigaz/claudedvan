@@ -14,6 +14,9 @@ const INHERITED = 'Guess: copied from the regular 148 high roof, which is the sa
 export const transit148lr: VanProfile = {
   id: 'transit-148-lr',
   name: 'Ford Transit 148 low roof',
+  make: 'Ford',
+  wheelbase: 148,
+  roof: 'Low roof',
   blurb: 'Cargo van, regular long body, low roof: about 57 inches of headroom inside, so nobody stands up. The body is the same as the 148 high roof with a lower roof, so most numbers are copied from it. Most of the sample build (the bunk, overhead cabinets, roof gear) will not fit; the checks say so. All numbers are estimates until measured.',
   params: {
     heightBare: { value: 56.9, min: 50, source: 'estimate', label: 'Floor rib tops to roof bows', note: 'A dealer page that copies Ford\'s table lists 56.9" max cargo height for the 148 low roof; Ford\'s own table was not opened. Ford may measure from the floor, not the rib tops. Upfit Supply lists 53". See docs/vans/transit-148-lr.md.', ref: DEALER },

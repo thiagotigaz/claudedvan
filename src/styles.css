@@ -125,6 +125,12 @@ h1, h2, h3, p { margin: 0; }
 .topbar nav a:hover { color: var(--ink); }
 .topbar nav a.active { background: var(--bg); color: var(--ink); }
 .whatif { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--fail); font-size: 13px; font-weight: 600; }
+.sharebanner, .sharenotice { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); border-left: 4px solid var(--dim); font-size: 13px; }
+.sharebanner span, .sharenotice span { flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere; }
+.sharebanner span em { color: var(--muted); font-size: 12px; font-style: normal; }
+.sharebanner button { flex: none; }
+input:disabled, select:disabled, input[readonly] { opacity: 0.6; cursor: default; }
+.sharenotice { border-left-color: var(--fail); }
 
 /* ---------- drawings page ---------- */
 .drawings { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 350px; }
@@ -233,6 +239,9 @@ summary { cursor: pointer; font-weight: 600; font-size: 13px; }
 .src { font-style: normal; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; padding: 0 5px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); }
 .src.estimate { color: var(--warn); border-color: var(--warn); }
 .src.measured { color: var(--ok); border-color: var(--ok); }
+.srcref { font-size: 10.5px; color: var(--muted); text-decoration: none; }
+.srcref:hover { text-decoration: underline; }
+.srcref:focus-visible { outline: 2px solid var(--muted); outline-offset: 1px; border-radius: 2px; }
 .measure li { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 2px 0; }
 .measure .val { font-family: var(--mono); color: var(--warn); }
 
@@ -348,6 +357,11 @@ tr.done td { opacity: 0.6; }
 .sample { text-align: left; display: grid; gap: 4px; padding: 10px 12px; border-radius: 8px; }
 .sample span { color: var(--muted); font-size: 12.5px; }
 .sample.on { border-color: var(--now); box-shadow: inset 0 0 0 1px var(--now); background: var(--bg); }
+.vangroups { display: grid; gap: 14px; }
+.vanmake h3 { margin: 0 0 6px; font-size: 15px; }
+.vanwheelbase { margin: 0 0 10px 0; }
+.vanwheelbase h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.sample .vanname { font-weight: 600; }
 .options { display: grid; gap: 6px; }
 .option { display: grid; grid-template-columns: 20px 1fr auto; gap: 2px 8px; align-items: baseline; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .option.on { border-color: var(--now); background: var(--bg); }

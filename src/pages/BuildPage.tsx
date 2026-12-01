@@ -37,8 +37,10 @@ const readAloudSaved = () => {
   }
 };
 
-export function BuildPage({ recipe, setRecipe, onHash }: { recipe: Recipe; setRecipe: (r: Recipe) => void; onHash: (h: string) => void }) {
-  const onSwap = (asked: string, to: string) => setRecipe(swapItem(recipe, asked, to));
+export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { recipe: Recipe; setRecipe: (r: Recipe) => void; onHash: (h: string) => void; readOnly?: boolean }) {
+  const swap = (asked: string, to: string) => setRecipe(swapItem(recipe, asked, to));
+  // a shared build is only shown: no part swaps
+  const onSwap = readOnly ? undefined : swap;
   const get = useTokens();
   const initial = useMemo(fromHash, []);
   const [t, setT] = useState(0);
@@ -249,7 +251,7 @@ export function BuildPage({ recipe, setRecipe, onHash }: { recipe: Recipe; setRe
   const needs = (step.needs ?? []).filter((n) => stepIndex.has(n));
   const done = new Set(recipe.done ?? []);
   const isDone = done.has(stepId);
-  const toggleDone = () => setRecipe({ ...recipe, done: isDone ? [...done].filter((x) => x !== stepId) : [...done, stepId] });
+  const toggleDone = () => !readOnly && setRecipe({ ...recipe, done: isDone ? [...done].filter((x) => x !== stepId) : [...done, stepId] });
   const notReady = needs.filter((n) => !done.has(n));
   const finished = steps.filter((s) => done.has(s.id)).length;
   const unlocks = steps.filter((s) => s.needs?.includes(stepId));
@@ -482,7 +484,7 @@ export function BuildPage({ recipe, setRecipe, onHash }: { recipe: Recipe; setRe
           <h2>Step {cur + 1} · {phase.name}</h2>
           <h3 className="steptitle">{step.title}</h3>
           <div className="donebar">
-            <button type="button" className={isDone ? 'active' : ''} onClick={toggleDone} aria-pressed={isDone}>
+            <button type="button" className={isDone ? 'active' : ''} onClick={toggleDone} aria-pressed={isDone} disabled={readOnly} title={readOnly ? 'Progress is only kept on your own build' : undefined}>
               {isDone ? '✓ Done on the van' : 'Mark done'}
             </button>
             <span className="muted small">{finished} of {steps.length} steps done</span>
