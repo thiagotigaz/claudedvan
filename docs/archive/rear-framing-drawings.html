@@ -1,0 +1,533 @@
+<title>Rear Bunk Framing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: shop-drawing sheets stacked; each sheet = title block, drawing, caption. Fixed = blue, moving = orange. */
+:root{
+  --paper:#eef1f4; --ink:#1d2733; --rule:#6f7b88; --faint:#d5dbe2; --sheet:#f7f9fb;
+  --wood:#d3b07e; --woodline:#8a6b3f; --steel:#8b96a3; --insul:#cfe0a8; --move:#d9480f; --fixed:#2b6cb0;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"Barlow",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#14181d;--ink:#e4e8ec;--rule:#98a3b0;--faint:#2a323c;--sheet:#1b2027;--wood:#8a6f49;--woodline:#e0c495;--steel:#7a8591;--insul:#4a5a33;--move:#ff8a3d;--fixed:#6ea8f0;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#14181d;--ink:#e4e8ec;--rule:#98a3b0;--faint:#2a323c;--sheet:#1b2027;--wood:#8a6f49;--woodline:#e0c495;--steel:#7a8591;--insul:#4a5a33;--move:#ff8a3d;--fixed:#6ea8f0;color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;margin:0;
+  padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:980px;margin:0 auto;display:grid;gap:28px}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:.01em;margin:0;text-wrap:balance}
+h1{font-size:34px;line-height:1.05}
+h2{font-size:22px}
+h3{font-size:18px}
+p{margin:0;max-width:68ch}
+.lede{display:grid;gap:10px}
+.meta{font-family:var(--mono);font-size:12px;color:var(--rule);text-transform:uppercase;letter-spacing:.08em}
+figure{margin:0;background:var(--sheet);border:1px solid var(--faint);display:grid;gap:12px;padding:16px}
+figure header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;border-bottom:1px solid var(--faint);padding-bottom:8px}
+figure header .num{font-family:var(--mono);font-size:12px;color:var(--rule)}
+.svgwrap{overflow-x:auto;min-width:0}
+svg{display:block;max-width:100%;height:auto;font-family:var(--mono);font-size:11px;fill:currentColor}
+figcaption{font-size:14px;max-width:72ch}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:12px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:10px;border:1px solid var(--ink);display:inline-block}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--faint);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--rule);font-weight:500}
+td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tablewrap{overflow-x:auto;min-width:0}
+.note{border-left:3px solid var(--move);padding:8px 12px;background:var(--sheet);font-size:14px;max-width:72ch}
+section{display:grid;gap:12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<main>
+<div class="lede">
+  <div class="meta">Ford Transit 148" WB · high roof · rear 60 inches · scope: insulation + bed framing</div>
+  <h1>Rear Bunk Framing</h1>
+  <p>Fixed lower bed over two sliding drawers. Upper bunk rides four vertical rails and is raised and lowered by a rope-and-pulley lift. Dimensions in inches, measured from the finished floor and from the inside face of the rear doors. Every number is a target: measure your van before the first cut. Transit interiors vary by year and trim.</p>
+  <div class="key">
+    <span><i class="sw" style="background:var(--fixed)"></i> fixed structure</span>
+    <span><i class="sw" style="background:var(--move)"></i> moving bunk and lift</span>
+    <span><i class="sw" style="background:var(--wood)"></i> lumber</span>
+    <span><i class="sw" style="background:var(--insul)"></i> insulation</span>
+    <span><i class="sw" style="background:var(--steel)"></i> steel / aluminum</span>
+  </div>
+</div>
+
+<!-- ================= SHEET 1: SIDE SECTION ================= -->
+<figure>
+  <header><h2>Sheet 1 · Side section, seen from the driver side</h2><span class="num">1 in = 5 units</span></header>
+  <div class="svgwrap">
+  <svg viewBox="0 0 560 470" role="img" aria-label="Side section of the rear 60 inches: floor, ceiling at 79, fixed lower bed deck at 30 with drawers beneath, upper bunk deck at 62 for sleeping and 73 raised, a 2x4 front post from the wheel well box to the ceiling, a rear rail, four ceiling pulleys and a cam cleat on the post">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="currentColor"/></marker>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--woodline)" stroke-width="1"/></pattern>
+    </defs>
+    <!-- X(d)=60+5d ; Y(h)=425-5h -->
+    <line x1="60" y1="30" x2="360" y2="30" stroke="currentColor" stroke-width="2"/>
+    <line x1="60" y1="425" x2="360" y2="425" stroke="currentColor" stroke-width="2"/>
+    <line x1="60" y1="30" x2="60" y2="425" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4"/>
+    <text x="22" y="230" transform="rotate(-90 22 230)" text-anchor="middle">rear door opening</text>
+    <text x="345" y="235" text-anchor="middle" fill="var(--rule)">aisle</text>
+    <line x1="332" y1="245" x2="358" y2="245" stroke="var(--rule)" marker-end="url(#ar)"/>
+
+    <!-- wheel well box behind drawers -->
+    <rect x="220" y="375" width="140" height="50" fill="var(--steel)" opacity=".3" stroke="var(--steel)" stroke-dasharray="3 3"/>
+    <text x="330" y="398" text-anchor="middle">wheel well box</text>
+    <text x="330" y="411" text-anchor="middle">at the wall · top 10"</text>
+
+    <!-- drawers -->
+    <rect x="65" y="280" width="220" height="140" fill="none" stroke="var(--fixed)" stroke-width="1.5"/>
+    <rect x="65" y="280" width="6" height="140" fill="var(--wood)" stroke="var(--woodline)"/>
+    <text x="175" y="335" text-anchor="middle" fill="var(--fixed)">two drawers · 26" wide each</text>
+    <text x="175" y="349" text-anchor="middle" fill="var(--fixed)">44" deep · 27" tall</text>
+    <text x="175" y="363" text-anchor="middle" fill="var(--fixed)">500 lb locking slides</text>
+    <line x1="140" y1="395" x2="80" y2="395" stroke="var(--fixed)" marker-end="url(#ar)"/>
+    <text x="150" y="399" fill="var(--fixed)">opens to rear</text>
+
+    <!-- lower bed -->
+    <rect x="65" y="271" width="245" height="4" fill="var(--wood)" stroke="var(--woodline)"/>
+    <rect x="65" y="275" width="245" height="17.5" fill="url(#hatch)" stroke="var(--woodline)"/>
+    <rect x="65" y="255" width="245" height="16" fill="none" stroke="currentColor" stroke-dasharray="2 3"/>
+    <text x="187" y="267" text-anchor="middle">4" foam · top 34"</text>
+    <text x="187" y="305" text-anchor="middle" fill="var(--fixed)">lower bed · fixed · 1x4 rails on edge · 3/4 ply slats</text>
+
+    <!-- front post 2x4 -->
+    <rect x="310" y="30" width="17.5" height="345" fill="var(--wood)" stroke="var(--woodline)" stroke-width="1.5"/>
+    <text x="300" y="330" transform="rotate(-90 300 330)" text-anchor="middle">2x4 post · 3.5" runs front-back</text>
+    <!-- rails -->
+    <line x1="309" y1="40" x2="309" y2="275" stroke="var(--steel)" stroke-width="3"/>
+    <line x1="68" y1="40" x2="68" y2="275" stroke="var(--steel)" stroke-width="3"/>
+    <text x="76" y="52">rear rail · 1" alu angle on wall furring</text>
+    <text x="76" y="65">30" to 77"</text>
+
+    <!-- ledger 2x2 hardwood: 56.5 to 58 -->
+    <rect x="72" y="135" width="236" height="7.5" fill="var(--fixed)"/>
+    <text x="190" y="158" text-anchor="middle" fill="var(--fixed)">wall ledger · hardwood 2x2 · top at 58" · bunk rests here</text>
+
+    <!-- upper bunk sleep position -->
+    <rect x="70" y="117.5" width="238" height="17.5" fill="url(#hatch)" stroke="var(--move)" stroke-width="1.5"/>
+    <rect x="70" y="115" width="238" height="2.5" fill="var(--wood)" stroke="var(--move)"/>
+    <rect x="70" y="100" width="238" height="15" fill="none" stroke="var(--move)" stroke-dasharray="2 3"/>
+    <text x="189" y="111" text-anchor="middle" fill="var(--move)">3" foam · top 65" · 14" to ceiling</text>
+    <text x="189" y="129" text-anchor="middle" fill="var(--move)">upper bunk · sleep position · deck 62"</text>
+
+    <!-- upper bunk raised position (ghost) -->
+    <rect x="70" y="62.5" width="238" height="17.5" fill="none" stroke="var(--move)" stroke-dasharray="5 3"/>
+    <rect x="70" y="45" width="238" height="15" fill="none" stroke="var(--move)" stroke-dasharray="2 3" opacity=".6"/>
+    <text x="189" y="75" text-anchor="middle" fill="var(--move)">raised for day · deck 73" · pin here</text>
+
+    <!-- pegs on post -->
+    <circle cx="318.75" cy="138" r="3.5" fill="var(--sheet)" stroke="var(--move)" stroke-width="2"/>
+    <circle cx="318.75" cy="83" r="3.5" fill="var(--sheet)" stroke="var(--move)" stroke-width="2"/>
+    <text x="333" y="141" fill="var(--move)">peg · sleep</text>
+    <text x="333" y="86" fill="var(--move)">peg · raised</text>
+
+    <!-- pulleys and rope -->
+    <circle cx="82" cy="36" r="5" fill="var(--sheet)" stroke="var(--move)" stroke-width="2"/>
+    <circle cx="296" cy="36" r="5" fill="var(--sheet)" stroke="var(--move)" stroke-width="2"/>
+    <circle cx="318" cy="36" r="5" fill="var(--sheet)" stroke="var(--move)" stroke-width="2"/>
+    <line x1="82" y1="41" x2="82" y2="117" stroke="var(--move)" stroke-width="1.5"/>
+    <line x1="296" y1="41" x2="296" y2="117" stroke="var(--move)" stroke-width="1.5"/>
+    <line x1="87" y1="36" x2="313" y2="36" stroke="var(--move)" stroke-width="1.5"/>
+    <line x1="323" y1="36" x2="332" y2="36" stroke="var(--move)" stroke-width="1.5"/>
+    <line x1="332" y1="36" x2="332" y2="172" stroke="var(--move)" stroke-width="1.5"/>
+    <rect x="328" y="172" width="9" height="14" fill="var(--move)"/>
+    <text x="342" y="183" fill="var(--move)">cam cleat · 50"</text>
+    <text x="342" y="197" fill="var(--move)">one pull lifts 4 corners</text>
+    <text x="110" y="24" fill="var(--move)">ceiling blocks over each corner</text>
+
+    <!-- dimension ladder, right side -->
+    <line x1="390" y1="30" x2="390" y2="425" stroke="var(--rule)" stroke-width="1"/>
+    <g fill="var(--rule)">
+      <line x1="385" y1="425" x2="395" y2="425" stroke="var(--rule)"/><text x="400" y="429">0 floor</text>
+      <line x1="385" y1="275" x2="395" y2="275" stroke="var(--rule)"/><text x="400" y="279">30 lower deck</text>
+      <line x1="385" y1="255" x2="395" y2="255" stroke="var(--rule)"/><text x="400" y="259">34 lower mattress</text>
+      <line x1="385" y1="135" x2="395" y2="135" stroke="var(--rule)"/><text x="400" y="139">58 ledger top · 24" clear above mattress</text>
+      <line x1="385" y1="115" x2="395" y2="115" stroke="var(--rule)"/><text x="400" y="119">62 upper deck</text>
+      <line x1="385" y1="100" x2="395" y2="100" stroke="var(--rule)"/><text x="400" y="104">65 upper mattress</text>
+      <line x1="385" y1="60" x2="395" y2="60" stroke="var(--rule)"/><text x="400" y="64">73 deck raised · 35" sit-up room</text>
+      <line x1="385" y1="30" x2="395" y2="30" stroke="var(--rule)"/><text x="400" y="34">79 ceiling (after 1.25 floor + 1 ceiling)</text>
+    </g>
+    <!-- depth dimension bottom -->
+    <line x1="65" y1="450" x2="310" y2="450" stroke="var(--rule)" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    <text x="187" y="464" text-anchor="middle" fill="var(--rule)">bed zone 49" · door face to post</text>
+  </svg>
+  </div>
+  <figcaption>Lower bed is fixed at 30". Upper bunk sleeps at 62" and parks at 73". In both positions the bunk sits on wood or steel, never on the rope. The rope only moves it. Clearance between the lower mattress and the underside of the upper frame is 24" in sleep mode, so adults can roll over but not sit up; raise the bunk to sit.</figcaption>
+</figure>
+
+<!-- ================= SHEET 2: REAR VIEW ================= -->
+<figure>
+  <header><h2>Sheet 2 · Rear view, standing at the open rear doors looking forward</h2><span class="num">1 in = 5 units</span></header>
+  <div class="svgwrap">
+  <svg viewBox="0 0 470 470" role="img" aria-label="Rear view: wall profile narrowing toward the ceiling, wheel wells at the floor, lower bed spanning 75 inches into wall flares, two drawers between the wheel wells, 63 inch upper bunk between the rails, rope from four corners to ceiling blocks gathered to one cam cleat on the driver side post">
+    <defs><pattern id="hatch2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--woodline)" stroke-width="1"/></pattern></defs>
+    <!-- X(w)=50+5w, w 0..70 ; Y(h)=425-5h -->
+    <text x="225" y="18" text-anchor="middle" fill="var(--rule)">driver side ← · → passenger side</text>
+    <!-- wall profile -->
+    <polyline points="50,425 50,275 52,225 60,120 70,30" fill="none" stroke="currentColor" stroke-width="2"/>
+    <polyline points="400,425 400,275 398,225 390,120 380,30" fill="none" stroke="currentColor" stroke-width="2"/>
+    <line x1="70" y1="30" x2="380" y2="30" stroke="currentColor" stroke-width="2"/>
+    <line x1="50" y1="425" x2="400" y2="425" stroke="currentColor" stroke-width="2"/>
+    <!-- wheel wells -->
+    <rect x="50" y="380" width="38" height="45" fill="var(--steel)" opacity=".35" stroke="var(--steel)"/>
+    <rect x="362" y="380" width="38" height="45" fill="var(--steel)" opacity=".35" stroke="var(--steel)"/>
+    <text x="69" y="406" text-anchor="middle">well</text><text x="381" y="406" text-anchor="middle">well</text>
+    <!-- flares -->
+    <rect x="35" y="215" width="15" height="60" fill="var(--insul)" stroke="var(--fixed)" stroke-dasharray="3 3"/>
+    <rect x="400" y="215" width="15" height="60" fill="var(--insul)" stroke="var(--fixed)" stroke-dasharray="3 3"/>
+    <text x="28" y="205" fill="var(--fixed)">flare 3" into rib cavity, both sides</text>
+    <!-- drawers -->
+    <rect x="88" y="280" width="134" height="140" fill="none" stroke="var(--fixed)" stroke-width="1.5"/>
+    <rect x="228" y="280" width="134" height="140" fill="none" stroke="var(--fixed)" stroke-width="1.5"/>
+    <rect x="222" y="280" width="6" height="140" fill="var(--wood)" stroke="var(--woodline)"/>
+    <text x="155" y="355" text-anchor="middle" fill="var(--fixed)">drawer 26"</text>
+    <text x="295" y="355" text-anchor="middle" fill="var(--fixed)">drawer 26"</text>
+    <text x="225" y="440" text-anchor="middle" fill="var(--fixed)">54.8" between wheel wells · 3/4 ply divider also carries the bed</text>
+    <!-- lower bed -->
+    <rect x="35" y="271" width="380" height="4" fill="var(--wood)" stroke="var(--woodline)"/>
+    <rect x="35" y="275" width="380" height="17.5" fill="url(#hatch2)" stroke="var(--woodline)"/>
+    <rect x="37" y="255" width="376" height="16" fill="none" stroke="currentColor" stroke-dasharray="2 3"/>
+    <text x="225" y="267" text-anchor="middle">lower mattress 75" × 50" · 4" foam</text>
+    <!-- posts (1.5 wide against wall) -->
+    <rect x="58" y="30" width="7.5" height="345" fill="var(--wood)" stroke="var(--woodline)"/>
+    <rect x="384.5" y="30" width="7.5" height="345" fill="var(--wood)" stroke="var(--woodline)"/>
+    <!-- rails on post inner faces -->
+    <line x1="67" y1="40" x2="67" y2="275" stroke="var(--steel)" stroke-width="3"/>
+    <line x1="383" y1="40" x2="383" y2="275" stroke="var(--steel)" stroke-width="3"/>
+    <!-- ledgers 2x2 -->
+    <rect x="67" y="135" width="7.5" height="7.5" fill="var(--fixed)"/>
+    <rect x="375.5" y="135" width="7.5" height="7.5" fill="var(--fixed)"/>
+    <!-- upper bunk -->
+    <rect x="69" y="117.5" width="312" height="17.5" fill="url(#hatch2)" stroke="var(--move)" stroke-width="1.5"/>
+    <rect x="69" y="115" width="312" height="2.5" fill="var(--wood)" stroke="var(--move)"/>
+    <rect x="71" y="100" width="308" height="15" fill="none" stroke="var(--move)" stroke-dasharray="2 3"/>
+    <text x="225" y="111" text-anchor="middle" fill="var(--move)">upper mattress 63" × 47" · 3" foam · two kids</text>
+    <text x="225" y="129" text-anchor="middle" fill="var(--move)">upper bunk frame · 1x4 on edge · rests on ledgers and pegs</text>
+    <!-- raised ghost -->
+    <rect x="69" y="62.5" width="312" height="17.5" fill="none" stroke="var(--move)" stroke-dasharray="5 3"/>
+    <text x="225" y="75" text-anchor="middle" fill="var(--move)">raised · 73"</text>
+    <!-- rope: 4 corners (two per side overlap; offset 4) -->
+    <circle cx="76" cy="36" r="5" fill="var(--sheet)" stroke="var(--move)" stroke-width="2"/>
+    <circle cx="374" cy="36" r="5" fill="var(--sheet)" stroke="var(--move)" stroke-width="2"/>
+    <line x1="74" y1="41" x2="74" y2="117" stroke="var(--move)" stroke-width="1.5"/>
+    <line x1="78" y1="41" x2="78" y2="117" stroke="var(--move)" stroke-width="1.5" opacity=".5"/>
+    <line x1="372" y1="41" x2="372" y2="117" stroke="var(--move)" stroke-width="1.5"/>
+    <line x1="376" y1="41" x2="376" y2="117" stroke="var(--move)" stroke-width="1.5" opacity=".5"/>
+    <line x1="81" y1="36" x2="369" y2="36" stroke="var(--move)" stroke-width="1.5"/>
+    <line x1="71" y1="36" x2="54" y2="36" stroke="var(--move)" stroke-width="1.5"/>
+    <line x1="54" y1="36" x2="54" y2="172" stroke="var(--move)" stroke-width="1.5"/>
+    <rect x="48" y="172" width="12" height="14" fill="var(--move)"/>
+    <text x="30" y="200" fill="var(--move)">cleat on</text>
+    <text x="30" y="212" fill="var(--move)">driver post</text>
+    <text x="225" y="52" text-anchor="middle" fill="var(--move)">double block on each side gathers two lines · all four meet at the cleat</text>
+    <!-- width dims -->
+    <line x1="35" y1="458" x2="415" y2="458" stroke="var(--rule)" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    <text x="225" y="453" text-anchor="middle" fill="var(--rule)">76" flare to flare at 30"–42"</text>
+    <line x1="69" y1="92" x2="381" y2="92" stroke="var(--rule)" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    <text x="225" y="88" text-anchor="middle" fill="var(--rule)">63" between rails · wall is ~65" here</text>
+  </svg>
+  </div>
+  <figcaption>The lower bed reaches 75" by pushing into the rib cavities on both sides. The upper bunk cannot flare because the wall curves inward above 50", so it is 63" long, which fits two kids until roughly age 12. The two 2x4 posts stand on the wheel well boxes, tight to the wall furring, and carry the rails, the pegs and the cleat.</figcaption>
+</figure>
+
+<!-- ================= SHEET 3: TOP VIEW ================= -->
+<figure>
+  <header><h2>Sheet 3 · Plan view from above, rear doors at the bottom</h2><span class="num">1 in = 4 units</span></header>
+  <div class="svgwrap">
+  <svg viewBox="0 0 420 340" role="img" aria-label="Plan view of the rear 60 inches: wheel wells along both walls from 32 to 60 inches forward, lower bed 50 deep by 75 wide with flares, two drawers between the wheel wells opening to the rear, two posts at the front corners of the bed, rear rails at the door, pulleys above the four bunk corners">
+    <!-- X(w)=50+4w ; Y(d)=300-4d -->
+    <line x1="50" y1="60" x2="50" y2="300" stroke="currentColor" stroke-width="2"/>
+    <line x1="330" y1="60" x2="330" y2="300" stroke="currentColor" stroke-width="2"/>
+    <line x1="50" y1="300" x2="190" y2="300" stroke="currentColor" stroke-width="2"/>
+    <line x1="190" y1="300" x2="330" y2="300" stroke="currentColor" stroke-width="2"/>
+    <line x1="190" y1="296" x2="190" y2="304" stroke="currentColor"/>
+    <text x="190" y="318" text-anchor="middle">rear doors</text>
+    <text x="50" y="50" fill="var(--rule)">driver side</text>
+    <text x="330" y="50" text-anchor="end" fill="var(--rule)">passenger side</text>
+    <text x="190" y="75" text-anchor="middle" fill="var(--rule)">aisle · galley later on driver side</text>
+    <!-- wheel wells d32..60 -->
+    <rect x="50" y="60" width="30" height="112" fill="var(--steel)" opacity=".35" stroke="var(--steel)"/>
+    <rect x="300" y="60" width="30" height="112" fill="var(--steel)" opacity=".35" stroke="var(--steel)"/>
+    <text x="65" y="120" text-anchor="middle" transform="rotate(-90 65 120)">wheel well</text>
+    <text x="315" y="120" text-anchor="middle" transform="rotate(-90 315 120)">wheel well</text>
+    <!-- flares at bed height -->
+    <rect x="38" y="100" width="12" height="192" fill="var(--insul)" stroke="var(--fixed)" stroke-dasharray="3 3"/>
+    <rect x="330" y="100" width="12" height="192" fill="var(--insul)" stroke="var(--fixed)" stroke-dasharray="3 3"/>
+    <!-- lower bed outline -->
+    <rect x="38" y="100" width="304" height="196" fill="none" stroke="var(--fixed)" stroke-width="2"/>
+    <text x="190" y="112" text-anchor="middle" fill="var(--fixed)">lower bed 75" × 49" · deck at 30"</text>
+    <!-- drawers -->
+    <rect x="80" y="120" width="107" height="176" fill="none" stroke="var(--fixed)"/>
+    <rect x="193" y="120" width="107" height="176" fill="none" stroke="var(--fixed)"/>
+    <rect x="187" y="120" width="6" height="176" fill="var(--wood)" stroke="var(--woodline)"/>
+    <text x="133" y="210" text-anchor="middle" fill="var(--fixed)">drawer</text>
+    <text x="133" y="224" text-anchor="middle" fill="var(--fixed)">26 × 44</text>
+    <text x="246" y="210" text-anchor="middle" fill="var(--fixed)">drawer</text>
+    <text x="246" y="224" text-anchor="middle" fill="var(--fixed)">26 × 44</text>
+    <line x1="133" y1="240" x2="133" y2="290" stroke="var(--fixed)" marker-end="url(#ar)"/>
+    <line x1="246" y1="240" x2="246" y2="290" stroke="var(--fixed)" marker-end="url(#ar)"/>
+    <!-- posts d50..53.5, 1.5 wide -->
+    <rect x="50" y="86" width="6" height="14" fill="var(--wood)" stroke="var(--woodline)"/>
+    <rect x="324" y="86" width="6" height="14" fill="var(--wood)" stroke="var(--woodline)"/>
+    <text x="60" y="84" fill="var(--woodline)">2x4 post</text>
+    <text x="320" y="84" text-anchor="end" fill="var(--woodline)">2x4 post</text>
+    <!-- rear rails -->
+    <rect x="50" y="291" width="5" height="5" fill="var(--steel)"/>
+    <rect x="325" y="291" width="5" height="5" fill="var(--steel)"/>
+    <!-- upper bunk ghost -->
+    <rect x="64" y="104" width="252" height="188" fill="none" stroke="var(--move)" stroke-dasharray="5 3" stroke-width="1.5"/>
+    <text x="190" y="160" text-anchor="middle" fill="var(--move)">upper bunk 63" × 47"</text>
+    <text x="190" y="174" text-anchor="middle" fill="var(--move)">rides 4 rails · shown dashed</text>
+    <!-- pulleys -->
+    <circle cx="70" cy="110" r="4" fill="var(--sheet)" stroke="var(--move)" stroke-width="2"/>
+    <circle cx="310" cy="110" r="4" fill="var(--sheet)" stroke="var(--move)" stroke-width="2"/>
+    <circle cx="70" cy="286" r="4" fill="var(--sheet)" stroke="var(--move)" stroke-width="2"/>
+    <circle cx="310" cy="286" r="4" fill="var(--sheet)" stroke="var(--move)" stroke-width="2"/>
+    <text x="78" y="283" fill="var(--move)">ceiling block</text>
+    <!-- cleat -->
+    <rect x="56" y="88" width="5" height="9" fill="var(--move)"/>
+    <text x="64" y="96" fill="var(--move)" font-size="10">cleat</text>
+    <!-- dims -->
+    <line x1="350" y1="100" x2="350" y2="296" stroke="var(--rule)" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    <text x="356" y="200" fill="var(--rule)">49"</text>
+    <line x1="350" y1="60" x2="350" y2="172" stroke="var(--rule)" stroke-dasharray="2 2"/>
+    <text x="356" y="130" fill="var(--rule)">wells</text>
+    <text x="356" y="142" fill="var(--rule)">32"–60"</text>
+    <line x1="50" y1="330" x2="330" y2="330" stroke="var(--rule)" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    <text x="190" y="326" text-anchor="middle" fill="var(--rule)">70" at floor</text>
+  </svg>
+  </div>
+  <figcaption>The wheel wells sit inside the bed zone, so the drawers live between them and the posts stand on top of the well boxes, not on the floor. The 3/4" plywood divider between the drawers runs floor to deck and is the center support for the lower bed.</figcaption>
+</figure>
+
+<!-- ================= SHEET 4: CORNER DETAIL ================= -->
+<figure>
+  <header><h2>Sheet 4 · Detail A, front corner: post, rail, glide block, peg</h2><span class="num">1 in = 36 units</span></header>
+  <div class="svgwrap">
+  <svg viewBox="0 0 760 330" role="img" aria-label="Two details of a front corner. Left, plan cut: wall skin, furring, 2x4 post, 1 inch aluminum angle on the post face toward the bed, printed glide block on the bunk frame end riding the angle. Right, elevation: post with steel sleeve and removable peg under the bunk frame, ledger behind, angle rail full height">
+    <!-- LEFT: plan cut -->
+    <text x="20" y="20" font-weight="500">PLAN CUT at 60"</text>
+    <!-- wall skin + furring -->
+    <rect x="20" y="40" width="4" height="260" fill="var(--steel)"/>
+    <rect x="24" y="40" width="58" height="260" fill="var(--insul)"/>
+    <rect x="82" y="40" width="27" height="260" fill="var(--wood)" stroke="var(--woodline)"/>
+    <text x="38" y="36" fill="var(--rule)">skin · thinsulate · 3/4 furring</text>
+    <!-- post 1.5 x 3.5: x109..163, y 100..226 -->
+    <rect x="109" y="100" width="54" height="126" fill="var(--wood)" stroke="var(--woodline)" stroke-width="1.5"/>
+    <text x="136" y="160" text-anchor="middle" transform="rotate(-90 136 160)">2x4 post</text>
+    <text x="175" y="112" fill="var(--rule)">← aisle side</text>
+    <!-- aluminum angle on post rear face (y=226): leg A along face x109..145 (1"), thickness 4.5 ; leg B down from x140.5..145 , y226..262 -->
+    <rect x="109" y="226" width="36" height="4.5" fill="var(--steel)"/>
+    <rect x="140.5" y="226" width="4.5" height="36" fill="var(--steel)"/>
+    <text x="150" y="240" fill="var(--steel)">1" × 1/8" alu angle · leg faces inboard</text>
+    <!-- glide block printed: notch wraps leg B. block x 112..200 , y 232..290 with slot x 138..147.5 -->
+    <path d="M112 232 H138 V262 H147.5 V232 H200 V290 H112 Z" fill="var(--move)" opacity=".85"/>
+    <text x="156" y="278" fill="var(--sheet)" font-size="10">PA-CF glide block</text>
+    <!-- bunk frame 1x4 end: continues right, y 262..289 (0.75) -->
+    <rect x="200" y="262" width="150" height="27" fill="var(--wood)" stroke="var(--move)" stroke-width="1.5"/>
+    <text x="275" y="280" text-anchor="middle">bunk frame 1x4 on edge →</text>
+    <!-- clearance note -->
+    <line x1="147.5" y1="300" x2="138" y2="300" stroke="var(--rule)" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    <text x="155" y="304" fill="var(--rule)">slot = leg + 0.5 mm per side</text>
+    <!-- bolts block to frame -->
+    <circle cx="185" cy="275" r="3" fill="none" stroke="currentColor"/>
+    <text x="205" y="315" fill="var(--rule)">2 × M5 heat-set inserts, through-bolted into frame end</text>
+
+    <!-- RIGHT: elevation -->
+    <text x="420" y="20" font-weight="500">ELEVATION, from the bed side</text>
+    <!-- post -->
+    <rect x="440" y="40" width="54" height="270" fill="var(--wood)" stroke="var(--woodline)" stroke-width="1.5"/>
+    <text x="467" y="60" text-anchor="middle">post</text>
+    <!-- rail on post face: shown as vertical bar at right edge -->
+    <rect x="494" y="40" width="5" height="270" fill="var(--steel)"/>
+    <text x="505" y="52" fill="var(--steel)">rail</text>
+    <!-- ledger behind: 2x2 at y 190..244 (1.5") -->
+    <rect x="499" y="190" width="200" height="54" fill="var(--fixed)" opacity=".35"/>
+    <text x="600" y="222" text-anchor="middle" fill="var(--fixed)">2x2 ledger on wall · top at 58"</text>
+    <!-- bunk frame resting: 1x4 = 3.5 in = 126 units tall: y 64..190 ; deck 1/2 above: y 46..64 -->
+    <rect x="510" y="64" width="190" height="126" fill="url(#hatch)" stroke="var(--move)" stroke-width="1.5"/>
+    <rect x="510" y="46" width="190" height="18" fill="var(--wood)" stroke="var(--move)"/>
+    <text x="605" y="135" text-anchor="middle" fill="var(--move)">bunk frame end</text>
+    <text x="605" y="152" text-anchor="middle" fill="var(--move)">sits on ledger and on peg</text>
+    <!-- glide block on frame end, riding rail -->
+    <rect x="499" y="90" width="11" height="80" fill="var(--move)"/>
+    <!-- peg: steel sleeve through post at y 196 (just under frame bottom 190), peg projects out to x 560 -->
+    <rect x="440" y="192" width="54" height="14" fill="var(--steel)"/>
+    <rect x="494" y="194" width="66" height="10" fill="var(--steel)" stroke="currentColor"/>
+    <circle cx="430" cy="199" r="8" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="568" y="203" fill="var(--rule)">1/2" steel peg in sleeve · pull to lift</text>
+    <!-- second sleeve for raised, at 73-4=69 → 11in above: 11*36=396 too tall; indicate with break -->
+    <rect x="440" y="100" width="54" height="14" fill="var(--steel)" opacity=".5"/>
+    <text x="400" y="110" text-anchor="end" fill="var(--rule)">sleeve for raised</text>
+    <text x="400" y="122" text-anchor="end" fill="var(--rule)">position (not to</text>
+    <text x="400" y="134" text-anchor="end" fill="var(--rule)">scale, 11" higher)</text>
+    <!-- wheel well base -->
+    <rect x="430" y="310" width="90" height="12" fill="var(--steel)" opacity=".5"/>
+    <text x="530" y="320" fill="var(--rule)">post base bolted to wheel well box and furring</text>
+  </svg>
+  </div>
+  <figcaption><b>How the corner works.</b> A 1" aluminum angle is screwed to the bed-facing side of each post with its free leg pointing inboard. A printed glide block on the bunk frame end has a slot that wraps that leg, so the bunk can only move up and down. In the sleep position the frame rests on the 2x2 wall ledgers and on a steel peg pushed through a sleeve in the post. A second sleeve 11" higher pins it for driving. Pull both pegs, haul the rope, set the pegs again.</figcaption>
+</figure>
+
+<!-- ================= SHEET 5: WALL SECTION ================= -->
+<figure>
+  <header><h2>Sheet 5 · Wall build-up, horizontal cut through a rib</h2><span class="num">1 in = 40 units</span></header>
+  <div class="svgwrap">
+  <svg viewBox="0 0 700 250" role="img" aria-label="Horizontal section of the wall: outer steel skin, a 1.25 inch deep hat-section rib, Thinsulate filling the cavity, a 3/4 inch furring strip bolted to the rib with a plusnut, a 1/4 inch plywood panel. Ghosted beside it, a 2x4 furring strip that would push the panel 3/4 inch further into the room on each side">
+    <!-- outside at left; x grows into room -->
+    <text x="20" y="20" fill="var(--rule)">outside</text>
+    <text x="640" y="20" fill="var(--rule)">inside</text>
+    <!-- skin -->
+    <rect x="40" y="40" width="2" height="180" fill="var(--steel)"/>
+    <!-- rib hat section: depth 1.25" = 50; width 2" = 80 ; at y 100..180 -->
+    <path d="M42 100 H92 V180 H42" fill="none" stroke="var(--steel)" stroke-width="3"/>
+    <text x="67" y="95" text-anchor="middle" fill="var(--steel)">rib 1.25"</text>
+    <!-- thinsulate: cavity 1.6" = 64 wide from skin ; fill y 40..100 and 180..220 -->
+    <rect x="42" y="40" width="64" height="60" fill="var(--insul)"/>
+    <rect x="42" y="180" width="64" height="40" fill="var(--insul)"/>
+    <text x="74" y="66" text-anchor="middle" font-size="10">thinsulate</text>
+    <text x="74" y="78" text-anchor="middle" font-size="10">1.6" loft</text>
+    <!-- furring 3/4 = 30 on rib face x92..122 -->
+    <rect x="92" y="40" width="30" height="180" fill="var(--wood)" stroke="var(--woodline)"/>
+    <text x="107" y="130" text-anchor="middle" transform="rotate(-90 107 130)">1x3 furring</text>
+    <!-- plusnut and bolt -->
+    <rect x="86" y="136" width="8" height="8" fill="var(--steel)"/>
+    <line x1="86" y1="140" x2="128" y2="140" stroke="currentColor" stroke-width="3"/>
+    <text x="134" y="144">M6 bolt into plusnut in rib</text>
+    <!-- panel 1/4 = 10 x122..132 -->
+    <rect x="122" y="40" width="10" height="180" fill="var(--wood)" stroke="var(--woodline)"/>
+    <text x="140" y="60">1/4" ply panel</text>
+    <!-- dimension total -->
+    <line x1="42" y1="235" x2="132" y2="235" stroke="var(--fixed)" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    <text x="87" y="248" text-anchor="middle" fill="var(--fixed)">2.25" skin to panel face</text>
+
+    <!-- ghost 2x4 alternative: offset to right for comparison -->
+    <g transform="translate(330 0)">
+      <text x="20" y="20" fill="var(--rule)">same wall with 2x4 furring</text>
+      <rect x="40" y="40" width="2" height="180" fill="var(--steel)"/>
+      <path d="M42 100 H92 V180 H42" fill="none" stroke="var(--steel)" stroke-width="3"/>
+      <rect x="42" y="40" width="64" height="60" fill="var(--insul)"/>
+      <rect x="42" y="180" width="64" height="40" fill="var(--insul)"/>
+      <rect x="92" y="40" width="60" height="180" fill="none" stroke="var(--woodline)" stroke-dasharray="5 3" stroke-width="1.5"/>
+      <text x="122" y="130" text-anchor="middle" transform="rotate(-90 122 130)" fill="var(--woodline)">2x4 on edge? 1.5"</text>
+      <rect x="152" y="40" width="10" height="180" fill="none" stroke="var(--woodline)" stroke-dasharray="5 3"/>
+      <line x1="42" y1="235" x2="162" y2="235" stroke="var(--move)" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="102" y="248" text-anchor="middle" fill="var(--move)">3.0" · loses 3/4" per side = 1.5" of bed</text>
+      <text x="170" y="100" fill="var(--rule)">and 2x4 is too stiff to</text>
+      <text x="170" y="113" fill="var(--rule)">follow the wall curve</text>
+    </g>
+  </svg>
+  </div>
+  <figcaption>Furring sits on the rib faces, not on the skin, so Thinsulate fills the cavity behind it at full loft. A 3/4" strip bends to the Transit's wall curve and keeps the finished wall 2.25" from the skin. Anything thicker eats bed length and will not bend.</figcaption>
+</figure>
+
+<!-- ================= SHEET 6: LUMBER ================= -->
+<figure>
+  <header><h2>Sheet 6 · Lumber, actual cross-sections at the same scale</h2><span class="num">1 in = 24 units</span></header>
+  <div class="svgwrap">
+  <svg viewBox="0 0 720 200" role="img" aria-label="Four lumber cross-sections at one scale: 2x4 at 1.5 by 3.5 inches, 1x4 at 0.75 by 3.5, 2x2 at 1.5 by 1.5, 1x3 at 0.75 by 2.5, with weight per foot and typical price per 8 foot board">
+    <g>
+      <rect x="30" y="30" width="36" height="84" fill="var(--wood)" stroke="var(--woodline)" stroke-width="1.5"/>
+      <text x="48" y="135" text-anchor="middle" font-weight="500">2x4</text>
+      <text x="48" y="150" text-anchor="middle">1.5 × 3.5</text>
+      <text x="48" y="165" text-anchor="middle">1.3 lb/ft</text>
+      <text x="48" y="180" text-anchor="middle">$4–5 / 8 ft</text>
+      <text x="48" y="195" text-anchor="middle" fill="var(--fixed)">posts only</text>
+    </g>
+    <g transform="translate(150 0)">
+      <rect x="30" y="30" width="18" height="84" fill="var(--wood)" stroke="var(--woodline)" stroke-width="1.5"/>
+      <text x="39" y="135" text-anchor="middle" font-weight="500">1x4 pine</text>
+      <text x="39" y="150" text-anchor="middle">0.75 × 3.5</text>
+      <text x="39" y="165" text-anchor="middle">0.65 lb/ft</text>
+      <text x="39" y="180" text-anchor="middle">$4–5 / 8 ft</text>
+      <text x="39" y="195" text-anchor="middle" fill="var(--fixed)">bed rails, bunk frame</text>
+    </g>
+    <g transform="translate(320 0)">
+      <rect x="30" y="78" width="36" height="36" fill="var(--wood)" stroke="var(--woodline)" stroke-width="1.5"/>
+      <text x="48" y="135" text-anchor="middle" font-weight="500">2x2</text>
+      <text x="48" y="150" text-anchor="middle">1.5 × 1.5</text>
+      <text x="48" y="165" text-anchor="middle">0.65 lb/ft</text>
+      <text x="48" y="180" text-anchor="middle">rip a 2x4 in half</text>
+      <text x="48" y="195" text-anchor="middle" fill="var(--fixed)">ledgers (hardwood), legs</text>
+    </g>
+    <g transform="translate(470 0)">
+      <rect x="30" y="54" width="18" height="60" fill="var(--wood)" stroke="var(--woodline)" stroke-width="1.5"/>
+      <text x="39" y="135" text-anchor="middle" font-weight="500">1x3 pine</text>
+      <text x="39" y="150" text-anchor="middle">0.75 × 2.5</text>
+      <text x="39" y="165" text-anchor="middle">0.5 lb/ft</text>
+      <text x="39" y="180" text-anchor="middle">$3–4 / 8 ft</text>
+      <text x="39" y="195" text-anchor="middle" fill="var(--fixed)">wall and ceiling furring</text>
+    </g>
+    <g transform="translate(590 0)">
+      <rect x="30" y="30" width="36" height="84" fill="none" stroke="var(--move)" stroke-dasharray="4 3" stroke-width="1.5"/>
+      <rect x="30" y="30" width="18" height="84" fill="var(--wood)" stroke="var(--woodline)" stroke-width="1.5"/>
+      <text x="48" y="135" text-anchor="middle" fill="var(--move)">bunk frame</text>
+      <text x="48" y="150" text-anchor="middle" fill="var(--move)">in 2x4: +13 lb</text>
+      <text x="48" y="165" text-anchor="middle" fill="var(--move)">+1.5" width</text>
+      <text x="48" y="180" text-anchor="middle" fill="var(--move)">same height</text>
+    </g>
+  </svg>
+  </div>
+  <figcaption><b>The 2x4 question.</b> Per board, a 2x4 and a pine 1x4 cost about the same. The earlier plan said poplar, which is twice the price for no reason here; use pine or SPF. Where 2x4 wins is the two posts: more meat for the peg sleeves and a fatter target for screws. Where it loses is everything that moves or sits against the wall: a 2x4 bunk frame weighs 13 lb more and that is weight you lift by hand every day, and a 2x4 furring strip neither bends to the wall nor leaves room for insulation. On edge, 1x4 and 2x4 are the same 3.5" tall, so stiffness across a 47" span is nearly identical; the 2x4 only adds thickness you do not need.</figcaption>
+</figure>
+
+<!-- ================= CUT LIST ================= -->
+<section>
+  <h2>Cut list, rear framing only</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Part</th><th>Stock</th><th class="n">Qty</th><th>Size</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Front posts</td><td>2x4 SPF</td><td class="n">2</td><td>69" (10" to 79")</td><td>Stand on wheel well box; bolt to furring with 3 M6 into plusnuts; L-bracket to well box</td></tr>
+      <tr><td>Lower bed side ledgers</td><td>1x4 pine</td><td class="n">2</td><td>49"</td><td>Bolt to wall furring at 26.5"–30"; inside the flare box</td></tr>
+      <tr><td>Lower bed front rail</td><td>1x4 pine</td><td class="n">1</td><td>72"</td><td>Post to post, screwed to post faces at 26.5"–30"</td></tr>
+      <tr><td>Lower bed cross rails</td><td>1x4 pine</td><td class="n">5</td><td>49"</td><td>Front to back, 16" on center, notched over drawer divider</td></tr>
+      <tr><td>Lower bed slats</td><td>3/4 birch ply</td><td class="n">10</td><td>4" × 75"</td><td>Rip from one sheet; 1" gaps; end slats cut to flare</td></tr>
+      <tr><td>Flare boxes</td><td>1/2 ply</td><td class="n">2</td><td>12" tall × 49" × 3" deep</td><td>Set between ribs at 30"–42"; line with Thinsulate behind</td></tr>
+      <tr><td>Drawer carcass sides</td><td>3/4 birch ply</td><td class="n">2</td><td>28" × 44"</td><td>Against the wheel well boxes; slides mount here</td></tr>
+      <tr><td>Drawer divider</td><td>3/4 birch ply</td><td class="n">1</td><td>29.25" × 44"</td><td>Floor to underside of cross rails; both slide sets mount to it</td></tr>
+      <tr><td>Drawer boxes</td><td>1/2 ply</td><td class="n">2</td><td>25" wide × 42" long × 24" tall</td><td>1" clearance each side for slides; pocket screws and glue</td></tr>
+      <tr><td>Drawer fronts</td><td>3/4 birch ply</td><td class="n">2</td><td>26" × 27"</td><td>Flush with door opening, 1" back from door skin</td></tr>
+      <tr><td>Upper bunk long rails</td><td>1x4 pine</td><td class="n">2</td><td>63"</td><td>Front and rear</td></tr>
+      <tr><td>Upper bunk end rails</td><td>1x4 pine</td><td class="n">2</td><td>45.5"</td><td>Pocket screwed inside long rails; glide blocks bolt to these</td></tr>
+      <tr><td>Upper bunk center rail</td><td>1x4 pine</td><td class="n">1</td><td>45.5"</td><td></td></tr>
+      <tr><td>Upper bunk deck</td><td>1/2 birch ply</td><td class="n">1</td><td>63" × 47"</td><td>Glue and screw to frame; 12 oval holes for breathing</td></tr>
+      <tr><td>Bunk ledgers</td><td>2x2 hardwood (oak or maple)</td><td class="n">2</td><td>47"</td><td>Top at 58"; M6 bolts into plusnuts every 12" through furring</td></tr>
+      <tr><td>Rails</td><td>1" × 1/8" aluminum angle</td><td class="n">4</td><td>47" (30" to 77")</td><td>Two on post faces, two on rear wall furring; #10 screws every 8"</td></tr>
+      <tr><td>Glide blocks</td><td>3D print, PA-CF</td><td class="n">4 + 4 spare</td><td>fits 1" leg + 0.5 mm</td><td>Two M5 heat-set inserts each</td></tr>
+      <tr><td>Peg sleeves</td><td>1/2" ID steel tube</td><td class="n">4</td><td>1.5" long</td><td>Epoxied through posts at 57.5" and 68.5"</td></tr>
+      <tr><td>Pegs</td><td>1/2" steel rod or clevis pin</td><td class="n">2</td><td>5" long, ring end</td><td>Tether to post with a short cord so they do not get lost</td></tr>
+      <tr><td>Ceiling blocks</td><td>Harken 29 mm single</td><td class="n">4</td><td></td><td>On ceiling furring that is plusnutted into two ribs, with 1/2 ply backer</td></tr>
+      <tr><td>Gather blocks</td><td>Harken 29 mm double</td><td class="n">2</td><td></td><td>Top of each post</td></tr>
+      <tr><td>Cleat</td><td>Harken 150 cam</td><td class="n">1</td><td></td><td>Driver post at 50", aisle face</td></tr>
+      <tr><td>Rope</td><td>5/16" double braid polyester</td><td class="n">1</td><td>60 ft</td><td>Four tails tied to frame eyes with bowlines; equalize lengths before the first lift</td></tr>
+      <tr><td>Insulation, rear 60"</td><td>Thinsulate SM600L</td><td class="n">22</td><td>linear ft</td><td>Walls 50 sq ft, ceiling 27, doors 20, wells and ribs. About $265 at $12/ft, or one bag of Havelock</td></tr>
+      <tr><td>Furring</td><td>1x3 pine</td><td class="n">10</td><td>8 ft</td><td>Rear 60" walls and ceiling; rip to width where ribs are shallow</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Build sequence for this section</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th class="n">Step</th><th>Work</th><th>Check before moving on</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td>Strip, clean, mark every rib hole. Set plusnuts in every rib at 30, 42, 56, 58 and ceiling positions.</td><td>Every plusnut spins a bolt freely and does not rotate in the hole</td></tr>
+      <tr><td class="n">2</td><td>Fan hole, wire pull, PEX pull. Tag everything.</td><td>Wires reach their boxes with 3 ft spare</td></tr>
+      <tr><td class="n">3</td><td>Thinsulate walls, ceiling, doors, wheel wells.</td><td>No bare steel visible except rib faces</td></tr>
+      <tr><td class="n">4</td><td>Floor. Wheel well boxes in 1/2 ply.</td><td>Floor is flat and glued, nothing screwed through</td></tr>
+      <tr><td class="n">5</td><td>Wall furring, flare boxes, wall panels. Ceiling furring with pulley backers, ceiling panels.</td><td>Both flares at the same height within 1/8"</td></tr>
+      <tr><td class="n">6</td><td>Posts plumb and bolted. Lower bed ledgers, front rail, drawer carcass and divider, cross rails, slats.</td><td>Deck level; 300 lb of sandbags, no creak, no deflection over 1/4"</td></tr>
+      <tr><td class="n">7</td><td>Drawers on slides.</td><td>Both lock closed on a slope; full extension clears door hinges</td></tr>
+      <tr><td class="n">8</td><td>Rails on posts and rear furring, plumb and parallel. Bunk ledgers and peg sleeves.</td><td>A straightedge across both rails touches all four at every height</td></tr>
+      <tr><td class="n">9</td><td>Upper bunk frame and deck. Glide blocks. Test-slide the empty bunk by hand before any rope.</td><td>Moves full travel with one hand, no binding at the top where the wall curves</td></tr>
+      <tr><td class="n">10</td><td>Blocks, rope, cleat. Equalize lines. Pegs.</td><td>400 lb sandbags in sleep position on ledgers and pegs, rope slack. Then 100 lb hanging on rope alone with pegs out, overnight</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note">Nothing printed and nothing roped holds the kids. When they are on the bunk it sits on hardwood ledgers and steel pegs. The rope is only how you move it between positions.</div>
+</section>
+</main>

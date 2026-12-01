@@ -1,0 +1,26 @@
+#!/bin/sh
+# Screenshot every drawing view and page into .shots/ so changes can be checked by eye.
+# Needs the dev server running: npm run dev
+set -e
+URL="${URL:-http://localhost:5173}"
+CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
+mkdir -p .shots
+shot() { # name, hash, window size
+  "$CHROME" --headless=new --disable-gpu --hide-scrollbars --window-size="$3" \
+    --virtual-time-budget=4000 --screenshot=".shots/$1.png" "$URL/#$2" >/dev/null 2>&1
+  echo ".shots/$1.png"
+}
+# The 3D page is WebGL, which --screenshot captures unreliably, so it goes through DevTools.
+node scripts/shot3d.mjs \
+  b-strip=build/strip/aisle b-layout=build/layout/top b-postholes=build/post-holes/under b-floor=build/floor-insulate/aisle \
+  b-rivnuts=build/rivnuts/side b-wires=build/wires/side b-plumbing=build/plumbing/side b-check=build/rough-check/aisle \
+  b-panels=build/wall-panels/aisle b-posts=build/posts/aisle b-posts-under=build/posts/under b-lift=build/lift/aisle b-slab=build/slab/rear
+shot side drawings/side 1600,1000
+shot side-raised drawings/side/raised 1600,1000
+shot rear drawings/rear 1600,1000
+shot plan drawings/plan 1600,1000
+shot corner drawings/corner 1600,1000
+shot floor drawings/floor 1600,1000
+shot cutlist cutlist 1400,1300
+shot budget budget 1400,1300
+shot setup setup 1400,2400

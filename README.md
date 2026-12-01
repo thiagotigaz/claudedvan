@@ -1,0 +1,103 @@
+# Camper Van Workbench
+
+A local app for planning a camper van build, step by step, in 3D, with prices.
+
+You pick a van and one module for each part of the build: floor, walls, roof fan, bed, under the
+bed, galley, wiring, speakers, plumbing. The app then gives you:
+
+- the build order, with every step in sequence (walls stay open until every wire and pipe is in and tested),
+- a 3D view of the van at each step, where you can click any part, wire or pipe for its price,
+- a cut list and a priced shopping list, in the order you need to buy things.
+
+Swap a module and everything updates. A build is a small piece of JSON, so it can be shared.
+
+## Run it
+
+```sh
+npm install      # first time only
+npm run dev      # then open http://localhost:5173
+```
+
+```sh
+npm test         # engine and geometry tests
+npm run typecheck
+npm run build    # production build into dist/
+npm run shots    # screenshot every page into .shots/ (dev server must be running)
+```
+
+## Pages
+
+- **Build**: every step in order, grouped by phase. The 3D view shows the van as it is after
+  that step, with the step's parts outlined. Click a part, wire or pipe to see what it is, what
+  it costs and which step builds it. Arrow keys move between steps. "Under the van" shows the
+  backing plates. Links: `#build/<step>/<view>`.
+- **Setup**: pick a sample, a van, and a module per slot. Each option shows how the whole build's
+  price changes with it. Open a module's options to change its dimensions. Copy the build as JSON, or
+  paste one in to load it. Your build is saved in this browser.
+- **Drawings**: dimensioned side, rear, top, corner and floor drawings of the lifting-bunk bed.
+- **Cut list**: every part with its size, and how the cuts pack onto boards.
+- **Budget**: the shopping list, priced from the catalog, grouped by phase or category.
+
+## How it is built
+
+```
+src/engine/    types, compose (recipe to project), catalog loader, describe (click info), tests
+src/vans/      one file per van model: bare shell dimensions
+src/modules/   one file per module: options, geometry, steps, parts, shopping list
+src/recipes/   sample builds
+src/model/     geometry of the bunk bed and the shell, used by the modules and the drawings
+src/scene/     3D components
+src/views/     2D drawing views
+src/pages/     Build, Setup, Drawings, Cut list, Budget
+data/          catalog.csv (prices, shared), purchases.csv (what this build has bought)
+```
+
+**Van profile**: the bare steel shell. Each number has a `source`: `spec` (published),
+`estimate` (a guess until measured), `measured`, or `design` (a choice). Measure every estimate
+on the real van and change it on the Setup page or in the profile file.
+
+**Module**: fills one slot. It declares its options, then, given the shell, returns:
+
+- `steps`, each in a phase with an `order` and the steps it `needs`,
+- `solids`, `surfaces`, `runs` and `fixtures` for 3D, each tagged with the step that builds it,
+- `bom` lines that point at catalog ids, with quantities computed from its geometry,
+- `parts` for the cut list, and `checks`.
+
+Modules talk to each other through fixtures. The bed, galley and fan ask for a USB socket, a fridge
+feed or a water stub at a point. The electrical and plumbing modules route a run to every one of them.
+
+**Phases** are fixed: prep, floor, rough-in, close, furniture, finish. Every step sits in one of
+them, so wiring always comes before the panels. `compose` sorts the steps and reports any step that
+needs something later.
+
+**Recipe**: a van id, a module id per slot, changed values keyed `<module>.<option>`, and a
+contingency percent.
+
+### Add a van
+
+Copy `src/vans/transit-148-hr.ts`, change the numbers and sources, and list it in `src/vans/index.ts`.
+
+### Add a module
+
+Copy the closest file in `src/modules/`, give it a new `id` and the same `slot`, and list it in
+`src/modules/index.ts`. Then:
+
+- reuse the shared step ids other modules depend on: `layout`, `floor-insulate`, `floor-ply`,
+  `floor-vinyl`, `wells`, `rivnuts`, `insulate`, `wires`, `rough-check`, `furring`, `wall-panels`,
+  `ceiling-panels`,
+- put any new item in `data/catalog.csv`.
+
+The tests compose every module in every van and fail on any problem.
+
+## Tracking purchases
+
+`data/catalog.csv` holds the prices and links. Keep the column names; the app reads them by header.
+When you buy something, add a row to `data/purchases.csv` with its `Id`, `bought` and what you
+paid. The Budget page updates on save.
+
+## Safety rules built into the design
+
+The rope only moves the bunk. When anyone is on it, the bunk sits on the 2x4 rests. When it is
+parked high, steel pegs through the posts hold it. Nothing printed and nothing roped ever carries a
+person. The only holes through the floor are the four post feet and the drain, and each is checked
+from underneath before drilling.

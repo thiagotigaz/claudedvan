@@ -1,0 +1,7 @@
+import type { VanProfile } from '../engine/types';
+import { transit148hr } from './transit-148-hr';
+import { promaster159hr } from './promaster-159-hr';
+
+/** Every van the tool knows. To add one, copy a profile, change the numbers, and list it here. */
+export const VANS: VanProfile[] = [transit148hr, promaster159hr];
+export const vanById = (id: string) => VANS.find((v) => v.id === id) ?? VANS[0];

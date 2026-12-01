@@ -1,0 +1,18 @@
+/** Format inches to the nearest 1/8 as a shop fraction: 60.375 -> 60 3/8" */
+export function fmtIn(v: number): string {
+  const sign = v < 0 ? '-' : '';
+  const eighths = Math.round(Math.abs(v) * 8);
+  const whole = Math.floor(eighths / 8);
+  let num = eighths % 8;
+  let den = 8;
+  while (num && num % 2 === 0) {
+    num /= 2;
+    den /= 2;
+  }
+  const frac = num ? `${num}/${den}` : '';
+  const body = whole && frac ? `${whole} ${frac}` : frac || `${whole}`;
+  return `${sign}${body}"`;
+}
+
+export const usd = (v: number) =>
+  v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });

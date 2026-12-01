@@ -1,0 +1,183 @@
+import { describe, expect, it } from 'vitest';
+import { compose, choicesFor, sanitizeRecipe, withModule } from './compose';
+import { PHASES, SLOTS } from './types';
+import { RECIPES } from '../recipes';
+import { VANS } from '../vans';
+import { CATALOG, item } from './catalog';
+import { describe as describeThing } from './describe';
+
+const family = RECIPES[0];
+
+describe('sample recipes', () => {
+  for (const r of RECIPES) {
+    it(`${r.name} composes without problems`, () => {
+      const p = compose(r);
+      expect(p.problems).toEqual([]);
+      expect(p.steps.length).toBeGreaterThan(10);
+      expect(p.totals.now).toBeGreaterThan(1000);
+    });
+  }
+
+  it('the family build passes every check', () => {
+    expect(compose(family).checks.filter((c) => c.status === 'fail')).toEqual([]);
+  });
+});
+
+describe('every module in every van', () => {
+  for (const van of VANS) {
+    for (const slot of SLOTS) {
+      for (const m of choicesFor(slot.id)) {
+        it(`${m.id} in ${van.id}`, () => {
+          const p = compose({ ...withModule(family, slot.id, m.id), van: van.id });
+          expect(p.problems).toEqual([]);
+        });
+      }
+    }
+  }
+
+  it('an empty optional slot still composes', () => {
+    for (const slot of SLOTS.filter((s) => !s.required)) {
+      const r = withModule(family, slot.id, undefined);
+      const p = compose(r);
+      // removing a slot may break what requires it, and nothing else
+      for (const x of p.problems) expect(x).toMatch(/needs something in/);
+    }
+  });
+});
+
+describe('build order', () => {
+  const p = compose(family);
+  const at = (id: string) => p.stepIndex.get(id)!;
+
+  it('keeps phases in order', () => {
+    const phases = p.steps.map((s) => PHASES.findIndex((ph) => ph.id === s.phase));
+    expect([...phases].sort((a, b) => a - b)).toEqual(phases);
+  });
+
+  it('runs every wire and pipe, then tests, before any wall panel goes on', () => {
+    for (const r of p.runs) expect(at(r.step)).toBeLessThan(at('wall-panels'));
+    expect(at('insulate')).toBeLessThan(at('wires'));
+    expect(at('rough-check')).toBeLessThan(at('furring'));
+  });
+
+  it('drills the floor before it is covered, and stands the posts after the walls close', () => {
+    expect(at('post-holes')).toBeLessThan(at('floor-insulate'));
+    expect(at('drain-hole')).toBeLessThan(at('floor-insulate'));
+    expect(at('wall-panels')).toBeLessThan(at('posts'));
+    expect(at('ledgers')).toBeLessThan(at('wall-panels'));
+    expect(at('fan')).toBeLessThan(at('insulate'));
+  });
+});
+
+describe('geometry', () => {
+  const p = compose(family, { t: 1, open: true });
+
+  it('gives every box a real volume and keeps it under the roof', () => {
+    for (const s of p.solids) {
+      expect(s.x1, s.part).toBeGreaterThan(s.x0);
+      expect(s.h1, s.part).toBeGreaterThan(s.h0);
+      expect(s.d1, s.part).toBeGreaterThan(s.d0);
+      if (s.part !== 'fan') expect(s.h1, s.part).toBeLessThanOrEqual(p.g.shell.roof + 1.5 + 1e-9);
+    }
+  });
+
+  it('only the post plates and the drain go below the steel floor', () => {
+    const below = new Set(p.solids.filter((s) => s.h0 < -p.g.floor.top - 0.11).map((s) => s.part));
+    expect([...below].sort()).toEqual(['drain', 'plate']);
+  });
+
+  it('runs water low and wires high', () => {
+    const chase = 40;
+    for (const r of p.runs.filter((x) => x.system === 'cold' || x.system === 'hot')) {
+      // every stretch that runs along the van stays low; only the last climb to a stub goes up
+      r.pts.forEach((q, i) => {
+        if (i > 0 && Math.abs(q[2] - r.pts[i - 1][2]) > 0.5) expect(q[1], r.id).toBeLessThan(chase - 10);
+      });
+    }
+  });
+
+  it('wires every fixture that asks for power', () => {
+    for (const f of p.fixtures.filter((x) => x.cable && (x.system === 'dc' || x.system === 'ac'))) {
+      expect(p.runs.some((r) => r.to === f.label), f.id).toBe(true);
+    }
+  });
+
+  it('prices every line from the catalog', () => {
+    const ids = new Set(CATALOG.map((c) => c.id));
+    for (const l of p.bom) {
+      expect(ids.has(l.item), l.item).toBe(true);
+      expect(l.total, l.item).toBeGreaterThan(0);
+    }
+  });
+
+  it('counts lumber from the cut list', () => {
+    const twoBy = p.bom.find((l) => l.item === 'lumber-2x4');
+    expect(twoBy?.qty).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe('swapping modules changes the price', () => {
+  it('the open garage is cheaper than the slab and drawers', () => {
+    const a = compose(family).totals.now;
+    const b = compose(withModule(family, 'underbed', 'open-garage')).totals.now;
+    expect(b).toBeLessThan(a);
+  });
+});
+
+describe('clicking a thing in 3D', () => {
+  const p = compose(family);
+  it('finds a part, its step and its price', () => {
+    const d = describeThing(p, 'ledger')!;
+    expect(d.title).toMatch(/ledger/i);
+    expect(d.step).toBe('ledgers');
+    expect(d.lines.some((l) => l.line.item === 'lumber-2x4')).toBe(true);
+  });
+  it('finds a wire run with its length and share of the roll', () => {
+    const d = describeThing(p, 'run-usb-lower')!;
+    expect(d.kind).toBe('run');
+    expect(d.lines[0].share).toMatch(/ft of a 100 ft roll/);
+  });
+  it('finds the plate under the van', () => {
+    expect(describeThing(p, 'plate')?.step).toBe('posts');
+  });
+});
+
+describe('swapping a catalog item', () => {
+  it('prices the alternative instead, and ignores a swap across groups', () => {
+    const base = compose(family).totals.now;
+    const premium = compose({ ...family, swaps: { 'slides-26': 'slides-26-accuride' } });
+    expect(premium.totals.now - base).toBeCloseTo(item('slides-26-accuride')!.price - item('slides-26')!.price);
+    expect(premium.bom.find((l) => l.asked === 'slides-26')?.item).toBe('slides-26-accuride');
+    const wrong = compose({ ...family, swaps: { 'slides-26': 'maxxfan' } });
+    expect(wrong.totals.now).toBeCloseTo(base);
+  });
+});
+
+describe('step ids', () => {
+  it('every step a module needs exists in some module', () => {
+    const ids = new Set<string>();
+    const needs: [string, string][] = [];
+    for (const van of VANS) {
+      for (const slot of SLOTS) {
+        for (const m of choicesFor(slot.id)) {
+          const p = compose({ ...withModule(family, slot.id, m.id), van: van.id });
+          for (const s of p.steps) {
+            ids.add(s.id);
+            for (const n of s.needs ?? []) needs.push([s.id, n]);
+          }
+        }
+      }
+    }
+    for (const [s, n] of needs) expect(ids.has(n), `${s} needs ${n}`).toBe(true);
+  });
+});
+
+describe('a broken saved build', () => {
+  it('is repaired instead of crashing', () => {
+    const r = sanitizeRecipe({ van: 'transit-148-hr', modules: { floor: 'floor-foam-ply' }, values: { 'van.pillarSpacing': 0 } }, family);
+    expect(r.values['transit-148-hr.pillarSpacing']).toBe(0);
+    const p = compose({ ...r, modules: family.modules });
+    expect(p.g.shell.pillars.length).toBeLessThan(40);
+    expect(compose(sanitizeRecipe(null, family)).problems).toEqual([]);
+  });
+});

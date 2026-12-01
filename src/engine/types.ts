@@ -1,0 +1,304 @@
+/**
+ * The pieces every van, module and recipe is made of.
+ *
+ * Coordinates are inches. x runs across the van (driver side negative), h is height above the
+ * finished floor, d is depth forward from the inside face of the closed rear doors.
+ */
+import type { Geo } from '../model/derive';
+import type { Params } from '../model/params';
+
+export type Source = 'spec' | 'estimate' | 'measured' | 'design';
+
+export interface NumDef {
+  kind?: 'num';
+  value: number;
+  source: Source;
+  label: string;
+  note?: string;
+  step?: number;
+  /** smallest value that makes sense; defaults to 0 */
+  min?: number;
+  max?: number;
+}
+export interface ChoiceDef {
+  kind: 'choice';
+  value: string;
+  choices: { id: string; label: string }[];
+  label: string;
+  note?: string;
+}
+export type ParamDef = NumDef | ChoiceDef;
+export type ParamDefs = Record<string, ParamDef>;
+export type ValuesOf<D extends ParamDefs> = { [K in keyof D]: D[K] extends ChoiceDef ? string : number };
+export type Value = number | string;
+
+/** A van model: the bare shell, before anything is built into it. */
+export interface VanProfile {
+  id: string;
+  name: string;
+  blurb: string;
+  params: VanDefs;
+}
+export type VanKey =
+  | 'heightBare' | 'widthLowBare' | 'widthTopBare' | 'curveStartBare'
+  | 'wellsBare' | 'wellStart' | 'wellLength' | 'wellTub'
+  | 'doorOpening' | 'floorAboveGround' | 'floorRib'
+  | 'buildLength' | 'wallCavity' | 'pillarFirst' | 'pillarSpacing';
+export type VanDefs = Record<VanKey, NumDef>;
+
+/** The order a van gets built in. A step can only need steps from its own or an earlier phase. */
+export const PHASES = [
+  { id: 'prep', name: 'Prep the shell', note: 'Bare steel. Strip, clean, mark every location, cut holes in the body.' },
+  { id: 'floor', name: 'Floor', note: 'Holes through the floor first, then every layer glued down.' },
+  { id: 'rough', name: 'Rough-in, walls open', note: 'Rivnuts, insulation, every wire and pipe. Nothing gets closed until it is tested and photographed.' },
+  { id: 'close', name: 'Close walls and ceiling', note: 'Furring, ledgers, panels. After this, the walls only open with a saw.' },
+  { id: 'furniture', name: 'Bed and furniture', note: 'Built on the finished floor and fastened to the closed walls.' },
+  { id: 'finish', name: 'Finish and test', note: 'Mattresses, load tests, first night in the driveway.' },
+] as const;
+export type PhaseId = (typeof PHASES)[number]['id'];
+
+export type ViewKey = 'aisle' | 'rear' | 'side' | 'top' | 'under';
+
+/**
+ * One instruction inside a step. `show` names what the 3D view points at while you read it:
+ * part, run or fixture ids, `prefix*` for a family of ids, `@fixtures` for every wire and pipe end,
+ * `@runs` or `@runs:<system>` for wires and pipes, `@anchors:<type>` for fastening points.
+ */
+export interface HowStep {
+  text: string;
+  show?: string[];
+  view?: ViewKey;
+}
+export type How = string | HowStep;
+export const howOf = (h: How): HowStep => (typeof h === 'string' ? { text: h } : h);
+
+export interface Step {
+  id: string;
+  phase: PhaseId;
+  /** Position inside the phase. Steps from different modules interleave by this number. */
+  order: number;
+  title: string;
+  why?: string;
+  how: How[];
+  check?: string;
+  /** instructions that go after anything other modules add to this step */
+  howEnd?: How[];
+  /** Steps that must be done first. Ids of modules that are not in the recipe are ignored. */
+  needs?: string[];
+  tools?: string[];
+  hours?: number;
+  view?: ViewKey;
+  /** filled in by compose */
+  module?: string;
+}
+
+export type SolidKind =
+  | 'lumber' | 'ply' | 'foam' | 'metal' | 'well' | 'insul' | 'drawer' | 'steel' | 'vinyl'
+  | 'mattress' | 'mark' | 'future' | 'deadener' | 'plate';
+
+/** An axis-aligned box. */
+export interface Solid {
+  part: string;
+  kind: SolidKind;
+  step: string;
+  x0: number;
+  x1: number;
+  h0: number;
+  h1: number;
+  d0: number;
+  d1: number;
+  /** moves with the bunk */
+  move?: boolean;
+  /** part of a wall or the ceiling: hidden when you look from that side, so you can see in */
+  layer?: 'wall' | 'ceiling';
+  /** hidden from this step on, because something covers it */
+  until?: string;
+}
+
+/** A ribbon that follows the wall curve, `offset` inches outboard of the finished wall face. Side 0 is the ceiling, `offset` inches above it, across the full width. */
+export interface Surface {
+  part: string;
+  kind: 'panel' | 'insul' | 'steel' | 'pillar';
+  step: string;
+  side: -1 | 0 | 1;
+  h0: number;
+  h1: number;
+  d0: number;
+  d1: number;
+  offset: number;
+}
+
+export type RunSystem = 'dc' | 'main' | 'ac' | 'spk' | 'cold' | 'hot' | 'fill';
+export type Pt = [x: number, h: number, d: number];
+
+/** A wire, pipe or hose, as a path through the walls. */
+export interface Run {
+  id: string;
+  system: RunSystem;
+  label: string;
+  from: string;
+  to: string;
+  step: string;
+  pts: Pt[];
+  /** catalog item it is cut from */
+  item: string;
+  /** computed by compose: path length plus tails, feet */
+  ft?: number;
+}
+
+/** The end of a run: a socket, light, speaker or stub left for later. */
+export interface Fixture {
+  id: string;
+  label: string;
+  note?: string;
+  system: RunSystem;
+  /** catalog item of the wire or pipe it needs, for wired and plumbed fixtures */
+  cable?: string;
+  /** socket, light or valve fitted at the end, bought per fixture */
+  fitting?: string;
+  step: string;
+  x: number;
+  h: number;
+  d: number;
+}
+
+export interface Anchor {
+  type: string;
+  step: string;
+  x: number;
+  h: number;
+  d: number;
+}
+export interface AnchorType {
+  type: string;
+  label: string;
+  note: string;
+  color: string;
+}
+
+export interface BomLine {
+  item: string;
+  qty: number;
+  step: string;
+  /** what it is for, shown next to the price */
+  for?: string;
+  /** bought in a later phase (tanks, appliances) */
+  later?: boolean;
+}
+
+export interface PartInfo {
+  name: string;
+  note?: string;
+  /** catalog items this part is made from */
+  items?: string[];
+}
+
+export type Status = 'ok' | 'warn' | 'fail';
+export interface Check {
+  id: string;
+  label: string;
+  value: string;
+  status: Status;
+  detail: string;
+}
+
+export interface PartRow {
+  id: string;
+  group: string;
+  name: string;
+  stock: string;
+  qty: number;
+  size: string;
+  /** Length in inches for linear stock, used to count boards. */
+  len?: number;
+  /** catalog item the boards are bought as */
+  item?: string;
+  /** step it is cut and fitted in */
+  step?: string;
+  note?: string;
+}
+
+/** What a module adds to the build. Every list is optional. */
+export interface Contribution {
+  steps?: Step[];
+  /** instructions added to another module's step, like the marks a bed adds to the layout */
+  extend?: { step: string; how: How[] }[];
+  solids?: Solid[];
+  surfaces?: Surface[];
+  runs?: Run[];
+  fixtures?: Fixture[];
+  anchors?: Anchor[];
+  anchorTypes?: AnchorType[];
+  bom?: BomLine[];
+  parts?: PartRow[];
+  info?: Record<string, PartInfo>;
+  checks?: Check[];
+}
+
+export interface Ctx {
+  /** resolved flat dimensions: the van shell after floor and wall build-up, plus bed values */
+  p: Params;
+  /** geometry of the shell and the bed */
+  g: Geo;
+  /** bunk position, 0 sleep to 1 raised */
+  t: number;
+  /** slab and drawers pulled out */
+  open: boolean;
+  /** which module fills a slot, if any */
+  has: (slot: SlotId) => string | undefined;
+  /** fixtures added by modules earlier in the slot order: what the wiring and plumbing must reach */
+  fixtures: Fixture[];
+}
+
+export const SLOTS = [
+  { id: 'floor', name: 'Floor', required: true },
+  { id: 'walls', name: 'Walls and ceiling', required: true },
+  { id: 'vent', name: 'Roof fan', required: false },
+  { id: 'bed', name: 'Bed', required: false },
+  { id: 'underbed', name: 'Under the bed', required: false },
+  { id: 'galley', name: 'Galley', required: false },
+  { id: 'electrical', name: 'Electrical rough-in', required: false },
+  { id: 'audio', name: 'Speakers', required: false },
+  { id: 'plumbing', name: 'Plumbing rough-in', required: false },
+] as const;
+export type SlotId = (typeof SLOTS)[number]['id'];
+
+export interface ModuleDef<D extends ParamDefs = ParamDefs> {
+  id: string;
+  slot: SlotId;
+  name: string;
+  blurb: string;
+  params: D;
+  /** slots that must be filled for this module to work */
+  requires?: SlotId[];
+  /** the flat dimensions this module decides (floor build-up, wall build-up, bed heights) */
+  resolve?: (v: ValuesOf<D>) => Partial<Params>;
+  build: (ctx: Ctx, v: ValuesOf<D>) => Contribution;
+}
+
+/** A shareable starting point: a van, one module per slot, and any changed values. */
+export interface Recipe {
+  id: string;
+  name: string;
+  blurb: string;
+  van: string;
+  modules: Partial<Record<SlotId, string>>;
+  /** changed values, keyed `<owner>.<param>` where owner is `van` or a module id */
+  values: Record<string, Value>;
+  /** percent added on top for mistakes and forgotten hardware */
+  contingency: number;
+  /** catalog items swapped for an alternative in the same group: { modules' item id: chosen item id } */
+  swaps?: Record<string, string>;
+  /** steps finished on the real van */
+  done?: string[];
+}
+
+export const defineModule = <D extends ParamDefs>(m: ModuleDef<D>) => m as unknown as ModuleDef<ParamDefs>;
+
+/** The recipe with one catalog item swapped for an alternative, or back to the default. */
+export function swapItem(r: Recipe, asked: string, to: string): Recipe {
+  const swaps = { ...(r.swaps ?? {}) };
+  if (to === asked) delete swaps[asked];
+  else swaps[asked] = to;
+  return { ...r, swaps };
+}

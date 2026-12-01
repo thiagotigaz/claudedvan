@@ -1,0 +1,29 @@
+# Camper Van Workbench
+
+Local Vite + React + TypeScript app for a year-long Ford Transit camper build. See README.md for the user-facing overview.
+
+## Commands
+
+- `npm run dev` (port 5173), `npm test`, `npm run typecheck`, `npm run build`
+- `npm run shots` screenshots every page into `.shots/` with headless Chrome. Dev server must be running. The Build page goes through `scripts/shot3d.mjs` (DevTools protocol), because plain `--screenshot` often captures WebGL blank. A blank frame now and then is headless flakiness; retake it before debugging.
+
+## Rules
+
+- **Inches everywhere.** Heights from the finished floor, depths forward from the rear door face, widths centered on the van (driver side is negative x).
+- **The app is a framework.** Vans in `src/vans/`, modules in `src/modules/`, sample builds in `src/recipes/`, the engine in `src/engine/`. See README "How it is built". The user will change the design often, and wants other campers to use it with their own van and parts.
+- **Dimensions come from a van profile or a module option.** Never hard-code a dimension in a view or a page. Bed geometry lives in `src/model/derive.ts`, which reads the resolved `Params` that `compose` builds.
+- **Every 3D thing, shopping line and part belongs to a step.** Steps sit in fixed phases (prep, floor, rough, close, furniture, finish), so nothing that goes inside a wall can come after the panels. Shared step ids are listed in the README.
+- New geometry gets a test. `src/engine/compose.test.ts` composes every module in every van; keep it passing.
+- A van parameter's `source` stays `estimate` until the user says they measured it on the real van.
+- Prices live in `data/catalog.csv` and purchases in `data/purchases.csv`; keep the column names, the app reads them by header. Modules compute quantities, they never hard-code a price.
+- View code uses the primitives in `src/draw/prims.tsx`, which take y pointing up. Do not write raw negative y values in views.
+- Text in drawings is sized in inches (it zooms with the drawing). Close-up views wrap their content in `ScaleCtx` to shrink text.
+- **After changing any view or page, run `npm run shots` and look at the PNGs.** Check for labels overlapping linework or each other, and that the 3D steps show what they say. The user rejected an earlier drawing for being unreadable; legibility is the acceptance test.
+- Part ids link 3D boxes, drawing shapes, callouts, the parts panel and the cut list. Reuse the ids in `derive.ts` `parts`.
+
+## Design constraints that must hold
+
+- Family of four, four belted seats, all four sleep inside. High roof Transit 148.
+- The lift rope only moves the bunk. Occupied or parked, it rests on wood or steel. Nothing 3D printed is load-bearing.
+- The post feet bolt through the floor (rear) and the wheel tubs (front) with steel backing plates, and the holes are checked from underneath before drilling. The user asked for this on 2026-11-30.
+- No PLA in the van; PETG, ASA or PA-CF.

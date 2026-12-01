@@ -1,0 +1,29 @@
+import type { ModuleDef } from '../engine/types';
+import { FLOOR_FOAM_PLY, FLOOR_PLY_ONLY } from './floor';
+import { WALLS_PLY } from './walls';
+import { MAXXFAN } from './vent';
+import { BUNK_OVER_BED } from './bunk';
+import { OPEN_GARAGE, SLAB_DRAWERS } from './underbed';
+import { GALLEY_LATER } from './galley';
+import { ELECTRICAL_STAR, SPEAKERS } from './electrical';
+import { PEX_ROUGHIN } from './plumbing';
+
+/**
+ * Every module the tool knows. To add one: write it next to these, export it, list it here.
+ * The Setup page offers every module whose `slot` matches.
+ */
+export const MODULES: ModuleDef[] = [
+  FLOOR_FOAM_PLY,
+  FLOOR_PLY_ONLY,
+  WALLS_PLY,
+  MAXXFAN,
+  BUNK_OVER_BED,
+  SLAB_DRAWERS,
+  OPEN_GARAGE,
+  GALLEY_LATER,
+  ELECTRICAL_STAR,
+  SPEAKERS,
+  PEX_ROUGHIN,
+];
+
+export const moduleById = (id: string) => MODULES.find((m) => m.id === id);
