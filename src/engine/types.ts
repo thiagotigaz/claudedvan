@@ -264,6 +264,7 @@ export const SLOTS = [
   { id: 'climate', name: 'Air conditioning', required: false },
   { id: 'media', name: 'TV', required: false },
   { id: 'audio', name: 'Speakers', required: false },
+  { id: 'storage', name: 'Overhead storage', required: false },
   { id: 'electrical', name: 'Electrical rough-in', required: false },
   { id: 'plumbing', name: 'Plumbing rough-in', required: false },
 ] as const;
