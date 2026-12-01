@@ -7,20 +7,11 @@ import { ahPerDay } from '../engine/energy';
 import { choicesFor, compose, sanitizeRecipe, valuesFor, withModule, type Project } from '../engine/compose';
 import { shareHash } from '../engine/share';
 import { SLOTS, type ParamDef, type Recipe, type Value } from '../engine/types';
-import { usd } from '../model/format';
+import { refHost, usd } from '../model/format';
 import { RECIPES } from '../recipes';
 import { vanGroups } from '../vans';
 
 const VAN_GROUPS = vanGroups();
-
-/** Short link text for a source URL: its hostname, or "source" if it isn't a parseable URL. */
-function refHost(ref: string): string {
-  try {
-    return new URL(ref).hostname.replace(/^www\./, '');
-  } catch {
-    return 'source';
-  }
-}
 
 function ParamInput({ k, def, value, changed, onChange, readOnly = false }: { k: string; def: ParamDef; value: Value; changed: boolean; onChange: (v: Value | undefined) => void; readOnly?: boolean }) {
   return (

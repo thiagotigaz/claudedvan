@@ -9,6 +9,7 @@ import { DrawingsPage } from './pages/DrawingsPage';
 import { CutListPage } from './pages/CutListPage';
 import { BudgetPage } from './pages/BudgetPage';
 import { PartsPage } from './pages/PartsPage';
+import { SourcesPage } from './pages/SourcesPage';
 
 // three.js is most of the bundle: only the Build page loads it, so the other pages open fast
 const BuildPage = lazy(() => import('./pages/BuildPage').then((m) => ({ default: m.BuildPage })));
@@ -19,6 +20,7 @@ const PAGES = [
   { id: 'drawings', label: 'Drawings' },
   { id: 'cutlist', label: 'Cut list' },
   { id: 'budget', label: 'Budget' },
+  { id: 'sources', label: 'Sources' },
   { id: 'parts', label: 'Parts' },
 ] as const;
 type PageId = (typeof PAGES)[number]['id'];
@@ -169,6 +171,7 @@ export function App() {
       {page === 'drawings' && <DrawingsPage project={project} />}
       {page === 'cutlist' && <CutListPage project={project} />}
       {page === 'budget' && <BudgetPage project={project} setRecipe={edit} readOnly={previewing} />}
+      {page === 'sources' && <SourcesPage />}
       {page === 'parts' && <PartsPage project={project} />}
       </ErrorBoundary>
     </div>
