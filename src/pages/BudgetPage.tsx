@@ -11,7 +11,7 @@ type Group = 'step' | 'category';
  * in the order you need to buy it. Prices come from data/catalog.csv, what you have bought
  * from data/purchases.csv.
  */
-export function BudgetPage({ project, setRecipe }: { project: Project; setRecipe: (r: Recipe) => void }) {
+export function BudgetPage({ project, setRecipe, readOnly = false }: { project: Project; setRecipe: (r: Recipe) => void; readOnly?: boolean }) {
   const [group, setGroup] = useState<Group>('step');
   const [later, setLater] = useState(false);
   const { bom, steps, stepIndex, totals } = project;
@@ -95,7 +95,7 @@ export function BudgetPage({ project, setRecipe }: { project: Project; setRecipe
                           {r.catalog && <PriceStatus status={r.catalog.priceStatus} checked={r.catalog.checked} />}
                           {r.item !== r.asked && <span className="tag">swapped</span>}
                         </div>
-                        <SwapSelect line={r} onSwap={(asked, to) => setRecipe(swapItem(project.recipe, asked, to))} />
+                        {!readOnly && <SwapSelect line={r} onSwap={(asked, to) => setRecipe(swapItem(project.recipe, asked, to))} />}
                       </td>
                       <td className="num">{r.qty} {r.unit}</td>
                       <td className="num">{usd(r.price)}</td>
@@ -103,8 +103,8 @@ export function BudgetPage({ project, setRecipe }: { project: Project; setRecipe
                       <td>
                         <div className="storecell">
                           <BuyButton item={r.catalog} compact />
-                          {/* purchases are written by the dev server, so this only shows when running locally */}
-                          {import.meta.env.DEV ? <PurchaseControl line={r} /> : r.purchase?.status === 'bought' && <span className="tag bought">bought</span>}
+                          {/* purchases are written by the dev server, so this only shows when running locally; a shared build never writes them */}
+                          {import.meta.env.DEV && !readOnly ? <PurchaseControl line={r} /> : r.purchase?.status === 'bought' && <span className="tag bought">bought</span>}
                         </div>
                       </td>
                       <td className="small">

@@ -65,9 +65,14 @@ export function App() {
   const [shareError, setShareError] = useState<string | null>(first.error);
   const viewing = shared ?? recipe;
   const project = useMemo(() => compose(viewing), [viewing]);
-  // edits to a previewed build stay in memory
+  // a shared build is read-only: the pages disable their edit controls, and this is the safety net
   const previewing = shared !== null;
-  const edit = useCallback((r: Recipe) => (previewing ? setShared(r) : setRecipe(r)), [previewing]);
+  const edit = useCallback((r: Recipe) => (previewing ? undefined : setRecipe(r)), [previewing]);
+  // "Use this build" asks before it replaces the saved build
+  const [confirming, setConfirming] = useState(false);
+  useEffect(() => {
+    setConfirming(false);
+  }, [shared]);
 
   useEffect(() => {
     try {
@@ -86,6 +91,7 @@ export function App() {
       if (window.location.hash.startsWith(SHARE_PREFIX)) {
         const r = readShare(window.location.hash);
         if (r.shared) setShared(r.shared);
+        setConfirming(false);
         setShareError(r.error);
         clearShareHash();
         setPage('setup');
@@ -119,19 +125,27 @@ export function App() {
       </header>
       {shared && (
         <div className="sharebanner" role="status">
-          <span>
-            Showing a shared build: <strong>{shared.name}</strong> <em>· your own build is saved separately and not changed.</em>
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setRecipe(shared);
-              setShared(null);
-            }}
-          >
-            Use this build
-          </button>
-          <button type="button" onClick={() => setShared(null)}>Keep my build</button>
+          {confirming ? (
+            <>
+              <span><strong>Replace my saved build?</strong> <em>· with {shared.name}</em></span>
+              <button
+                type="button"
+                onClick={() => {
+                  setRecipe(shared);
+                  setShared(null);
+                }}
+              >
+                Yes, replace
+              </button>
+              <button type="button" onClick={() => setConfirming(false)}>Cancel</button>
+            </>
+          ) : (
+            <>
+              <span><strong>You are looking at a shared build</strong> <em>· {shared.name}</em></span>
+              <button type="button" onClick={() => setConfirming(true)}>Use this build</button>
+              <button type="button" onClick={() => setShared(null)}>Back to my build</button>
+            </>
+          )}
         </div>
       )}
       {shareError && (
@@ -148,13 +162,13 @@ export function App() {
       >
       {page === 'build' && (
         <Suspense fallback={<p className="pageloading muted">Loading the 3D view…</p>}>
-          <BuildPage recipe={viewing} setRecipe={edit} onHash={setBuildHash} />
+          <BuildPage recipe={viewing} setRecipe={edit} onHash={setBuildHash} readOnly={previewing} />
         </Suspense>
       )}
-      {page === 'setup' && <SetupPage recipe={viewing} setRecipe={edit} project={project} />}
+      {page === 'setup' && <SetupPage recipe={viewing} setRecipe={edit} project={project} readOnly={previewing} />}
       {page === 'drawings' && <DrawingsPage project={project} />}
       {page === 'cutlist' && <CutListPage project={project} />}
-      {page === 'budget' && <BudgetPage project={project} setRecipe={edit} />}
+      {page === 'budget' && <BudgetPage project={project} setRecipe={edit} readOnly={previewing} />}
       {page === 'parts' && <PartsPage project={project} />}
       </ErrorBoundary>
     </div>
