@@ -1,6 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { compose, sanitizeRecipe } from './engine/compose';
+import { hasSavedBuild } from './engine/saved';
 import { decodeShare, SHARE_PREFIX } from './engine/share';
+import { SetupIntro } from './components/SetupIntro';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import type { Recipe } from './engine/types';
 import { RECIPES } from './recipes';
@@ -25,15 +27,29 @@ const PAGES = [
 ] as const;
 type PageId = (typeof PAGES)[number]['id'];
 
-const fromHash = (): PageId => {
+const fromHash = (intro = false): PageId => {
   const id = window.location.hash.replace('#', '').split('/')[0];
   if (id === '3d') return 'build';
   // a share link opens on Setup, where the shared build is shown
   if (id === 'share') return 'setup';
+  // a first visit with no hash starts on Setup, at the "Pick your van" step
+  if (intro && id === '') return 'setup';
   return PAGES.some((p) => p.id === id) ? (id as PageId) : 'build';
 };
 
 const KEY = 'camper-workbench.recipe';
+
+/** A first visit: no saved build, no share link and no page asked for. Read once, before anything is saved. */
+function isFirstVisit(): boolean {
+  const hash = window.location.hash;
+  if (hash !== '' || hash.startsWith(SHARE_PREFIX)) return false;
+  try {
+    return hasSavedBuild(localStorage, KEY) === false;
+  } catch {
+    return false; // storage itself is blocked
+  }
+}
+
 /** Your build lives in this browser until you copy it out from the Setup page. */
 function loadRecipe(): Recipe {
   try {
@@ -56,7 +72,11 @@ function readShare(hash: string): { shared: Recipe | null; error: string | null 
 const clearShareHash = () => window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#setup`);
 
 export function App() {
-  const [page, setPage] = useState<PageId>(fromHash);
+  // read before the persistence effect below saves the sample build, which would hide that this is a first visit
+  const [firstVisit] = useState(isFirstVisit);
+  // the "Pick your van" step shows until the visitor picks a van, continues, or changes the build
+  const [intro, setIntro] = useState(firstVisit);
+  const [page, setPage] = useState<PageId>(() => fromHash(firstVisit));
   // the Build link returns to the step you were on
   const [buildHash, setBuildHash] = useState(() => (window.location.hash.startsWith('#build/') ? window.location.hash : '#build'));
   const [recipe, setRecipe] = useState<Recipe>(loadRecipe);
@@ -69,7 +89,14 @@ export function App() {
   const project = useMemo(() => compose(viewing), [viewing]);
   // a shared build is read-only: the pages disable their edit controls, and this is the safety net
   const previewing = shared !== null;
-  const edit = useCallback((r: Recipe) => (previewing ? undefined : setRecipe(r)), [previewing]);
+  const edit = useCallback(
+    (r: Recipe) => {
+      if (previewing) return;
+      setIntro(false);
+      setRecipe(r);
+    },
+    [previewing],
+  );
   // "Use this build" asks before it replaces the saved build
   const [confirming, setConfirming] = useState(false);
   useEffect(() => {
@@ -77,12 +104,14 @@ export function App() {
   }, [shared]);
 
   useEffect(() => {
+    // during the intro the sample is not the visitor's build yet: saving it would make a reload look like a return visit
+    if (intro) return;
     try {
       localStorage.setItem(KEY, JSON.stringify(recipe));
     } catch {
       // storage can be unavailable; the build still works for this session
     }
-  }, [recipe]);
+  }, [recipe, intro]);
 
   useEffect(() => {
     if (window.location.hash.startsWith(SHARE_PREFIX)) clearShareHash();
@@ -99,12 +128,12 @@ export function App() {
         setPage('setup');
         return;
       }
-      setPage(fromHash());
+      setPage(fromHash(intro));
       if (window.location.hash.startsWith('#build/')) setBuildHash(window.location.hash);
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
-  }, []);
+  }, [intro]);
 
   return (
     <div className="app">
@@ -159,6 +188,7 @@ export function App() {
       <ErrorBoundary
         onReset={() => {
           setShared(null);
+          setIntro(false);
           setRecipe(structuredClone(RECIPES[0]));
         }}
       >
@@ -167,7 +197,8 @@ export function App() {
           <BuildPage recipe={viewing} setRecipe={edit} onHash={setBuildHash} readOnly={previewing} />
         </Suspense>
       )}
-      {page === 'setup' && <SetupPage recipe={viewing} setRecipe={edit} project={project} readOnly={previewing} />}
+      {page === 'setup' && intro && !previewing && <SetupIntro recipe={recipe} setRecipe={edit} onDone={() => setIntro(false)} />}
+      {page === 'setup' && !(intro && !previewing) && <SetupPage recipe={viewing} setRecipe={edit} project={project} readOnly={previewing} />}
       {page === 'drawings' && <DrawingsPage project={project} />}
       {page === 'cutlist' && <CutListPage project={project} />}
       {page === 'budget' && <BudgetPage project={project} setRecipe={edit} readOnly={previewing} />}
