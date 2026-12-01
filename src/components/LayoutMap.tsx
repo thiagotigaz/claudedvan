@@ -1,37 +1,15 @@
 import { memo } from 'react';
 import type { Project } from '../engine/compose';
-import { describe } from '../engine/describe';
+import { layout, type Footprint, type FootprintKind } from '../engine/layout';
 import { SLOTS, type Solid, type SolidKind } from '../engine/types';
 
 // ---------- what goes where, from above ----------
-// The same shape as `layout()` in src/engine/layout.ts. When that file is in this tree, import
-// `Footprint` from it and make `layoutOf` return `layout(project)`.
-
-export type FootprintKind = 'well' | 'door' | 'seat' | 'bed' | 'underbed' | 'storage' | 'bay' | 'galley' | 'bathroom' | 'other';
-export type Side = 'driver' | 'passenger' | 'across';
-export interface Footprint {
-  id: string;
-  kind: FootprintKind;
-  label: string;
-  note?: string;
-  side: Side;
-  x0: number;
-  x1: number;
-  d0: number;
-  d1: number;
-  part?: string;
-}
+// The footprints come from layout() in src/engine/layout.ts, shared with anything else that needs a plan view.
+export type { Footprint, FootprintKind, Side } from '../engine/layout';
 
 /** Floor layers, wall layers, marks and the steel itself are not furniture. */
 const SKIP = new Set<SolidKind>(['mark', 'foam', 'vinyl', 'steel', 'deadener', 'plate', 'well', 'insul']);
 const floorLevel = (s: Solid) => s.h0 < 40 && s.h1 > 0.1 && !s.layer && !SKIP.has(s.kind) && !s.part.startsWith('floor');
-const sideOf = (x0: number, x1: number): Side => (x1 <= 1 ? 'driver' : x0 >= -1 ? 'passenger' : 'across');
-const bbox = (list: Solid[]) => ({
-  x0: Math.min(...list.map((s) => s.x0)),
-  x1: Math.max(...list.map((s) => s.x1)),
-  d0: Math.min(...list.map((s) => s.d0)),
-  d1: Math.max(...list.map((s) => s.d1)),
-});
 const moduleOf = (project: Project, step: string) => project.steps[project.stepIndex.get(step) ?? -1]?.module ?? 'base';
 
 /**
@@ -44,57 +22,7 @@ const moduleOf = (project: Project, step: string) => project.steps[project.stepI
  * src/engine/layout.ts is here.
  */
 export function layoutOf(project: Project): Footprint[] {
-  const { g, solids, modules, info } = project;
-  const out: Footprint[] = [];
-  const half = g.halfAt(0);
-  // wall to wall at most: a mattress reaching into the flares still reads as the bed
-  const add = (f: Omit<Footprint, 'side'> & { side?: Side }) => {
-    const x0 = Math.max(-half, f.x0);
-    const x1 = Math.min(half, f.x1);
-    out.push({ ...f, x0, x1, side: f.side ?? sideOf(x0, x1) });
-  };
-  const { well } = g;
-  for (const s of [-1, 1]) {
-    const name = s < 0 ? 'driver' : 'passenger';
-    add({ id: `well-${name}`, kind: 'well', label: 'Wheel well', part: 'wheel-tub', x0: s < 0 ? -half : well.x0, x1: s < 0 ? -well.x0 : half, d0: well.d0, d1: well.d1 });
-  }
-  // older shells have no sliding door opening
-  const slider = (g.shell as { slider?: { d0: number; d1: number } }).slider;
-  if (slider) add({ id: 'slider', kind: 'door', label: 'Sliding door', side: 'passenger', x0: half - 6, x1: half, d0: slider.d0, d1: slider.d1 });
-
-  const floor = solids.filter(floorLevel);
-  const bench = floor.filter((s) => s.part === 'bench');
-  if (bench.length) add({ id: 'bench', kind: 'seat', label: info.bench?.name ?? '2nd-row bench', part: 'bench', ...bbox(bench) });
-
-  // the van's own parts (the bay, a galley kept for later) and each module's boxes, by slot
-  const bySlot = new Map<string, Solid[]>();
-  const byPart = new Map<string, Solid[]>();
-  for (const s of floor) {
-    const mod = moduleOf(project, s.step);
-    const slot = mod === 'base' ? (s.part === 'galley' ? 'galley' : undefined) : modules.find((m) => m.def.id === mod)?.slot;
-    if (s.part === 'bay' || s.part === 'bench' || !slot || slot === 'floor' || slot === 'walls') {
-      if (s.part === 'bay') byPart.set('bay', [...(byPart.get('bay') ?? []), s]);
-      continue;
-    }
-    if (['bed', 'underbed', 'galley', 'bathroom'].includes(slot)) bySlot.set(slot, [...(bySlot.get(slot) ?? []), s]);
-    else byPart.set(s.part, [...(byPart.get(s.part) ?? []), s]);
-  }
-  const noteOf = (slot: string) => modules.find((m) => m.slot === slot)?.def.name;
-  const zone = (slot: 'bed' | 'underbed' | 'galley' | 'bathroom', label: string) => {
-    const list = bySlot.get(slot);
-    if (list?.length) add({ id: slot, kind: slot, label, note: noteOf(slot), ...bbox(list) });
-  };
-  zone('bed', 'Bed');
-  zone('underbed', 'Under the bed');
-  const bay = byPart.get('bay');
-  if (bay) add({ id: 'bay', kind: 'bay', label: info.bay?.name ?? 'Electrical bay', note: info.bay?.note, part: 'bay', ...bbox(bay) });
-  zone('galley', 'Galley');
-  zone('bathroom', 'Bathroom');
-  for (const [part, list] of byPart) {
-    if (part === 'bay') continue;
-    add({ id: part, kind: 'other', label: describe(project, part)?.title || info[part]?.name || part, note: info[part]?.note, part, ...bbox(list) });
-  }
-  return out;
+  return layout(project);
 }
 
 /** The slot a footprint belongs to, for jumping to it: by kind, else by the module that builds its part. */
