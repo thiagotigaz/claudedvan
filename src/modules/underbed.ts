@@ -137,7 +137,7 @@ export const OPEN_GARAGE = defineModule({
   },
   build: ({ g }, v) => {
     const { lower, zone } = g;
-    const mid = lower.beams[1];
+    const mid = lower.middle;
     const b = boxes('center-legs');
     for (const x of [-g.p.betweenWells / 6, g.p.betweenWells / 6]) b.add('center-leg', 'lumber', x - 0.75, x + 0.75, 0, lower.beamBottom, mid.d0, mid.d0 + 3.5);
     b.at('garage');

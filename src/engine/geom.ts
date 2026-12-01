@@ -123,6 +123,7 @@ export const MATTRESS: Record<string, [number, number]> = {
   'mattress-full-3': [54, 75],
   'mattress-full-4': [54, 75],
   'mattress-queen-4': [60, 80],
+  'mattress-king-4': [76, 80],
   'mattress-shortqueen': [60, 74],
 };
 

@@ -40,6 +40,8 @@ export interface Params {
   flareDepth: number;
   rearGap: number;
   zoneDepth: number;
+  /** how far the rear and front beams sit in from the bed edges: the post width with posts, 0 without */
+  beamInset: number;
   postTop: number;
   // lower bed
   lowerDeck: number;
@@ -72,6 +74,12 @@ export const STOCK = {
   slide: { t: 0.75, name: '500 lb locking slide' },
   block: { h: 2.5, name: 'Harken 29 mm block' },
 } as const;
+
+/** Widest beam spacing under the 3/4 ply deck, center to center. The mattress spreads the load. */
+export const DECK_SPAN = 28;
+
+/** Deepest deck panel: the width of a 4x8 sheet, because the panel runs across the van. */
+export const DECK_PANEL = 48;
 
 /** A typical two-burner propane camp stove, lid closed. Drawn for scale only. */
 export const STOVE = { w: 21, d: 13.5, h: 4.5 } as const;

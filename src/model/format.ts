@@ -16,3 +16,10 @@ export function fmtIn(v: number): string {
 
 export const usd = (v: number) =>
   v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+/** Small counts as words, for step text: 3 -> "three". `cap` starts a sentence with it. */
+export const numWord = (n: number, cap = false): string => {
+  const w = WORDS[n] ?? String(n);
+  return cap ? w[0].toUpperCase() + w.slice(1) : w;
+};

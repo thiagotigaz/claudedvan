@@ -3,6 +3,7 @@ import { FLOOR_FOAM_PLY, FLOOR_PLY_ONLY } from './floor';
 import { WALLS_PLY } from './walls';
 import { MAXXFAN } from './vent';
 import { BUNK_OVER_BED } from './bunk';
+import { PLATFORM_BED } from './platform';
 import { OPEN_GARAGE, SLAB_DRAWERS } from './underbed';
 import { GALLEY_LATER } from './galley';
 import { ELECTRICAL_STAR, SPEAKERS } from './electrical';
@@ -18,6 +19,7 @@ export const MODULES: ModuleDef[] = [
   WALLS_PLY,
   MAXXFAN,
   BUNK_OVER_BED,
+  PLATFORM_BED,
   SLAB_DRAWERS,
   OPEN_GARAGE,
   GALLEY_LATER,

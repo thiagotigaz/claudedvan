@@ -1,4 +1,4 @@
-import { STOCK, WELL_LID, type Params } from './params';
+import { DECK_PANEL, DECK_SPAN, STOCK, WELL_LID, type Params } from './params';
 import { fmtIn } from './format';
 import type { Check, PartRow, Status } from '../engine/types';
 
@@ -22,6 +22,9 @@ export const ANCHOR_TYPES: { type: AnchorType; label: string; note: string }[] =
   { type: 'post-foot', label: 'Post foot, through the floor', note: 'Steel angle bolted down through the floor with a steel plate underneath. Rear posts through the van floor, front posts through the top of the wheel tub.' },
   { type: 'post-top', label: 'Post top', note: 'Simpson A35 through the wall panel into a furring strip. Keeps the post from leaning.' },
 ];
+
+/** Rear, middle or front, for naming the deck sheets from the rear doors forward. */
+export const deckSheetName = (i: number, n: number) => (i === 0 ? 'rear' : i === n - 1 ? 'front' : n === 3 ? 'middle' : `middle ${i}`);
 
 const grade = (v: number, ok: number, warn: number): Status => (v >= ok ? 'ok' : v >= warn ? 'warn' : 'fail');
 
@@ -144,13 +147,42 @@ export function derive(p: Params) {
   // ---------------- lower bed ----------------
   // The beams make the bed, the posts and the carcass one box. Each beam end sits on a
   // 2x4 ledger in the flare recess, and the ledgers bolt to the wall pillars.
+  // The rear and front beams sit beamInset in from the bed edges (inside the posts, when there are
+  // posts), the middle one over the partition. More go in between wherever the deck would span too far.
   const bt = STOCK.beam.t;
   const midBeam = (partition.d0 + partition.d1) / 2;
-  const beams = [
-    { d0: rearPost.d1, d1: rearPost.d1 + bt, note: 'rear, bolted to the front face of the rear posts' },
-    { d0: midBeam - bt / 2, d1: midBeam + bt / 2, note: 'middle, sits on the cross partition' },
-    { d0: frontPost.d0 - bt, d1: frontPost.d0, note: 'front, bolted to the back face of the front posts' },
+  const posts = p.beamInset > 0;
+  const rearBeam = { d0: zone.d0 + p.beamInset, d1: zone.d0 + p.beamInset + bt, note: posts ? 'rear, bolted to the front face of the rear posts' : 'rear, flush with the rear edge of the bed' };
+  const middle = { d0: midBeam - bt / 2, d1: midBeam + bt / 2, note: 'middle, held up by whatever is under the bed' };
+  const frontBeam = { d0: zone.d1 - p.beamInset - bt, d1: zone.d1 - p.beamInset, note: posts ? 'front, bolted to the back face of the front posts' : 'front, flush with the front edge of the bed' };
+  const beams = [rearBeam];
+  for (const next of [middle, frontBeam]) {
+    const last = beams[beams.length - 1];
+    const from = (last.d0 + last.d1) / 2;
+    const gap = (next.d0 + next.d1) / 2 - from;
+    const n = Math.ceil(gap / DECK_SPAN - 1e-9);
+    for (let i = 1; i < n; i++) {
+      const c = from + (gap * i) / n;
+      beams.push({ d0: c - bt / 2, d1: c + bt / 2, note: `extra, so the deck spans no more than ${fmtIn(DECK_SPAN)}` });
+    }
+    beams.push(next);
+  }
+  // The deck is two sheets that meet over the middle beam. A sheet is only 48" wide, so a deeper
+  // panel splits again over the beam nearest its middle.
+  const deckPieces = [
+    { d0: zone.d0, d1: midBeam },
+    { d0: midBeam, d1: zone.d1 },
   ];
+  for (let i = 0; i < deckPieces.length; i++) {
+    const dp = deckPieces[i];
+    if (dp.d1 - dp.d0 <= DECK_PANEL) continue;
+    const half = (dp.d0 + dp.d1) / 2;
+    const seams = beams.map((bm) => (bm.d0 + bm.d1) / 2).filter((c) => c > dp.d0 + 6 && c < dp.d1 - 6);
+    if (!seams.length) continue;
+    const seam = seams.reduce((a, c) => (Math.abs(c - half) < Math.abs(a - half) ? c : a));
+    deckPieces.splice(i, 1, { d0: dp.d0, d1: seam }, { d0: seam, d1: dp.d1 });
+    i--;
+  }
   const lower = {
     deckTop: p.lowerDeck,
     beamTop,
@@ -160,13 +192,12 @@ export function derive(p: Params) {
     half: lowerLength / 2,
     depth: p.zoneDepth,
     beams,
+    /** the beam over the partition: whatever is under the bed holds up its middle */
+    middle,
     /** pillar face to pillar face, less 1/8 each end */
     beamLen: 2 * shell.pillarAt(beamBottom) - 0.25,
-    /** the deck is two sheets that meet over the middle beam */
-    deckPieces: [
-      { d0: zone.d0, d1: midBeam },
-      { d0: midBeam, d1: zone.d1 },
-    ],
+    /** rear to front, each one meets the next over a beam */
+    deckPieces,
     /** a 2x4 on edge along each wall, in the flare recess, under the beam ends */
     ledger: { x0: shell.pillarAt(beamBottom) - STOCK.ledger.t, x1: shell.pillarAt(beamBottom), top: beamBottom, bottom: beamBottom - STOCK.ledger.w, d0: zone.d0, d1: zone.d1 },
     /** the recess in each wall panel that the ledger, beam ends, deck and mattress sit in */
@@ -309,9 +340,11 @@ export function derive(p: Params) {
     { id: 'pegs', group: 'Posts and rails', name: 'Parking pegs', stock: '1/2 steel pin', qty: 4, size: '5"', note: `Through each post at ${L(pegH)} to hold the raised bunk.` },
 
     { id: 'ledger', group: 'Lower bed', name: 'Wall ledgers', stock: STOCK.ledger.name, item: 'lumber-2x4', qty: 2, size: L(p.zoneDepth), len: p.zoneDepth, note: `On edge against the wall pillars, top at ${L(beamBottom)}. One M8 bolt into a rivnut at each of the ${ledgerBolts.length} pillars it crosses.` },
-    { id: 'bed-beam', group: 'Lower bed', name: 'Bed beams', stock: STOCK.beam.name, item: 'lumber-2x4', qty: 3, size: L(lower.beamLen), len: lower.beamLen, note: 'On edge, across the van, wall to wall. Ends sit on the ledgers. Rear and front ones bolt to the posts, the middle one sits on the partition.' },
-    { id: 'bed-deck', group: 'Lower bed', name: 'Deck, rear sheet', stock: STOCK.deck.name, qty: 1, size: `${L(lowerLength)} x ${L(midBeam - zone.d0)}`, note: `Notch around the posts, and ${L(flarePastPillars)} deep around each wall pillar it reaches. Drill 1 1/2" vent holes on a 6" grid so the mattress breathes.` },
-    { id: 'bed-deck', group: 'Lower bed', name: 'Deck, front sheet', stock: STOCK.deck.name, qty: 1, size: `${L(lowerLength)} x ${L(zone.d1 - midBeam)}`, note: 'Meets the rear sheet over the middle beam.' },
+    { id: 'bed-beam', group: 'Lower bed', name: 'Bed beams', stock: STOCK.beam.name, item: 'lumber-2x4', qty: beams.length, size: L(lower.beamLen), len: lower.beamLen, note: 'On edge, across the van, wall to wall. Ends sit on the ledgers. Rear and front ones bolt to the posts, the middle one sits on the partition.' },
+    ...deckPieces.map((dp, i) => ({
+      id: 'bed-deck', group: 'Lower bed', name: `Deck, ${deckSheetName(i, deckPieces.length)} sheet`, stock: STOCK.deck.name, qty: 1, size: `${L(lowerLength)} x ${L(dp.d1 - dp.d0)}`,
+      note: i === 0 ? `Notch around the posts, and ${L(flarePastPillars)} deep around each wall pillar it reaches. Drill 1 1/2" vent holes on a 6" grid so the mattress breathes.` : `Meets the ${deckSheetName(i - 1, deckPieces.length)} sheet over a beam.`,
+    })),
     { id: 'flare', group: 'Lower bed', name: 'Flare boxes', stock: STOCK.drawerPly.name, qty: 2, size: `${L(lower.flare.top - lower.flare.bottom)} x ${L(p.zoneDepth)} x ${L(p.flareDepth)} deep`, note: 'Recess in the wall panel at bed height. The ledger, beam ends, deck and mattress sit in it.' },
     { id: 'lower-mattress', group: 'Lower bed', name: 'Mattress', stock: 'foam', qty: 1, size: `${L(lower.length)} x ${L(lower.depth)} x ${L(p.lowerMattress)}`, note: 'Notch the four corners around the posts.' },
 

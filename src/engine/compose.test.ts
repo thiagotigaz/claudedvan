@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { compose, choicesFor, sanitizeRecipe, withModule } from './compose';
 import { PHASES, SLOTS } from './types';
-import { RECIPES } from '../recipes';
+import { RECIPES, recipeById } from '../recipes';
 import { VANS } from '../vans';
 import { CATALOG, item } from './catalog';
 import { describe as describeThing } from './describe';
@@ -113,6 +113,44 @@ describe('geometry', () => {
   it('counts lumber from the cut list', () => {
     const twoBy = p.bom.find((l) => l.item === 'lumber-2x4');
     expect(twoBy?.qty).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe('the platform bed', () => {
+  const couple = recipeById('couple-transit')!;
+  const check = (r: typeof couple, id: string) => compose(r).checks.find((c) => c.id === id)!;
+
+  it('the couple build passes every check, with no posts, lift or holes through the floor', () => {
+    const p = compose(couple);
+    expect(p.checks.filter((c) => c.status === 'fail')).toEqual([]);
+    for (const part of ['post-rear', 'post-front', 'post-foot', 'plate', 'bunk-frame', 'blocks']) expect(p.solids.some((s) => s.part === part), part).toBe(false);
+    expect(p.anchors.some((a) => a.type === 'post-foot')).toBe(false);
+  });
+
+  it('the open garage holds up the middle beam', () => {
+    const p = compose(couple);
+    const mid = p.g.lower.middle;
+    const legs = p.solids.filter((s) => s.part === 'center-leg');
+    expect(legs).toHaveLength(2);
+    for (const l of legs) {
+      expect(l.h1).toBeCloseTo(p.g.lower.beamBottom);
+      expect(l.d0).toBeLessThan(mid.d1);
+      expect(l.d1).toBeGreaterThan(mid.d0);
+    }
+  });
+
+  it('across a Transit needs the flare to reach 72"', () => {
+    expect(check(couple, 'bedlen').status).toBe('ok');
+    expect(check({ ...couple, values: { 'platform-bed.flareDepth': 0 } }, 'bedlen').status).toBe('fail');
+    expect(check({ ...couple, van: 'promaster-159-hr', values: { 'platform-bed.flareDepth': 0 } }, 'bedlen').status).toBe('ok');
+  });
+
+  it('front to back, the length is the bed depth and a king covers the full width', () => {
+    const along = { ...couple, values: { 'platform-bed.orientation': 'along', 'platform-bed.zoneDepth': 76 } };
+    expect(check(along, 'bedlen').value).toBe('76"');
+    expect(check(along, 'mattress-bed').status).toBe('ok');
+    expect(compose(along).bom.some((l) => l.item === 'mattress-king-4')).toBe(true);
+    expect(check({ ...along, values: { ...along.values, 'platform-bed.zoneDepth': 60 } }, 'bedlen').status).toBe('fail');
   });
 });
 

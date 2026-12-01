@@ -60,6 +60,24 @@ export const RECIPES: Recipe[] = [
     },
     contingency: 12,
   },
+  {
+    id: 'couple-transit',
+    name: 'Couple, Transit 148',
+    blurb: 'Two adults on a fixed bed across the back, no bunk and no posts. An open garage underneath for bikes and bins, wires and water run now for a galley later.',
+    van: 'transit-148-hr',
+    modules: {
+      floor: 'floor-foam-ply',
+      walls: 'walls-ply',
+      vent: 'maxxfan',
+      bed: 'platform-bed',
+      underbed: 'open-garage',
+      galley: 'galley-later',
+      electrical: 'electrical-star',
+      plumbing: 'pex-roughin',
+    },
+    values: {},
+    contingency: 12,
+  },
 ];
 
 export const recipeById = (id: string) => RECIPES.find((r) => r.id === id);
