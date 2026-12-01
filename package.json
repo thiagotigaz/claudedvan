@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "shots": "sh scripts/shots.sh",
-    "deploy": "sh scripts/deploy.sh"
+    "deploy": "sh scripts/deploy.sh",
+    "voice": "node --env-file-if-exists=.env scripts/voice.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

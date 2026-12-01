@@ -7,6 +7,7 @@ Local Vite + React + TypeScript app for a year-long Ford Transit camper build. S
 - `npm run dev` (port 5173), `npm test`, `npm run typecheck`, `npm run build`
 - `npm run deploy` publishes to https://claudedvan.com: builds, rsyncs `dist/` into a dated release folder on `ubuntu@builder.supercloud.com.br` under `/var/www/claudedvan/releases`, and points `current` at it. Caddy serves `current` (site block in `/etc/caddy/Caddyfile`). Roll back by pointing `current` at an older release. Deploy only when the user asks.
 - Repo: git@github.com:thiagotigaz/claudedvan.git, branch `main`.
+- `npm run voice` records the ElevenLabs voice-over into `public/voice/` (key in `.env`, not in git). `--dry-run` prints the cost first. See README "Voice-over".
 - `npm run shots` screenshots every page into `.shots/` with headless Chrome. Dev server must be running. The Build page goes through `scripts/shot3d.mjs` (DevTools protocol), because plain `--screenshot` often captures WebGL blank. A blank frame now and then is headless flakiness; retake it before debugging.
 
 ## Rules

@@ -8,6 +8,8 @@ ROOT=/var/www/claudedvan
 REL="$ROOT/releases/$(date +%Y%m%d-%H%M%S)"
 
 npm test
+# the voice-over mp3s are not in git; they come from npm run voice on this machine
+[ -f public/voice/manifest.json ] || echo "No public/voice/manifest.json: the site will use the browser's voice. Run npm run voice first to deploy the recordings."
 npm run build
 ssh "$HOST" "sudo mkdir -p $ROOT/releases && sudo chown -R \$USER $ROOT && mkdir -p $REL"
 rsync -az --delete dist/ "$HOST:$REL/"

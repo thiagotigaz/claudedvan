@@ -227,7 +227,7 @@ export const BUNK_OVER_BED = defineModule({
               title: 'Plywood pads under the rear post feet',
               why: 'A bolt clamping foam crushes it and loosens. A pad of plywood in place of the foam gives it something solid.',
               how: [
-                { text: `Cut two ${fmtIn(rear.pad.x1 - rear.pad.x0)} x ${fmtIn(rear.pad.d1 - rear.pad.d0)} pads from floor plywood scrap, the same thickness as the foam.`, show: ['hard-point'] },
+                { text: `Cut two ${fmtIn(Math.abs(rear.pad.x1 - rear.pad.x0))} x ${fmtIn(rear.pad.d1 - rear.pad.d0)} pads from floor plywood scrap, the same thickness as the foam.`, show: ['hard-point'] },
                 { text: 'Glue them over the rear post holes. The foam goes around them.', show: ['hard-point'] },
                 { text: 'Do not drill them yet. You drill up through the steel holes later, so the holes line up.', show: ['hard-point', '@anchors:post-foot'] },
               ],
