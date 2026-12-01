@@ -45,7 +45,7 @@ the series and body without that combination. Rows that can't be settled for a y
 | C3 | T-350 | Cargo van | 130" | Regular | Low | RWD (9,500 lb) and AWD (9,500 lb) | 2026 | [S2](https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2026/specs/2026_Ford_Transit_Specs.pdf) | `spec` (excerpt only) |
 | C4 | T-350 HD | Cargo van | 130" | Regular | any | not offered | 2026 | [S10](https://thedailyautomotive.com/ford-transit-150-vs-250-vs-350/) (T-350 HD SRW bodies: low, medium, high roof long, high roof long-EL) | `estimate` |
 | C5 | all | Cargo van | 130" | Regular | Medium | not offered in 2026; earlier years `unverified` | 2026 not offered; 2015–2025 `unverified` | [S9](https://www.dorianford.com/2026-ford-transit-cargo-van-overview), [S11](https://www.fordhuntley.com/ford/transit/) (Regular appears only as low roof). Contra: [S13](https://www.eurocampers.com/ford-transit-roof-height-wheelbase-guide) says 130" comes in low and medium | `estimate`. **Sources disagree**, see conflicts |
-| C6 | all | Cargo van | 130" | Regular | High | not offered in 2026; earlier years `unverified` | 2026 not offered | [S11](https://www.fordhuntley.com/ford/transit/), [S13](https://www.eurocampers.com/ford-transit-roof-height-wheelbase-guide) (high roof only on 148"). Contra: [S14](https://thevansmith.com/blogs/beginners-guide-to-the-vanlife/ford-transit-van-dimensions) lists Regular / High Roof | `estimate`. **Sources disagree** |
+| C6 | all | Cargo van | 130" | Regular | High | not offered in 2026; no source seen shows it in any year. 2015 Ford dimension table (excerpt) has no high-roof 130" column. 2016–2019 `unverified` | 2026 not offered; 2015 not seen; 2016–2019 `unverified` | [S11](https://www.fordhuntley.com/ford/transit/), [S13](https://www.eurocampers.com/ford-transit-roof-height-wheelbase-guide) (high roof only on 148"), [S24](https://emerycustombuilds.com/transit-van-conversions/dimensions/), [S26](https://faroutride.com/wp-content/uploads/2016/02/2015-Transit-dimensions-and-capacities.pdf). Contra: [S14](https://thevansmith.com/blogs/beginners-guide-to-the-vanlife/ford-transit-van-dimensions) lists Regular / High Roof; [S27](https://everywherewithclaire.com/ford-transit-dimensions/) has a High Roof column for 130" Regular. See "130" high roof finding" below | `spec` (excerpt) for the Ford 2015 row, `estimate` for the rest. **Sources disagree**; the finding goes against the two generic tables |
 | C7 | T-250, T-350, T-350 HD SRW | Cargo van | 148" | Long | Low | T-250: RWD and AWD (2025); others unverified | T-250 2025 (RWD and AWD rows), 2026 (all three series) | [S1](https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2025/specs/2025%20Ford%20Transit%20Technical%20Specifications.pdf) (T-250 only), [S10](https://thedailyautomotive.com/ford-transit-150-vs-250-vs-350/) | `spec` (excerpt) for T-250 2025; `estimate` for the rest |
 | C8 | T-250, T-350, T-350 HD SRW | Cargo van | 148" | Long | Medium | T-250: RWD and AWD (2025, 2026); others unverified | 2025, 2026 | [S1](https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2025/specs/2025%20Ford%20Transit%20Technical%20Specifications.pdf), [S2](https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2026/specs/2026_Ford_Transit_Specs.pdf), [S9](https://www.dorianford.com/2026-ford-transit-cargo-van-overview) | `spec` (excerpt) for T-250; `estimate` for T-350 and HD |
 | C9 | T-250 | Cargo van | 148" | Long | High | RWD (9,150 lb) and AWD (9,150 lb) | 2025 | [S1](https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2025/specs/2025%20Ford%20Transit%20Technical%20Specifications.pdf) | `spec` (excerpt). **The owner's van.** 2015–2024 and 2026–2027 `unverified` for drive type |
@@ -87,7 +87,7 @@ the series and body without that combination. Rows that can't be settled for a y
 | Is Extended only on 148"? | Yes, in every source. | [S1](https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2025/specs/2025%20Ford%20Transit%20Technical%20Specifications.pdf), [S6](https://www.ford.com/trucks/transit-passenger-van-wagon/) | `spec` |
 | Is Extended only high roof? | 2026: appears so (every Extended body listed is high roof). Not confirmed for earlier years. | [S9](https://www.dorianford.com/2026-ford-transit-cargo-van-overview), [S11](https://www.fordhuntley.com/ford/transit/) | `estimate` |
 | Passenger van wheelbase | 148" only (2027 page); a dealer disagrees. | [S6](https://www.ford.com/trucks/transit-passenger-van-wagon/) | `spec` for 2027; other years `unverified` |
-| High roof on 130" | Not in Ford's 2026 list; a third-party table shows it. | [S11](https://www.fordhuntley.com/ford/transit/) | `estimate`, disputed |
+| High roof on 130" | Not found in any source seen. Ford's 2025 spec excerpt, the 2026 dealer copy and the 2015 Ford dimension table (excerpt) show no 130" high roof. Two third-party tables show one (S14, S27). 2016–2019 are not covered by any readable table. See "130" high roof finding". | [S1](https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2025/specs/2025%20Ford%20Transit%20Technical%20Specifications.pdf), [S11](https://www.fordhuntley.com/ford/transit/), [S26](https://faroutride.com/wp-content/uploads/2016/02/2015-Transit-dimensions-and-capacities.pdf) | `spec` (excerpt) for 2015 and 2025; `estimate`, disputed, for the rest |
 | 350 HD Regular length | Not in 2026 (only Long and Extended listed). | [S10](https://thedailyautomotive.com/ford-transit-150-vs-250-vs-350/) | `estimate` |
 | Dual rear wheels | Only on the 350 HD, Extended, high roof (2026). | [S10](https://thedailyautomotive.com/ford-transit-150-vs-250-vs-350/) | `estimate` |
 
@@ -126,6 +126,56 @@ book). When none can be opened, the profile keeps `estimate` and cites the sourc
 The plan mentioned a builder guide that gives 82.2" and 101.3" for low and medium roofs; those are
 the Vansmith/Eurocampers figures above.
 
+## 130" high roof finding (2026-12-01)
+
+**Question.** Did Ford sell a US Transit cargo van with a 130" wheelbase (Regular length) and a
+high roof, model year 2015 or later?
+
+**Answer.** **Not found in any source seen.** Several Ford tables show 130" only with low and
+medium roofs, and none shows a 130" high roof. This is an excerpt-level finding. It is **not** "never
+sold 2015–2026": model years 2016–2019 and 2021–2024 have no readable Ford lineup table here.
+
+**Supporting sources** (all search excerpts; no page or PDF was opened):
+
+- Ford 2025 technical specs [S1], `spec` (excerpt): the cargo-van roof/length columns run Low
+  (Regular), Low (Long), Medium (Long), High (Long), High (Extended). Regular appears only with
+  Low roof. The excerpt may skip rows.
+- Ford 2015 dimensions and capacities [S26], `spec` (excerpt, third-party host): the 130" columns
+  have heights 82.2" and 98.7", and only the 148" columns reach 108.6" and 107.7". Which body each
+  column is for is inferred. Ford 2015 Product Information Book [S25], `spec` (excerpt): its Regular/130"
+  rows are low roof only.
+- Ford 2027 model page [S6], `spec` (excerpt): Regular length and the 130" wheelbase appear, and
+  the cargo roof heights run 82.7"–110.0". The page gives only a range, so it does not pair a
+  roof with a length. It is context, not proof.
+- Dealer 2026 copy [S11], `estimate`: Regular appears only with low roof.
+- Builder and dealer pages [S24] (Emery), [S28] (Lasco Ford), [S13] (Eurocampers), `estimate`: 130"
+  comes in low or medium roof; high roof is on 148" and 148" Extended. These pages do not cite a Ford
+  table. A Bell Ford page was named in the plan but its URL was not found again, so it is not cited.
+
+**Dissenting sources.**
+
+- Vansmith [S14], `estimate`: its configuration table has a "Regular / High Roof" row at 130",
+  219.9" long, 109.6" tall. It looks mislabeled: 109.6" is the high-roof height, and 219.9" is the
+  low-roof Regular length. The 81.5" interior height beside it is the high-roof figure. A van
+  of that length and height is not in any Ford table seen. The same page also says the
+  "Regular Transit" is 130" and gives the high roof as a roof option, without pairing them.
+- Everywhere with Claire [S27], `estimate`: the grid has a High Roof column for "130″ Regular". It
+  is a wheelbase-by-roof grid that does not say each cell was sold. (The plan said this source
+  lists 130" as low or medium only. The excerpt seen does not match that, so it is listed here as a
+  dissent.)
+- A third-party table is not a Ford document. The two dissents are weighed below the Ford excerpts.
+
+**Model-year coverage.** Covered by a Ford excerpt: 2015 (S25, S26), 2025 (S1), 2027 (S6, context
+only). Partial: 2020 (S3 brochure: its excerpted columns are "T-150 SRW, 130"" and Regular lengths
+219.9" and 217.8"; no 130" high roof seen). 2019 has one upfitter blog [S29] whose truncated excerpt
+shows only low-roof 130" codes. **2016–2018, 2021–2024: no readable table.** The Ford body builders
+layout book was searched for again and not found.
+
+**Result.** No profile, research doc or `src/vans/` change was made. The id `transit-130-hr` is
+intentionally unused. If a Ford document later shows a US 130" high roof for a 2015 or later model
+year, add it from `docs/vans/transit-130-mr.md` as the layout and leave `src/vans/index.ts` alone,
+since it auto-discovers profiles.
+
 ## Sources
 
 Ford documents first, as MISSION.md asks. All Ford URLs gave "403" to the tool; excerpts only.
@@ -155,12 +205,19 @@ Ford documents first, as MISSION.md asks. All Ford URLs gave "403" to the tool; 
 | S21 | https://fordauthority.com/2026/07/2027-ford-transit-cargo-van-ditches-tire-inflator-kit/ | Trade press |
 | S22 | https://www.worktruckonline.com/articles/ford-transit-fleet-guide | Trade press |
 | S23 | https://images.worktrucksolutions.com/img/pdf/vehicledocuments/a616c4fc-f237-4c9b-9315-8222dce6f086.pdf | Upfitter layout guide (FTL-19), year unknown; headings show 130" Medium Roof, 130" or 148" Low Roof and Long 148" Extended layouts; not usable for dimensions from the excerpt |
+| S24 | https://emerycustombuilds.com/transit-van-conversions/dimensions/ | Builder / third party (`estimate`). Search excerpt only, page not opened. Says 130" comes in low or medium roof and Extended is high roof only |
+| S25 | https://pictures.dealer.com/germaincolumbusfordfd/79d1db750a0e0acc61dd701ff6c5ec0c.pdf | Ford 2015 Transit Product Information Book, dealer-hosted. Search excerpt only, not opened. Gives max heights 83.6" / 100.8" / 110.1" for the three roofs; its excerpted rows pair Regular/130" only with Low Roof (150 SRW) |
+| S26 | https://faroutride.com/wp-content/uploads/2016/02/2015-Transit-dimensions-and-capacities.pdf | Ford 2015 Transit dimensions and capacities, third-party host. Search excerpt only, not opened. Wheelbase row 130, 130, 148, 148, 148, 148 over height row 82.2, 98.7, 82.4, 99.2, 108.6, 107.7. The column-to-body mapping is inferred (the excerpt's heading says cutaway) |
+| S27 | https://everywherewithclaire.com/ford-transit-dimensions/ | Blogger / third party (`estimate`). Search excerpt only. A wheelbase-by-roof grid with Low, Med and High columns for "130″ Regular". It does not say Ford sold that pairing |
+| S28 | https://www.lascoford.com/ford-transit-features.htm | Dealer page (`estimate`), year unknown. Search excerpt only. Says 130" has low (83") and medium (100") roofs and the high roof is on 148" |
+| S29 | http://transitonthego.com/2019-ford-transit-body-styles/ | Upfitter blog (`estimate`), 2019. Search excerpt only, truncated. Lists 130" order codes under Low Roof; shows no 130" high roof, but the excerpt stops early, so not conclusive |
 
 ## Gaps (all `unverified`)
 
 - Every model year from 2015 to 2019, and 2021–2024, apart from the "minimal changes" notes above.
 - Drive type (RWD or AWD) for most T-150, T-350 and T-350 HD rows.
-- Whether Regular Medium, Regular High, and Extended Low/Medium existed in any year.
+- Whether Regular Medium and Extended Low/Medium existed in any year. Regular High: no source seen
+  shows it, but 2016–2019 and 2021–2024 have no readable Ford table (see the finding below).
 - AWD ride height and floor height difference.
 - Alternator output and engine pairing, by year (sources disagree).
 - Exact exterior roof height per roof and body type in Ford's current tables.
