@@ -7,7 +7,7 @@ import { join } from 'node:path';
 
 const URL = process.env.URL ?? 'http://localhost:5173';
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const PORT = 9333;
+const PORT = Number(process.env.CDP_PORT ?? 9333);
 const [W, H] = (process.env.SIZE ?? '1600x1000').split('x').map(Number);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
