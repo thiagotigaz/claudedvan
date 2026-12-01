@@ -15,6 +15,9 @@ const GUESS = 'Guess: no source found. Measure it.';
 
 export const sprinter170hr: VanProfile = {
   id: 'sprinter-170-hr',
+  make: 'Mercedes-Benz',
+  wheelbase: 170,
+  roof: 'High roof',
   name: 'Mercedes Sprinter 170 high roof',
   blurb: 'Cargo van, 170\" regular body (not the extended), high roof only, 2019 and later (VS30). No Mercedes document has been read: every value is an estimate. The main numbers come from one third-party site, and sources disagree on the headroom (78\" or 79\") and the gap between the wheel wells (53\" or 56\"). About 70\" wide with a 174\" cargo floor.',
   params: {

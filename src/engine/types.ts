@@ -38,6 +38,12 @@ export type Value = number | string;
 export interface VanProfile {
   id: string;
   name: string;
+  /** Manufacturer, the top group in the Setup van picker. */
+  make: string;
+  /** Nominal wheelbase in inches, the second group in the picker. */
+  wheelbase: number;
+  /** Roof label, the last choice in the picker. */
+  roof: string;
   blurb: string;
   params: VanDefs;
 }

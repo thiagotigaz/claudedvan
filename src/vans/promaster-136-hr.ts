@@ -16,6 +16,9 @@ const INHERITED = 'Guess: copied from the 159 high roof, which is itself an esti
 
 export const promaster136hr: VanProfile = {
   id: 'promaster-136-hr',
+  make: 'Ram',
+  wheelbase: 136,
+  roof: 'High roof',
   name: 'Ram ProMaster 136 high roof',
   blurb: 'Cargo van, 136 inch wheelbase, high roof. Published height and width are from 2017 to 2023 sources and the 2026 listing is taller, so check your year. Only the height is a manufacturer figure; the wheel tub and sliding door positions and most wall numbers are still estimates. Near-vertical walls, about 23 inches shorter than the 159.',
   params: {

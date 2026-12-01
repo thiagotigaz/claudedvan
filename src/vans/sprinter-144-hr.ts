@@ -15,6 +15,9 @@ const GUESS = 'Guess: no source found. Measure it.';
 
 export const sprinter144hr: VanProfile = {
   id: 'sprinter-144-hr',
+  make: 'Mercedes-Benz',
+  wheelbase: 144,
+  roof: 'High roof',
   name: 'Mercedes-Benz Sprinter 144 high roof',
   blurb: 'Cargo van (VS30), 144" wheelbase, high roof, single rear wheel. About 79" of headroom, but only about 70" wide and about 133" of floor, so it is a tighter fit than a Transit or ProMaster: the sample build will not all fit, and the checks say what does not. No value comes from a Mercedes document yet: every number is an estimate, and half of them are guesses.',
   params: {

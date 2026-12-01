@@ -15,6 +15,9 @@ const GUESS = 'Guess: no source found. Measure it.';
 export const promaster159hr: VanProfile = {
   id: 'promaster-159-hr',
   name: 'Ram ProMaster 159 high roof',
+  make: 'Ram',
+  wheelbase: 159,
+  roof: 'High roof',
   blurb: 'Cargo van, 159" standard body, high roof only. Published numbers cover about 2014 to 2026 but are not checked year by year, and none comes from a Ram document yet: every value is an estimate, and the gap between the wheel wells is probably wrong. Near-vertical walls, wide enough to sleep across, but about 5" less headroom than a Transit high roof.',
   params: {
     heightBare: { value: 76.1, min: 50, source: 'estimate', ref: VANDIM, label: 'Floor to roof bows', note: 'Sources disagree: 76\" (the ref page, 1930 mm), 76.0\" (a dealer, 2020 to 2023), 77\" to 77.1\" (an upfit shop and Ram\'s own table, as excerpts) and 77.6\" (a dealer, 2026). No source gives 76.1\". Published figures are a max cargo height, not floor-rib tops to roof bows. Measure it. See docs/vans/promaster-159-hr.md.' },

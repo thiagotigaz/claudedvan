@@ -15,6 +15,9 @@ const INHERITED = 'Guess: copied from the regular 159 high roof, no source for t
 
 export const promaster159exthr: VanProfile = {
   id: 'promaster-159ext-hr',
+  make: 'Ram',
+  wheelbase: 159,
+  roof: 'Extended high roof',
   name: 'Ram ProMaster 159 extended high roof',
   blurb: 'Cargo van, extended body, high roof. Published numbers cover 2020 to 2026 but were checked only as search excerpts; most are still estimates. About 14 inches longer behind the rear wheels than the regular 159. Near-vertical walls, wide enough to sleep across.',
   params: {

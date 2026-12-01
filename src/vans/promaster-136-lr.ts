@@ -17,6 +17,9 @@ const INHERITED = 'Guess: copied from the 136 high roof, which is the same body 
 
 export const promaster136lr: VanProfile = {
   id: 'promaster-136-lr',
+  make: 'Ram',
+  wheelbase: 136,
+  roof: 'Standard roof',
   name: 'Ram ProMaster 136 standard roof',
   blurb: 'Cargo van, 136 inch wheelbase, standard (low) roof: about 66 inches of headroom inside, so nobody stands up. The body is the same as the 136 high roof under a lower roof, so most numbers are copied from it. Most of the sample build (the bunk, overhead cabinets, roof gear) will not fit; the checks say so. Published heights disagree by model year (65.4 to 66.9). All numbers are estimates until measured.',
   params: {
