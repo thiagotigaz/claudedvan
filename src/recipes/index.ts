@@ -151,6 +151,48 @@ export const RECIPES: Recipe[] = [
     },
     contingency: 12,
   },
+  {
+    id: 'couple-sprinter',
+    name: 'Couple, Sprinter 144',
+    blurb: 'Two adults on a fixed bed across the back, an open garage underneath, wires and water run now for a galley later on the driver side. The Sprinter is the narrowest van here, so the bed flares 2\" into each wall to reach a full 72\" across, and the galley ends over the wheel well, which the checks flag. No Sprinter number comes from a Mercedes document: every one is an estimate, so measure your van before you cut.',
+    van: 'sprinter-144-hr',
+    modules: {
+      floor: 'floor-foam-ply',
+      walls: 'walls-ply',
+      vent: 'maxxfan',
+      bed: 'platform-bed',
+      underbed: 'open-garage',
+      galley: 'galley-later',
+      electrical: 'electrical-star',
+      plumbing: 'pex-roughin',
+    },
+    values: {
+      // 70.4" wide less the wall build-up is short of 72" across; 2" of flare on each side makes up the difference
+      'platform-bed.flareDepth': 2,
+    },
+    contingency: 12,
+  },
+  {
+    id: 'couple-promaster',
+    name: 'Couple, ProMaster 159',
+    blurb: 'Two adults on a fixed bed across the back, no bunk and no posts. The ProMaster is wide enough that the bed needs no flare into the walls. An open garage underneath, wires and water run now for a galley later. Its roof is lower than a Transit, so check the sit-up room.',
+    van: 'promaster-159-hr',
+    modules: {
+      floor: 'floor-foam-ply',
+      walls: 'walls-ply',
+      vent: 'maxxfan',
+      bed: 'platform-bed',
+      underbed: 'open-garage',
+      galley: 'galley-later',
+      electrical: 'electrical-star',
+      plumbing: 'pex-roughin',
+    },
+    values: {
+      // 75.6" wide is already more than 72" across, so the bed does not need to reach into the walls
+      'platform-bed.flareDepth': 0,
+    },
+    contingency: 12,
+  },
 ];
 
 export const recipeById = (id: string) => RECIPES.find((r) => r.id === id);
