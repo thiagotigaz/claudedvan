@@ -18,7 +18,14 @@ the same PR. When you find new work you won't do now, add it with enough context
 3. **One battery doesn't run the AC all night** in the family build (about 1.8 days off grid,
    6.9 of 8 hours of cooling). Depends on item 2.
 4. **Catalog store links** (ADR-0008): finish re-sourcing so each part has preferred-store options
-   with the best value as the default.
+   with the best value as the default (extra options as `<id>-<store>` rows in the same Group).
+   Stopped on 2026-12-01 when the session's web-search limit ran out. Still to do in
+   `data/catalog.csv`: adhesive-90, mattress-full-4, rope, pins, wire-12-3, wire-speaker,
+   usb-socket, socket-12v, ac-outlet, speakers, fresh-tank, grey-tank, petg, asa, inserts,
+   magnets, havelock-wool, bolt-3-8, sealant, l-track, slides-26-accuride, fantastic-fan,
+   rivnut-tool-pull, mattress-shortqueen, velit-2000r, dometic-rtx2000, dometic-brisk2,
+   porta-potti-565e, natures-head, toilet-vent, subwoofer; shore-inlet still links a search page.
+   `thinsulate` is priced per foot from Amazon's 30 ft piece; the real 65 ft costs about $632.
 
 ## Next
 
