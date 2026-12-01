@@ -23,7 +23,11 @@ npm test         # engine and geometry tests
 npm run typecheck
 npm run build    # production build into dist/
 npm run shots    # screenshot every page into .shots/ (dev server must be running)
+npm run deploy   # test, build and publish to https://claudedvan.com
 ```
+
+The live site is a static build: each visitor's build lives in their own browser. Marking items
+bought writes `data/purchases.csv`, so it only works under `npm run dev`.
 
 ## Pages
 
