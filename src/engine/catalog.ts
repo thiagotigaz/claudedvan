@@ -1,5 +1,4 @@
 import { csvParse } from 'd3-dsv';
-import catalogCsv from '../../data/catalog.csv?raw';
 import purchasesCsv from '../../data/purchases.csv?raw';
 
 /** One thing you can buy. Shared by every build. */
@@ -28,7 +27,14 @@ export interface Purchase {
   notes: string;
 }
 
-export const CATALOG: CatalogItem[] = csvParse(catalogCsv).map((r) => ({
+/** Every data/catalog*.csv: catalog.csv first, then the others by name. Ids are unique across files. */
+const catalogFiles = import.meta.glob<string>('../../data/catalog*.csv', { query: '?raw', import: 'default', eager: true });
+const catalogCsv = Object.keys(catalogFiles)
+  .sort((a, b) => Number(!a.endsWith('/catalog.csv')) - Number(!b.endsWith('/catalog.csv')) || a.localeCompare(b))
+  .map((f) => csvParse(catalogFiles[f]))
+  .flat();
+
+export const CATALOG: CatalogItem[] = catalogCsv.map((r) => ({
   id: r['Id'] ?? '',
   category: r['Category'] ?? '',
   group: r['Group'] ?? '',

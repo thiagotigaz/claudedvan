@@ -11,6 +11,8 @@ import { PEX_ROUGHIN } from './plumbing';
 import { TOILET_CABINET, WET_BATH } from './bathroom';
 import { ROOF_AC_12V, ROOF_AC_120V } from './climate';
 import { CEILING_TV } from './media';
+import { DIESEL_COMBI, DIESEL_HEATER, SHORE_HEAT } from './heat';
+import { WATER_HEATER_120V, WATER_HEATER_PROPANE } from './hotwater';
 
 /**
  * Every module the tool knows. To add one: write it next to these, export it, list it here.
@@ -30,6 +32,11 @@ export const MODULES: ModuleDef[] = [
   WET_BATH,
   ROOF_AC_12V,
   ROOF_AC_120V,
+  DIESEL_HEATER,
+  DIESEL_COMBI,
+  SHORE_HEAT,
+  WATER_HEATER_120V,
+  WATER_HEATER_PROPANE,
   CEILING_TV,
   ELECTRICAL_STAR,
   SPEAKERS,

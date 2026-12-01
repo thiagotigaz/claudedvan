@@ -262,6 +262,8 @@ export const SLOTS = [
   { id: 'galley', name: 'Galley', required: false },
   { id: 'bathroom', name: 'Bathroom', required: false },
   { id: 'climate', name: 'Air conditioning', required: false },
+  { id: 'heat', name: 'Heat', required: false },
+  { id: 'hotwater', name: 'Hot water', required: false },
   { id: 'media', name: 'TV', required: false },
   { id: 'audio', name: 'Speakers', required: false },
   { id: 'electrical', name: 'Electrical rough-in', required: false },

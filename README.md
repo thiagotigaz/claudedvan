@@ -3,7 +3,7 @@
 A local app for planning a camper van build, step by step, in 3D, with prices.
 
 You pick a van and one module for each part of the build: floor, walls, roof fan, bed, under the
-bed, galley, wiring, speakers, plumbing. The app then gives you:
+bed, galley, heat, hot water, wiring, speakers, plumbing. The app then gives you:
 
 - the build order, with every step in sequence (walls stay open until every wire and pipe is in and tested),
 - a 3D view of the van at each step, where you can click any part, wire or pipe for its price,
@@ -119,7 +119,8 @@ Copy the closest file in `src/modules/`, give it a new `id` and the same `slot`,
 - reuse the shared step ids other modules depend on: `layout`, `floor-insulate`, `floor-ply`,
   `floor-vinyl`, `wells`, `rivnuts`, `insulate`, `wires`, `rough-check`, `furring`, `wall-panels`,
   `ceiling-panels`,
-- put any new item in `data/catalog.csv`.
+- put any new item in `data/catalog.csv`, or in a new `data/catalog-<area>.csv` with the same header
+  (every `data/catalog*.csv` is read; ids must be unique across files).
 
 The tests compose every module in every van and fail on any problem.
 

@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { compose, withModule } from '../engine/compose';
+import type { Recipe } from '../engine/types';
+import { RECIPES, recipeById } from '../recipes';
+import { overlaps } from './heat';
+
+const family = RECIPES[0];
+const couple = recipeById('couple-transit')!;
+const check = (r: Recipe, id: string) => compose(r).checks.find((c) => c.id === id)!;
+const heater = (values: Recipe['values'] = {}) => ({ ...withModule(family, 'heat', 'diesel-heater'), values });
+
+describe('the diesel heater', () => {
+  it('keeps its exhaust clear of the sliding door', () => {
+    expect(check(heater(), 'heater-exhaust').status).toBe('ok');
+    // on the floor by the sliding door, exhaust out the side: right where everyone steps
+    const bySlider = { 'diesel-heater.where': 'floor', 'diesel-heater.side': 'passenger', 'diesel-heater.at': 100, 'diesel-heater.exit': 'side' };
+    expect(check(heater(bySlider), 'heater-exhaust').status).toBe('fail');
+    // the same heater with the tail turned down under the middle of the van is fine
+    expect(check(heater({ ...bySlider, 'diesel-heater.exit': 'inboard' }), 'heater-exhaust').status).toBe('ok');
+    // so is the driver side at the same spot
+    expect(check(heater({ ...bySlider, 'diesel-heater.side': 'driver' }), 'heater-exhaust').status).toBe('ok');
+  });
+
+  it('always buys a CO alarm, wherever it goes and whatever it burns', () => {
+    for (const where of ['bench', 'seat', 'floor']) {
+      for (const fuel of ['separate', 'tank']) {
+        const p = compose(heater({ 'diesel-heater.where': where, 'diesel-heater.fuel': fuel }));
+        expect(p.bom.find((l) => l.item === 'co-alarm')?.qty, `${where} ${fuel}`).toBe(1);
+        expect(p.solids.some((s) => s.part === 'co-alarm')).toBe(true);
+      }
+    }
+  });
+
+  it('wires its 12V tail from the bay', () => {
+    const p = compose(heater());
+    expect(p.fixtures.find((f) => f.id === 'heater-power')?.system).toBe('dc');
+    expect(p.runs.some((r) => r.id === 'run-heater-power')).toBe(true);
+  });
+
+  it('says a gasoline van tank needs a gasoline heater', () => {
+    expect(check(heater({ 'diesel-heater.fuel': 'tank', 'diesel-heater.engine': 'gasoline' }), 'heater-fuel').status).toBe('warn');
+    expect(check(heater({ 'diesel-heater.fuel': 'tank', 'diesel-heater.engine': 'diesel' }), 'heater-fuel').status).toBe('ok');
+    const gas = compose(heater({ 'diesel-heater.fuel': 'tank' }));
+    expect(gas.bom.some((l) => l.item === 'transit-fuel-tap-gas')).toBe(true);
+  });
+
+  it('flags a floor spot that lands on furniture', () => {
+    // the toilet cabinet stands against the passenger wall just ahead of the bed
+    expect(check(heater({ 'diesel-heater.where': 'floor', 'diesel-heater.side': 'passenger', 'diesel-heater.at': 60 }), 'heater-room').status).toBe('fail');
+  });
+});
+
+describe('the water heater', () => {
+  // the propane heater needs 16" of depth at a side wall; the open garage's bins and tracks leave less
+  for (const [id, r] of [['water-heater-120v', couple], ['water-heater-propane', withModule(couple, 'underbed', undefined)]] as const) {
+    it(`${id} fits under the couple's bed, clear of everything, with a hot outlet and a cold inlet`, () => {
+      const p = compose(withModule(r, 'hotwater', id));
+      expect(p.checks.find((c) => c.id === 'wh-fit')?.status).toBe('ok');
+      const body = p.solids.find((s) => s.part === 'water-heater-body')!;
+      const others = p.solids.filter((s) => s.part !== 'water-heater-body' && s.kind !== 'mark' && !s.layer && s.h1 > 0.01);
+      for (const s of others) expect(overlaps(s, body), s.part).toBe(false);
+      expect(p.fixtures.find((f) => f.id === 'water-heater')?.system).toBe('hot');
+      expect(p.fixtures.find((f) => f.id === 'water-heater-cold')?.system).toBe('cold');
+      expect(p.runs.some((r) => r.id === 'run-water-heater-power')).toBe(true);
+    });
+  }
+
+  it('says so when there is no room', () => {
+    // a 36" galley already holds the tank, fridge, pump and sink, and the drawers fill the bed
+    expect(check(withModule(family, 'hotwater', 'water-heater-120v'), 'wh-fit').status).toBe('fail');
+  });
+
+  it('the propane heater buys a propane and CO alarm', () => {
+    const p = compose(withModule(withModule(couple, 'underbed', undefined), 'hotwater', 'water-heater-propane'));
+    expect(p.bom.some((l) => l.item === 'lp-co-alarm')).toBe(true);
+    expect(p.checks.find((c) => c.id === 'wh-exhaust')?.status).not.toBe('fail');
+  });
+
+  it('only one thing heats water: a combi plus a water heater is flagged, not doubled', () => {
+    const r = withModule(withModule(couple, 'heat', 'diesel-combi'), 'hotwater', 'water-heater-120v');
+    const p = compose(r);
+    expect(p.problems).toEqual([]);
+    expect(p.fixtures.filter((f) => f.id === 'water-heater')).toHaveLength(1);
+    expect(p.checks.find((c) => c.id === 'wh-fit')?.status).toBe('fail');
+    expect(p.bom.some((l) => l.item === 'bosch-es25')).toBe(false);
+  });
+
+  it('a heater and a propane water heater share one CO alarm', () => {
+    const r = withModule(withModule(couple, 'heat', 'diesel-heater'), 'hotwater', 'water-heater-propane');
+    const p = compose(r);
+    expect(p.bom.find((l) => l.item === 'co-alarm')?.qty).toBe(1);
+    expect(p.bom.some((l) => l.item === 'lp-co-alarm')).toBe(true);
+  });
+});
