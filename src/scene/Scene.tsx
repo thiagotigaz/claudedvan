@@ -143,23 +143,61 @@ export function FixtureMesh({ f, color, hot, h }: { f: Fixture; color: string; h
   );
 }
 
+/** Pixels kept between two name tags, and how far a tag moves before it gets a leader line. */
+const TAG_GAP = 3;
+const LEADER_AT = 12;
+
 /**
  * Moves plain HTML name tags (rendered outside the canvas) to where their 3D points land on
- * screen, every frame. Tags behind the camera are hidden.
+ * screen, every frame. Tags behind the camera are hidden. A tag sits just above its point; when
+ * it would cover another tag it moves down below it, and a leader line in `leaders` (an SVG
+ * path under the tags) joins it back to its point.
  */
-export function LabelProjector({ items, els }: { items: { key: string; at: THREE.Vector3 }[]; els: React.RefObject<Map<string, HTMLElement>> }) {
+export function LabelProjector({ items, els, leaders }: { items: { key: string; at: THREE.Vector3 }[]; els: React.RefObject<Map<string, HTMLElement>>; leaders?: React.RefObject<SVGPathElement | null> }) {
   const invalidate = useThree((st) => st.invalidate);
   useEffect(() => invalidate(), [items, invalidate]);
   const v = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ camera, size }) => {
+    // project and measure everything before moving anything, so the page lays out once
+    const tags: { el: HTMLElement; x: number; y: number; w: number; h: number; top: number }[] = [];
+    const off: HTMLElement[] = [];
     for (const it of items) {
       const el = els.current?.get(it.key);
       if (!el) continue;
       v.copy(it.at).project(camera);
-      const off = v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2;
-      el.style.visibility = off ? 'hidden' : 'visible';
-      el.style.transform = `translate(${((v.x + 1) / 2) * size.width}px, ${((1 - v.y) / 2) * size.height}px) translate(-50%, -100%)`;
+      if (v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2) {
+        off.push(el);
+        continue;
+      }
+      const x = ((v.x + 1) / 2) * size.width;
+      const y = ((1 - v.y) / 2) * size.height;
+      const h = el.offsetHeight;
+      tags.push({ el, x, y, w: el.offsetWidth, h, top: y - h });
     }
+    // top to bottom: a tag that lands on one already placed moves down below it
+    tags.sort((a, b) => a.top - b.top);
+    for (let i = 0; i < tags.length; i++) {
+      const t = tags[i];
+      for (let moved = true; moved; ) {
+        moved = false;
+        for (let j = 0; j < i; j++) {
+          const o = tags[j];
+          const across = Math.abs(t.x - o.x) < (t.w + o.w) / 2 + TAG_GAP;
+          if (across && t.top < o.top + o.h + TAG_GAP && o.top < t.top + t.h + TAG_GAP) {
+            t.top = o.top + o.h + TAG_GAP;
+            moved = true;
+          }
+        }
+      }
+    }
+    let d = '';
+    for (const el of off) el.style.visibility = 'hidden';
+    for (const t of tags) {
+      t.el.style.visibility = 'visible';
+      t.el.style.transform = `translate(${t.x - t.w / 2}px, ${t.top}px)`;
+      if (t.top - (t.y - t.h) > LEADER_AT) d += `M${t.x} ${t.y}V${t.top}M${t.x - 2} ${t.y}a2 2 0 1 0 4 0a2 2 0 1 0 -4 0`;
+    }
+    leaders?.current?.setAttribute('d', d);
   });
   return null;
 }
