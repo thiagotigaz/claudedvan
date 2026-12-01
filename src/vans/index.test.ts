@@ -34,7 +34,8 @@ describe('vanGroups', () => {
     const order = ['Low roof', 'Standard roof', 'Medium roof', 'High roof', 'Extended high roof'];
     const roofs = w148?.vans.map((v) => v.roof) ?? [];
     expect(roofs).toContain('High roof');
-    expect(roofs.map((r) => order.indexOf(r))).toEqual([...roofs.map((r) => order.indexOf(r))].sort((a, b) => a - b));
+    const rank = (r: string) => (order.includes(r) ? order.indexOf(r) : order.length); // unknown roofs sort last, like vanGroups
+    expect(roofs.map(rank)).toEqual([...roofs.map(rank)].sort((a, b) => a - b));
   });
 
   it('puts the ProMaster under Ram', () => {
