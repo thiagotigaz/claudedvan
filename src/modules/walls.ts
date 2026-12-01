@@ -171,8 +171,8 @@ export const WALLS_PLY = defineModule({
           title: 'Sound deadener on the big panels',
           how: [
             { text: 'Knock on each wall panel. Where it booms, roll on a patch of butyl deadener.', show: ['deadener'] },
-            'About a third of each panel is enough. More just adds weight.',
-            'Do the rear doors and the wheel tubs too.',
+            { text: 'About a third of each panel is enough. More just adds weight.', show: ['deadener'] },
+            { text: 'Do the rear doors and the wheel tubs too.', show: ['wheel-tub'] },
           ],
         },
         {
@@ -182,7 +182,7 @@ export const WALLS_PLY = defineModule({
           how: [
             { text: `Set an M6 rivnut wherever a furring row crosses a pillar (${m6} in this build) and in the roof bows for the ceiling strips.`, show: ['@anchors:rivnut'] },
             { text: 'Set the M8 rivnuts for anything structural, like bed ledgers, at the heights marked in the layout.', show: ['@anchors:rivnut-m8'] },
-            'Drill with a step bit, paint the bare edge, let it dry, then set the rivnut.',
+            { text: 'Drill with a step bit, paint the bare edge, let it dry, then set the rivnut.', show: ['@anchors:rivnut', '@anchors:rivnut-m8'] },
           ],
           check: 'Every rivnut holds a bolt torqued snug without spinning.',
         },
@@ -194,8 +194,8 @@ export const WALLS_PLY = defineModule({
               ? 'Spray adhesive on the steel, press Thinsulate on with the scrim side facing in. Cut around every rivnut.'
               : 'Tuck wool into the wall cavities and hold it with a few strips of tape. Hold the ceiling wool with string between the bows.', show: ['insulation'] },
             { text: 'Stuff scraps into the hollow pillars.', show: ['pillar'] },
-            'Leave the pillar faces bare: the furring sits on them.',
-            'No plastic vapor barrier. The walls need to dry.',
+            { text: 'Leave the pillar faces bare: the furring sits on them.', show: ['pillar'] },
+            { text: 'No plastic vapor barrier. The walls need to dry.', show: ['insulation'] },
           ],
         },
         {
@@ -203,8 +203,8 @@ export const WALLS_PLY = defineModule({
           title: 'Furring on the walls and ceiling',
           how: [
             { text: `Bolt 1x3 furring to the rivnuts: ${rows.length} rows on each wall, and a strip across the ceiling on each of the ${shell.pillars.length} roof bows.`, show: ['furring'] },
-            'Shim behind a strip where the pillars are not in line, so the panels go on flat.',
-            'Keep the wires behind the furring, never pinched under it.',
+            { text: 'Shim behind a strip where the pillars are not in line, so the panels go on flat.', show: ['furring', 'pillar'] },
+            { text: 'Keep the wires behind the furring, never pinched under it.', show: ['furring', '@runs'] },
           ],
         },
         {
@@ -212,9 +212,9 @@ export const WALLS_PLY = defineModule({
           title: 'Wall panels',
           how: [
             { text: 'Make each panel from a cardboard template.', show: ['wall-panel'] },
-            'Mark every wire tail on the panel before it goes on, and drill a small hole to pull it through.',
-            ...(bed ? [`Leave the panel open from ${fmtIn(lower.flare.bottom)} to ${fmtIn(lower.flare.top)} along the bed, so the ledgers and the bed sit in the recess.`] : []),
-            'Screw panels to the furring with trim-head screws.',
+            { text: 'Mark every wire tail on the panel before it goes on, and drill a small hole to pull it through.', show: ['@fixtures'] },
+            ...(bed ? [{ text: `Leave the panel open from ${fmtIn(lower.flare.bottom)} to ${fmtIn(lower.flare.top)} along the bed, so the ledgers and the bed sit in the recess.`, show: ['wall-panel', 'ledger'] }] : []),
+            { text: 'Screw panels to the furring with trim-head screws.', show: ['wall-panel'] },
           ],
         },
         {
@@ -222,8 +222,8 @@ export const WALLS_PLY = defineModule({
           title: v.ceiling === 'ply' ? 'Ceiling panels' : 'Tongue and groove ceiling',
           how: [
             { text: 'Pull the light and fan wires through as each panel goes up.', show: ['ceiling-panel', 'fan-power'] },
-            'Mark where the pulley backers are before covering them.',
-            v.ceiling === 'ply' ? 'Two people and a T-brace hold a ceiling panel while you screw it.' : 'Start at one wall, blind-nail through the tongue into the furring.',
+            { text: 'Mark where the pulley backers are before covering them.', show: ['backer', 'ceiling-panel'] },
+            { text: v.ceiling === 'ply' ? 'Two people and a T-brace hold a ceiling panel while you screw it.' : 'Start at one wall, blind-nail through the tongue into the furring.', show: ['ceiling-panel'] },
           ],
         },
       ],

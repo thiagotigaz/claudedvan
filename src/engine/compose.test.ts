@@ -170,6 +170,24 @@ describe('step ids', () => {
     }
     for (const [s, n] of needs) expect(ids.has(n), `${s} needs ${n}`).toBe(true);
   });
+
+  it('every thing an instruction points at exists in some build', () => {
+    const names = new Set<string>(['@fixtures', '@runs']);
+    const shows: [string, string][] = [];
+    for (const r of RECIPES) {
+      for (const slot of SLOTS) {
+        for (const m of choicesFor(slot.id)) {
+          const p = compose(withModule(r, slot.id, m.id));
+          for (const x of [...p.solids.map((s) => s.part), ...p.surfaces.map((s) => s.part), ...p.runs.map((x) => x.id), ...p.fixtures.map((f) => f.id)]) names.add(x);
+          for (const x of p.runs) names.add(`@runs:${x.system}`);
+          for (const a of p.anchors) names.add(`@anchors:${a.type}`);
+          for (const s of p.steps) for (const h of s.how) if (typeof h !== 'string') for (const tok of h.show ?? []) shows.push([s.id, tok]);
+        }
+      }
+    }
+    const found = (tok: string) => (tok.endsWith('*') ? [...names].some((n) => n.startsWith(tok.slice(0, -1))) : names.has(tok));
+    for (const [s, tok] of shows) expect(found(tok), `${s} shows ${tok}`).toBe(true);
+  });
 });
 
 describe('a broken saved build', () => {

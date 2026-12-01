@@ -34,8 +34,8 @@ export const MAXXFAN = defineModule({
           why: 'Cutting it later means cutting through a finished ceiling.',
           how: [
             { text: `Mark a ${fmtIn(HOLE)} square centered ${fmtIn(at)} from the rear doors, in the gap between two roof bows. Check from inside that no bow or wire is under it.`, show: ['fan'] },
-            'Drill the corners from inside, then cut with a jigsaw and a metal blade, from the roof.',
-            'File the edge, paint it with primer, let it dry.',
+            { text: 'Drill the corners from inside, then cut with a jigsaw and a metal blade, from the roof.', show: ['fan'] },
+            { text: 'File the edge, paint it with primer, let it dry.', show: ['fan'] },
             { text: 'Butyl tape under the flange, screws, then self-leveling lap sealant over every screw and the flange edge.', show: ['fan'] },
           ],
           check: 'Hose test it before the ceiling goes in.',
