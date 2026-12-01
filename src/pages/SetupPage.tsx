@@ -1,6 +1,7 @@
 import { memo, useCallback, type Dispatch, type SetStateAction, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CompareBuilds, type Build } from '../components/CompareBuilds';
 import { LayoutMap } from '../components/LayoutMap';
+import { VanPicker } from '../components/VanPicker';
 import { groupOf, groupSlots, type GroupId } from '../components/slotGroups';
 import { recipeKey, whatIfs, type Summary } from '../components/whatIf';
 import { ahPerDay } from '../engine/energy';
@@ -9,9 +10,6 @@ import { shareHash } from '../engine/share';
 import { SLOTS, type ParamDef, type Recipe, type Value } from '../engine/types';
 import { refHost, usd } from '../model/format';
 import { RECIPES } from '../recipes';
-import { vanGroups } from '../vans';
-
-const VAN_GROUPS = vanGroups();
 
 function ParamInput({ k, def, value, changed, onChange, readOnly = false }: { k: string; def: ParamDef; value: Value; changed: boolean; onChange: (v: Value | undefined) => void; readOnly?: boolean }) {
   return (
@@ -369,27 +367,7 @@ export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { re
 
             <section className="card">
               <h2>Van</h2>
-              <div className="vangroups">
-                {VAN_GROUPS.map((m) => (
-                  <div key={m.make} className="vanmake">
-                    <h3>{m.make}</h3>
-                    {m.wheelbases.map((w) => (
-                      <div key={w.wheelbase} className="vanwheelbase">
-                        <h4>{w.wheelbase}&quot; wheelbase</h4>
-                        <div className="samples">
-                          {w.vans.map((v) => (
-                            <button key={v.id} type="button" className={`sample${v.id === recipe.van ? ' on' : ''}`} disabled={readOnly} onClick={() => setRecipe({ ...recipe, van: v.id })}>
-                              <strong>{v.roof}</strong>
-                              <span className="vanname">{v.name}</span>
-                              <span>{v.blurb}</span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
+              <VanPicker selected={recipe.van} onPick={(id) => setRecipe({ ...recipe, van: id })} disabled={readOnly} />
               <details>
                 <summary>Shell dimensions, bare steel <span className="muted">· {estimates.length} still estimates</span></summary>
                 <p className="sub">Measure each estimate on the real van, type it in, and it is used everywhere.</p>
