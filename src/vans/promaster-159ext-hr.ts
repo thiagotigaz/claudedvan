@@ -8,6 +8,8 @@ import type { VanProfile } from '../engine/types';
  * but the chart was seen as a search excerpt only, so they stay `estimate` until the chart is opened.
  * Everything else is a dealer or builder number, copied from the regular 159 HR profile, or shifted by the
  * 14.4" the extended body adds behind the rear axle (those derived values carry no `ref`).
+ * This is the regular high roof, not the Super High Roof (86.4" cargo height, new for 2023, same extended body).
+ * 2014 to 2022 against 2023 to 2026: docs/vans/promaster-2023-changes.md.
  * Measure the real van and change `source` to `measured`.
  */
 const RAM = 'https://www.ramtrucks.com/BodyBuilder/service/Image?imageId=MtQrP%2FFqLY5r%2Fest8MtGjGgHzAHGUTU0WB3rWuqSY7YmQ2vEhuBWBOxF6R12bStT%0A';
@@ -21,7 +23,7 @@ export const promaster159exthr: VanProfile = {
   wheelbase: 159,
   roof: 'Extended high roof',
   name: 'Ram ProMaster 159 extended high roof',
-  blurb: 'Cargo van, extended body, high roof. Published numbers cover 2020 to 2026 but were checked only as search excerpts, so every number is an estimate. About 14 inches longer behind the rear wheels than the regular 159. Near-vertical walls, wide enough to sleep across.',
+  blurb: 'Cargo van, extended body, high roof: the regular high roof (about 77 inches of cargo height), not the 86.4 inch Super High Roof that Ram added on this body for model year 2023. Published numbers cover 2020 to 2026 but were checked only as search excerpts, so every number is an estimate. Nothing found shows the high roof cargo box changed in 2023. About 14 inches longer behind the rear wheels than the regular 159. Near-vertical walls, wide enough to sleep across.',
   params: {
     heightBare: { value: 77.1, min: 50, source: 'estimate', ref: PARKED, label: 'Floor rib tops to roof bows', note: 'A dealer table lists 77.1\" cargo height for the 2020 to 2022 extended high roof; 2026 shows 77.6 and older or 2500 rows show 76.0. Published height may not be measured from the rib tops. Measure.' },
     widthLowBare: { value: 75.6, min: 50, source: 'estimate', ref: PARKED, label: 'Pillar face to pillar face, below the curve', note: 'Published maximum cargo width is 75.6\". That is the widest point, not necessarily pillar face to pillar face. Measure.' },
