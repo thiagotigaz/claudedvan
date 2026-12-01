@@ -10,6 +10,12 @@ Local Vite + React + TypeScript app for a year-long Ford Transit camper build. S
 - `npm run voice` records the ElevenLabs voice-over into `public/voice/` (key in `.env`, not in git). `--dry-run` prints the cost first. See README "Voice-over".
 - `npm run shots` screenshots every page into `.shots/` with headless Chrome. Dev server must be running. The Build page goes through `scripts/shot3d.mjs` (DevTools protocol), because plain `--screenshot` often captures WebGL blank. A blank frame now and then is headless flakiness; retake it before debugging.
 
+## Mission
+
+Read `docs/MISSION.md` first. The app is becoming a shareable planner for any US van, starting
+with the Ford Transit 250 High Roof. Research tasks write `docs/vans/<van-id>.md` with a source
+URL for every number, then the van profile.
+
 ## Rules
 
 - **Inches everywhere.** Heights from the finished floor, depths forward from the rear door face, widths centered on the van (driver side is negative x).
@@ -17,7 +23,7 @@ Local Vite + React + TypeScript app for a year-long Ford Transit camper build. S
 - **Dimensions come from a van profile or a module option.** Never hard-code a dimension in a view or a page. Bed geometry lives in `src/model/derive.ts`, which reads the resolved `Params` that `compose` builds.
 - **Every 3D thing, shopping line and part belongs to a step.** Steps sit in fixed phases (prep, floor, rough, close, furniture, finish), so nothing that goes inside a wall can come after the panels. Shared step ids are listed in the README.
 - New geometry gets a test. `src/engine/compose.test.ts` composes every module in every van; keep it passing.
-- A van parameter's `source` stays `estimate` until the user says they measured it on the real van.
+- A van parameter's `source` stays `estimate` until it has a published source (`spec`, with the URL in `ref`) or the user says they measured it on the real van (`measured`). Never invent a number: an unsourced value is `estimate` with a note that says it is a guess.
 - Prices live in `data/catalog.csv` and purchases in `data/purchases.csv`; keep the column names, the app reads them by header. Modules compute quantities, they never hard-code a price.
 - View code uses the primitives in `src/draw/prims.tsx`, which take y pointing up. Do not write raw negative y values in views.
 - Text in drawings is sized in inches (it zooms with the drawing). Close-up views wrap their content in `ScaleCtx` to shrink text.
