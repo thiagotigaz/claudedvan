@@ -1,5 +1,5 @@
 import { derive } from '../model/derive';
-import { WELL_LID, WELL_SIDE, type Params } from '../model/params';
+import { STOCK, WELL_LID, WELL_SIDE, type Params } from '../model/params';
 import { MODULES, moduleById } from '../modules';
 import { BASE } from '../modules/base';
 import { vanById } from '../vans';
@@ -58,7 +58,7 @@ export function sanitizeRecipe(raw: unknown, fallback: Recipe): Recipe {
 const FALLBACK: Omit<Params, 'interiorHeight' | 'widthLow' | 'widthTop' | 'curveStart' | 'betweenWells' | 'wellStart' | 'wellLength' | 'wellHeight' | 'doorOpening' | 'floorAboveGround' | 'buildLength' | 'wallCavity' | 'pillarFirst' | 'pillarSpacing' | 'floorRib'> = {
   floorFoam: 0, floorPly: 0, floorVinyl: 0, floorGap: 0.25,
   wallBuild: 0, ceilingBuild: 0, wireChase: 40,
-  flareDepth: 0, rearGap: 1.5, zoneDepth: 52, postTop: 76,
+  flareDepth: 0, rearGap: 1.5, zoneDepth: 52, beamInset: STOCK.post.w, postTop: 76,
   lowerDeck: 25, lowerMattress: 4, bunkSleepDeck: 59.5, bunkRaisedDeck: 73, bunkMattress: 3,
   slabLength: 26, slabTop: 4.5, stoveBay: 7,
 };

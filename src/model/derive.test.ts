@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { derive } from './derive';
 import { fmtIn } from './format';
+import { DECK_PANEL, DECK_SPAN } from './params';
 import { compose } from '../engine/compose';
 import { RECIPES } from '../recipes';
 
@@ -109,5 +110,35 @@ describe('derive with default parameters', () => {
     // rear feet go through the van floor, front feet through the wheel tubs
     expect(g.feet.filter((f) => f.rear).every((f) => !f.onWell && f.plate.top < 0)).toBe(true);
     expect(g.feet.filter((f) => !f.rear).every((f) => f.onWell && f.plate.top > 0)).toBe(true);
+  });
+});
+
+describe('derive for a bed without posts', () => {
+  const center = (x: { d0: number; d1: number }) => (x.d0 + x.d1) / 2;
+  const spans = (g: ReturnType<typeof derive>) => g.lower.beams.slice(1).map((b, i) => center(b) - center(g.lower.beams[i]));
+
+  it('puts the rear and front beams at the edges of the bed', () => {
+    const g = derive({ ...DEFAULT_PARAMS, beamInset: 0, zoneDepth: 56 });
+    expect(g.lower.beams[0].d0).toBeCloseTo(g.zone.d0);
+    expect(g.lower.beams[g.lower.beams.length - 1].d1).toBeCloseTo(g.zone.d1);
+    expect(g.lower.beams).toContain(g.lower.middle);
+  });
+
+  it('adds beams so the deck never spans more than DECK_SPAN, and splits the deck over them', () => {
+    const g = derive({ ...DEFAULT_PARAMS, beamInset: 0, zoneDepth: 76 });
+    expect(g.lower.beams.length).toBeGreaterThan(3);
+    for (const s of spans(g)) expect(s).toBeLessThanOrEqual(DECK_SPAN + 1e-9);
+    const seams = g.lower.deckPieces.slice(1).map((dp) => dp.d0);
+    for (const dp of g.lower.deckPieces) expect(dp.d1 - dp.d0).toBeLessThanOrEqual(DECK_PANEL);
+    for (const s of seams) expect(g.lower.beams.some((b) => s > b.d0 && s < b.d1)).toBe(true);
+    expect(g.lower.deckPieces[0].d0).toBeCloseTo(g.zone.d0);
+    expect(g.lower.deckPieces[g.lower.deckPieces.length - 1].d1).toBeCloseTo(g.zone.d1);
+  });
+
+  it('leaves the bunk bed at three beams and two deck sheets', () => {
+    const g = derive(DEFAULT_PARAMS);
+    expect(g.lower.beams).toHaveLength(3);
+    expect(g.lower.deckPieces).toHaveLength(2);
+    expect(g.lower.middle).toBe(g.lower.beams[1]);
   });
 });

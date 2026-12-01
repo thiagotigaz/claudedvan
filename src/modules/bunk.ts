@@ -1,7 +1,7 @@
 import { boxes, mattressFor, MATTRESS, sheetsFor, SIDES } from '../engine/geom';
 import { defineModule, type Anchor, type BomLine, type Fixture, type PartRow } from '../engine/types';
-import { fmtIn } from '../model/format';
-import { STOCK } from '../model/params';
+import { fmtIn, numWord } from '../model/format';
+import { DECK_SPAN, STOCK } from '../model/params';
 
 /** Which step each bed part is cut and fitted in. */
 const PART_STEP: Record<string, string> = {
@@ -33,7 +33,8 @@ export const BUNK_OVER_BED = defineModule({
     bunkRaisedDeck: { value: 73, source: 'design', label: 'Bunk deck top, raised position', step: 0.5 },
     bunkMattress: { value: 3, source: 'design', label: 'Bunk mattress thickness', step: 0.5 },
   },
-  resolve: (v) => ({ ...v }),
+  // the rear and front beams bolt to the inside faces of the posts
+  resolve: (v) => ({ ...v, beamInset: STOCK.post.w }),
   build: (ctx) => {
     const { p, g, t } = ctx;
     const { zone, post, lower, bunk, stretcher, floor, feet, shell, lift } = g;
@@ -146,7 +147,7 @@ export const BUNK_OVER_BED = defineModule({
       { item: 'bolt-3-8', qty: feet.length * 3, step: 'post-holes', for: 'two through the floor and one into the post, per foot' },
       { item: 'sealant', qty: 1, step: 'post-holes', for: 'every hole through the steel' },
       { item: 'rivnut-m8', qty: ledgerBolts + 4, step: 'rivnuts', for: `${ledgerBolts} ledger bolts plus spares` },
-      { item: 'a35', qty: 10, step: 'posts', for: 'post tops to the furring, beam ends to the ledgers' },
+      { item: 'a35', qty: 4 + 2 * lower.beams.length, step: 'posts', for: 'post tops to the furring, beam ends to the ledgers' },
       { item: 'carriage-3-8', qty: 1, step: 'beams', for: '16 for posts to beams and bunk rests, plus nuts and washers' },
       { item: 'screws-glue', qty: 1, step: 'beams' },
       { item: 'ply-pine-3-4', qty: deckSheets.sheets, step: 'deck', for: `lower bed deck, ${lower.deckPieces.length} panels` },
@@ -269,13 +270,14 @@ export const BUNK_OVER_BED = defineModule({
         },
         {
           id: 'beams', phase: 'furniture', order: 30, view: 'aisle', hours: 4, needs: ['posts', 'ledgers', 'carcass', 'center-legs'],
-          title: 'Three beams across the van',
+          title: `${numWord(lower.beams.length, true)} beams across the van`,
           how: [
-            { text: `Cut three 2x4 beams ${fmtIn(lower.beamLen)} long. Set them on edge on the ledgers.`, show: ['bed-beam'] },
+            { text: `Cut ${numWord(lower.beams.length)} 2x4 beams ${fmtIn(lower.beamLen)} long. Set them on edge on the ledgers.`, show: ['bed-beam'] },
             { text: 'Clamp the rear beam to the front face of the rear posts and the front beam to the back face of the front posts. Drill and bolt two 3/8 carriage bolts per post.', show: ['bed-beam', '@anchors:post-beam'] },
             ctx.has('underbed')
               ? { text: 'The middle beam sits on whatever is under the bed. Screw it down.', show: ['bed-beam', 'partition', 'center-leg'] }
               : { text: 'The middle beam needs support at its center: nothing under the bed holds it.', show: ['bed-beam'] },
+            ...(lower.beams.length > 3 ? [{ text: `The other ${numWord(lower.beams.length - 3)} sit between them so the deck never spans more than ${fmtIn(DECK_SPAN)}.`, show: ['bed-beam'] }] : []),
             { text: 'Fix each beam end to the ledger with an angle bracket.', show: ['bed-beam', 'ledger'] },
           ],
         },
@@ -283,7 +285,7 @@ export const BUNK_OVER_BED = defineModule({
           id: 'deck', phase: 'furniture', order: 40, view: 'aisle', hours: 4, needs: ['beams'],
           title: 'Lower bed deck',
           how: [
-            { text: `Two sheets of 3/4" plywood that meet over the middle beam, ${fmtIn(lower.length)} wide.`, show: ['bed-deck'] },
+            { text: lower.deckPieces.length === 2 ? `Two sheets of 3/4" plywood that meet over the middle beam, ${fmtIn(lower.length)} wide.` : `${numWord(lower.deckPieces.length, true)} sheets of 3/4" plywood that meet over beams, ${fmtIn(lower.length)} wide.`, show: ['bed-deck'] },
             { text: 'Notch them around the posts and the wall pillars they reach.', show: ['bed-deck', 'post-rear', 'post-front'] },
             { text: 'Drill 1 1/2" vent holes on a 6" grid so the mattress breathes. Seal both faces.', show: ['bed-deck'] },
             { text: 'Screw down to the beams.', show: ['bed-deck', 'bed-beam'] },

@@ -65,7 +65,16 @@ export const SLAB_DRAWERS = defineModule({
         { id: 'dc-rear', label: '12V socket, rear doors', system: 'dc', cable: 'wire-10-2', fitting: 'socket-12v', step: 'layout', x: rearWall(1), h: sockH, d: 8 },
       ],
       parts,
-      checks: g.checks.filter((c) => SLAB_CHECKS.has(c.id)),
+      checks: [
+        ...g.checks.filter((c) => SLAB_CHECKS.has(c.id)),
+        {
+          id: 'drawer-slides',
+          label: 'Drawer slides as long as the drawers',
+          value: `${fmtIn(drawers.slideLen)} drawers`,
+          status: drawers.slideLen <= 24 ? 'ok' : 'warn',
+          detail: drawers.slideLen <= 24 ? 'The 22" slides fit these drawers.' : `The drawers are ${fmtIn(drawers.len)} long; swap the 22" slides for ${fmtIn(drawers.slideLen)} ones.`,
+        },
+      ],
       extend: [{ step: 'layout', how: [{ text: `Mark the two sides of the under-bed carcass, ${fmtIn(g.p.betweenWells / 2)} each side of the center line, against the wheel wells.`, show: ['mark-carcass'], view: 'top' }] }],
       bom: [
         { item: 'ply-birch-3-4', qty: 2, step: 'carcass', for: 'carcass sides, partition, divider, slab and fronts' },
@@ -137,7 +146,7 @@ export const OPEN_GARAGE = defineModule({
   },
   build: ({ g }, v) => {
     const { lower, zone } = g;
-    const mid = lower.beams[1];
+    const mid = lower.middle;
     const b = boxes('center-legs');
     for (const x of [-g.p.betweenWells / 6, g.p.betweenWells / 6]) b.add('center-leg', 'lumber', x - 0.75, x + 0.75, 0, lower.beamBottom, mid.d0, mid.d0 + 3.5);
     b.at('garage');

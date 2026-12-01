@@ -79,7 +79,7 @@ export const FLOOR_FOAM_PLY = defineModule({
             { text: `Cut ${fmtIn(v.ply)} plywood from the template. Join sheets over a rib with a glued plywood spline.`, show: ['floor-ply'] },
             { text: 'Glue it down in serpentine beads 6" apart, full coverage near the seams. Weigh it overnight.', show: ['floor-ply'] },
             { text: `Leave a ${fmtIn(v.gap)} gap at the walls and fill it with foam backer rod.`, show: ['floor-ply'] },
-            { text: 'Do not screw into the steel. The only holes are the post feet and the drain, already drilled.', show: ['@anchors:post-foot', 'drain'] },
+            { text: 'Do not screw into the steel. The only holes through it are the ones drilled at the start of this phase.', show: ['@anchors:post-foot', 'drain'] },
           ],
         },
         {

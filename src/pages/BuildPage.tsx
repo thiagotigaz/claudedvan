@@ -528,11 +528,14 @@ export function BuildPage({ recipe, setRecipe, onHash }: { recipe: Recipe; setRe
             <label><input type="checkbox" checked={showAnchors} onChange={(e) => setShowAnchors(e.target.checked)} /> All fastening points</label>
             <label><input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} /> Slab and drawer out</label>
           </div>
-          <div className="slider">
-            <button type="button" className={t === 0 ? 'active' : ''} onClick={() => setT(0)}>Bunk down</button>
-            <input type="range" min={0} max={1} step={0.01} value={t} onChange={(e) => setT(Number(e.target.value))} aria-label="Bunk position between sleep and raised" />
-            <button type="button" className={t === 1 ? 'active' : ''} onClick={() => setT(1)}>Up</button>
-          </div>
+          {/* only a bed with something that moves gets the slider */}
+          {project.solids.some((s) => s.move) && (
+            <div className="slider">
+              <button type="button" className={t === 0 ? 'active' : ''} onClick={() => setT(0)}>Bunk down</button>
+              <input type="range" min={0} max={1} step={0.01} value={t} onChange={(e) => setT(Number(e.target.value))} aria-label="Bunk position between sleep and raised" />
+              <button type="button" className={t === 1 ? 'active' : ''} onClick={() => setT(1)}>Up</button>
+            </div>
+          )}
         </section>
       </aside>
     </div>
