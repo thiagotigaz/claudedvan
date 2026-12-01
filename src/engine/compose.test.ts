@@ -237,3 +237,13 @@ describe('a broken saved build', () => {
     expect(compose(sanitizeRecipe(null, family)).problems).toEqual([]);
   });
 });
+
+describe('catalog', () => {
+  it('has one row per id across every catalog file', () => {
+    const seen = new Set<string>();
+    for (const c of CATALOG) {
+      expect(seen.has(c.id), c.id).toBe(false);
+      seen.add(c.id);
+    }
+  });
+});
