@@ -1,4 +1,5 @@
-import { defineConfig, type Plugin } from 'vite';
+import type { Plugin } from 'vite';
+import { configDefaults, defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { csvFormat, csvParse } from 'd3-dsv';
@@ -44,4 +45,6 @@ function purchases(): Plugin {
 export default defineConfig({
   plugins: [react(), purchases()],
   server: { port: 5173, open: false },
+  // agents work in copies of the repo under .claude/worktrees; their tests are theirs
+  test: { exclude: [...configDefaults.exclude, '.claude/**'] },
 });
