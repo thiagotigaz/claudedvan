@@ -37,7 +37,7 @@ export const sprinter144sr: VanProfile = {
     floorRib: { value: 0.25, source: 'estimate', label: 'Height of the steel floor ribs', note: `${GUESS} Same floor as the high roof. Lay a straightedge across two ribs and measure down to the valley.` },
     buildLength: { value: 100, min: 60, source: 'estimate', label: 'Rear doors to the back of the seats you keep', note: 'A design choice, not a Mercedes figure: the cargo floor is about 133" long (the ref page) less about 33", the same margin as the Sprinter 144 high roof. Do not use 133 here.' },
     wallCavity: { value: 2.5, source: 'estimate', label: 'Pillar face to outer skin', note: `${GUESS} Depth of the wall cavity that holds insulation, wires and pipes.` },
-    pillarFirst: { value: 22, source: 'estimate', label: 'First wall pillar ahead of the rear door frame', note: `${GUESS} Copied from the Sprinter 144 high roof guess.` },
-    pillarSpacing: { value: 24, min: 12, source: 'estimate', label: 'Spacing between wall pillars', note: `${GUESS} Measure each pillar and adjust.` },
+    pillarFirst: { value: 22, source: 'estimate', label: 'First wall pillar ahead of the rear door frame', note: `${GUESS} Centre of the first wall pillar, from the inside face of the closed rear doors. Copied from the Sprinter 144 high roof guess. No Mercedes figure found (docs/vans/sprinter-details.md).` },
+    pillarSpacing: { value: 24, min: 12, source: 'estimate', label: 'Spacing between wall pillars', note: `${GUESS} No source found for the real rib positions; roof bows and roof-rack points are separate things. Measure each pillar and adjust (docs/vans/sprinter-details.md).` },
   },
 };

@@ -39,7 +39,7 @@ export const sprinter170exthr: VanProfile = {
     floorRib: { value: 0.25, source: 'estimate', label: 'Height of the steel floor ribs', note: `${INHERITED} Lay a straightedge across two ribs and measure down to the valley.` },
     buildLength: { value: 156, min: 60, source: 'estimate', label: 'Rear doors to the back of the seats you keep', note: 'A design choice, not a Mercedes figure. Worked out: 141 on the regular 170 plus 15. The cargo floor is about 189\" long (the ref page); do not use that here.' },
     wallCavity: { value: 2.5, source: 'estimate', label: 'Pillar face to outer skin', note: `${INHERITED} Depth of the wall cavity that holds insulation, wires and pipes.` },
-    pillarFirst: { value: 20, source: 'estimate', label: 'First wall pillar ahead of the rear door frame', note: `${INHERITED} Measure.` },
-    pillarSpacing: { value: 24, min: 12, source: 'estimate', label: 'Spacing between wall pillars', note: `${INHERITED} The extra 15 inches of body may have its own spacing. Measure each pillar and adjust.` },
+    pillarFirst: { value: 20, source: 'estimate', label: 'First wall pillar ahead of the rear door frame', note: `${INHERITED} Centre of the first wall pillar, from the inside face of the closed rear doors. No Mercedes figure found (docs/vans/sprinter-details.md). Measure.` },
+    pillarSpacing: { value: 24, min: 12, source: 'estimate', label: 'Spacing between wall pillars', note: `${INHERITED} The extra 15 inches of body may have its own spacing. No source found; roof bows and roof-rack points are separate things. Measure each pillar and adjust (docs/vans/sprinter-details.md).` },
   },
 };
