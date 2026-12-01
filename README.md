@@ -83,7 +83,7 @@ src/model/     geometry of the bunk bed and the shell, used by the modules and t
 src/scene/     3D components
 src/views/     2D drawing views
 src/pages/     Build, Setup, Drawings, Cut list, Budget
-data/          catalog.csv (prices, shared), purchases.csv (what this build has bought)
+data/          catalog*.csv (prices, shared, one file per area), purchases.csv (what this build has bought)
 ```
 
 **Van profile**: the bare steel shell. Each number has a `source`: `spec` (published),

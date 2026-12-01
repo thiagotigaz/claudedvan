@@ -1,7 +1,8 @@
-import { boxes, SIDES } from '../engine/geom';
-import { defineModule, type Anchor, type PartRow } from '../engine/types';
-import { fmtIn } from '../model/format';
+import { boxes, sheetsFor, SIDES } from '../engine/geom';
+import { defineModule, type Anchor, type BomLine, type Check, type PartRow } from '../engine/types';
+import { fmtIn, numWord } from '../model/format';
 import { STOCK, STOVE } from '../model/params';
+import { SLIDE_T, slideFor } from './hardware';
 
 const SLAB_CHECKS = new Set(['drawer', 'cook', 'cubby']);
 
@@ -197,6 +198,209 @@ export const OPEN_GARAGE = defineModule({
         'center-leg': { name: 'Center leg', note: 'Holds up the middle of the middle beam.', items: ['lumber-2x4', 'l-brackets'] },
         'l-track': { name: 'L-track', note: 'Tie-down rail.', items: ['l-track'] },
         bin: { name: 'Storage bin', items: ['bins'] },
+      },
+    };
+  },
+});
+
+/**
+ * A bank of pull-out drawers under the bed, in place of the slab. One to three across, one row
+ * that pulls out through the rear doors, or two rows: the rear row to the doors, the front row
+ * into the aisle. The carcass sides, the dividers and the cross partition hold up the middle beam.
+ */
+export const DRAWER_BANK = defineModule({
+  id: 'drawer-bank',
+  slot: 'underbed',
+  name: 'Bank of pull-out drawers',
+  blurb: 'Big locking drawers under the bed in a plywood carcass between the wheel wells: one to three across, pulled out through the rear doors, or two rows with the front row opening into the aisle. No kitchen slab.',
+  requires: ['bed'],
+  params: {
+    across: { value: 2, min: 1, max: 3, source: 'design', label: 'Drawers across the van', step: 1 },
+    rows: {
+      kind: 'choice', value: 'two', label: 'Rows',
+      choices: [
+        { id: 'two', label: 'Two rows: rear doors and aisle' },
+        { id: 'one', label: 'One row, full depth, from the rear doors' },
+      ],
+      note: 'Full-depth drawers hold long things like chairs and a table, but are heavy to pull and need long slides.',
+    },
+    rearDepth: { value: 26, min: 14, source: 'design', label: 'Rear row depth, also where the middle bed beam lands', note: 'With one row the middle beam still lands here, on the dividers.', step: 0.5 },
+    tiers: { value: 1, min: 1, max: 3, source: 'design', label: 'Drawers stacked in each column', note: 'One tall drawer, or two or three shallower ones.', step: 1 },
+  },
+  // the cross partition, and so the middle beam, sits where the slab would have ended
+  resolve: (v) => ({ slabLength: v.rearDepth }),
+  build: ({ g, open }, v) => {
+    const { zone, lower, drawers: dr, partition } = g;
+    const cT = dr.carcassT;
+    const n = Math.max(1, Math.min(3, Math.round(v.across)));
+    const tiers = Math.max(1, Math.min(3, Math.round(v.tiers)));
+    const two = v.rows === 'two';
+    const top = lower.beamBottom;
+    const frontT = dr.frontT;
+    const col = (dr.innerW - (n - 1) * cT) / n;
+    const colX = Array.from({ length: n }, (_, i) => -dr.innerW / 2 + i * (col + cT));
+    const dividerXs = colX.slice(1).map((x) => x - cT);
+    // rows, rear first: where each drawer box can run and which way it pulls
+    const rows = two
+      ? [
+          { name: 'rear', d0: zone.d0 + frontT, d1: partition.d0 - 0.5, dir: -1 },
+          { name: 'front', d0: partition.d1 + 0.5, d1: zone.d1 - frontT, dir: 1 },
+        ]
+      : [{ name: 'rear', d0: zone.d0 + frontT, d1: zone.d1 - 1, dir: -1 }];
+    const boxW = col - 2 * SLIDE_T.lock;
+    const tierH = (top - 0.5) / tiers;
+    const boxH = tierH - 1.5;
+    const L = fmtIn;
+
+    const b = boxes('layout');
+    const steel = -g.floor.top;
+    b.as({ until: 'floor-insulate' });
+    for (const x of dr.sideXs) b.add('mark-carcass', 'mark', x, x + cT, steel, steel + 0.06, zone.d0, zone.d1);
+
+    b.at('carcass');
+    b.as({});
+    for (const x of dr.sideXs) b.add('carcass', 'ply', x, x + cT, 0, top, zone.d0, zone.d1);
+    for (const x of dividerXs) {
+      if (two) for (const r of rows) b.add('bank-divider', 'ply', x, x + cT, 0, top, r.dir < 0 ? r.d0 : partition.d1, r.dir < 0 ? partition.d0 : r.d1);
+      else b.add('bank-divider', 'ply', x, x + cT, 0, top, zone.d0 + frontT, zone.d1 - 0.5);
+    }
+    if (two) b.add('partition', 'ply', -dr.innerW / 2, dr.innerW / 2, 0, top, partition.d0, partition.d1);
+    else b.add('bank-back', 'ply', -dr.innerW / 2, dr.innerW / 2, 0, top, zone.d1 - 0.5, zone.d1);
+
+    b.at('drawers');
+    const slides = rows.map((r) => slideFor(r.d1 - r.d0, 'lock'));
+    const lenOf = (ri: number) => slides[ri]?.len ?? rows[ri].d1 - rows[ri].d0;
+    rows.forEach((r, ri) => {
+      const len = lenOf(ri);
+      colX.forEach((x, ci) => {
+        for (let t = 0; t < tiers; t++) {
+          // open: the top drawer of the first column in each row comes out, so both states show
+          const pull = open && ci === 0 && t === tiers - 1 ? r.dir * len * 0.75 : 0;
+          const h0 = 0.25 + t * tierH;
+          const face = r.dir < 0 ? r.d0 : r.d1;
+          const [b0, b1] = r.dir < 0 ? [face, face + len] : [face - len, face];
+          b.add('bank-drawer', 'drawer', x + SLIDE_T.lock, x + col - SLIDE_T.lock, h0 + 0.5, h0 + 0.5 + boxH, b0 + pull, b1 + pull);
+          const [f0, f1] = r.dir < 0 ? [face - frontT, face] : [face, face + frontT];
+          b.add('bank-front', 'ply', x + 0.0625, x + col - 0.0625, h0, h0 + tierH - 0.125, f0 + pull, f1 + pull);
+        }
+      });
+    });
+
+    // ---- the middle beam: what holds it, and how far it spans between supports ----
+    const supports = [...dr.sideXs, ...dividerXs].map((x) => x + cT / 2).sort((p, q) => p - q);
+    const span = Math.max(...supports.slice(1).map((x, i) => x - supports[i]));
+    const beamOk = two || span <= 30;
+
+    // ---- cut list and sheets ----
+    const nBoxes = rows.length * n * tiers;
+    const dividerLens = two ? rows.map((r) => (r.dir < 0 ? partition.d0 - r.d0 : r.d1 - partition.d1)) : [zone.d1 - 0.5 - zone.d0 - frontT];
+    const carcPanels: [number, number][] = [
+      ...dr.sideXs.map((): [number, number] => [top, g.p.zoneDepth]),
+      ...dividerXs.flatMap(() => dividerLens.map((l): [number, number] => [top, l])),
+      ...(two ? [[top, dr.innerW] as [number, number]] : []),
+      ...Array.from({ length: nBoxes }, (): [number, number] => [col, tierH]),
+    ];
+    const boxPanels: [number, number][] = rows.flatMap((_, ri) => {
+      const len = lenOf(ri);
+      return Array.from({ length: n * tiers }, () => [[len, boxH], [len, boxH], [boxW, boxH], [boxW, boxH], [boxW, len]] as [number, number][]).flat();
+    });
+    if (!two) boxPanels.push([top, dr.innerW]);
+    const s34 = sheetsFor(carcPanels);
+    const s12 = sheetsFor(boxPanels);
+    const parts: PartRow[] = [
+      { id: 'carcass', group: 'Under the bed', name: 'Carcass sides', stock: STOCK.carcassPly.name, qty: 2, size: `${L(top)} x ${L(g.p.zoneDepth)}`, step: 'carcass', note: 'Against the wheel well boxes, bracketed to the floor plywood.' },
+      ...(dividerXs.length ? [{ id: 'bank-divider', group: 'Under the bed', name: 'Dividers between the drawers', stock: STOCK.carcassPly.name, qty: dividerXs.length * dividerLens.length, size: dividerLens.map((l) => `${L(top)} x ${L(l)}`).join(' and '), step: 'carcass', note: 'Their tops hold the middle bed beam.' }] : []),
+      two
+        ? { id: 'partition', group: 'Under the bed', name: 'Cross partition', stock: STOCK.carcassPly.name, qty: 1, size: `${L(top)} x ${L(dr.innerW)}`, step: 'carcass', note: 'Splits the rear row from the front row. The middle bed beam sits on it.' }
+        : { id: 'bank-back', group: 'Under the bed', name: 'Back panel', stock: STOCK.drawerPly.name, qty: 1, size: `${L(top)} x ${L(dr.innerW)}`, step: 'carcass', note: 'Closes the front end, so nothing falls out into the aisle.' },
+      ...rows.map((r, ri) => ({ id: 'bank-drawer', group: 'Under the bed', name: `Drawer boxes, ${r.name} row`, stock: STOCK.drawerPly.name, qty: n * tiers, size: `${L(boxW)} wide x ${L(lenOf(ri))} long x ${L(boxH)} tall`, step: 'drawers', note: slides[ri] ? `${L(lenOf(ri))} locking slides.` : 'No slide in the catalog is this short.' })),
+      { id: 'bank-front', group: 'Under the bed', name: 'Drawer fronts', stock: STOCK.carcassPly.name, qty: nBoxes, size: `${L(col - 0.125)} x ${L(tierH - 0.125)}`, step: 'drawers' },
+    ];
+    const bom: BomLine[] = [
+      { item: 'ply-birch-3-4', qty: s34.sheets, step: 'carcass', for: 'carcass sides, dividers, partition and drawer fronts' },
+      { item: 'kreg-jig', qty: 1, step: 'carcass' },
+      { item: 'kreg-screws', qty: 1, step: 'carcass' },
+      { item: 'l-brackets', qty: 1, step: 'carcass', for: 'carcass and dividers to the floor plywood' },
+      { item: 'ply-half', qty: s12.sheets, step: 'drawers', for: `${nBoxes} drawer boxes` },
+      { item: 'push-latch', qty: nBoxes, step: 'drawers', for: 'a second catch on every drawer, beside the slide locks' },
+    ];
+    rows.forEach((r, ri) => {
+      const sl = slides[ri];
+      if (sl) bom.push({ item: sl.item, qty: n * tiers, step: 'drawers', for: `${n * tiers} ${r.name} drawers` });
+    });
+
+    const pulls = two ? 'the rear row pulls out through the rear doors, the front row into the aisle' : 'they pull out through the rear doors';
+    const checks: Check[] = [
+      {
+        id: 'bank-beam',
+        label: 'Middle bed beam held up',
+        value: two ? 'on the partition' : `${L(span)} between supports`,
+        status: beamOk ? 'ok' : 'warn',
+        detail: two
+          ? `The cross partition, ${L(partition.d0)} from the rear doors, carries the middle beam across its whole width.`
+          : beamOk
+            ? `The middle beam sits on the carcass sides and ${numWord(dividerXs.length)} divider${dividerXs.length > 1 ? 's' : ''}, never more than ${L(span)} apart.`
+            : `One drawer across leaves the middle beam spanning ${L(span)} between the carcass sides. Pick two across, or two rows.`,
+      },
+      ...rows.map((r, ri): Check => {
+        const room = r.d1 - r.d0;
+        const sl = slides[ri];
+        return {
+          id: `bank-slides-${r.name}`,
+          label: `Slides for the ${r.name} drawers`,
+          value: sl ? `${L(sl.len)} in ${L(room)}` : 'none fits',
+          status: !sl ? 'fail' : room - sl.len > 4 ? 'warn' : 'ok',
+          detail: !sl
+            ? `The row is only ${L(room)} deep; the shortest locking slide is 18".`
+            : room - sl.len > 4
+              ? `The row is ${L(room)} deep but the longest slide that fits is ${L(sl.len)}, so ${L(room - sl.len)} at the back goes unused. Change the rear row depth.`
+              : `Locking 500 lb slides, ${L(sl.len)} long, so a full drawer stays shut on a hill.`,
+        };
+      }),
+      { id: 'bank-size', label: 'Drawer size', value: `${L(boxW)} wide, ${L(boxH)} tall`, status: boxW >= 12 && boxH >= 5 ? 'ok' : 'warn', detail: `${numWord(nBoxes, true)} drawers; ${pulls}.` },
+    ];
+
+    return {
+      solids: b.out,
+      anchors: g.anchors.filter((a) => a.type === 'carcass').map((a) => ({ ...a, step: 'carcass' })),
+      anchorTypes: [{ type: 'carcass', label: 'Carcass to floor', note: 'Angle brackets into the floor plywood, sides screwed to the wheel well boxes.', color: '--a-carcass' }],
+      parts,
+      bom,
+      checks,
+      extend: [{ step: 'layout', how: [{ text: `Mark the two sides of the under-bed carcass, ${L(g.p.betweenWells / 2)} each side of the center line, against the wheel wells.`, show: ['mark-carcass'], view: 'top' }] }],
+      steps: [
+        {
+          id: 'carcass', phase: 'furniture', order: 10, view: 'rear', hours: 6 + dividerXs.length, needs: ['floor-vinyl', 'wells', 'wall-panels'],
+          title: 'Drawer carcass between the wheel wells',
+          how: [
+            { text: `Two 3/4" birch sides ${L(top)} tall and ${L(g.p.zoneDepth)} deep, one against each wheel well box.`, show: ['carcass'] },
+            two
+              ? { text: `A cross partition ${L(partition.d0)} from the rear doors. The middle bed beam sits on it, so its top must be exactly at ${L(top)}.`, show: ['partition'] }
+              : { text: 'A 1/2" back across the front end, so nothing slides out into the aisle.', show: ['bank-back'] },
+            ...(dividerXs.length ? [{ text: `${numWord(dividerXs.length, true)} divider${dividerXs.length > 1 ? 's' : ''} between the drawer columns, ${L(col)} apart, the same height.${two ? '' : ' The middle beam rests on their tops.'}`, show: ['bank-divider'] }] : []),
+            { text: 'Angle brackets into the floor plywood, screws into the wheel well boxes. Nothing into the steel.', show: ['@anchors:carcass'] },
+          ],
+          check: `Every top is at ${L(top)}, in one level plane with both ledgers.`,
+        },
+        {
+          id: 'drawers', phase: 'furniture', order: 85, view: 'rear', hours: 2 * nBoxes, needs: ['carcass', 'deck'],
+          title: `${numWord(nBoxes, true)} under-bed drawers`,
+          how: [
+            { text: `Boxes ${L(boxW)} wide and ${L(boxH)} tall in 1/2" plywood, pocket screwed and glued, as long as their slides.`, show: ['bank-drawer'] },
+            { text: `Locking slides on the carcass sides and dividers: ${rows.map((r, ri) => `${slides[ri] ? L(lenOf(ri)) : 'no'} slides for the ${r.name} row`).join(', ')}. ${pulls[0].toUpperCase()}${pulls.slice(1)}.`, show: ['bank-drawer', 'carcass'] },
+            { text: 'Fronts in 3/4" birch, 1/16" apart, and a push latch on each as a second catch.', show: ['bank-front'] },
+          ],
+          check: 'Load every drawer, drive round the block, and see that none crept open.',
+        },
+      ],
+      info: {
+        'mark-carcass': { name: 'Carcass side', note: 'Where each side of the under-bed box stands, against the wheel well.' },
+        carcass: { name: 'Carcass side', items: ['ply-birch-3-4', 'l-brackets'] },
+        partition: { name: 'Cross partition', note: 'Holds up the middle bed beam.', items: ['ply-birch-3-4'] },
+        'bank-divider': { name: 'Divider', note: 'Between two drawer columns. Its top holds up the middle bed beam.', items: ['ply-birch-3-4'] },
+        'bank-back': { name: 'Back panel', items: ['ply-half'] },
+        'bank-drawer': { name: 'Drawer box', items: ['ply-half', ...new Set(slides.flatMap((x) => (x ? [x.item] : [])))] },
+        'bank-front': { name: 'Drawer front', items: ['ply-birch-3-4', 'push-latch'] },
       },
     };
   },

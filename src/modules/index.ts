@@ -4,8 +4,9 @@ import { WALLS_PLY } from './walls';
 import { MAXXFAN } from './vent';
 import { BUNK_OVER_BED } from './bunk';
 import { PLATFORM_BED } from './platform';
-import { OPEN_GARAGE, SLAB_DRAWERS } from './underbed';
-import { GALLEY_LATER } from './galley';
+import { DRAWER_BANK, OPEN_GARAGE, SLAB_DRAWERS } from './underbed';
+import { GALLEY_BUILD, GALLEY_LATER } from './galley';
+import { OVERHEAD_CABINETS } from './storage';
 import { ELECTRICAL_STAR, SPEAKERS } from './electrical';
 import { PEX_ROUGHIN } from './plumbing';
 import { TOILET_CABINET, WET_BATH } from './bathroom';
@@ -25,12 +26,15 @@ export const MODULES: ModuleDef[] = [
   PLATFORM_BED,
   SLAB_DRAWERS,
   OPEN_GARAGE,
+  DRAWER_BANK,
   GALLEY_LATER,
+  GALLEY_BUILD,
   TOILET_CABINET,
   WET_BATH,
   ROOF_AC_12V,
   ROOF_AC_120V,
   CEILING_TV,
+  OVERHEAD_CABINETS,
   ELECTRICAL_STAR,
   SPEAKERS,
   PEX_ROUGHIN,
