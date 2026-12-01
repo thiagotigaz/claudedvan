@@ -20,6 +20,10 @@ the same PR. When you find new work you won't do now, add it with enough context
    rivnut-tool-pull, mattress-shortqueen, velit-2000r, dometic-rtx2000, dometic-brisk2,
    porta-potti-565e, natures-head, toilet-vent, subwoofer; shore-inlet still links a search page.
    `thinsulate` is priced per foot from Amazon's 30 ft piece; the real 65 ft costs about $632.
+   Power catalog (`data/catalog-power.csv`) is done; check by hand: the Amazon options for
+   panel-100, panel-200 and flex-100 are cheaper but their model and size weren't confirmed;
+   Victron prices on Amazon come from small sellers (buy from an authorized dealer for the
+   warranty); Battle Born rows and the Flatline, Aluminess and Leitner racks link dealers only.
 
 ## Next
 
