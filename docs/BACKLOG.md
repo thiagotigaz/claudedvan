@@ -29,8 +29,16 @@ the same PR. When you find new work you won't do now, add it with enough context
 
 - Swapped items don't change 3D sizes: fridges, batteries and tanks swapped on the Budget page
   keep the default item's size and bay-fit result. Read sizes per catalog id (`src/modules/hardware.ts`).
-- Van profiles: research docs and sources for the Transit 250 High Roof first (ADR-0010,
-  `docs/MISSION.md`), then the other Transit lengths and roofs, Sprinter, ProMaster.
+- Van profiles (ADR-0010, `docs/MISSION.md`): the Transit 250 High Roof **options and weights**
+  research is in `docs/vans/transit-250-hr-options.md` (2025 Ford rows, seen as search excerpts:
+  Ford's own PDFs returned 403, so open them in a browser to confirm). Still open: the
+  **dimensions research** (every profile field in `src/vans/transit-148-hr.ts`: height, widths,
+  wheel tubs, door openings, with a URL each) and the profile itself, then the other Transit
+  lengths and roofs, Sprinter, ProMaster. **Found along the way:** Ford sells passenger vans only
+  as T-350 and T-350 HD, so "250 passenger van" in ADR-0012 and `docs/OWNER.md` needs the owner's
+  check against the real van's door-jamb label. The 12-passenger 350 high roof has about 2,660 lb
+  of payload (Ford), well under the 250 cargo van's 3,300 to 3,750 lb; check it against the
+  family build's weight.
 - Sliding door height into the van profiles (`slideHeight`); the cabinets module uses an estimate.
 - Factory roof points drawn evenly spaced; use Ford's real positions.
 - Share a build by link (recipe in the URL), open read-only with "make a copy" (`docs/MISSION.md`).
