@@ -20,11 +20,21 @@ the same PR. When you find new work you won't do now, add it with enough context
    rivnut-tool-pull, mattress-shortqueen, velit-2000r, dometic-rtx2000, dometic-brisk2,
    porta-potti-565e, natures-head, toilet-vent, subwoofer; shore-inlet still links a search page.
    `thinsulate` is priced per foot from Amazon's 30 ft piece; the real 65 ft costs about $632.
+   Power catalog (`data/catalog-power.csv`) is done; check by hand: the Amazon options for
+   panel-100, panel-200 and flex-100 are cheaper but their model and size weren't confirmed;
+   Victron prices on Amazon come from small sellers (buy from an authorized dealer for the
+   warranty); Battle Born rows and the Flatline, Aluminess and Leitner racks link dealers only.
 
 ## Next
 
 - Swapped items don't change 3D sizes: fridges, batteries and tanks swapped on the Budget page
   keep the default item's size and bay-fit result. Read sizes per catalog id (`src/modules/hardware.ts`).
+- Van profiles (ADR-0010, `docs/MISSION.md`): `docs/vans/transit-148-hr.md` is written, but it
+  is unfinished. No Ford document could be read, so all 17 values are still `estimate` (the three
+  unsourced `spec` values were demoted). Open: read Ford's Body Builder Layout Book / BEMM and
+  promote values to `spec` with a `ref` (the doc's "Open gaps" lists them); add `ref?: string` to
+  `NumDef` in `src/engine/types.ts`; then the other Transit lengths and roofs, the Sprinter, the
+  ProMaster (`docs/vans/` has no doc for it yet).
 - Van profiles: the Transit lineup matrix now exists (`docs/vans/transit-lineup.md`, 2026-12-01),
   but it is provisional. Ford's spec PDFs and model page blocked the research tool (403), so their
   numbers were seen only as search excerpts, and the Ford body builders layout book was not found.

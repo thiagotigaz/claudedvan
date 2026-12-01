@@ -2,6 +2,9 @@ name: ci
 
 on:
   pull_request:
+    # ready_for_review: mergecrew opens drafts and marks them ready once its
+    # reviewer approves; that re-runs ci, which hands the PR to automerge.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
