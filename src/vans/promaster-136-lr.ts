@@ -7,6 +7,7 @@ import type { VanProfile } from '../engine/types';
  * chart's 136 low roof column as seen in a search excerpt only, and published figures disagree (65.4 to 68).
  * Everything else is copied from the 136 high roof, which is the same body under a taller roof, so it is as
  * good and as unsourced as that profile. The roof curve is a scaled guess.
+ * 2014 to 2022 against 2023 to 2026 (the 2023 refresh found no change to this body): docs/vans/promaster-2023-changes.md.
  * Measure the real van and change `source` to `measured`.
  */
 const RAM = 'https://www.ramtrucks.com/BodyBuilder/service/Image?imageId=MtQrP%2FFqLY5r%2Fest8MtGjGgHzAHGUTU0WB3rWuqSY7YmQ2vEhuBWBOxF6R12bStT%0A';
@@ -21,7 +22,7 @@ export const promaster136lr: VanProfile = {
   wheelbase: 136,
   roof: 'Standard roof',
   name: 'Ram ProMaster 136 standard roof',
-  blurb: 'Cargo van, 136 inch wheelbase, standard (low) roof: about 66 inches of headroom inside, so nobody stands up. The body is the same as the 136 high roof under a lower roof, so most numbers are copied from it. Most of the sample build (the bunk, overhead cabinets, roof gear) will not fit; the checks say so. Published heights disagree by model year: 65.4 on 2017 to 2023 pages and 66.9 on 2021, 2022 and 2026 pages; nothing was found for 2014 to 2016. All numbers are estimates until measured.',
+  blurb: 'Cargo van, 136 inch wheelbase, standard (low) roof: about 66 inches of headroom inside, so nobody stands up. The body is the same as the 136 high roof under a lower roof, so most numbers are copied from it. Most of the sample build (the bunk, overhead cabinets, roof gear) will not fit; the checks say so. Published heights disagree by source, not by a 2023 change: 65.4 on 2017 to 2023 pages and 66.9 on 2021, 2022, 2023 and 2026 pages, and Ram rounds it to 5 ft 6 in; nothing was found for 2014 to 2016. The 2023 refresh (new front end, a Super High Roof only on the 159 extended body) did not change this body. All numbers are estimates until measured.',
   params: {
     heightBare: { value: 66.3, min: 50, source: 'estimate', ref: RAM, label: 'Floor rib tops to roof bows', note: 'Ram\'s Body Builder chart lists 66.3" cargo height for the 136 standard roof (seen as a search excerpt only). Others list 65.4" (2017 to 2023 pages), 66.9" (2021, 2022 and 2026 pages), about 66" (Ram\'s site) and 68" (Upfit Supply). This is a cargo height, not floor rib tops to roof bows: Ram may measure from the floor. Measure. See docs/vans/promaster-136-lr.md.' },
     widthLowBare: { value: 75.6, min: 50, source: 'estimate', ref: RAM, label: 'Pillar face to pillar face, below the curve', note: 'Ram lists 75.6" cargo width at the floor. That is probably the widest point, not pillar face to pillar face. Same body as the 136 high roof. Measure.' },

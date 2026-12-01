@@ -8,6 +8,7 @@ import type { VanProfile } from '../engine/types';
  * was seen as a search excerpt only, so it stays `estimate` until the chart is opened. Everything else is a
  * builder or dealer figure, a value copied from the 159 HR profile (itself all estimates), or shifted by the
  * 23.2" the 136 body is shorter.
+ * 2014 to 2022 against 2023 to 2026 (the 2023 refresh found no change to this body): docs/vans/promaster-2023-changes.md.
  * Measure the real van and change `source` to `measured`.
  */
 const RAM = 'https://www.ramtrucks.com/BodyBuilder/service/Image?imageId=MtQrP%2FFqLY5r%2Fest8MtGjGgHzAHGUTU0WB3rWuqSY7YmQ2vEhuBWBOxF6R12bStT%0A';
@@ -22,7 +23,7 @@ export const promaster136hr: VanProfile = {
   wheelbase: 136,
   roof: 'High roof',
   name: 'Ram ProMaster 136 high roof',
-  blurb: 'Cargo van, 136 inch wheelbase, high roof. Published height and width are from 2017 to 2023 sources and the 2026 listing is taller, so check your year. No value has been read from a Ram document yet: the height matches Ram\'s Body Builder chart only as a search excerpt, and the wheel tub and sliding door positions and most wall numbers are still estimates. Near-vertical walls, about 23 inches shorter than the 159.',
+  blurb: 'Cargo van, 136 inch wheelbase, high roof. Sources cover model years 2017 to 2026. The 2023 refresh (new front end, plus a Super High Roof that is only on the 159 extended body) did not change this body: no source shows a different cargo size for 2023. Published height reads 76.0 to 77.1 on 2017 to 2023 pages and 77.6 on the 2026 listing, so check your year. No value has been read from a Ram document yet: the height matches Ram\'s Body Builder chart only as a search excerpt, and the wheel tub and sliding door positions and most wall numbers are still estimates. Near-vertical walls, about 23 inches shorter than the 159.',
   params: {
     heightBare: { value: 77.1, min: 50, source: 'estimate', ref: RAM, label: 'Floor rib tops to roof bows', note: 'Ram\'s Body Builder chart lists 77.1" cargo height for the 136 high roof (seen as a search excerpt only; the chart was not opened). Older years and some dealers list 76.0", and 2026 lists 77.6". Ram may measure from the floor, not the rib tops.' },
     widthLowBare: { value: 75.6, min: 50, source: 'estimate', ref: RAM, label: 'Pillar face to pillar face, below the curve', note: 'Ram lists 75.6" cargo width at the floor. That is probably the widest point, not pillar face to pillar face. Measure.' },
