@@ -18,6 +18,8 @@ export const promaster159hr: VanProfile = {
     wellLength: { value: 34, source: 'estimate', label: 'Wheel tub length' },
     wellTub: { value: 11, source: 'estimate', label: 'Wheel tub height above the steel floor' },
     doorOpening: { value: 61.6, source: 'estimate', label: 'Rear door opening width' },
+    slideRear: { value: 92, min: 20, source: 'estimate', label: 'Sliding door opening, rear edge, from the rear doors' },
+    slideWidth: { value: 49, min: 30, source: 'estimate', label: 'Sliding door opening width' },
     floorAboveGround: { value: 21, source: 'estimate', label: 'Steel floor above the ground at the rear doors' },
     floorRib: { value: 0.25, source: 'estimate', label: 'Height of the steel floor ribs' },
     buildLength: { value: 113, min: 60, source: 'estimate', label: 'Rear doors to the back of the seats you keep' },

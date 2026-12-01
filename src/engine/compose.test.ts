@@ -77,7 +77,7 @@ describe('geometry', () => {
       expect(s.x1, s.part).toBeGreaterThan(s.x0);
       expect(s.h1, s.part).toBeGreaterThan(s.h0);
       expect(s.d1, s.part).toBeGreaterThan(s.d0);
-      if (s.part !== 'fan') expect(s.h1, s.part).toBeLessThanOrEqual(p.g.shell.roof + 1.5 + 1e-9);
+      if (!['fan', 'roof-ac'].includes(s.part)) expect(s.h1, s.part).toBeLessThanOrEqual(p.g.shell.roof + 1.5 + 1e-9);
     }
   });
 

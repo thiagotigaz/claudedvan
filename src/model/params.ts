@@ -25,6 +25,9 @@ export interface Params {
   wallCavity: number;
   pillarFirst: number;
   pillarSpacing: number;
+  /** passenger-side sliding door: where its opening starts, measured forward from the rear doors, and how wide it is */
+  slideRear: number;
+  slideWidth: number;
   // floor build-up
   floorRib: number;
   floorFoam: number;

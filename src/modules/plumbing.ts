@@ -36,12 +36,25 @@ export const PEX_ROUGHIN = defineModule({
         r.along(well.d1 + 3).to(over + dh).along(Math.max(f.d, well.d0 - 3));
         if (f.d < well.d0 - 3) r.to(v.low + dh).along(f.d);
       } else r.along(f.d);
+      // a stub on the passenger side: down to the floor here, across under the floor, up the far wall
+      if (f.x > 0) return r.to(0.5).done();
       return r.to(f.h).end([f.x, f.h, f.d]);
     };
-    const runs: Run[] = targets.map((f) => ({
-      id: `run-${f.id}`, system: f.system, label: `${f.system === 'hot' ? 'Hot' : 'Cold'} PEX to ${f.label.toLowerCase()}`, from: 'Fresh tank', to: f.label, step: 'plumbing', item: 'pex',
-      pts: route(f, f.system === 'hot' ? 1 : 0),
-    }));
+    const runs: Run[] = [];
+    // water never crosses the aisle in the open or over the ceiling: it crosses in a rib valley under the floor
+    const valley = -g.floor.top + g.floor.rib / 2;
+    const wallX = (s: number, h: number) => s * (g.shell.pillarAt(h) + 0.4);
+    const crossings: Fixture[] = [];
+    for (const f of targets) {
+      const dh = f.system === 'hot' ? 1 : 0;
+      const kind = f.system === 'hot' ? 'Hot' : 'Cold';
+      runs.push({ id: `run-${f.id}`, system: f.system, label: `${kind} PEX to ${f.label.toLowerCase()}`, from: 'Fresh tank', to: f.label, step: 'plumbing', item: 'pex', pts: route(f, dh) });
+      if (f.x <= 0) continue;
+      crossings.push(f);
+      const d = f.d + dh;
+      runs.push({ id: `run-${f.id}-floor`, system: f.system, label: `${kind} PEX under the floor to ${f.label.toLowerCase()}`, from: 'Driver wall', to: 'Passenger wall', step: 'floor-pex', item: 'pex', pts: [[wallX(-1, 0), 0.5, d], [wallX(-1, 0), valley, d], [wallX(1, 0), valley, d], [wallX(1, 0), 0.5, d]] });
+      runs.push({ id: `run-${f.id}-riser`, system: f.system, label: `${kind} PEX up to ${f.label.toLowerCase()}`, from: 'Floor', to: f.label, step: 'plumbing', item: 'pex', pts: [[wallX(1, 0), 0.5, d], [wallX(1, f.h), f.h, d], [f.x, f.h, f.d]] });
+    }
     const fill: Fixture = { id: 'fill', label: 'Fill port', note: 'In the driver-side body, above the tank.', system: 'fill', step: 'layout', x: -g.shell.skinAt(26), h: 26, d: tank.d };
     runs.push({ id: 'run-fill', system: 'fill', label: 'Fill hose', from: fill.label, to: 'Fresh tank', step: 'plumbing', item: 'fill-port', pts: [[fill.x, fill.h, fill.d], [-(g.halfAt(20) + 1), 20, tank.d], [tank.x, tank.h + 3, tank.d]] });
 
@@ -62,6 +75,18 @@ export const PEX_ROUGHIN = defineModule({
         { item: 'fill-port', qty: 1, step: 'plumbing' },
       ],
       steps: [
+        ...(crossings.length
+          ? [{
+              id: 'floor-pex', phase: 'floor' as const, order: 18, view: 'top' as const, hours: 2, needs: ['layout', 'drain-hole'],
+              title: 'Water lines across the floor',
+              why: 'The bathroom is on the other side of the aisle. The only hidden way across is under the floor, and the floor goes down next.',
+              how: [
+                { text: `Lay ${crossings.length === 1 ? 'a PEX line' : `${crossings.length} PEX lines`} across the van in a rib valley at ${crossings.map((f) => fmtIn(f.d)).join(' and ')} forward of the doors, up into each wall cavity.`, show: crossings.map((f) => `run-${f.id}-floor`) },
+                { text: 'Sleeve them in foam pipe insulation, cap both ends, and pressure test before the foam goes over them. A leak found later means lifting the floor.', show: crossings.map((f) => `run-${f.id}-floor`) },
+                'Mark the line on the wall at both ends so no screw ever finds it.',
+              ],
+            }]
+          : []),
         {
           id: 'drain-hole', phase: 'floor', order: 12, view: 'under', hours: 2, needs: ['layout'],
           title: 'Drain hole under the sink',

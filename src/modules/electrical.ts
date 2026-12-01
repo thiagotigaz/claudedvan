@@ -1,10 +1,10 @@
 import { boxes, runFeet } from '../engine/geom';
-import { defineModule, type BomLine, type Ctx, type Fixture, type Pt, type Run } from '../engine/types';
+import { defineModule, type BomLine, type Ctx, type Fixture, type Pt, type Run, type Solid } from '../engine/types';
 import { fmtIn } from '../model/format';
 import { router } from './route';
 
 /** Feet per roll or kit, for the cables this module buys. */
-const ROLL: Record<string, number> = { 'wire-14-2': 100, 'wire-10-2': 100, 'wire-12-3': 100, 'wire-2awg': 25, 'wire-speaker': 100 };
+const ROLL: Record<string, number> = { 'wire-14-2': 100, 'wire-10-2': 100, 'wire-12-3': 100, 'wire-2awg': 25, 'wire-speaker': 100, 'cable-4awg': 25 };
 
 /**
  * Where the batteries, fuses and inverter go later. Driver side, behind the wheel well,
@@ -54,7 +54,7 @@ export const ELECTRICAL_STAR = defineModule({
     const b = boxes('layout');
     b.add('bay', 'future', bay.x0, bay.x1, 0, bay.top, bay.d0, bay.d1);
 
-    const targets = ctx.fixtures.filter((f) => (f.system === 'dc' || f.system === 'ac') && f.cable);
+    const targets = ctx.fixtures.filter((f) => (f.system === 'dc' || f.system === 'ac' || f.system === 'main') && f.cable);
     const runs: Run[] = targets.map((f) => ({
       id: `run-${f.id}`, system: f.system, label: f.label, from: 'Electrical bay', to: f.label, step: 'wires', item: f.cable!, pts: wire(ctx, v.chase, f),
     }));
@@ -126,11 +126,12 @@ export const ELECTRICAL_STAR = defineModule({
 export const SPEAKERS = defineModule({
   id: 'speakers-4',
   slot: 'audio',
-  name: 'Four speakers',
-  blurb: 'A pair beside the bed and a pair over the aisle, wired from the electrical bay. Speakers can be bought later. The wire cannot.',
+  name: 'Four speakers and a subwoofer',
+  blurb: 'A pair beside the bed, a pair over the aisle and a subwoofer under the bed, wired from the electrical bay. Speakers can be bought later. The wire cannot.',
   requires: ['electrical'],
   params: {
     height: { value: 66, source: 'design', label: 'Aisle speaker height', step: 1 },
+    sub: { kind: 'choice', value: 'yes', label: 'Subwoofer', choices: [{ id: 'yes', label: 'Yes, under the bed' }, { id: 'no', label: 'No' }], note: 'A powered subwoofer needs a signal wire and its own 12V feed.' },
   },
   build: (ctx, v) => {
     const { g } = ctx;
@@ -142,21 +143,38 @@ export const SPEAKERS = defineModule({
       { id: `spk-bed-${s}`, label: `Speaker, bed, ${s < 0 ? 'driver' : 'passenger'} side`, system: 'spk' as const, cable: 'wire-speaker', step: 'layout', x: s * (g.halfAt(hBed) - 0.25), h: hBed, d: dBed },
       { id: `spk-aisle-${s}`, label: `Speaker, aisle, ${s < 0 ? 'driver' : 'passenger'} side`, system: 'spk' as const, cable: 'wire-speaker', step: 'layout', x: s * (g.halfAt(v.height) - 0.25), h: v.height, d: dAisle },
     ]);
+    // subwoofer: passenger side under the bed, behind the wheel well, across from the electrical bay
+    const solids: Solid[] = [];
+    const power: Fixture[] = [];
+    if (v.sub === 'yes') {
+      const bay = bayOf(ctx);
+      const sub = { x0: -bay.x1, x1: -bay.x0, d0: bay.d0, d1: Math.min(bay.d1, bay.d0 + 16), h: Math.min(14, bay.top) };
+      const c = { x: (sub.x0 + sub.x1) / 2, d: (sub.d0 + sub.d1) / 2 };
+      spots.push({ id: 'sub', label: 'Subwoofer signal', system: 'spk', cable: 'wire-speaker', step: 'layout', x: g.halfAt(sub.h) - 0.25, h: sub.h, d: c.d });
+      power.push({ id: 'sub-power', label: 'Subwoofer 12V power', note: 'Fused at the bay. A remote-on wire can share the speaker cable.', system: 'dc', cable: 'wire-10-2', step: 'layout', x: g.halfAt(sub.h - 2) - 0.25, h: sub.h - 2, d: c.d + 2 });
+      const box = boxes('speaker-wire');
+      box.add('subwoofer', 'future', sub.x0, sub.x1, 0, sub.h - 1, sub.d0, sub.d1);
+      solids.push(...box.out);
+    }
     const runs: Run[] = spots.map((f) => ({ id: `run-${f.id}`, system: 'spk', label: f.label, from: 'Electrical bay', to: f.label, step: 'speaker-wire', item: 'wire-speaker', pts: wire(ctx, ctx.p.wireChase + 4, f) }));
     const ft = runs.reduce((s, r) => s + runFeet(r), 0);
     return {
-      fixtures: spots,
+      solids,
+      fixtures: [...spots, ...power],
       runs,
       bom: [
-        { item: 'wire-speaker', qty: rolls('wire-speaker', ft), step: 'speaker-wire', for: `${ft} ft in 4 runs` },
+        { item: 'wire-speaker', qty: rolls('wire-speaker', ft), step: 'speaker-wire', for: `${ft} ft in ${runs.length} runs` },
         { item: 'speakers', qty: 2, step: 'speaker-wire', later: true, for: 'two pairs' },
+        ...(v.sub === 'yes' ? [{ item: 'subwoofer', qty: 1, step: 'speaker-wire', later: true }] : []),
       ],
+      info: { subwoofer: { name: 'Subwoofer', note: 'Under the bed, passenger side. Bought later; its wires go in now.', items: ['subwoofer'] } },
       steps: [
         {
           id: 'speaker-wire', phase: 'rough', order: 40, view: 'side', hours: 2, needs: ['insulate'],
           title: 'Speaker wire',
           how: [
-            { text: 'Four runs from the electrical bay, beside the power wires but not bundled with them, to stop hum.', show: ['@runs:spk'] },
+            { text: `${runs.length} runs from the electrical bay, beside the power wires but not bundled with them, to stop hum.`, show: ['@runs:spk'] },
+            ...(v.sub === 'yes' ? [{ text: 'For the subwoofer under the bed: the signal pair, plus a 10/2 power feed pulled with the other 12V wires.', show: ['subwoofer', 'sub', 'sub-power'] }] : []),
             { text: 'At each speaker spot, glue a printed ring to the pillar or a plywood backer between pillars so the panel has something to hold the speaker.', show: spots.map((f) => f.id) },
             { text: 'Label both ends: which speaker, which side, + and −.', show: ['bay', ...spots.map((f) => f.id)] },
           ],

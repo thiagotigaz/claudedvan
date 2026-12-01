@@ -32,7 +32,7 @@ export const GALLEY_LATER = defineModule({
         { id: 'fridge', label: 'Fridge', system: 'dc', cable: 'wire-10-2', fitting: 'socket-12v', step: 'layout', x: wall(6), h: 6, d: d0 + 10 },
         { id: 'pump', label: 'Water pump', system: 'dc', cable: 'wire-10-2', step: 'layout', x: wall(4), h: 4, d: d1 - 8 },
         { id: 'usb-galley', label: 'USB, galley', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: d0 + 6 },
-        { id: 'usb-bench', label: 'USB, bench', note: 'For the kids while driving.', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: g.halfAt(30) - 0.25, h: 30, d: g.shell.length - 6 },
+        { id: 'usb-bench', label: 'USB, bench', note: 'For the kids while driving.', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: wall(30), h: 30, d: g.shell.length - 2 },
         { id: 'ac-galley', label: '120V outlet, galley', system: 'ac', cable: 'wire-12-3', fitting: 'ac-outlet', step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: d1 - 6 },
         { id: 'sink-cold', label: 'Sink cold line', system: 'cold', step: 'layout', x: sinkX, h: v.height - 10, d: (d0 + d1) / 2 },
         { id: 'sink-hot', label: 'Sink hot line', note: 'Capped until there is a water heater.', system: 'hot', step: 'layout', x: sinkX + 1, h: v.height - 10, d: (d0 + d1) / 2 },

@@ -8,6 +8,9 @@ import { OPEN_GARAGE, SLAB_DRAWERS } from './underbed';
 import { GALLEY_LATER } from './galley';
 import { ELECTRICAL_STAR, SPEAKERS } from './electrical';
 import { PEX_ROUGHIN } from './plumbing';
+import { TOILET_CABINET, WET_BATH } from './bathroom';
+import { ROOF_AC_12V, ROOF_AC_120V } from './climate';
+import { CEILING_TV } from './media';
 
 /**
  * Every module the tool knows. To add one: write it next to these, export it, list it here.
@@ -23,6 +26,11 @@ export const MODULES: ModuleDef[] = [
   SLAB_DRAWERS,
   OPEN_GARAGE,
   GALLEY_LATER,
+  TOILET_CABINET,
+  WET_BATH,
+  ROOF_AC_12V,
+  ROOF_AC_120V,
+  CEILING_TV,
   ELECTRICAL_STAR,
   SPEAKERS,
   PEX_ROUGHIN,

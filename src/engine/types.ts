@@ -41,6 +41,7 @@ export interface VanProfile {
 }
 export type VanKey =
   | 'heightBare' | 'widthLowBare' | 'widthTopBare' | 'curveStartBare'
+  | 'slideRear' | 'slideWidth'
   | 'wellsBare' | 'wellStart' | 'wellLength' | 'wellTub'
   | 'doorOpening' | 'floorAboveGround' | 'floorRib'
   | 'buildLength' | 'wallCavity' | 'pillarFirst' | 'pillarSpacing';
@@ -248,6 +249,8 @@ export interface Ctx {
   has: (slot: SlotId) => string | undefined;
   /** fixtures added by modules earlier in the slot order: what the wiring and plumbing must reach */
   fixtures: Fixture[];
+  /** boxes added by modules earlier in the slot order, to find free space (the galley, the fan) */
+  solids: Solid[];
 }
 
 export const SLOTS = [
@@ -257,8 +260,11 @@ export const SLOTS = [
   { id: 'bed', name: 'Bed', required: false },
   { id: 'underbed', name: 'Under the bed', required: false },
   { id: 'galley', name: 'Galley', required: false },
-  { id: 'electrical', name: 'Electrical rough-in', required: false },
+  { id: 'bathroom', name: 'Bathroom', required: false },
+  { id: 'climate', name: 'Air conditioning', required: false },
+  { id: 'media', name: 'TV', required: false },
   { id: 'audio', name: 'Speakers', required: false },
+  { id: 'electrical', name: 'Electrical rough-in', required: false },
   { id: 'plumbing', name: 'Plumbing rough-in', required: false },
 ] as const;
 export type SlotId = (typeof SLOTS)[number]['id'];

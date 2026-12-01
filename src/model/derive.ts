@@ -56,6 +56,8 @@ export function derive(p: Params) {
     pillarAt: (h: number) => halfAt(h) + p.wallBuild,
     /** outer steel skin, half width */
     skinAt: (h: number) => halfAt(h) + p.wallBuild + p.wallCavity,
+    /** the passenger-side sliding door opening; nothing gets built across it */
+    slider: { d0: p.slideRear, d1: p.slideRear + p.slideWidth },
     /** underside of the roof bows */
     roof: p.interiorHeight + p.ceilingBuild,
   };

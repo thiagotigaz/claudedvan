@@ -18,6 +18,8 @@ export const transit148hr: VanProfile = {
     wellLength: { value: 36, source: 'estimate', label: 'Wheel tub length' },
     wellTub: { value: 12.625, source: 'estimate', label: 'Wheel tub height above the steel floor' },
     doorOpening: { value: 61, source: 'spec', label: 'Rear door opening width' },
+    slideRear: { value: 90, min: 20, source: 'estimate', label: 'Sliding door opening, rear edge, from the rear doors', note: 'Passenger side. Nothing gets built across the opening. Measure it: it decides where a bathroom can go.' },
+    slideWidth: { value: 51.2, min: 30, source: 'spec', label: 'Sliding door opening width', note: 'Ford spec.' },
     floorAboveGround: { value: 27.875, source: 'estimate', label: 'Steel floor above the ground at the rear doors', note: 'Van loaded. Sets the cooking height of a rear slab.' },
     floorRib: { value: 0.375, source: 'estimate', label: 'Height of the steel floor ribs', note: 'Lay a straightedge across two ribs and measure down to the valley.' },
     buildLength: { value: 111, min: 60, source: 'estimate', label: 'Rear doors to the back of the 2nd-row bench', note: 'The part of the van this build covers. A passenger van keeps its factory bench.' },
