@@ -25,6 +25,8 @@ URL for every number, then the van profile.
 
 ## Rules
 
+- **mergecrew agents (branches `mergecrew/*`) never edit `docs/BACKLOG.md`.** The owner keeps it. Put follow-ups and open gaps in the commit message / PR description instead, and reviewers must not request backlog edits.
+
 - **Inches everywhere.** Heights from the finished floor, depths forward from the rear door face, widths centered on the van (driver side is negative x).
 - **The app is a framework.** Vans in `src/vans/`, modules in `src/modules/`, sample builds in `src/recipes/`, the engine in `src/engine/`. See README "How it is built". The user will change the design often, and wants other campers to use it with their own van and parts.
 - **Dimensions come from a van profile or a module option.** Never hard-code a dimension in a view or a page. Bed geometry lives in `src/model/derive.ts`, which reads the resolved `Params` that `compose` builds.

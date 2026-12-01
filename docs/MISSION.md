@@ -28,7 +28,7 @@ No Brazil or Europe vans yet.
    sheets; then dealer spec pages; then well-documented builder measurements. When sources
    disagree, list them all and say which one the profile uses and why. Note the model years each
    number applies to.
-2. **Profile.** Add `src/vans/<van-id>.ts` and list it in `src/vans/index.ts`. A value backed by
+2. **Profile.** Add `src/vans/<van-id>.ts`; `src/vans/index.ts` picks it up on its own. A value backed by
    a published source is `source: 'spec'` with the URL in its `ref`; a builder's measurement is
    `estimate` with the URL; a guess stays `estimate` with a note saying so. Only the owner sets
    `measured`.
