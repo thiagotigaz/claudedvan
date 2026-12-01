@@ -17,6 +17,7 @@ export const RECIPES: Recipe[] = [
       bathroom: 'toilet-cabinet',
       storage: 'overhead-cabinets',
       climate: 'roof-ac-12v',
+      heat: 'diesel-heater',
       media: 'ceiling-tv',
       power: 'lifepo4-12v',
       solar: 'solar-rigid',

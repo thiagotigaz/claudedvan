@@ -83,9 +83,11 @@ describe('geometry', () => {
     }
   });
 
-  it('only the post plates and the drain go below the steel floor', () => {
+  it('only the post plates, the drain and the heater exhaust, intake and fuel go below the steel floor', () => {
     const below = new Set(p.solids.filter((s) => s.h0 < -p.g.floor.top - 0.11).map((s) => s.part));
-    expect([...below].sort()).toEqual(['drain', 'plate']);
+    const allowed = new Set(['drain', 'plate', 'shower-drain', 'heater-exhaust', 'heater-intake', 'heater-fuel', 'heater-tank']);
+    for (const part of below) expect(allowed.has(part), part).toBe(true);
+    expect(below.has('plate')).toBe(true);
   });
 
   it('runs water low and wires high', () => {

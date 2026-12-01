@@ -14,6 +14,8 @@ import { ROOF_AC_12V, ROOF_AC_120V } from './climate';
 import { CEILING_TV } from './media';
 import { LIFEPO4_12V, POWER_STATION } from './power';
 import { SOLAR_FLEX, SOLAR_RIGID } from './solar';
+import { DIESEL_COMBI, DIESEL_HEATER, SHORE_HEAT } from './heat';
+import { WATER_HEATER_120V, WATER_HEATER_PROPANE } from './hotwater';
 
 /**
  * Every module the tool knows. To add one: write it next to these, export it, list it here.
@@ -35,6 +37,11 @@ export const MODULES: ModuleDef[] = [
   WET_BATH,
   ROOF_AC_12V,
   ROOF_AC_120V,
+  DIESEL_HEATER,
+  DIESEL_COMBI,
+  SHORE_HEAT,
+  WATER_HEATER_120V,
+  WATER_HEATER_PROPANE,
   CEILING_TV,
   OVERHEAD_CABINETS,
   LIFEPO4_12V,
