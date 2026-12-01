@@ -47,7 +47,7 @@ describe('galley side', () => {
   });
 
   it('draws the carcass, top, drawers, sink and fridge as separate parts, inside the counter footprint', () => {
-    const p = compose(galley('galley-build', { 'galley-build.storage': 'drawers', 'galley-build.sink': 'none', 'galley-build.stove': 'built-in' }));
+    const p = compose(galley('galley-build', { 'galley-build.storage': 'drawers', 'galley-build.sink': 'none', 'galley-build.stove': 'built-in', 'galley-build.fridge': 'chest' }));
     const parts = new Set(p.solids.map((s) => s.part));
     for (const part of ['galley-carcass', 'countertop', 'galley-drawer', 'galley-front', 'fridge-unit', 'fridge-tray', 'cooktop']) expect(parts.has(part), part).toBe(true);
     const withSink = new Set(compose(galley('galley-build')).solids.map((s) => s.part));

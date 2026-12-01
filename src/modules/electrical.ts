@@ -11,11 +11,13 @@ const ROLL: Record<string, number> = { 'wire-14-2': 100, 'wire-10-2': 100, 'wire
  * Where the batteries, fuses and inverter go later. Behind a rear wheel well, outboard of
  * anything under the bed, on the side `p.baySide` picks (driver by default). Every run starts here.
  */
-export function bayOf({ g, has }: Pick<Ctx, 'g' | 'has'>) {
+export function bayOf({ g, has, solids }: Pick<Ctx, 'g' | 'has'> & Partial<Pick<Ctx, 'solids'>>) {
   const side = g.p.baySide > 0 ? 1 : -1;
   const [x0, x1] = side < 0 ? [-g.p.widthLow / 2, -g.p.betweenWells / 2] : [g.p.betweenWells / 2, g.p.widthLow / 2];
   const d0 = has('bed') ? g.post.rear.d1 + 0.5 : 4;
-  const d1 = g.well.d0 - 0.5;
+  // it ends at the wheel well, or sooner where a water tank over the well reaches back past it
+  const tanks = (solids ?? []).filter((s) => s.part.startsWith('tank-') && Math.sign(s.x0 + s.x1) === side);
+  const d1 = Math.min(g.well.d0, ...tanks.map((s) => s.d0)) - 0.5;
   const top = has('bed') ? g.lower.ledger.bottom - 1 : 16;
   const d = (d0 + d1) / 2;
   // wires leave the bay and climb inside the hollow pillar nearest to it, where nothing gets screwed

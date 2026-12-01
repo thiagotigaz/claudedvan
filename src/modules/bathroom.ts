@@ -37,7 +37,9 @@ function place(ctx: Ctx, length: number, depth: number, sideId: string, position
   const { g, p } = ctx;
   const side = sideId === 'driver' ? -1 : 1;
   // ahead of the bed, but never on top of the wheel well (or the water tank over it)
-  const behind = Math.max(ctx.has('bed') ? g.zone.d1 : 20, g.well.d1) + 1;
+  // ahead of the bed, past the wheel well and any water tank over it on this side
+  const tankEnds = ctx.solids.filter((s) => s.part.startsWith('tank-') && Math.sign(s.x0 + s.x1) === side).map((s) => s.d1);
+  const behind = Math.max(ctx.has('bed') ? g.zone.d1 : 20, g.well.d1, ...tankEnds) + 1;
   const d0 = position === 'front' ? g.shell.length - 1 - length : behind;
   const d1 = d0 + length;
   const outer = (side * p.widthLow) / 2;

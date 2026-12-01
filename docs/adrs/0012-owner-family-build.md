@@ -18,9 +18,9 @@ garage, are handy, and own a 3D printer. Everything in this file came from them.
 | Sleeping | Fixed lower bed across the rear for two adults; lifting bunk above for two kids | Everyone inside; bunk lifts out of the way by day |
 | Bed structure | Ledgers on pillars, beams, posts; rear post feet through the floor on steel plates | ADR-0005 |
 | Front posts | Start at the bed frame | Ready-made water tanks fill the wheel wells (ADR-0009) |
-| Water | Ready-made tanks over both wheel wells | Owner's choice; ready-made only (ADR-0009) |
+| Water | Two NW Conversions 24 gal ready-made tanks over the wheel wells, fresh, 48 gal | Owner's choice; ready-made only (ADR-0009). 16" tall, so they fit under the bed ledgers |
 | Under the bed | Kitchen slab at the rear doors plus drawers | Cook outside at the rear. The owner said they don't like the drawers: alternatives (open garage, drawer bank) exist and may replace it |
-| Galley | Built counter on the driver side with sink, fridge, drawers or doors | Owner asked for a configurable galley and storage |
+| Galley | Built counter on the driver side, 42" long, starting past the driver tank: sink, upright fridge, no stove | Owner asked for a configurable galley. The family cooks outside on the rear slab with the camp stove, and an upright fridge leaves a real sink cabinet in a 42" counter |
 | Storage | Overhead cabinets on both walls | Owner asked for cabinets and storage options |
 | Bathroom | Toilet cabinet with a cassette toilet and a curtain, passenger side | Smallest bathroom that works for a family; wet bath kept as an option |
 | Air conditioning | 12V rooftop unit (Velit 2000R default) | Cools on battery anywhere |

@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { derive } from './derive';
 import { fmtIn } from './format';
 import { DECK_PANEL, DECK_SPAN } from './params';
-import { compose } from '../engine/compose';
+import { compose, withModule } from '../engine/compose';
 import { RECIPES } from '../recipes';
 
-const DEFAULT_PARAMS = compose(RECIPES[0]).p;
+// the bunk geometry on its own: without the water tanks, which move the front posts to the bed
+const DEFAULT_PARAMS = compose(withModule(RECIPES[0], 'water', undefined)).p;
 
 describe('fmtIn', () => {
   it('formats shop fractions', () => {

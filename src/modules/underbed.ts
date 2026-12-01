@@ -76,7 +76,7 @@ export const SLAB_DRAWERS = defineModule({
           detail: drawers.slideLen <= 24 ? 'The 22" slides fit these drawers.' : `The drawers are ${fmtIn(drawers.len)} long; swap the 22" slides for ${fmtIn(drawers.slideLen)} ones.`,
         },
       ],
-      extend: [{ step: 'layout', how: [{ text: `Mark the two sides of the under-bed carcass, ${fmtIn(g.p.betweenWells / 2)} each side of the center line, against the wheel wells.`, show: ['mark-carcass'], view: 'top' }] }],
+      extend: [{ step: 'layout', how: [{ text: `Mark the two sides of the under-bed carcass, ${fmtIn(g.under.half)} each side of the center line, against the wheel wells or the water tanks.`, show: ['mark-carcass'], view: 'top' }] }],
       bom: [
         { item: 'ply-birch-3-4', qty: 2, step: 'carcass', for: 'carcass sides, partition, divider, slab and fronts' },
         { item: 'kreg-jig', qty: 1, step: 'carcass' },
@@ -149,10 +149,10 @@ export const OPEN_GARAGE = defineModule({
     const { lower, zone } = g;
     const mid = lower.middle;
     const b = boxes('center-legs');
-    for (const x of [-g.p.betweenWells / 6, g.p.betweenWells / 6]) b.add('center-leg', 'lumber', x - 0.75, x + 0.75, 0, lower.beamBottom, mid.d0, mid.d0 + 3.5);
+    for (const x of [-g.under.half / 3, g.under.half / 3]) b.add('center-leg', 'lumber', x - 0.75, x + 0.75, 0, lower.beamBottom, mid.d0, mid.d0 + 3.5);
     b.at('garage');
     const trackLen = Math.floor((zone.d1 - zone.d0 - 4) / 12) * 12;
-    for (const s of SIDES) b.add('l-track', 'metal', s * (g.p.betweenWells / 2 - 3), s * (g.p.betweenWells / 2 - 2), 0, 0.4, zone.d0 + 2, zone.d0 + 2 + trackLen);
+    for (const s of SIDES) b.add('l-track', 'metal', s * (g.under.half - 3), s * (g.under.half - 2), 0, 0.4, zone.d0 + 2, zone.d0 + 2 + trackLen);
     // bins in rows of two, front to back, skipping the legs under the middle beam
     const BIN = { w: 19, d: 13, h: 12 };
     const rows: number[] = [];
@@ -367,7 +367,7 @@ export const DRAWER_BANK = defineModule({
       parts,
       bom,
       checks,
-      extend: [{ step: 'layout', how: [{ text: `Mark the two sides of the under-bed carcass, ${L(g.p.betweenWells / 2)} each side of the center line, against the wheel wells.`, show: ['mark-carcass'], view: 'top' }] }],
+      extend: [{ step: 'layout', how: [{ text: `Mark the two sides of the under-bed carcass, ${L(g.under.half)} each side of the center line, against the wheel wells or the water tanks.`, show: ['mark-carcass'], view: 'top' }] }],
       steps: [
         {
           id: 'carcass', phase: 'furniture', order: 10, view: 'rear', hours: 6 + dividerXs.length, needs: ['floor-vinyl', 'wells', 'wall-panels'],

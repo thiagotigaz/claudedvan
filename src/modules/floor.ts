@@ -1,7 +1,6 @@
 import { boxes, SIDES, sheets } from '../engine/geom';
 import { defineModule, type Contribution, type Ctx, type SolidKind, type Step } from '../engine/types';
 import { fmtIn } from '../model/format';
-import { WELL_SIDE } from '../model/params';
 
 /** Each floor layer, cut around the wheel wells. */
 function layers(ctx: Ctx, list: [part: string, kind: SolidKind, step: string, h0: number, h1: number][]) {
@@ -17,9 +16,8 @@ function layers(ctx: Ctx, list: [part: string, kind: SolidKind, step: string, h0
     b.add(part, kind, -W, W, h0, h1, well.d1, L);
   }
   b.at('wells');
-  // with water tanks over the wells, only the frame goes on the tub: the tank is the box
-  if (ctx.has('water')) for (const s of SIDES) b.add('well-frame', 'lumber', s * (well.x0 + WELL_SIDE), s * well.x1, well.tubTop, well.tubTop + 1.5, well.d0 + 0.5, well.d1 - 0.5);
-  else for (const s of SIDES) b.add('well', 'well', s * well.x0, s * well.x1, 0, well.h, well.d0, well.d1);
+  // with water tanks over the wells there is no box: the tank sits over the bare tub
+  if (!ctx.has('water')) for (const s of SIDES) b.add('well', 'well', s * well.x0, s * well.x1, 0, well.h, well.d0, well.d1);
   return b.out;
 }
 
@@ -29,20 +27,19 @@ const floorArea = (ctx: Ctx) => {
 };
 
 const wellsStep = (ctx: Ctx): Step => ({
-  id: 'wells', phase: 'floor', order: 50, view: 'aisle', hours: ctx.has('water') ? 3 : 5, needs: ['floor-vinyl'],
-  title: ctx.has('water') ? 'Frame the wheel wells for the tanks' : 'Box the wheel wells',
+  id: 'wells', phase: 'floor', order: 50, view: 'aisle', hours: ctx.has('water') ? 1 : 5, needs: ['floor-vinyl'],
+  title: ctx.has('water') ? 'Get the wheel wells ready for the tanks' : 'Box the wheel wells',
   how: ctx.has('water')
     ? [
-        { text: 'Glue insulation scraps onto the steel tubs.', show: ['wheel-tub'] },
-        { text: 'Glue a 1 1/2" frame of 2x4 offcuts flat on top of each tub with PL Premium. The water tank sits on it and the front post feet bolt through it, so make it solid where the posts land.', show: ['well-frame'] },
-        { text: 'No plywood box: the water tank is the box. It goes in with the furniture, on a foam pad on this frame. No screws into the tub: the only holes there are the post foot bolts.', show: ['well-frame', 'wheel-tub'] },
+        { text: 'No plywood box: a ready-made water tank goes over each wheel tub with the furniture. Leave the tubs bare, with their deadener.', show: ['wheel-tub'] },
+        { text: 'Cut the floor plywood and vinyl back around each tub so the tank stands flat on the floor, its arch clear of the tub all round.', show: ['wheel-tub', 'floor-ply'] },
       ]
     : [
         { text: 'Glue insulation scraps onto the steel tubs.', show: ['wheel-tub'] },
         { text: 'Glue a 1 1/2" frame of 2x4 offcuts flat on top of each tub with PL Premium. The front post feet bolt through it, so make it solid where the posts land.', show: ['wheel-tub'] },
         { text: 'Build a 1/2" plywood box over each tub: one side panel and a lid screwed to the frame. Glue and screw the side to the floor plywood. No screws into the tub: the only holes there are the post foot bolts.', show: ['well'] },
       ],
-  check: ctx.has('water') ? 'The frame is flat: a straightedge across it does not rock anywhere.' : 'The lid is level and stands on the frame, not on the side panel alone.',
+  check: ctx.has('water') ? 'Floor flat right up to each tub, nothing sticking up where the tank stands.' : 'The lid is level and stands on the frame, not on the side panel alone.',
 });
 
 const wellsBom = (ctx: Ctx) => [{ item: 'ply-half', qty: 1, step: 'wells', for: 'wheel well boxes' }].filter(() => ctx.g.well.h > 0 && !ctx.has('water'));

@@ -36,6 +36,8 @@ export interface Params {
   floorGap: number;
   /** height of the wire chase along the wall */
   wireChase: number;
+  /** how far ready-made water tanks over the wheel wells reach in from the wall; 0 when there are none */
+  tankDepth: number;
   /** 1 when the front bunk posts start at the bed instead of the floor, because something (a water tank) fills the wheel well */
   frontPostsOnBed: number;
   /** which side the electrical bay is on: -1 driver, 1 passenger */

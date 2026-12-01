@@ -38,6 +38,8 @@ export function derive(p: Params) {
     return (p.widthLow - (p.widthLow - p.widthTop) * t * t) / 2;
   };
   const wellHalf = p.betweenWells / 2;
+  // the under-bed carcass stands against the wheel well boxes, or against water tanks that reach further in
+  const underHalf = p.tankDepth > 0 ? Math.min(wellHalf, p.widthLow / 2 - 0.5 - p.tankDepth) : wellHalf;
   const well = { d0: p.wellStart, d1: p.wellStart + p.wellLength, h: p.wellHeight, x0: wellHalf, x1: p.widthLow / 2, tubTop: p.wellHeight - WELL_LID };
 
   // The wall from the inside out: panel and furring (wallBuild), then the steel pillars,
@@ -100,7 +102,7 @@ export function derive(p: Params) {
   // Rear half: a single slide-out slab (outdoor kitchen) with a fixed open shelf above it.
   // Front half: two drawers that open forward into the aisle.
   const cT = STOCK.carcassPly.t;
-  const innerW = p.betweenWells - 2 * cT; // clear width between the carcass sides
+  const innerW = 2 * underHalf - 2 * cT; // clear width between the carcass sides
   const frontT = 0.75; // drawer fronts and the slab's front panel
   const slab = {
     w: innerW - 2 * STOCK.slide.t,
@@ -142,7 +144,7 @@ export function derive(p: Params) {
     /** left edge x of each drawer box */
     boxXs: [-(cT / 2 + STOCK.slide.t + boxW), cT / 2 + STOCK.slide.t],
     /** left edge x of each carcass side */
-    sideXs: [-wellHalf, wellHalf - cT],
+    sideXs: [-underHalf, underHalf - cT],
     dividerX: -cT / 2,
     carcassT: cT,
     innerW,
@@ -307,7 +309,7 @@ export function derive(p: Params) {
       anchors.push({ type: 'post-top', x: s * postOuter, h: p.postTop - 2, d });
     }
     for (const d of [zone.d0 + 2, zone.d1 - 2]) {
-      anchors.push({ type: 'carcass', x: s * (wellHalf - cT / 2), h: 1, d });
+      anchors.push({ type: 'carcass', x: s * (underHalf - cT / 2), h: 1, d });
     }
   }
   for (const f of feet) for (const b of f.bolts) anchors.push({ type: 'post-foot', x: b.x, h: f.base, d: b.d });
@@ -379,6 +381,8 @@ export function derive(p: Params) {
     p,
     halfAt,
     shell,
+    /** half the width the under-bed has between the wheel well boxes or tanks */
+    under: { half: underHalf },
     feet,
     well,
     zone,

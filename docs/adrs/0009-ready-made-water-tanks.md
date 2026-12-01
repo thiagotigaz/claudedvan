@@ -1,6 +1,6 @@
 # ADR-0009: Ready-made water tanks over the wheel wells; front posts start at the bed
 
-**Status:** Accepted — 2026-12-01. Being built (BACKLOG). Amends ADR-0005 for the front posts.
+**Status:** Accepted and built — 2026-12-01. Amends ADR-0005 for the front posts.
 
 ## Context
 
@@ -10,16 +10,26 @@ then ruled: **only ready-made tanks**, and adapt the project to them.
 
 ## Decision
 
-- The `water` slot offers ready-made tanks only (for example Agile Offroad's Transit wheel-well
-  tanks, about 44 1/2" x 12 1/2" x 16", 20 to 25 gal, which reach about 4" inboard of the tub
-  and cover its top), sold on the trusted stores or, for Transit-specific tanks, the maker's site
-  (ADR-0008). No custom-made tanks.
+- The `water` slot (`src/modules/water.ts`) offers ready-made tanks only, as models with their
+  real sizes (`TANK_MODELS`): NW Conversions 24 gal Transit tank (44 1/2" x 12 1/2" x 16", the
+  default: shaped for the Transit wheel well), TORVA 20 gal (cheaper, Amazon), TORVA 33 gal (most
+  water, but 20" tall: it fails under a bunk build's ledgers), and a plain 20 gal rectangular tank
+  that stands ahead of the wheel well. Each side picks fresh, grey or none and a model. The same
+  tank is sold by several stores; the catalog lists them in one Group (ADR-0008). No custom-made
+  tanks.
+- A wheel-well tank is centered over the tub, back to the wall, on a 1/2" foam pad, and strapped
+  for 20 times its full weight. A check compares the tub with the tank's arch; arches the makers
+  don't publish are flagged to measure before buying.
 - A ready-made tank has no post pocket, so the front bunk posts start at the bed: they stand on a
   steel angle on the front face of the front bed beam and bolt to it with two 3/8" carriage
   bolts. The bunk's load goes post, beam, ledger, pillar. Only the rear posts go through the floor.
   (`frontPostsOnBed` in `Params`; the bunk's "Front posts stand on" option; a water module sets it.)
-- Everything near the wheel wells adapts to the tank's real footprint: the under-bed carcass
-  narrows if the tank reaches inboard, and the galley, bathroom and electrical bay move clear of it.
+- Everything near the wheel wells adapts to the tank's real footprint: the water module sets
+  `tankDepth`, and the under-bed carcass narrows to clear it (`g.under.half`); the electrical bay
+  ends where the tank starts; the bathroom starts past the tank's front end. The family build's
+  galley is shortened to start past the driver tank.
+- The floor module builds no wheel-well boxes when tanks are picked; the tubs stay bare with
+  their deadener.
 
 ## Alternatives considered
 

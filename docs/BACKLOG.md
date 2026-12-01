@@ -5,19 +5,13 @@ the same PR. When you find new work you won't do now, add it with enough context
 
 ## Now
 
-1. **Water tanks: ready-made only (ADR-0009).** Rewrite `src/modules/water.ts` from the custom
-   tank shape to ready-made tank models (dimensions in `data/catalog-water.csv` Notes; Agile
-   Offroad Transit wheel-well tank about 44 1/2" x 12 1/2" x 16", 20 to 25 gal, about 4" inboard
-   of the tub). The module should set `frontPostsOnBed: 1` in its `resolve`. Adapt neighbors to
-   the footprint: narrow the under-bed carcass if the tank reaches inboard of it, keep the galley,
-   toilet cabinet and electrical bay clear of the tank's ends (it runs past the tub at both ends),
-   and keep checks for beams, balance and straps.
-2. **Batteries don't fit the electrical bay.** With tanks behind the wheel wells too, decide a
-   battery location (under the bed in the carcass, under the bench, a bigger bay) and model it.
-   The power module's bay-fit check says how much room is missing.
-3. **One battery doesn't run the AC all night** in the family build (about 1.8 days off grid,
-   6.9 of 8 hours of cooling). Depends on item 2.
-4. **Catalog store links** (ADR-0008): finish re-sourcing so each part has preferred-store options
+1. **Batteries don't fit the electrical bay.** The water tanks now reach past the wheel wells, so
+   the bay is only about 16 3/4" long. Decide a battery location (inside the under-bed carcass,
+   under the bench, a bigger bay) and model it. The power module's bay-fit check says how much
+   room is missing (18" in the family build).
+2. **One battery doesn't run the AC all night** in the family build (about 1.8 days off grid,
+   6.9 of 8 hours of cooling). Depends on item 1.
+3. **Catalog store links** (ADR-0008): finish re-sourcing so each part has preferred-store options
    with the best value as the default (extra options as `<id>-<store>` rows in the same Group).
    Stopped on 2026-12-01 when the session's web-search limit ran out. Still to do in
    `data/catalog.csv`: adhesive-90, mattress-full-4, rope, pins, wire-12-3, wire-speaker,
@@ -41,6 +35,12 @@ the same PR. When you find new work you won't do now, add it with enough context
 - 2D drawings exist only for the lifting-bunk bed; the platform bed has none.
 
 ## Known rough edges
+
+- Water tanks: the NW Conversions and TORVA 20 arch sizes are estimates (not published); the
+  tank-fit check warns. Eight straps per tank at 20 times the full weight is a lot of straps:
+  consider rated cam straps to proper anchor points, or end cleats plus fewer straps.
+- Family galley: no stove and an upright fridge to fit a 42" counter between the driver tank and
+  the bench.
 
 - Family build galley: a 47" counter between the wheel well and the bench leaves one cupboard and
   only 9 1/4" between sink and stove.

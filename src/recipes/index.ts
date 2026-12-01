@@ -28,6 +28,13 @@ export const RECIPES: Recipe[] = [
     },
     values: {
       'speakers-4.height': 60,
+      // clear of the water tanks, which run past the wheel wells at both ends
+      'galley-build.length': 42,
+      // the family cooks outside on the slab with the camp stove, so the counter keeps its room for the sink
+      'galley-build.stove': 'none',
+      // an upright fridge is narrower along the counter than a chest, leaving a real sink cabinet
+      'galley-build.fridge': 'upright',
+      'toilet-cabinet.length': 21,
       'lifepo4-12v.dcdc': '50',
       'lifepo4-12v.inverter': '1000',
       'solar-rigid.count': 3,
