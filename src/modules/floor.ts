@@ -116,7 +116,7 @@ export const FLOOR_PLY_ONLY = defineModule({
   id: 'floor-ply-only',
   slot: 'floor',
   name: 'Plywood on a foam mat',
-  blurb: '3/4" plywood glued over a thin closed-cell mat, then vinyl. One weekend less and about $80 cheaper. Colder in winter.',
+  blurb: '3/4" plywood glued over a thin closed-cell mat, then vinyl. One weekend less and a little cheaper. Colder in winter.',
   params: {
     mat: { value: 0.125, source: 'design', label: 'Mat thickness', step: 0.0625 },
     ply: { value: 0.75, source: 'design', label: 'Plywood thickness', step: 0.125 },
