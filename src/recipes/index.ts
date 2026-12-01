@@ -5,7 +5,7 @@ export const RECIPES: Recipe[] = [
   {
     id: 'family-four-transit',
     name: 'Family of four, Transit 148',
-    blurb: 'Two adults on a fixed bed across the van, two kids on a bunk that lifts out of the way. Cook outside on a slab at the rear doors. Wires and water run now for a galley later.',
+    blurb: 'Two adults on a fixed bed across the van, two kids on a bunk that lifts out of the way. A galley with a fridge and sink, overhead cabinets, a toilet cabinet, rooftop air conditioning and a ceiling TV. Cook outside on a slab at the rear doors too.',
     van: 'transit-148-hr',
     modules: {
       floor: 'floor-foam-ply',
@@ -13,15 +13,16 @@ export const RECIPES: Recipe[] = [
       vent: 'maxxfan',
       bed: 'bunk-over-bed',
       underbed: 'slab-drawers',
-      galley: 'galley-later',
+      galley: 'galley-build',
       bathroom: 'toilet-cabinet',
+      storage: 'overhead-cabinets',
       climate: 'roof-ac-12v',
       media: 'ceiling-tv',
       electrical: 'electrical-star',
       audio: 'speakers-4',
       plumbing: 'pex-roughin',
     },
-    values: {},
+    values: { 'speakers-4.height': 60 },
     contingency: 12,
   },
   {
