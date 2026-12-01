@@ -25,8 +25,14 @@ the same PR. When you find new work you won't do now, add it with enough context
 
 - Swapped items don't change 3D sizes: fridges, batteries and tanks swapped on the Budget page
   keep the default item's size and bay-fit result. Read sizes per catalog id (`src/modules/hardware.ts`).
-- Van profiles: research docs and sources for the Transit 250 High Roof first (ADR-0010,
-  `docs/MISSION.md`), then the other Transit lengths and roofs, Sprinter, ProMaster.
+- Van profiles: the Transit lineup matrix now exists (`docs/vans/transit-lineup.md`, 2026-12-01),
+  but it is provisional. Ford's spec PDFs and model page blocked the research tool (403), so their
+  numbers were seen only as search excerpts, and the Ford body builders layout book was not found.
+  Still open: open the Ford PDFs in a browser and confirm the cells; find the layout book; fill the
+  gaps listed in the matrix (2015–2019, AWD floor/ride height, alternator by year, drive type per
+  row). Then write the per-van dimension docs, starting with `docs/vans/transit-148-hr.md` (the
+  250 High Roof), then the other Transit lengths and roofs, Sprinter, ProMaster (ADR-0010,
+  `docs/MISSION.md`). No profile value changes until its source is documented.
 - Sliding door height into the van profiles (`slideHeight`); the cabinets module uses an estimate.
 - Factory roof points drawn evenly spaced; use Ford's real positions.
 - Share a build by link (recipe in the URL), open read-only with "make a copy" (`docs/MISSION.md`).
