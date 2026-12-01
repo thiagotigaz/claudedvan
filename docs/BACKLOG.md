@@ -29,6 +29,12 @@ the same PR. When you find new work you won't do now, add it with enough context
 
 - Swapped items don't change 3D sizes: fridges, batteries and tanks swapped on the Budget page
   keep the default item's size and bay-fit result. Read sizes per catalog id (`src/modules/hardware.ts`).
+- Van profiles (ADR-0010, `docs/MISSION.md`): `docs/vans/transit-148-hr.md` is written, but it
+  is unfinished. No Ford document could be read, so all 17 values are still `estimate` (the three
+  unsourced `spec` values were demoted). Open: read Ford's Body Builder Layout Book / BEMM and
+  promote values to `spec` with a `ref` (the doc's "Open gaps" lists them); add `ref?: string` to
+  `NumDef` in `src/engine/types.ts`; then the other Transit lengths and roofs, the Sprinter, the
+  ProMaster (`docs/vans/` has no doc for it yet).
 - Van profiles (ADR-0010, `docs/MISSION.md`): the Transit 250 High Roof **options and weights**
   research is in `docs/vans/transit-250-hr-options.md` (2025 Ford rows, seen as search excerpts:
   Ford's own PDFs returned 403, so open them in a browser to confirm). Still open: the
