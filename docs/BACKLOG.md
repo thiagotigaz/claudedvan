@@ -33,8 +33,9 @@ the same PR. When you find new work you won't do now, add it with enough context
   is unfinished. No Ford document could be read, so all 17 values are still `estimate` (the three
   unsourced `spec` values were demoted). Open: read Ford's Body Builder Layout Book / BEMM and
   promote values to `spec` with a `ref` (the doc's "Open gaps" lists them); add `ref?: string` to
-  `NumDef` in `src/engine/types.ts`; then the other Transit lengths and roofs, the Sprinter, the
-  ProMaster (`docs/vans/` has no doc for it yet).
+  `NumDef` in `src/engine/types.ts`; then the other Transit lengths and roofs, the Sprinter, and
+  the other ProMaster sizes (the 159 EXT high roof is done, see below; `docs/vans/` still has no
+  doc for the regular 159 HR, the 136" or the standard roofs).
 - Van profiles: the Transit lineup matrix now exists (`docs/vans/transit-lineup.md`, 2026-12-01),
   but it is provisional. Ford's spec PDFs and model page blocked the research tool (403), so their
   numbers were seen only as search excerpts, and the Ford body builders layout book was not found.
@@ -57,8 +58,19 @@ the same PR. When you find new work you won't do now, add it with enough context
   `docs/MISSION.md`), then the other Transit lengths and roofs, Sprinter, ProMaster. Done so far:
   Transit 148 extended high roof (`docs/vans/transit-148el-hr.md`), but only `heightBare` and
   `wellsBare` have a published source; the rest are estimates to confirm against Ford's Body
-  Builders Layout Book or by measuring (the doc lists which). The Transit 148 HR and ProMaster
-  159 HR profiles still have no research docs and no `ref` URLs.
+  Builders Layout Book or by measuring (the doc lists which). Also done: ProMaster 159 extended
+  high roof, cargo van (`docs/vans/promaster-159ext-hr.md`, `src/vans/promaster-159ext-hr.ts`).
+  Only `wellsBare` (56.0") and `slideWidth` (49.2") are `spec`, from Ram's Body Builder chart, and
+  even those were seen only as a search excerpt (the PDF came back as binary). Still estimate or
+  unconfirmed: `heightBare` (76.0, 77.1 and 77.6 all appear), `widthLowBare`, `wellLength`, `wellTub`
+  (builder numbers), `doorOpening`, `floorAboveGround`; `slideRear`, `wellStart` and `buildLength`
+  are worked out from the 14.4" the extended body adds, and the other five values are guesses
+  copied from the regular 159. Model years supported are 2020 to 2026, not the "2014 and later" in
+  the goal. Open: read the Ram chart PDF in a browser and find Ram's Body Builder guide for the
+  pillar and wheelhouse positions. The Transit 148 HR and ProMaster 159 HR profiles still have no
+  research docs and no `ref` URLs. **Found along the way:** the ProMaster 159 HR profile has
+  `wellsBare` 49.6, but Ram lists 56.0 between the wheel wells; fix it when that profile gets its
+  research doc.
 - Sliding door height into the van profiles (`slideHeight`); the cabinets module uses an estimate.
 - Factory roof points drawn evenly spaced; use Ford's real positions.
 - Share a build by link (recipe in the URL), open read-only with "make a copy" (`docs/MISSION.md`).
