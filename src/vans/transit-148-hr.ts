@@ -30,7 +30,7 @@ export const transit148hr: VanProfile = {
     floorRib: { value: 0.375, source: 'estimate', label: 'Height of the steel floor ribs', note: 'Not published by Ford; guess. Lay a straightedge across two ribs and measure down to the valley.' },
     buildLength: { value: 111, min: 60, source: 'estimate', label: 'Rear doors to the back of the 2nd-row bench', note: 'The part of the van this build covers. A passenger van keeps its factory bench. A design choice, not a Ford figure; guess.' },
     wallCavity: { value: 2.5, source: 'estimate', label: 'Pillar face to outer skin', note: 'Depth of the wall cavity that holds insulation, wires and pipes. Not published by Ford; guess. Measure it.' },
-    pillarFirst: { value: 22, source: 'estimate', label: 'First wall pillar ahead of the rear door frame', note: 'Not published by Ford; guess. Measure it.' },
-    pillarSpacing: { value: 24, min: 12, source: 'estimate', label: 'Spacing between wall pillars', note: 'Transit pillars are not evenly spaced. Not published by Ford; guess. Measure each one and adjust.' },
+    pillarFirst: { value: 22, source: 'estimate', label: 'First wall pillar ahead of the rear door frame', note: 'Centre of the first wall pillar, from the inside face of the closed rear doors. No source found: no Ford document could be opened and no builder measurement gives it. A guess. Measure it. See docs/vans/transit-148-hr-details.md.' },
+    pillarSpacing: { value: 24, min: 12, source: 'estimate', label: 'Spacing between wall pillars', note: 'One even step standing in for pillars that are not evenly spaced. No source found for the real positions: a guess. The model also uses these as the roof bow positions (air conditioner and fan gaps), but bows and factory roof points are a separate thing. Measure each pillar and adjust. See docs/vans/transit-148-hr-details.md.' },
   },
 };
