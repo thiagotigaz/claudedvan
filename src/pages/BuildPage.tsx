@@ -53,6 +53,7 @@ export function BuildPage({ recipe, setRecipe, onHash }: { recipe: Recipe; setRe
   const subs = step.how.map(howOf);
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const labelEls = useRef(new Map<string, HTMLElement>());
+  const leaderEl = useRef<SVGPathElement>(null);
   const L = g.shell.length;
   const H = p.interiorHeight;
   const target = useMemo(() => V(0, 30, L / 2), [L]);
@@ -334,7 +335,7 @@ export function BuildPage({ recipe, setRecipe, onHash }: { recipe: Recipe; setRe
             {fixtures.map((f) => (
               <FixtureMesh key={f.id} f={f} color={hot(f.id) ? get('--hot') : get(SYSTEM_TOKEN[f.system])} hot={hot(f.id) || spot(f.id, 'fixture')} h={handlers} />
             ))}
-            <LabelProjector items={labels} els={labelEls} />
+            <LabelProjector items={labels} els={labelEls} leaders={leaderEl} />
             {anchors.map((a, i) => (
               <mesh key={i} position={V(a.x, a.h, a.d)} raycast={() => null} renderOrder={2}>
                 <sphereGeometry args={[now(a.step) ? 1.3 : 0.9, 16, 12]} />
@@ -350,6 +351,9 @@ export function BuildPage({ recipe, setRecipe, onHash }: { recipe: Recipe; setRe
             ))}
           </div>
           <div className="labels" aria-hidden="true">
+            <svg className={`leaders ${show ? 'spot' : 'plain'}`}>
+              <path ref={leaderEl} />
+            </svg>
             {labels.map((l) => (
               <div
                 key={l.key}

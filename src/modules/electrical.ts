@@ -79,6 +79,9 @@ export const ELECTRICAL_STAR = defineModule({
     const fittings = new Map<string, number>();
     for (const f of targets) if (f.fitting) fittings.set(f.fitting, (fittings.get(f.fitting) ?? 0) + 1);
     for (const [item, n] of fittings) bom.push({ item, qty: n, step: 'boxes', for: targets.filter((f) => f.fitting === item).map((f) => f.label).join(', ') });
+    // what the instructions point at: both ends of every run, and every socket box
+    const ends = ['bay', starter.id, ...targets.map((f) => f.id)];
+    const sockets = targets.filter((f) => f.fitting).map((f) => f.id);
 
     return {
       solids: b.out,
@@ -94,10 +97,10 @@ export const ELECTRICAL_STAR = defineModule({
           how: [
             { text: `${runs.length} runs, every one starting at the electrical bay. None of them gets connected yet.`, show: ['bay'] },
             { text: `From the bay, up inside the hollow pillar ${fmtIn(bay.riser)} from the rear doors, so no screw into the bed or a panel can reach them. Then along the chase at ${fmtIn(v.chase)} on the driver wall, and on to each socket, light and appliance. To the other wall over the ceiling, never under the floor.`, show: ['@runs:dc', '@runs:ac', '@runs:main'] },
-            'Loom wherever a wire passes through a pillar hole, and a grommet in the hole.',
-            'Leave 3 ft of tail at both ends, coil it and tape it to the pillar.',
-            'Label both ends with the name in this list. Fix wires to the pillars with printed clips every 12".',
-            'Pull a spare string along the chase for whatever you forget.',
+            { text: 'Loom wherever a wire passes through a pillar hole, and a grommet in the hole.', show: ['pillar', '@runs:dc', '@runs:ac', '@runs:main'] },
+            { text: 'Leave 3 ft of tail at both ends, coil it and tape it to the pillar.', show: ends },
+            { text: 'Label both ends with the name in this list. Fix wires to the pillars with printed clips every 12".', show: ends },
+            { text: 'Pull a spare string along the chase for whatever you forget.', show: ['run-main'] },
           ],
           check: 'Every run in the list has a labeled tail at both ends.',
           tools: ['Wire fish tape', 'Label maker', 'Step drill'],
@@ -107,8 +110,8 @@ export const ELECTRICAL_STAR = defineModule({
           title: 'Cut the socket holes',
           how: [
             { text: 'Find each tail behind the panel from your photos and the small pilot hole.', show: ['@fixtures'] },
-            'Cut the hole for each socket and outlet box, pull the tail through, and fit the box.',
-            'Leave the sockets uninstalled until the electrical system goes in, or fit them now and leave them unconnected.',
+            { text: 'Cut the hole for each socket and outlet box, pull the tail through, and fit the box.', show: sockets },
+            { text: 'Leave the sockets uninstalled until the electrical system goes in, or fit them now and leave them unconnected.', show: sockets },
           ],
         },
       ],
@@ -154,8 +157,8 @@ export const SPEAKERS = defineModule({
           title: 'Speaker wire',
           how: [
             { text: 'Four runs from the electrical bay, beside the power wires but not bundled with them, to stop hum.', show: ['@runs:spk'] },
-            'At each speaker spot, glue a printed ring to the pillar or a plywood backer between pillars so the panel has something to hold the speaker.',
-            'Label both ends: which speaker, which side, + and −.',
+            { text: 'At each speaker spot, glue a printed ring to the pillar or a plywood backer between pillars so the panel has something to hold the speaker.', show: spots.map((f) => f.id) },
+            { text: 'Label both ends: which speaker, which side, + and −.', show: ['bay', ...spots.map((f) => f.id)] },
           ],
         },
       ],

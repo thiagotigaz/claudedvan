@@ -95,7 +95,7 @@ export const SLAB_DRAWERS = defineModule({
           how: [
             { text: `Mount the ${fmtIn(slab.travel)} locking slides to the carcass sides, ${fmtIn(slab.bottom)} up.`, show: ['slab'] },
             { text: `Slab ${fmtIn(slab.w)} x ${fmtIn(slab.travel)} of 3/4" birch, sealed or laminated. Front panel fixed to it like a drawer front.`, show: ['slab', 'slab-fascia', 'stove'] },
-            'Add a latch that locks it shut for driving.',
+            { text: 'Add a latch that locks it shut for driving.', show: ['slab-fascia'] },
           ],
           check: `Pulled out, the slab top is ${fmtIn(slab.cookHeight)} above the ground.`,
         },
@@ -104,7 +104,7 @@ export const SLAB_DRAWERS = defineModule({
           title: 'Two aisle drawers',
           how: [
             { text: `Boxes ${fmtIn(drawers.boxW)} wide, ${fmtIn(drawers.len)} long, ${fmtIn(drawers.boxH)} tall in 1/2" plywood, pocket screwed and glued.`, show: ['drawer'] },
-            'Locking slides, so they stay shut on hills.',
+            { text: 'Locking slides, so they stay shut on hills.', show: ['drawer'] },
             { text: 'Fronts in 3/4" birch, flush with the carcass.', show: ['drawer-front'] },
           ],
         },
@@ -175,7 +175,7 @@ export const OPEN_GARAGE = defineModule({
           title: 'Two legs for the middle beam',
           how: [
             { text: `Two 2x4 legs ${fmtIn(lower.beamBottom)} long, a third of the way in from each wheel well.`, show: ['center-leg'] },
-            'Angle brackets into the floor plywood. The middle beam screws to their tops.',
+            { text: 'Angle brackets into the floor plywood. The middle beam screws to their tops.', show: ['center-leg'] },
           ],
         },
         {

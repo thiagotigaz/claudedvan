@@ -66,9 +66,9 @@ export const PEX_ROUGHIN = defineModule({
           id: 'drain-hole', phase: 'floor', order: 12, view: 'under', hours: 2, needs: ['layout'],
           title: 'Drain hole under the sink',
           how: [
-            'Check underneath first, as for the post holes.',
+            { text: 'Check underneath first, as for the post holes.', show: ['drain'] },
             { text: 'Hole-saw the floor under the future sink for the drain fitting. Paint the edge.', show: ['drain'] },
-            'Fit the fitting with sealant and cap it. The grey tank and valve hang under it later.',
+            { text: 'Fit the fitting with sealant and cap it. The grey tank and valve hang under it later.', show: ['drain'] },
           ],
         },
         {
@@ -78,7 +78,7 @@ export const PEX_ROUGHIN = defineModule({
           how: [
             { text: `Cold (blue) and hot (red) PEX from the tank spot, in the driver wall at ${fmtIn(v.low)}, rising over the wheel well.`, show: ['@runs:cold', '@runs:hot'] },
             { text: `Stubs at: ${targets.map((f) => f.label.toLowerCase()).join(', ')}. Cap every stub.`, show: ['@runs:cold', '@runs:hot'] },
-            'Foam pipe insulation on every run, clipped to the pillars every 16".',
+            { text: 'Foam pipe insulation on every run, clipped to the pillars every 16".', show: ['@runs:cold', '@runs:hot'] },
             { text: 'Cut the fill port hole in the body above the tank, fit the port with butyl and sealant, and run the hose down to the tank spot.', show: ['run-fill', 'fill'] },
           ],
           check: 'Pressure test passes in the test step before closing.',

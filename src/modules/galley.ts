@@ -49,8 +49,8 @@ export const GALLEY_LATER = defineModule({
           title: 'Galley, later',
           why: 'Not built in this phase. Its wires and water lines are already in the walls, so it bolts in without opening anything.',
           how: [
-            `Counter ${fmtIn(v.length)} long, ${fmtIn(v.depth)} deep, ${fmtIn(v.height)} high on the driver side, ending ${fmtIn(v.gapToSeat)} behind the bench.`,
-            'Fresh tank and pump underneath, sink over the drain stub, fridge at the rear end.',
+            { text: `Counter ${fmtIn(v.length)} long, ${fmtIn(v.depth)} deep, ${fmtIn(v.height)} high on the driver side, ending ${fmtIn(v.gapToSeat)} behind the bench.`, show: ['galley'] },
+            { text: 'Fresh tank and pump underneath, sink over the drain stub, fridge at the rear end.', show: ['tank', 'pump', 'drain', 'fridge'] },
           ],
         },
       ],

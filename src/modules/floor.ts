@@ -29,7 +29,7 @@ const wellsStep: Step = {
   id: 'wells', phase: 'floor', order: 50, view: 'aisle', hours: 5, needs: ['floor-vinyl'],
   title: 'Box the wheel wells',
   how: [
-    'Glue insulation scraps onto the steel tubs.',
+    { text: 'Glue insulation scraps onto the steel tubs.', show: ['wheel-tub'] },
     { text: 'Glue a 1 1/2" frame of 2x4 offcuts flat on top of each tub with PL Premium. The front post feet bolt through it, so make it solid where the posts land.', show: ['wheel-tub'] },
     { text: 'Build a 1/2" plywood box over each tub: one side panel and a lid screwed to the frame. Glue and screw the side to the floor plywood. No screws into the tub: the only holes there are the post foot bolts.', show: ['well'] },
   ],
@@ -66,8 +66,8 @@ export const FLOOR_FOAM_PLY = defineModule({
           title: 'Foam in the valleys, then foam board',
           how: [
             { text: 'Rip strips from one sheet of foam board to the depth of the rib valleys. Glue them into every valley.', show: ['floor-foam'] },
-            `Glue ${fmtIn(v.foam)} foam board over the whole floor, cut around the wheel tubs. PL Premium only: other adhesives melt foam.`,
-            'Weigh it down overnight with anything heavy.',
+            { text: `Glue ${fmtIn(v.foam)} foam board over the whole floor, cut around the wheel tubs. PL Premium only: other adhesives melt foam.`, show: ['floor-foam', 'wheel-tub'] },
+            { text: 'Weigh it down overnight with anything heavy.', show: ['floor-foam'] },
           ],
           check: 'Walk on it. No rocking anywhere.',
         },
@@ -75,11 +75,11 @@ export const FLOOR_FOAM_PLY = defineModule({
           id: 'floor-ply', phase: 'floor', order: 30, view: 'aisle', hours: 8, needs: ['floor-insulate'],
           title: 'Plywood subfloor',
           how: [
-            'Make a cardboard template of the whole floor first. The wheel tubs and door steps are the fiddly bits.',
+            { text: 'Make a cardboard template of the whole floor first. The wheel tubs and door steps are the fiddly bits.', show: ['wheel-tub'] },
             { text: `Cut ${fmtIn(v.ply)} plywood from the template. Join sheets over a rib with a glued plywood spline.`, show: ['floor-ply'] },
-            'Glue it down in serpentine beads 6" apart, full coverage near the seams. Weigh it overnight.',
-            `Leave a ${fmtIn(v.gap)} gap at the walls and fill it with foam backer rod.`,
-            'Do not screw into the steel. The only holes are the post feet and the drain, already drilled.',
+            { text: 'Glue it down in serpentine beads 6" apart, full coverage near the seams. Weigh it overnight.', show: ['floor-ply'] },
+            { text: `Leave a ${fmtIn(v.gap)} gap at the walls and fill it with foam backer rod.`, show: ['floor-ply'] },
+            { text: 'Do not screw into the steel. The only holes are the post feet and the drain, already drilled.', show: ['@anchors:post-foot', 'drain'] },
           ],
         },
         {
@@ -87,7 +87,7 @@ export const FLOOR_FOAM_PLY = defineModule({
           title: 'Glue-down vinyl',
           how: [
             { text: 'Glue-down sheet or plank only. Click-lock floating floors creak and buckle in a hot van.', show: ['floor-vinyl'] },
-            'Cover it with cardboard or Ram Board for the rest of the build.',
+            { text: 'Cover it with cardboard or Ram Board for the rest of the build.', show: ['floor-vinyl'] },
           ],
         },
         wellsStep,
@@ -137,21 +137,21 @@ export const FLOOR_PLY_ONLY = defineModule({
         {
           id: 'floor-insulate', phase: 'floor', order: 20, view: 'aisle', hours: 2, needs: ['layout', 'post-holes', 'drain-hole'],
           title: 'Closed-cell mat',
-          how: ['Roll the mat over the ribs and tape the seams. It stops the plywood squeaking on the steel.'],
+          how: [{ text: 'Roll the mat over the ribs and tape the seams. It stops the plywood squeaking on the steel.', show: ['floor-foam'] }],
         },
         {
           id: 'floor-ply', phase: 'floor', order: 30, view: 'aisle', hours: 6, needs: ['floor-insulate'],
           title: 'Plywood floor',
           how: [
-            'Cardboard template first, then cut the plywood.',
-            'Glue it to the rib tops through slits in the mat. Weigh it overnight.',
-            `Leave a ${fmtIn(v.gap)} gap at the walls and fill it with backer rod.`,
+            { text: 'Cardboard template first, then cut the plywood.', show: ['floor-ply', 'wheel-tub'] },
+            { text: 'Glue it to the rib tops through slits in the mat. Weigh it overnight.', show: ['floor-ply', 'floor-foam'] },
+            { text: `Leave a ${fmtIn(v.gap)} gap at the walls and fill it with backer rod.`, show: ['floor-ply'] },
           ],
         },
         {
           id: 'floor-vinyl', phase: 'floor', order: 40, view: 'aisle', hours: 4, needs: ['floor-ply'],
           title: 'Glue-down vinyl',
-          how: ['Glue-down sheet or plank only. Cover it with cardboard for the rest of the build.'],
+          how: [{ text: 'Glue-down sheet or plank only. Cover it with cardboard for the rest of the build.', show: ['floor-vinyl'] }],
         },
         wellsStep,
       ],

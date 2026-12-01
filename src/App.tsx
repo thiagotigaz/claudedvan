@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { compose, sanitizeRecipe } from './engine/compose';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import type { Recipe } from './engine/types';
 import { RECIPES } from './recipes';
-import { BuildPage } from './pages/BuildPage';
 import { SetupPage } from './pages/SetupPage';
 import { DrawingsPage } from './pages/DrawingsPage';
 import { CutListPage } from './pages/CutListPage';
 import { BudgetPage } from './pages/BudgetPage';
 import { PartsPage } from './pages/PartsPage';
+
+// three.js is most of the bundle: only the Build page loads it, so the other pages open fast
+const BuildPage = lazy(() => import('./pages/BuildPage').then((m) => ({ default: m.BuildPage })));
 
 const PAGES = [
   { id: 'build', label: 'Build' },
@@ -82,7 +84,11 @@ export function App() {
         })()}
       </header>
       <ErrorBoundary onReset={() => setRecipe(structuredClone(RECIPES[0]))}>
-      {page === 'build' && <BuildPage recipe={recipe} setRecipe={setRecipe} onHash={setBuildHash} />}
+      {page === 'build' && (
+        <Suspense fallback={<p className="pageloading muted">Loading the 3D view…</p>}>
+          <BuildPage recipe={recipe} setRecipe={setRecipe} onHash={setBuildHash} />
+        </Suspense>
+      )}
       {page === 'setup' && <SetupPage recipe={recipe} setRecipe={setRecipe} project={project} />}
       {page === 'drawings' && <DrawingsPage project={project} />}
       {page === 'cutlist' && <CutListPage project={project} />}

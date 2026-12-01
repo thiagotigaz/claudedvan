@@ -212,10 +212,10 @@ export const BUNK_OVER_BED = defineModule({
           why: 'The floor is bare: you can see both sides of every hole. Once the floor is down you are drilling blind.',
           how: [
             { text: `Each rear foot gets two 3/8" holes, ${fmtIn(2.5)} apart along the van, ${fmtIn(Math.abs(rear.bolts[0].x))} out from the center. Each front foot gets the same two holes in the top of the wheel tub.`, show: ['@anchors:post-foot', 'mark-foot'] },
-            'Drill a 1/8" pilot at each mark from inside. Push a wire through and find it from underneath.',
+            { text: 'Drill a 1/8" pilot at each mark from inside. Push a wire through and find it from underneath.', show: ['@anchors:post-foot', 'mark-foot'] },
             { text: 'Look around each one: frame rails, crossmembers, brake lines, fuel and EVAP lines, wiring, the spare tire. If anything is within 1", slide the foot along the post and drill again.', show: ['@anchors:post-foot'] },
-            'Open the clear ones to 3/8". Deburr, paint the bare edge with primer, let it dry.',
-            'For the front feet, take the wheel off or pull the liner and check the bolt tails will clear the tire at full bump.',
+            { text: 'Open the clear ones to 3/8". Deburr, paint the bare edge with primer, let it dry.', show: ['@anchors:post-foot'] },
+            { text: 'For the front feet, take the wheel off or pull the liner and check the bolt tails will clear the tire at full bump.', show: ['wheel-tub'] },
           ],
           check: 'Every hole is clear underneath and painted.',
           tools: ['Jack and stands', 'Flashlight', 'Step drill'],
@@ -227,8 +227,8 @@ export const BUNK_OVER_BED = defineModule({
               why: 'A bolt clamping foam crushes it and loosens. A pad of plywood in place of the foam gives it something solid.',
               how: [
                 { text: `Cut two ${fmtIn(rear.pad.x1 - rear.pad.x0)} x ${fmtIn(rear.pad.d1 - rear.pad.d0)} pads from floor plywood scrap, the same thickness as the foam.`, show: ['hard-point'] },
-                'Glue them over the rear post holes. The foam goes around them.',
-                'Do not drill them yet. You drill up through the steel holes later, so the holes line up.',
+                { text: 'Glue them over the rear post holes. The foam goes around them.', show: ['hard-point'] },
+                { text: 'Do not drill them yet. You drill up through the steel holes later, so the holes line up.', show: ['hard-point', '@anchors:post-foot'] },
               ],
             }]
           : []),
@@ -237,8 +237,8 @@ export const BUNK_OVER_BED = defineModule({
           title: 'Backers for the pulley blocks',
           how: [
             { text: `At each of the ${backers.length} block positions, cut a 10" wide piece of 1/2" plywood long enough to reach the nearest roof bow, up to ${fmtIn(Math.max(...backers.map((x) => x.d1 - x.d0)))}.`, show: ['backer'] },
-            'Bolt each one to its bow with two M6 bolts into rivnuts. It sits in the furring layer: cut the ceiling strip back where they meet.',
-            'Mark the block centers on the backer so you can find them through the panel.',
+            { text: 'Bolt each one to its bow with two M6 bolts into rivnuts. It sits in the furring layer: cut the ceiling strip back where they meet.', show: ['backer', 'roof-bow'] },
+            { text: 'Mark the block centers on the backer so you can find them through the panel.', show: ['backer'] },
           ],
         },
         {
@@ -247,7 +247,7 @@ export const BUNK_OVER_BED = defineModule({
           why: 'The ledgers carry the bed. Both walls must be dead level with each other, or the bed rocks.',
           how: [
             { text: `Snap a level line on each wall at ${fmtIn(lower.ledger.top)}, using a laser or a water level across the van.`, show: ['ledger'] },
-            `Cut two 2x4 ledgers ${fmtIn(p.zoneDepth)} long. Drill each one at the M8 rivnuts: ${ledgerBolts / 2} per wall.`,
+            { text: `Cut two 2x4 ledgers ${fmtIn(p.zoneDepth)} long. Drill each one at the M8 rivnuts: ${ledgerBolts / 2} per wall.`, show: ['ledger', '@anchors:rivnut-m8'] },
             { text: 'Bolt them on edge against the pillar faces with fender washers. Snug, not crushed.', show: ['ledger', '@anchors:wall'] },
           ],
           check: 'A level across the van from ledger to ledger reads level at both ends.',
@@ -257,7 +257,7 @@ export const BUNK_OVER_BED = defineModule({
           title: 'Stand the four posts',
           why: 'The posts guide the bunk. If they are not plumb and square, the bunk binds.',
           how: [
-            'Rear feet: from underneath, drill up through each steel hole into the floor plywood, so the holes line up exactly.',
+            { text: 'Rear feet: from underneath, drill up through each steel hole into the floor plywood, so the holes line up exactly.', show: ['@anchors:post-foot', 'hard-point'] },
             { text: 'Bolt each steel foot down: bolt from the top, then under the van the plate, a fender washer and a nylock nut. Sealant on the plate and in each hole. Snug, do not crush the plywood.', show: ['plate', 'post-foot'] },
             { text: 'Front feet: the same through the wheel well lid, the frame and the tub, with the plate inside the wheel arch. Trim the bolt tails to two threads past the nut.', show: ['plate', 'post-foot', 'well'] },
             { text: 'Stand each post in its foot. Plumb it on two faces with a 4 ft level and clamp it.', show: ['post-rear', 'post-front'] },
@@ -273,8 +273,10 @@ export const BUNK_OVER_BED = defineModule({
           how: [
             { text: `Cut three 2x4 beams ${fmtIn(lower.beamLen)} long. Set them on edge on the ledgers.`, show: ['bed-beam'] },
             { text: 'Clamp the rear beam to the front face of the rear posts and the front beam to the back face of the front posts. Drill and bolt two 3/8 carriage bolts per post.', show: ['bed-beam', '@anchors:post-beam'] },
-            ctx.has('underbed') ? 'The middle beam sits on whatever is under the bed. Screw it down.' : 'The middle beam needs support at its center: nothing under the bed holds it.',
-            'Fix each beam end to the ledger with an angle bracket.',
+            ctx.has('underbed')
+              ? { text: 'The middle beam sits on whatever is under the bed. Screw it down.', show: ['bed-beam', 'partition', 'center-leg'] }
+              : { text: 'The middle beam needs support at its center: nothing under the bed holds it.', show: ['bed-beam'] },
+            { text: 'Fix each beam end to the ledger with an angle bracket.', show: ['bed-beam', 'ledger'] },
           ],
         },
         {
@@ -282,9 +284,9 @@ export const BUNK_OVER_BED = defineModule({
           title: 'Lower bed deck',
           how: [
             { text: `Two sheets of 3/4" plywood that meet over the middle beam, ${fmtIn(lower.length)} wide.`, show: ['bed-deck'] },
-            'Notch them around the posts and the wall pillars they reach.',
-            'Drill 1 1/2" vent holes on a 6" grid so the mattress breathes. Seal both faces.',
-            'Screw down to the beams.',
+            { text: 'Notch them around the posts and the wall pillars they reach.', show: ['bed-deck', 'post-rear', 'post-front'] },
+            { text: 'Drill 1 1/2" vent holes on a 6" grid so the mattress breathes. Seal both faces.', show: ['bed-deck'] },
+            { text: 'Screw down to the beams.', show: ['bed-deck', 'bed-beam'] },
           ],
         },
         {
@@ -293,7 +295,7 @@ export const BUNK_OVER_BED = defineModule({
           how: [
             { text: `Bolt a 2x4 rest along the inside of each pair of posts with its top at ${fmtIn(stretcher.top)}. The bunk sits on these to sleep.`, show: ['stretcher'] },
             { text: 'Screw an aluminum angle up the inside face of each post as a guide rail.', show: ['guide'] },
-            'Drill each post for a 1/2" steel peg at the raised position.',
+            { text: 'Drill each post for a 1/2" steel peg at the raised position.', show: ['post-rear', 'post-front'] },
           ],
         },
         {
@@ -302,8 +304,8 @@ export const BUNK_OVER_BED = defineModule({
           how: [
             { text: `1x4 frame ${fmtIn(bunk.length)} x ${fmtIn(bunk.depth)}, with a center rail, pocket screwed and glued.`, show: ['bunk-frame'] },
             { text: bunkSheets.split ? '1/2" plywood deck in two pieces that meet on the center rail, glued and screwed on top.' : '1/2" plywood deck glued and screwed on top.', show: ['bunk-deck'] },
-            'Print the corner glide pads in PA-CF or ASA, never PLA, and screw them on.',
-            'Lift it in and set it on the rests. It should slide up the rails without binding.',
+            { text: 'Print the corner glide pads in PA-CF or ASA, never PLA, and screw them on.', show: ['bunk-frame'] },
+            { text: 'Lift it in and set it on the rests. It should slide up the rails without binding.', show: ['bunk-deck', 'stretcher', 'guide'] },
           ],
         },
         {
@@ -311,9 +313,9 @@ export const BUNK_OVER_BED = defineModule({
           title: 'Pulleys and lift line',
           how: [
             { text: 'Bolt a single block through the ceiling into each backer, and the two gathering blocks above the driver-side front post.', show: ['blocks', 'backer'] },
-            'Run a line from each bunk corner up to its block and over to the gathering blocks, then down to the cam cleat.',
-            'Even out the four lines so the bunk rises level.',
-            'The rope only lifts. Asleep, the bunk sits on the rests. Driving, it sits on the pegs.',
+            { text: 'Run a line from each bunk corner up to its block and over to the gathering blocks, then down to the cam cleat.', show: ['blocks', 'bunk-frame'] },
+            { text: 'Even out the four lines so the bunk rises level.', show: ['bunk-frame', 'guide'] },
+            { text: 'The rope only lifts. Asleep, the bunk sits on the rests. Driving, it sits on the pegs.', show: ['stretcher', 'post-rear', 'post-front'] },
           ],
         },
         {
@@ -328,10 +330,10 @@ export const BUNK_OVER_BED = defineModule({
           id: 'load-test', phase: 'finish', order: 20, view: 'aisle', hours: 2, needs: ['lift', 'mattresses'],
           title: 'Load test with sandbags',
           how: [
-            'Put 400 lb of sandbags on the bunk resting on its rests. Leave it overnight.',
-            'Put 500 lb on the lower bed. Leave it overnight.',
-            'Raise the empty bunk, set the pegs, and hang 150 lb from it for an hour. The pegs carry it while you drive.',
-            'Check every bolt, the ledgers and the post feet. Retighten.',
+            { text: 'Put 400 lb of sandbags on the bunk resting on its rests. Leave it overnight.', show: ['bunk-mattress', 'stretcher'] },
+            { text: 'Put 500 lb on the lower bed. Leave it overnight.', show: ['lower-mattress'] },
+            { text: 'Raise the empty bunk, set the pegs, and hang 150 lb from it for an hour. The pegs carry it while you drive.', show: ['bunk-mattress', 'post-rear', 'post-front'] },
+            { text: 'Check every bolt, the ledgers and the post feet. Retighten.', show: ['ledger', 'post-foot', '@anchors:wall', '@anchors:post-beam'] },
           ],
           check: 'Nothing moved, nothing creaks, no gap opened at any joint.',
         },
