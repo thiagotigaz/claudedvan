@@ -30,13 +30,19 @@ the same PR. When you find new work you won't do now, add it with enough context
 - Swapped items don't change 3D sizes: fridges, batteries and tanks swapped on the Budget page
   keep the default item's size and bay-fit result. Read sizes per catalog id (`src/modules/hardware.ts`).
 - Van profiles: research docs and sources for the Transit 250 High Roof first (ADR-0010,
-  `docs/MISSION.md`), then the other Transit lengths and roofs, Sprinter, ProMaster.
+  `docs/MISSION.md`), then the other Transit lengths and roofs, Sprinter, ProMaster. Done so far:
+  Transit 148 extended high roof (`docs/vans/transit-148el-hr.md`), but only `heightBare` and
+  `wellsBare` have a published source; the rest are estimates to confirm against Ford's Body
+  Builders Layout Book or by measuring (the doc lists which). The Transit 148 HR and ProMaster
+  159 HR profiles still have no research docs and no `ref` URLs.
 - Sliding door height into the van profiles (`slideHeight`); the cabinets module uses an estimate.
 - Factory roof points drawn evenly spaced; use Ford's real positions.
 - Share a build by link (recipe in the URL), open read-only with "make a copy" (`docs/MISSION.md`).
 - Record voice clips for the new steps: `npm run voice -- --dry-run` shows the cost (about 15,000
   characters as of 2026-12-01); tell the owner the count before recording.
 - 2D drawings exist only for the lifting-bunk bed; the platform bed has none.
+- Show a van value's `ref` link and its spec/estimate badge source on the Setup page. The `ref`
+  field exists on `NumDef` but nothing displays it yet (needs `npm run shots` and visual review).
 
 ## Known rough edges
 
