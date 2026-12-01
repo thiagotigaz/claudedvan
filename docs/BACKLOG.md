@@ -27,6 +27,27 @@ the same PR. When you find new work you won't do now, add it with enough context
 
 ## Next
 
+- **Check the two low roof Transit profiles** (added 2026-12-01, `transit-130-lr` and
+  `transit-148-lr`). They were written without a shell, so `npm test`, `npm run typecheck` and
+  `npm run shots` have **not been run** on them. Run all three first. `npm test` composes every
+  module in every van (it asserts only `problems == []`, so it will not show a module that quietly
+  overflows a 57" roof). Then compose the family recipe (`RECIPES[0]`) with each low roof van and
+  list the `checks` that are not `ok`: the bunk (`kids`, `topgap`, `rollover`, `situp`), overhead
+  cabinets, roof AC, TV, fan, solar and the bathroom curtain must each report the misfit. Add a
+  check (and a test) only where nothing does. No module was changed for a low roof, since none could
+  be run. A reading of `storage.ts`, `walls.ts`, `route.ts` and `derive.ts` found no division by
+  zero or throw for a 56.9" roof, but that is a reading, not a run.
+- Low roof profile gaps (`docs/vans/transit-130-lr.md`, `docs/vans/transit-148-lr.md`): all 17
+  values in each are `estimate`. Open: the Ford table PDF returned binary and thevansmith and
+  Emery came back cut off, so every figure is a search excerpt; open them in a browser and promote
+  `heightBare` and `wellsBare` to `spec` (the Cornerstone Ford `ref` is already in the profile).
+  `curveStartBare` (36) and `widthTopBare` (64) are guesses for a roof shape nobody has measured.
+  `slideRear` (72.3), `buildLength` (93.3) and `wellStart` (27) on the 130" are worked out from the
+  17.7" wheelbase difference and assume the sliding door sits at the same place behind the cab on
+  both lengths; not checked. Upfit Supply disagrees on several numbers (listed in each doc).
+- The low roof sliding and rear doors are lower than the high roof (rear door opening 49.5", Jenkins
+  & Wynne excerpt). The overhead cabinets' `doorTop` option defaults to 61.5" (a high roof figure).
+  Fold this into the `slideHeight` item below.
 - Swapped items don't change 3D sizes: fridges, batteries and tanks swapped on the Budget page
   keep the default item's size and bay-fit result. Read sizes per catalog id (`src/modules/hardware.ts`).
 - **ProMaster `wellsBare` is probably wrong** (`src/vans/promaster-159-hr.ts`). The profile says
@@ -77,6 +98,11 @@ the same PR. When you find new work you won't do now, add it with enough context
   Builders Layout Book or by measuring (the doc lists which). The Transit 148 HR
   (`docs/vans/transit-148-hr.md`) and ProMaster 159 HR (`docs/vans/promaster-159-hr.md`) have
   research docs, but no value in either profile is `spec` yet.
+  Builders Layout Book or by measuring (the doc lists which). Also done (2026-12-01): Transit 130
+  low roof and Transit 148 low roof (`docs/vans/transit-130-lr.md`, `docs/vans/transit-148-lr.md`),
+  all values `estimate`; see the low roof items above. Still without a profile: the medium roof on
+  130 and 148, the Sprinter. The Transit 148 HR and ProMaster 159 HR profiles still have no `ref`
+  URLs, and the ProMaster has no research doc.
 - Sliding door height into the van profiles (`slideHeight`); the cabinets module uses an estimate.
 - Factory roof points drawn evenly spaced; use Ford's real positions.
 - Share a build by link (recipe in the URL), open read-only with "make a copy" (`docs/MISSION.md`).

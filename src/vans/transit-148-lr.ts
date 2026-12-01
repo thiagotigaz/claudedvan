@@ -1,0 +1,37 @@
+import type { VanProfile } from '../engine/types';
+
+/**
+ * Ford Transit 148" wheelbase, regular length (Long, not Long-EL), low roof, cargo van.
+ * Research, sources and confidence for every number: docs/vans/transit-148-lr.md.
+ * Every value here is an estimate (ADR-0010). No Ford document could be opened as text, and every figure
+ * that has a published number was seen only in search excerpts, so nothing is `spec` yet.
+ * To promote a value: read it in a published source and set `source: 'spec'` with that URL in `ref`,
+ * or measure the real van and set `source: 'measured'` (owner only).
+ */
+const DEALER = 'https://www.cornerstoneford.com/2025-ford-transit-interior/';
+const INHERITED = 'Guess: copied from the regular 148 high roof, which is the same body under a lower roof.';
+
+export const transit148lr: VanProfile = {
+  id: 'transit-148-lr',
+  name: 'Ford Transit 148 low roof',
+  blurb: 'Cargo van, regular long body, low roof: about 57 inches of headroom inside, so nobody stands up. The body is the same as the 148 high roof with a lower roof, so most numbers are copied from it. Most of the sample build (the bunk, overhead cabinets, roof gear) will not fit; the checks say so. All numbers are estimates until measured.',
+  params: {
+    heightBare: { value: 56.9, min: 50, source: 'estimate', label: 'Floor rib tops to roof bows', note: 'A dealer page that copies Ford\'s table lists 56.9" max cargo height for the 148 low roof; Ford\'s own table was not opened. Ford may measure from the floor, not the rib tops. Upfit Supply lists 53". See docs/vans/transit-148-lr.md.', ref: DEALER },
+    widthLowBare: { value: 71.5, min: 50, source: 'estimate', label: 'Pillar face to pillar face, below the curve', note: `${INHERITED} Ford's 70.2" interior width is to the trim, not the pillars.` },
+    widthTopBare: { value: 64, min: 40, source: 'estimate', label: 'Pillar face to pillar face at the roof', note: `${INHERITED} Guessed for a high roof; the low roof's top may be different. Measure.` },
+    curveStartBare: { value: 36, max: 45, source: 'estimate', label: 'Height where the walls start curving in', note: 'Guess, no source. The high roof guess of 51 would leave almost no curve under a 57" roof, so this is 51 scaled by 56.9 / 81.5 and rounded. From the steel floor. Must stay under the roof height. Measure.' },
+    wellsBare: { value: 54.8, source: 'estimate', label: 'Between the steel wheel tubs', note: 'A dealer page that copies Ford\'s table lists 54.8" for the 148 low roof; Ford\'s own table was not opened. Upfit Supply lists 54". Single rear wheel.', ref: DEALER },
+    wellStart: { value: 27, source: 'estimate', label: 'Wheel tub start, from the rear doors', note: `${INHERITED} The wheelbase and rear overhang are the same, so the wheel wells should be at the same place. Measure.` },
+    wellLength: { value: 36, source: 'estimate', label: 'Wheel tub length', note: `${INHERITED} Upfit Supply lists 35.` },
+    wellTub: { value: 12.625, source: 'estimate', label: 'Wheel tub height above the steel floor', note: `${INHERITED} Upfit Supply lists 11.` },
+    doorOpening: { value: 61, source: 'estimate', label: 'Rear door opening width', note: `${INHERITED} Upfit Supply lists 61.5. Measure.` },
+    slideRear: { value: 90, min: 20, source: 'estimate', label: 'Sliding door opening, rear edge, from the rear doors', note: `${INHERITED} Passenger side. Nothing gets built across the opening. Measure it: it decides where a bathroom can go.` },
+    slideWidth: { value: 51.2, min: 30, source: 'estimate', label: 'Sliding door opening width', note: 'Same value as the regular 148 high roof. A dealer lists a 63.0 x 51.2 opening on its page, with no labels; Upfit Supply lists 48 on its 148 page. Measure.', ref: 'https://jenkinsandwynnefordpro.com/p/transit-roof-height' },
+    floorAboveGround: { value: 27.875, source: 'estimate', label: 'Steel floor above the ground at the rear doors', note: `${INHERITED} Van loaded. Sets the cooking height of a rear slab. One dealer lists a 28.7 curb load height for this body.` },
+    floorRib: { value: 0.375, source: 'estimate', label: 'Height of the steel floor ribs', note: `${INHERITED} Lay a straightedge across two ribs and measure down to the valley.` },
+    buildLength: { value: 111, min: 60, source: 'estimate', label: 'Rear doors to the back of the 2nd-row bench', note: 'Not the 143.7" cargo floor length. A design choice, not a Ford figure: the same 111 as the regular 148 high roof. Measure.' },
+    wallCavity: { value: 2.5, source: 'estimate', label: 'Pillar face to outer skin', note: `${INHERITED} Depth of the wall cavity that holds insulation, wires and pipes.` },
+    pillarFirst: { value: 22, source: 'estimate', label: 'First wall pillar ahead of the rear door frame', note: `${INHERITED} Measure.` },
+    pillarSpacing: { value: 24, min: 12, source: 'estimate', label: 'Spacing between wall pillars', note: `${INHERITED} Transit pillars are not evenly spaced. Measure each one and adjust.` },
+  },
+};
