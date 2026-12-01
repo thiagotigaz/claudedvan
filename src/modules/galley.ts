@@ -38,6 +38,7 @@ export const GALLEY_LATER = defineModule({
         { id: 'sink-hot', label: 'Sink hot line', note: 'Capped until there is a water heater.', system: 'hot', step: 'layout', x: sinkX + 1, h: v.height - 10, d: (d0 + d1) / 2 },
         { id: 'tank', label: 'Fresh water tank', note: 'Under the counter. Every water line starts here.', system: 'cold', step: 'layout', x: x0 + 8, h: 8, d: d0 + 18 },
       ],
+      loads: [{ id: 'fridge', label: 'Fridge', watts: 45, hoursPerDay: 10 }, { id: 'pump', label: 'Water pump', watts: 50, hoursPerDay: 0.25 }, { id: 'usb-galley', label: 'USB charging', watts: 10, hoursPerDay: 2 }],
       bom: [
         { item: 'fresh-tank', qty: 1, step: 'galley', later: true },
         { item: 'grey-tank', qty: 1, step: 'galley', later: true },

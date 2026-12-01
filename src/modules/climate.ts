@@ -1,5 +1,6 @@
 import { boxes } from '../engine/geom';
 import { defineModule, type Ctx } from '../engine/types';
+import { VOLTS } from '../engine/energy';
 import { fmtIn } from '../model/format';
 
 /** The middle of the gap between roof bows nearest to `want` that fits a hole and is clear of the roof fan. */
@@ -45,15 +46,19 @@ export const ROOF_AC_12V = defineModule({
     return {
       solids: b.out,
       fixtures: [{ id: 'ac-power', label: 'Air conditioner power', note: 'Pair of 4 AWG, fused at the battery.', system: 'main', cable: 'cable-4awg', step: 'layout', x: 0, h: H, d: at }],
+      loads: [{ id: 'ac', label: 'Air conditioner', watts: v.amps * VOLTS, hoursPerDay: v.hours, step: 'ac-finish' }],
       checks: [
         { id: 'ac-gap', label: 'Air conditioner hole between roof bows', value: gap ? `${fmtIn(gap[1] - gap[0])} gap` : 'no gap', status: gap ? 'ok' : 'fail', detail: `Needs a gap at least ${fmtIn(HOLE + 2)} wide that the fan does not use.` },
-        {
-          id: 'ac-battery',
-          label: 'Battery to run the air conditioner',
-          value: `${ah} Ah`,
-          status: 'warn',
-          detail: `${v.hours} h at ${v.amps} A. Plan a lithium bank of at least ${Math.ceil((ah * 1.25) / 100) * 100} Ah and alternator charging when the electrical system goes in.`,
-        },
+        // with a battery bank picked, the energy budget checks this with the real numbers
+        ...(ctx.has('power')
+          ? []
+          : [{
+              id: 'ac-battery',
+              label: 'Battery to run the air conditioner',
+              value: `${ah} Ah`,
+              status: 'warn' as const,
+              detail: `${v.hours} h at ${v.amps} A. Plan a lithium bank of at least ${Math.ceil((ah * 1.25) / 100) * 100} Ah and alternator charging when the electrical system goes in.`,
+            }]),
       ],
       extend: [{ step: 'layout', how: [{ text: `Mark the air conditioner hole on the ceiling, ${fmtIn(at)} forward of the doors, in a gap between roof bows away from the fan.`, show: ['roof-ac'], view: 'top' }] }],
       steps: [

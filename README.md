@@ -3,7 +3,7 @@
 A local app for planning a camper van build, step by step, in 3D, with prices.
 
 You pick a van and one module for each part of the build: floor, walls, roof fan, bed, under the
-bed, galley, wiring, speakers, plumbing. The app then gives you:
+bed, galley, batteries, solar, wiring, speakers, plumbing. The app then gives you:
 
 - the build order, with every step in sequence (walls stay open until every wire and pipe is in and tested),
 - a 3D view of the van at each step, where you can click any part, wire or pipe for its price,
@@ -95,7 +95,9 @@ on the real van and change it on the Setup page or in the profile file.
 - `steps`, each in a phase with an `order` and the steps it `needs`,
 - `solids`, `surfaces`, `runs` and `fixtures` for 3D, each tagged with the step that builds it,
 - `bom` lines that point at catalog ids, with quantities computed from its geometry,
-- `parts` for the cut list, and `checks`.
+- `parts` for the cut list, and `checks`,
+- `loads` it draws from the battery each day, for the energy budget; a battery bank sums them in
+  `settle`, which runs once every module has contributed.
 
 Modules talk to each other through fixtures. The bed, galley and fan ask for a USB socket, a fridge
 feed or a water stub at a point. The electrical and plumbing modules route a run to every one of them.

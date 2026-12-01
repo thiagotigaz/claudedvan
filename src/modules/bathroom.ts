@@ -92,6 +92,7 @@ export const TOILET_CABINET = defineModule({
     return {
       solids: b.out,
       fixtures: t.fixtures,
+      loads: t.fixtures.filter((f) => f.id === 'toilet-fan').map((f) => ({ id: f.id, label: 'Toilet fan', watts: 2, hoursPerDay: 24 })),
       checks: at.checks,
       bom: [
         ...t.bom,
@@ -170,6 +171,7 @@ export const WET_BATH = defineModule({
     return {
       solids: b.out,
       fixtures,
+      loads: [...t.fixtures.filter((f) => f.id === 'toilet-fan').map((f) => ({ id: f.id, label: 'Toilet fan', watts: 2, hoursPerDay: 24 })), { id: 'bath-fan', label: 'Bathroom fan', watts: 20, hoursPerDay: 0.5 }],
       checks: [
         ...at.checks,
         { id: 'hot-water', label: 'Hot water for the shower', value: 'none yet', status: 'warn', detail: 'The hot line is capped. A water heater (propane, diesel or 120V) comes with the galley or the electrical system.' },
