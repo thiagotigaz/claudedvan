@@ -1,5 +1,7 @@
 import { csvParse } from 'd3-dsv';
-import catalogCsv from '../../data/catalog.csv?raw';
+// every data/catalog*.csv: the main catalog plus one file per area (power, storage, ...), so
+// people adding parts in parallel never edit the same file
+const catalogFiles = import.meta.glob('../../data/catalog*.csv', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 import purchasesCsv from '../../data/purchases.csv?raw';
 
 /** One thing you can buy. Shared by every build. */
@@ -28,7 +30,7 @@ export interface Purchase {
   notes: string;
 }
 
-export const CATALOG: CatalogItem[] = csvParse(catalogCsv).map((r) => ({
+export const CATALOG: CatalogItem[] = Object.keys(catalogFiles).sort().flatMap((f) => csvParse(catalogFiles[f])).map((r) => ({
   id: r['Id'] ?? '',
   category: r['Category'] ?? '',
   group: r['Group'] ?? '',
