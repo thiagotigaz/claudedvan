@@ -99,6 +99,8 @@ length), body width 81.3" / 80.3" (R2, D1 excerpts), 6.9" ground clearance (R3, 
 
 All of this is from search excerpts (motor1.com, carscoops.com, overlandexpo.com, jdpower.com,
 ccjdigital.com, forconstructionpros.com, kbb.com, carvana.com). No page was opened.
+A follow-up pass, `docs/vans/promaster-2023-changes.md`, re-tested these leads (still excerpts only),
+compared 2014-2022 with 2023-2026 for all four ProMaster profiles, and found no 2023 change to this body.
 
 **Confirmed by several sources (as excerpts):**
 
