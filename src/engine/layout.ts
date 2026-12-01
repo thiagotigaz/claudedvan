@@ -90,16 +90,22 @@ export function layout(project: Project): Footprint[] {
     if (m && own.length) add({ id: slot, kind: slot, label: slot === 'galley' ? 'Galley' : 'Bathroom', note: m.def.name, ...bbox(own) });
   }
 
-  // anything else a module stands on the floor, one rectangle per part (a subwoofer, a water heater)
+  // anything else a module stands on the floor, one rectangle per part and side (a subwoofer,
+  // a water heater, a tank on each wheel well): a part on both sides is two rectangles, not one across
   const known = new Set(['floor', 'walls', 'bed', 'underbed', 'galley', 'bathroom']);
   const others = new Map<string, Solid[]>();
   for (const s of solids) {
     if (!s.module || s.module === 'base' || s.part === 'bay' || !onFloor(s)) continue;
     const slot = modules.find((m) => m.def.id === s.module)?.slot;
     if (!slot || known.has(slot)) continue;
-    others.set(s.part, [...(others.get(s.part) ?? []), s]);
+    const key = `${s.part}:${sideOf(s.x0, s.x1)}`;
+    others.set(key, [...(others.get(key) ?? []), s]);
   }
-  for (const [part, list] of others) add({ id: part, kind: 'other', label: info[part]?.name ?? part, note: info[part]?.note, part, ...bbox(list) });
+  for (const [key, list] of others) {
+    const part = list[0].part;
+    const split = [...others.keys()].filter((k) => k.startsWith(`${part}:`)).length > 1;
+    add({ id: split ? key.replace(':', '-') : part, kind: 'other', label: info[part]?.name ?? part, note: info[part]?.note, part, ...bbox(list) });
+  }
   return out;
 }
 
