@@ -320,12 +320,15 @@ export function derive(p: Params) {
   const kidsRoom = p.interiorHeight - bunk.sleep.mattressTop;
   const topGap = p.interiorHeight - STOCK.block.h - bunk.raised.mattressTop;
   const railReach = p.postTop - bunk.raised.frameTop;
+  // positive: the posts stop short of the finished ceiling. Negative: they would poke through it (low roofs).
+  const postClear = p.interiorHeight - p.postTop;
   const checks: Check[] = [
     { id: 'rollover', label: 'Adults, bunk down', value: fmtIn(rollover), status: grade(rollover, 22, 19), detail: 'Lower mattress to underside of the bunk frame. 22"+ lets you roll over.' },
     { id: 'situp', label: 'Adults, bunk raised', value: fmtIn(sitUp), status: grade(sitUp, 34, 30), detail: 'Sit-up room on the lower bed with the bunk parked high.' },
     { id: 'kids', label: 'Kids headroom', value: fmtIn(kidsRoom), status: grade(kidsRoom, 12, 10), detail: 'Upper mattress to ceiling in the sleep position.' },
     { id: 'topgap', label: 'Raised bunk to ceiling blocks', value: fmtIn(topGap), status: grade(topGap, 0.25, 0), detail: 'Space left under the pulley blocks when the bunk is fully raised.' },
     { id: 'railreach', label: 'Post above raised frame', value: fmtIn(railReach), status: grade(railReach, 2, 0.5), detail: 'The posts must reach past the frame at the top of its travel.' },
+    { id: 'postheight', label: 'Post top below the ceiling', value: fmtIn(postClear), status: grade(postClear, 0.5, 0), detail: 'Finished ceiling height less the top of the posts. Negative means the posts are taller than the van: lower Top of the four posts, or pick a taller roof.' },
     { id: 'lowerlen', label: 'Lower bed length', value: fmtIn(lower.length), status: grade(lower.length, 72, 70), detail: 'Side to side, including both flares.' },
     { id: 'bunklen', label: 'Upper bunk length', value: fmtIn(bunk.length), status: grade(bunk.length, 58, 54), detail: 'Limited by how far the walls lean in at the top of the posts.' },
     { id: 'drawer', label: 'Front drawer box', value: `${fmtIn(boxW)} x ${fmtIn(drawers.len)}`, status: grade(Math.min(boxW, drawers.len), 20, 16), detail: 'Width by length of each drawer that opens into the aisle.' },
