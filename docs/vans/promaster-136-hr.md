@@ -38,8 +38,12 @@ value below has its source, confidence and model years. Written 2026-12-01.
 - **Cargo van only.** 1500, 2500 and 3500 cargo vans share the 136 HR body in these sources (same
   height and length on Jack Powell and Parked in Paradise). The passenger/window van and the
   chassis cab are different bodies; do not use this profile for them.
-- **Only one value is `spec`.** `heightBare`, from the Ram chart. Everything else is `estimate`,
-  nothing is `measured`.
+- **No value is `spec`.** `heightBare` is the only value with a manufacturer figure behind it (the
+  Ram chart), but that chart was seen as a search excerpt only and never opened, and
+  `docs/vans/README.md` section 4 and ADR-0010 reserve `spec` for a manufacturer page someone
+  opened and read. So `heightBare` is `estimate` with the Ram chart in `ref`. It was `spec` in an
+  earlier version of this doc and profile. Promote it once the chart is opened and the third column
+  is confirmed. Everything else is `estimate`, nothing is `measured`.
 
 ## Sources
 
@@ -73,12 +77,13 @@ carried over from it is a guess.
 
 ## The 17 values
 
-Confidence: **high** = manufacturer's own table (as an excerpt). **medium** = a labelled figure
-from a dealer or builder page. **low** = derived or copied from an estimate. **guess** = no source.
+Confidence: **high** = manufacturer's own table, opened and read (none yet). **medium** = a labelled
+figure from a dealer or builder page, or the manufacturer's table seen only as a search excerpt.
+**low** = derived or copied from an estimate. **guess** = no source.
 
 | Param | Value (in) | Profile source | Confidence | Model years | Source URL | Notes, disagreements, and which the profile uses |
 |---|---|---|---|---|---|---|
-| `heightBare` | 77.1 | `spec` | high | not stated by Ram; the same figure in the Parked in Paradise 2022 row | Ram chart | Ram chart, 136 high roof column, "Cargo Height" and "Maximum Cargo Height" both 77.1. **Disagree:** 76.0 (Jack Powell 2021 and 2023, Parked in Paradise 2017 and 2018, Everywhere with Claire); 77.6 (Jack Powell 2026); 77 (Upfit Supply, Ranger Design guide, inside roof height); 77.1 (Parked in Paradise 2022 and its FAQ). Profile uses the manufacturer chart. It is 1.1" taller than the 76.0 that older years show, so on a 2017 to 2018 van the real headroom may be about 1" lower. The published figure is a cargo height, which may not be measured from floor-rib tops the way the profile defines it. Measure. |
+| `heightBare` | 77.1 | `estimate` (was `spec`; excerpt only) | medium | not stated by Ram; the same figure in the Parked in Paradise 2022 row | Ram chart | Ram chart, 136 high roof column, "Cargo Height" and "Maximum Cargo Height" both 77.1. **Disagree:** 76.0 (Jack Powell 2021 and 2023, Parked in Paradise 2017 and 2018, Everywhere with Claire); 77.6 (Jack Powell 2026); 77 (Upfit Supply, Ranger Design guide, inside roof height); 77.1 (Parked in Paradise 2022 and its FAQ). Profile uses the manufacturer chart (as an excerpt; promote to `spec` once it is opened and read). It is 1.1" taller than the 76.0 that older years show, so on a 2017 to 2018 van the real headroom may be about 1" lower. The published figure is a cargo height, which may not be measured from floor-rib tops the way the profile defines it. Measure. |
 | `widthLowBare` | 75.6 | `estimate` | low | 2017 to 2023 (all sources show 75.6) | Ram chart | Ram's "Cargo Width at Floor" is 75.6 (all five columns), and Jack Powell lists 75.6 as maximum cargo width. The 159 profile also uses 75.6. It is probably the widest point, not pillar face to pillar face under the curve, so it stays `estimate`. Measure. |
 | `widthTopBare` | 73 | `estimate` | guess | n/a | none | Copied from the 159 HR profile. No source. Parked in Paradise has a 73.4 in an unlabelled column; not used. Drives the upper bunk length. Measure. |
 | `curveStartBare` | 62 | `estimate` | guess | n/a | none | Copied from the 159 HR profile. No source. Measure. |

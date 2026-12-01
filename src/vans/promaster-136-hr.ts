@@ -3,9 +3,11 @@ import type { VanProfile } from '../engine/types';
 /**
  * Ram ProMaster 136" wheelbase, high roof, cargo van (1500, 2500, 3500 share the body).
  * Research, sources and confidence for every number: docs/vans/promaster-136-hr.md.
- * `spec` only where a published source is in `ref`: that is `heightBare`, from Ram's Body Builder chart
- * (seen as a search excerpt only). Everything else is an estimate: a builder or dealer figure, a value
- * copied from the 159 HR profile (itself all estimates), or shifted by the 23.2" the 136 body is shorter.
+ * Every value here is an estimate (ADR-0010 and docs/vans/README.md section 4: `spec` needs a manufacturer
+ * page that someone opened and read). `heightBare` points at Ram's Body Builder chart in `ref`, but the chart
+ * was seen as a search excerpt only, so it stays `estimate` until the chart is opened. Everything else is a
+ * builder or dealer figure, a value copied from the 159 HR profile (itself all estimates), or shifted by the
+ * 23.2" the 136 body is shorter.
  * Measure the real van and change `source` to `measured`.
  */
 const RAM = 'https://www.ramtrucks.com/BodyBuilder/service/Image?imageId=MtQrP%2FFqLY5r%2Fest8MtGjGgHzAHGUTU0WB3rWuqSY7YmQ2vEhuBWBOxF6R12bStT%0A';
@@ -20,9 +22,9 @@ export const promaster136hr: VanProfile = {
   wheelbase: 136,
   roof: 'High roof',
   name: 'Ram ProMaster 136 high roof',
-  blurb: 'Cargo van, 136 inch wheelbase, high roof. Published height and width are from 2017 to 2023 sources and the 2026 listing is taller, so check your year. Only the height is a manufacturer figure; the wheel tub and sliding door positions and most wall numbers are still estimates. Near-vertical walls, about 23 inches shorter than the 159.',
+  blurb: 'Cargo van, 136 inch wheelbase, high roof. Published height and width are from 2017 to 2023 sources and the 2026 listing is taller, so check your year. No value has been read from a Ram document yet: the height matches Ram\'s Body Builder chart only as a search excerpt, and the wheel tub and sliding door positions and most wall numbers are still estimates. Near-vertical walls, about 23 inches shorter than the 159.',
   params: {
-    heightBare: { value: 77.1, min: 50, source: 'spec', ref: RAM, label: 'Floor rib tops to roof bows', note: 'Ram lists 77.1" cargo height for the 136 high roof. Older years and some dealers list 76.0", and 2026 lists 77.6". Ram may measure from the floor, not the rib tops.' },
+    heightBare: { value: 77.1, min: 50, source: 'estimate', ref: RAM, label: 'Floor rib tops to roof bows', note: 'Ram\'s Body Builder chart lists 77.1" cargo height for the 136 high roof (seen as a search excerpt only; the chart was not opened). Older years and some dealers list 76.0", and 2026 lists 77.6". Ram may measure from the floor, not the rib tops.' },
     widthLowBare: { value: 75.6, min: 50, source: 'estimate', ref: RAM, label: 'Pillar face to pillar face, below the curve', note: 'Ram lists 75.6" cargo width at the floor. That is probably the widest point, not pillar face to pillar face. Measure.' },
     widthTopBare: { value: 73, min: 40, source: 'estimate', label: 'Pillar face to pillar face at the roof', note: `${INHERITED} Drives the upper bunk length.` },
     curveStartBare: { value: 62, source: 'estimate', label: 'Height where the walls start curving in', note: `${INHERITED} From the steel floor.` },

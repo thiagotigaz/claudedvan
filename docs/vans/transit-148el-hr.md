@@ -5,9 +5,15 @@ value below has its source, confidence and model years. Written 2026-12-01.
 
 ## Read this first
 
-- **Only a few values have a published source.** The rest are copied from the regular-length
-  148 HR profile (which is itself mostly estimates) or worked out from it. They are marked
-  `estimate` in the profile and `guess` or `low` here. Nothing is `measured`.
+- **No value is `spec`.** `heightBare` and `wellsBare` have a published Ford figure behind them (the
+  Ford table), but that table is a dealer-hosted PDF that came back as binary and was never read; the
+  figures are search excerpts. `docs/vans/README.md` section 4 and ADR-0010 reserve `spec` for a
+  manufacturer page someone opened and read, so both are `estimate` with the Ford table in `ref`. They
+  were `spec` in an earlier version of this doc and profile. Promote them once the table is opened.
+  The rest are copied from the regular-length 148 HR profile (which is itself mostly estimates) or
+  worked out from it. They are marked `estimate` in the profile and `guess` or `low` here. Derived
+  values (`wellStart`, `slideRear`, `buildLength`) carry no `ref`: the Ford table is only the source of
+  the 28.5" shift. Nothing is `measured`.
 - **Model years.** The Long-EL body is high roof only (Emery Custom Builds, Eurocampers). One page
   (fordmasterx.com, "Ford Transit Cargo Dimensions Chart 2015 To 2026") covers 2015 to 2026. The
   figures I could check are from current-era (2026) sources. I did not find a source that ties a
@@ -56,18 +62,19 @@ profile gives 90 + 51.2 = 141.2" against 143.7". Both leave about 2.5".
 
 ## The 17 values
 
-Confidence: **high** = Ford's own table. **medium** = a dealer or builder page. **low** = worked
+Confidence: **high** = Ford's own table, opened and read (none yet). **medium** = a dealer or builder
+page, or Ford's table seen only as a search excerpt. **low** = worked
 out from an estimate. **guess** = copied from the regular 148 HR profile, no source at all.
 
 | Param | Value (in) | Profile source | Confidence | Model years | Source and notes |
 |---|---|---|---|---|---|
-| `heightBare` | 81.5 | `spec` | high | 2015 to 2026 per fordmasterx; seen in 2026 sources | Ford table: cargo height (max), Long-EL high roof, 81.5. Same in Jenkins & Wynne, thevansmith, Eurocampers, fordmasterx, Emery. Disagree: Upfit Supply 79 ("HR", its own measurement), vandraft 83 (rounded box). Profile uses Ford: it is the published spec and several pages agree. Ford's figure is "max cargo height", which may not be measured from the floor-rib tops the way the profile defines it. Treat as the best published number, not a bare-steel measurement. The same number applies to the regular 148 HR, so it is not EL-specific. |
+| `heightBare` | 81.5 | `estimate` (was `spec`; excerpt only) | medium | 2015 to 2026 per fordmasterx; seen in 2026 sources | Ford table: cargo height (max), Long-EL high roof, 81.5. Same in Jenkins & Wynne, thevansmith, Eurocampers, fordmasterx, Emery. Disagree: Upfit Supply 79 ("HR", its own measurement), vandraft 83 (rounded box). Profile uses Ford (as an excerpt; the table was not read, so not `spec`): it is the published figure and several pages agree. Ford's figure is "max cargo height", which may not be measured from the floor-rib tops the way the profile defines it. Treat as the best published number, not a bare-steel measurement. The same number applies to the regular 148 HR, so it is not EL-specific. |
 | `widthLowBare` | 71.5 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. No source for pillar-face to pillar-face. Published "interior width" is 70.2 (thevansmith, Long-EL row), about 70 (Emery, vandraft). That is probably measured to the factory trim or the widest point, not between bare pillar faces, so it is not used. Measure. |
 | `widthTopBare` | 64 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. No source. Measure. |
 | `curveStartBare` | 51 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. No source. Measure. |
 | `slideRear` | 118.5 | `estimate` | low | n/a | Derived: 90 (regular 148 HR profile, itself an estimate) + 28.5 (the shift above). The sliding door does not move relative to the front of the van. The 28.5 comes from the Ford table. Measure: it decides where a bathroom can go. |
 | `slideWidth` | 51.2 | `estimate` | medium | not stated | Jenkins & Wynne lists the high roof side door opening as "63.0 x 51.2 in". The excerpt does not label which number is width, and I could not open the page. 51.2 is taken as the width because the regular 148 HR profile already uses 51.2 as the width and 63.0 fits a door height. That is a reading, not a confirmed fact, so the profile keeps `estimate`. Promote to `spec` once a page that labels width and height is read. The sliding door is the same on the regular and EL lengths. |
-| `wellsBare` | 54.8 | `spec` | high | 2015 to 2026 per fordmasterx; seen in 2026 sources | Ford table: cargo length between wheelhouses, 54.8 for the single rear wheel cargo van, Long and Extended. The dual-rear-wheel figure for the EL in the same table is 45.4. Also in thevansmith, fordmasterx, Emery (about 55), engineneeds. Disagree: Upfit Supply 52 (own measurement). Profile uses Ford. Single rear wheel only. The same number is listed for the regular 148, so it is a shared figure, not measured on an EL. |
+| `wellsBare` | 54.8 | `estimate` (was `spec`; excerpt only) | medium | 2015 to 2026 per fordmasterx; seen in 2026 sources | Ford table: cargo length between wheelhouses, 54.8 for the single rear wheel cargo van, Long and Extended. The dual-rear-wheel figure for the EL in the same table is 45.4. Also in thevansmith, fordmasterx, Emery (about 55), engineneeds. Disagree: Upfit Supply 52 (own measurement). Profile uses Ford (as an excerpt; not `spec`). Single rear wheel only. The same number is listed for the regular 148, so it is a shared figure, not measured on an EL. |
 | `wellStart` | 55.5 | `estimate` | low | n/a | Derived: 27 (regular 148 HR profile, estimate) + 28.5. The wheels sit at the same place relative to the front axle, so the wells are 28.5" further from the rear doors on the EL. Measure. |
 | `wellLength` | 36 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. The wheel and tub are the same part on both lengths. Disagree: Upfit Supply says 35" (SRW, own measurement, rounded to the inch). Profile keeps 36: the origin of 36 is unknown, but so is how Upfit Supply measured, and the difference is 1". Measure. |
 | `wellTub` | 12.625 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. Disagree: Upfit Supply says 11" high (probably above the floor ribs or trim). Profile keeps 12.625, the taller value, so a part drawn to clear it will not be too tight. Measure. |

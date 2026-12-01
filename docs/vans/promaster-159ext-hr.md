@@ -5,11 +5,15 @@ value below has its source, confidence and model years. Written 2026-12-01.
 
 ## Read this first
 
-- **Only two values have a Ram-published source, and I did not read that source in full.** Both
-  (`wellsBare`, `slideWidth`) come from Ram's Body Builder "Views & Charts" table, which I only saw as a
-  search excerpt (the file is a PDF that came back as binary). The rest are copied from the regular-length
-  159 HR profile (which is itself all estimates), shifted by the extension, or taken from a dealer or
-  builder page. They are marked `estimate` in the profile and `guess`, `low` or `medium` here.
+- **No value is `spec`.** Two values have a Ram-published source, but I did not read that source.
+  Both (`wellsBare`, `slideWidth`) come from Ram's Body Builder "Views & Charts" table, which I only saw
+  as a search excerpt (the file is a PDF that came back as binary). `docs/vans/README.md` section 4 and
+  ADR-0010 reserve `spec` for a manufacturer page someone opened and read, so both are `estimate` with
+  the Ram chart in `ref`. They were `spec` in an earlier version of this doc and profile. Promote them
+  once the chart is opened. The rest are copied from the regular-length 159 HR profile (which is itself
+  all estimates), shifted by the extension, or taken from a dealer or builder page. They are marked
+  `estimate` in the profile and `guess`, `low` or `medium` here. Derived values (`wellStart`,
+  `slideRear`, `buildLength`) carry no `ref`: the Ram chart is only the source of the 14.4" shift.
   Nothing is `measured`.
 - **Model years.** The seed goal said "2014 and later". The sources do not support that for this body.
   What I saw: 159 EXT cargo van rows for 2020, 2021 and 2022 (Parked in Paradise), a 2026 listing (Jack
@@ -81,8 +85,8 @@ profile gives 92 + 49 = 141" against 146.0". Both leave about 5".
 
 ## The 17 values
 
-Confidence: **high** = Ram's own table (seen as an excerpt). **medium** = a dealer or builder page
-whose number means what the profile means. **low** = worked out from an estimate, or the number may be
+Confidence: **high** = Ram's own table, opened and read (none yet). **medium** = a dealer or builder
+page whose number means what the profile means, or Ram's own table seen only as a search excerpt. **low** = worked out from an estimate, or the number may be
 defined differently from the profile. **guess** = copied from the regular 159 HR profile, no source at
 all, or the source number is only a guess.
 
@@ -95,8 +99,8 @@ all, or the source number is only a guess.
 | `widthTopBare` | 73 | `estimate` | guess | n/a | Copied from the regular 159 HR profile. No source. Measure. |
 | `curveStartBare` | 62 | `estimate` | guess | n/a | Copied from the regular 159 HR profile. No source. Measure. |
 | `slideRear` | 106.4 | `estimate` | low | n/a | Derived: 92 (regular 159 HR profile, an estimate) + 14.4 (the shift above). The sliding door does not move relative to the front of the van. Measure: it decides where a bathroom can go. |
-| `slideWidth` | 49.2 | `spec` | high | Ram chart, edition not shown; the 2016 brochure has the same 49.2 | Source URL: Ram chart, https://www.ramtrucks.com/BodyBuilder/service/Image?imageId=MtQrP%2FFqLY5r%2Fest8MtGjGgHzAHGUTU0WB3rWuqSY7YmQ2vEhuBWBOxF6R12bStT%0A. Ram's "Side Sliding Doors Opening Width" (L508), 1250 mm = 49.2", in the 159 high roof extended column. Same in the 2016 brochure. Disagree: Upfit Supply 48.5 (own measurement); Weekly Driver, Bay Dodge and Parked in Paradise 49 (rounded; Parked lists a "42-49" range, and the 42.3 belongs to the 118" van); Bluebonnet says 49.8 for the 2026 van, source unknown. Profile uses Ram. Seen only as an excerpt of the PDF. |
-| `wellsBare` | 56 | `spec` | high | Ram chart, edition not shown; 2016 to 2026 pages show 56 or 55.8 | Source URL: Ram chart (same file as above). Ram's "Width Between Wheel Wells" at floor (W201), 1422 mm = 56.0", the same in every wheelbase column. Also: Upfit Supply 56, Parked in Paradise 56.0 (2020 to 2022 EXT rows), Weekly Driver 56. Jack Powell lists "minimum cargo width" as 55.8, and the 2016 to 2018 Parked rows have 55.8 (probably the same measurement, rounded differently). **The 159 HR profile has 49.6, which has no source I found and disagrees with all of these.** I did not touch that profile, but it looks wrong. See "Found along the way". |
+| `slideWidth` | 49.2 | `estimate` (was `spec`; excerpt only) | medium | Ram chart, edition not shown; the 2016 brochure has the same 49.2 | Source URL: Ram chart, https://www.ramtrucks.com/BodyBuilder/service/Image?imageId=MtQrP%2FFqLY5r%2Fest8MtGjGgHzAHGUTU0WB3rWuqSY7YmQ2vEhuBWBOxF6R12bStT%0A. Ram's "Side Sliding Doors Opening Width" (L508), 1250 mm = 49.2", in the 159 high roof extended column. Same in the 2016 brochure. Disagree: Upfit Supply 48.5 (own measurement); Weekly Driver, Bay Dodge and Parked in Paradise 49 (rounded; Parked lists a "42-49" range, and the 42.3 belongs to the 118" van); Bluebonnet says 49.8 for the 2026 van, source unknown. Profile uses Ram. Seen only as an excerpt of the PDF, so it stays `estimate` until the chart is opened. |
+| `wellsBare` | 56 | `estimate` (was `spec`; excerpt only) | medium | Ram chart, edition not shown; 2016 to 2026 pages show 56 or 55.8 | Source URL: Ram chart (same file as above). Ram's "Width Between Wheel Wells" at floor (W201), 1422 mm = 56.0", the same in every wheelbase column. Also: Upfit Supply 56, Parked in Paradise 56.0 (2020 to 2022 EXT rows), Weekly Driver 56. Jack Powell lists "minimum cargo width" as 55.8, and the 2016 to 2018 Parked rows have 55.8 (probably the same measurement, rounded differently). **The 159 HR profile has 49.6, which has no source I found and disagrees with all of these.** I did not touch that profile, but it looks wrong. See "Found along the way". |
 | `wellStart` | 44.4 | `estimate` | low | n/a | Derived: 30 (regular 159 HR profile, an estimate) + 14.4. The wheels sit at the same place relative to the front axle, so the wells are 14.4" further from the rear doors on the EXT. Measure. |
 | `wellLength` | 35 | `estimate` | medium | n/a (Upfit Supply page, no year) | Source URL: Upfit Supply, https://upfitsupply.com/blogs/measurement-guides/ram-promaster-159-ext-wb-interior-cargo-measurements. Wheel well "35 W x 17 H x 9 D". I read W as the length along the van, because the 9" depth matches (75.6 - 56) / 2 = 9.8. That is a reading, not a labelled fact. The 159 HR profile has 34 (no source). Profile uses 35. Same page shows the same well for the regular 159. Measure. |
 | `wellTub` | 17 | `estimate` | low | n/a (Upfit Supply page, no year) | Source URL: Upfit Supply (same page), the "17 H" of the wheel well, read as height above the floor. It is a builder's own measurement and may include the floor ribs or trim. The 159 HR profile has 11 (no source). The profile uses the taller number so a part drawn to clear it will not be too tight (the same choice the Transit EL doc made). Measure with a straightedge. |

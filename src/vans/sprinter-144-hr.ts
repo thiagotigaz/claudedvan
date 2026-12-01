@@ -19,7 +19,7 @@ export const sprinter144hr: VanProfile = {
   wheelbase: 144,
   roof: 'High roof',
   name: 'Mercedes-Benz Sprinter 144 high roof',
-  blurb: 'Cargo van (VS30), 144" wheelbase, high roof, single rear wheel. About 79" of headroom, but only about 70" wide and about 133" of floor, so it is a tighter fit than a Transit or ProMaster: the sample build will not all fit, and the checks say what does not. No value comes from a Mercedes document yet: every number is an estimate, and half of them are guesses.',
+  blurb: 'Cargo van (VS30, 2019 and later), 144" wheelbase, high roof, single rear wheel. Years were not checked one by one; the main source says its figures are unchanged since 2022. About 79" of headroom, but only about 70" wide and about 133" of floor, so it is a tighter fit than a Transit or ProMaster: the sample build will not all fit, and the checks say what does not. No value comes from a Mercedes document yet: every number is an estimate, and half of them are guesses.',
   params: {
     heightBare: { value: 79.1, min: 50, source: 'estimate', ref: VANOMETRY, label: 'Floor rib tops to roof bows', note: 'The ref page says 79" (201 cm = 79.1"); dealer pages say 79.1" standing height; one upfit shop says 77.5". All are a published standing height, not floor-rib tops to roof bows. Measure it. See docs/vans/sprinter-144-hr.md.' },
     widthLowBare: { value: 70.4, min: 50, source: 'estimate', ref: VANOMETRY, label: 'Pillar face to pillar face, below the curve', note: 'Dealer pages say 70.4" max width at the floor; the ref page rounds it to 70". That is the widest point of the box, probably not pillar face to pillar face. Measure it.' },
