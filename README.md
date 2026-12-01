@@ -38,6 +38,36 @@ npm run shots    # screenshot every page into .shots/ (dev server must be runnin
 - **Cut list**: every part with its size, and how the cuts pack onto boards.
 - **Budget**: the shopping list, priced from the catalog, grouped by phase or category.
 
+## Voice-over
+
+On the Build page, tick **Read aloud** next to Play. A woman's voice reads each instruction, and
+Play waits for her to finish before moving on. The recordings are made ahead of time with
+ElevenLabs, so the public site only serves mp3 files and never sees the API key. Anything without a
+recording, like a text that changed with your own dimensions, is read by the browser's own voice.
+
+Put the key in `.env` in the project folder (it is not in git):
+
+```sh
+ELEVENLABS_API_KEY=...
+ELEVENLABS_VOICE_ID=...   # optional: the voice you picked from the preview
+ELEVENLABS_MODEL=...      # optional: eleven_multilingual_v2 if left out
+```
+
+```sh
+npm run voice -- --dry-run   # characters and files this run would cost, calls nothing
+npm run voice -- --preview   # one layout instruction in 4 female voices, in public/voice/preview/
+npm run voice                # every recording that is missing, into public/voice/
+npm run voice -- --list      # every text, its file name, and the words sent
+```
+
+ElevenLabs charges per character sent. All three sample builds come to about 18,000 characters;
+the dry run prints the exact number. Each file is named by a hash of the voice, the model and the
+words, so running it again only pays for texts that are new or changed. A new voice or model
+records everything again.
+
+`public/voice/` is not in git. Run `npm run voice` on the machine you deploy from before
+`npm run deploy`, or the site goes up without recordings and uses the browser's voice.
+
 ## How it is built
 
 ```

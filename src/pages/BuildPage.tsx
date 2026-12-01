@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { fmtIn, usd } from '../model/format';
 import { LayoutTable } from './LayoutTable';
 import { LineRow } from '../components/Buy';
+import { say, stopSpeaking } from '../components/speak';
 import { Box, CameraWatch, FixtureMesh, KIND_TOKEN, LabelProjector, RunMesh, ShellLines, SurfaceMesh, SYSTEM_LABEL, SYSTEM_TOKEN, useTokens, V, type Handlers } from '../scene/Scene';
 
 const VIEWS: Record<ViewKey, { label: string; pos: (L: number) => [number, number, number] }> = {
@@ -26,6 +27,15 @@ const fromHash = () => {
 };
 
 const SURFACE_OPACITY = { steel: 0.07, pillar: 0.55, insul: 0.4, panel: 0.9 } as const;
+
+const READ_KEY = 'camper-workbench.readAloud';
+const readAloudSaved = () => {
+  try {
+    return localStorage.getItem(READ_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
 
 export function BuildPage({ recipe, setRecipe, onHash }: { recipe: Recipe; setRecipe: (r: Recipe) => void; onHash: (h: string) => void }) {
   const onSwap = (asked: string, to: string) => setRecipe(swapItem(recipe, asked, to));
@@ -49,6 +59,12 @@ export function BuildPage({ recipe, setRecipe, onHash }: { recipe: Recipe; setRe
   const [sub, setSub] = useState<number | null>(initial.sub);
   const [playing, setPlaying] = useState(false);
   const [playAll, setPlayAll] = useState(false);
+  // read from the play clock, so ticking it does not restart the instruction being read
+  const keepGoing = useRef(playAll);
+  useEffect(() => {
+    keepGoing.current = playAll;
+  }, [playAll]);
+  const [readAloud, setReadAloud] = useState(readAloudSaved);
   const [appear, setAppear] = useState<{ t0: number; sub: number | null }>({ t0: 0, sub: null });
   const subs = step.how.map(howOf);
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
@@ -94,7 +110,10 @@ export function BuildPage({ recipe, setRecipe, onHash }: { recipe: Recipe; setRe
     const s = steps[Math.max(0, Math.min(steps.length - 1, i))];
     setStepId(s.id);
     setSub(keepPlaying ? 0 : null);
-    if (!keepPlaying) setPlaying(false);
+    if (!keepPlaying) {
+      setPlaying(false);
+      stopSpeaking();
+    }
     setAppear({ t0: performance.now(), sub: null });
     const v = (keepPlaying ? howOf(s.how[0]).view : undefined) ?? s.view;
     if (v && v !== view) goTo(v);
@@ -102,25 +121,48 @@ export function BuildPage({ recipe, setRecipe, onHash }: { recipe: Recipe; setRe
   const goSub = (i: number) => {
     setSub(i);
     setAppear({ t0: performance.now(), sub: i });
+    // while playing, the play clock does the reading
+    if (readAloud && !playing && subs[i]) say([subs[i].text]);
     const v = subs[i]?.view ?? step.view;
     if (v && v !== view) goTo(v);
   };
-  // play: each instruction in turn, then on to the next step if asked
+  const toggleReadAloud = (on: boolean) => {
+    setReadAloud(on);
+    if (!on) stopSpeaking();
+    try {
+      localStorage.setItem(READ_KEY, on ? '1' : '0');
+    } catch {
+      // storage can be unavailable; the choice still holds for this visit
+    }
+  };
+  // play: each instruction in turn, then on to the next step if asked. Read aloud, the next one
+  // starts when the voice finishes; otherwise on a timer that allows for the length of the text.
   useEffect(() => {
     if (!playing) return;
-    const timer = setTimeout(
-      () => {
-        if (sub === null) goSub(0);
-        else if (sub < subs.length - 1) goSub(sub + 1);
-        else if (playAll && cur < steps.length - 1) goStep(cur + 1, true);
-        else setPlaying(false);
-      },
-      sub === null ? 400 : Math.min(9000, 2500 + (subs[sub]?.text.length ?? 0) * 28),
-    );
-    return () => clearTimeout(timer);
-    // only a new instruction, step or play state restarts the clock
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const next = () => {
+      if (sub === null) goSub(0);
+      else if (sub < subs.length - 1) goSub(sub + 1);
+      else if (keepGoing.current && cur < steps.length - 1) goStep(cur + 1, true);
+      else setPlaying(false);
+    };
+    const text = sub === null ? undefined : subs[sub]?.text;
+    const onTimer = () => (timer = setTimeout(next, text === undefined ? 400 : Math.min(9000, 2500 + text.length * 28)));
+    if (!readAloud || text === undefined) {
+      onTimer();
+      return () => clearTimeout(timer);
+    }
+    // the first instruction of a step comes after the step's title
+    const stop = say(sub === 0 ? [step.title, text] : [text], (spoke) => (spoke ? (timer = setTimeout(next, 700)) : onTimer()));
+    return () => {
+      stop();
+      clearTimeout(timer);
+    };
+    // only a new instruction, step, play state or voice setting restarts the clock
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, sub, stepId, playAll]);
+  }, [playing, sub, stepId, readAloud]);
+  // leaving the page stops the voice
+  useEffect(() => stopSpeaking, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement) return;
@@ -460,11 +502,22 @@ export function BuildPage({ recipe, setRecipe, onHash }: { recipe: Recipe; setRe
             <label className="inline small">
               <input type="checkbox" checked={playAll} onChange={(e) => setPlayAll(e.target.checked)} /> then keep going
             </label>
+            <label className="inline small">
+              <input type="checkbox" checked={readAloud} onChange={(e) => toggleReadAloud(e.target.checked)} /> Read aloud
+            </label>
           </div>
           <ol className="how">
             {subs.map((x, i) => (
               <li key={i} className={sub === i ? 'on' : ''}>
-                <button type="button" onClick={() => (sub === i ? setSub(null) : goSub(i))} aria-pressed={sub === i}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (sub !== i) return goSub(i);
+                    setSub(null);
+                    stopSpeaking();
+                  }}
+                  aria-pressed={sub === i}
+                >
                   {x.text}
                   {x.show?.length ? <span className="pointer" aria-hidden="true"> ◎</span> : null}
                 </button>
