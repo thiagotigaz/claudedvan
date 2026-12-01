@@ -15,6 +15,8 @@ export interface NumDef {
   source: Source;
   label: string;
   note?: string;
+  /** URL of the published source for a `spec` value, or of the builder measurement for an `estimate` */
+  ref?: string;
   step?: number;
   /** smallest value that makes sense; defaults to 0 */
   min?: number;

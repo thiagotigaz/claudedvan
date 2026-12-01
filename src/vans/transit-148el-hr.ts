@@ -1,0 +1,36 @@
+import type { VanProfile } from '../engine/types';
+
+/**
+ * Ford Transit 148" wheelbase, extended length (Long-EL), high roof, cargo van.
+ * Research, sources and confidence for every number: docs/vans/transit-148el-hr.md.
+ * `spec` only where a published source is in `ref`. Everything else is an estimate: copied from the
+ * regular 148 HR profile, or shifted by the 28.5" the EL adds behind the rear axle.
+ * Measure the real van and change `source` to `measured`.
+ */
+const FORD = 'https://jimriehlcommercial.com/brochures/ford-transit.pdf';
+const INHERITED = 'Guess: copied from the regular 148 high roof, no source for the extended length.';
+
+export const transit148elhr: VanProfile = {
+  id: 'transit-148el-hr',
+  name: 'Ford Transit 148 extended high roof',
+  blurb: 'Cargo van, long extended body, high roof only. Published numbers cover 2015 to 2026 but were checked only against 2026 sources; most are still estimates. About 28 inches longer behind the rear wheels than the regular 148. Walls lean in toward the roof.',
+  params: {
+    heightBare: { value: 81.5, min: 50, source: 'spec', ref: FORD, label: 'Floor rib tops to roof bows', note: 'Ford lists 81.5" max cargo height for the high roof. Ford may measure from the floor, not the rib tops.' },
+    widthLowBare: { value: 71.5, min: 50, source: 'estimate', label: 'Pillar face to pillar face, below the curve', note: `${INHERITED} Ford's 70.2" interior width is to the trim, not the pillars.` },
+    widthTopBare: { value: 64, min: 40, source: 'estimate', label: 'Pillar face to pillar face at the roof', note: `${INHERITED} Drives the upper bunk length.` },
+    curveStartBare: { value: 51, source: 'estimate', label: 'Height where the walls start curving in', note: `${INHERITED} From the steel floor.` },
+    wellsBare: { value: 54.8, source: 'spec', ref: FORD, label: 'Between the steel wheel tubs', note: 'Ford spec, single rear wheel cargo van.' },
+    wellStart: { value: 55.5, source: 'estimate', label: 'Wheel tub start, from the rear doors', note: 'Worked out: 27 on the regular 148 plus the 28.5 the extended body adds behind the axle. Measure.', ref: FORD },
+    wellLength: { value: 36, source: 'estimate', label: 'Wheel tub length', note: `${INHERITED} One builder lists 35.` },
+    wellTub: { value: 12.625, source: 'estimate', label: 'Wheel tub height above the steel floor', note: `${INHERITED} One builder lists 11.` },
+    doorOpening: { value: 61, source: 'estimate', label: 'Rear door opening width', note: `${INHERITED} One builder lists 53. Measure.` },
+    slideRear: { value: 118.5, min: 20, source: 'estimate', label: 'Sliding door opening, rear edge, from the rear doors', note: 'Worked out: 90 on the regular 148 plus 28.5, because the sliding door does not move and the rear doors do. Passenger side. Nothing gets built across the opening. Measure it: it decides where a bathroom can go.', ref: FORD },
+    slideWidth: { value: 51.2, min: 30, source: 'estimate', label: 'Sliding door opening width', note: 'A dealer lists the opening as 63.0 x 51.2; which is width is not labelled. Same door as the regular 148.', ref: 'https://jenkinsandwynnefordpro.com/p/transit-roof-height' },
+    floorAboveGround: { value: 27.875, source: 'estimate', label: 'Steel floor above the ground at the rear doors', note: `${INHERITED} Van loaded. Sets the cooking height of a rear slab.` },
+    floorRib: { value: 0.375, source: 'estimate', label: 'Height of the steel floor ribs', note: `${INHERITED} Lay a straightedge across two ribs and measure down to the valley.` },
+    buildLength: { value: 139.5, min: 60, source: 'estimate', label: 'Rear doors to the back of the 2nd-row bench', note: 'Not the 172.2" cargo floor length. Worked out: 111 on the regular 148 plus 28.5, assuming the bench sits at the same place behind the front seats. Measure.', ref: FORD },
+    wallCavity: { value: 2.5, source: 'estimate', label: 'Pillar face to outer skin', note: `${INHERITED} Depth of the wall cavity that holds insulation, wires and pipes.` },
+    pillarFirst: { value: 22, source: 'estimate', label: 'First wall pillar ahead of the rear door frame', note: `${INHERITED} Measure.` },
+    pillarSpacing: { value: 24, min: 12, source: 'estimate', label: 'Spacing between wall pillars', note: `${INHERITED} Transit pillars are not evenly spaced. Measure each one and adjust.` },
+  },
+};
