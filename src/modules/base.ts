@@ -57,10 +57,11 @@ export const BASE = defineModule({
             },
             { text: 'Vacuum out the wall cavities. Look for rust at the rear door sills, the wheel tubs and under the floor.', show: ['wheel-tub', 'floor-steel'] },
           ],
-          tools: ['Trim tool set', 'Torx bits', 'Shop vac'],
+          tools: ['trim-tools', 'torx-bits', 'socket-set', 'shop-vac'],
         },
         {
           id: 'clean', phase: 'prep', order: 20, view: 'aisle', hours: 4, needs: ['strip'],
+          tools: ['wire-brush'],
           title: 'Clean and treat rust',
           how: [
             { text: 'Wipe every surface you will glue to with isopropyl alcohol.', show: ['floor-steel', 'skin'] },
@@ -70,6 +71,7 @@ export const BASE = defineModule({
         },
         {
           id: 'layout', phase: 'prep', order: 25, view: 'top', hours: 3, needs: ['clean'],
+          tools: ['chalk-line', 'tape-measure', 'speed-square'],
           title: 'Mark every location on the steel',
           why: 'Holes in the floor, rivnuts in the pillars and every wire end depend on where the furniture goes. Decide it now, while you can still change it with a marker.',
           how: [
@@ -87,6 +89,7 @@ export const BASE = defineModule({
         },
         {
           id: 'rough-check', phase: 'rough', order: 90, view: 'side', hours: 3, needs: ['wires', 'speaker-wire', 'plumbing', 'insulate'],
+          tools: ['multimeter', 'pump-gauge', 'tape-measure'],
           title: 'Test and photograph before closing',
           why: 'After the panels go on, every mistake costs a panel.',
           how: [
@@ -99,6 +102,7 @@ export const BASE = defineModule({
         },
         {
           id: 'shakedown', phase: 'finish', order: 90, view: 'aisle', hours: 4, needs: ['load-test'],
+          tools: ['socket-set'],
           title: 'First night in the driveway',
           how: [
             { text: 'Sleep in it with the whole family.', show: ['lower-mattress', 'bunk-mattress', 'bench'] },

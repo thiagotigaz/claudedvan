@@ -48,11 +48,13 @@ export const CEILING_TV = defineModule({
       steps: [
         {
           id: 'tv-backer', phase: 'close', order: 16, view: 'side', hours: 1, needs: ['furring'],
+          tools: ['track-saw', 'socket-set'],
           title: 'Backer for the TV mount',
           how: [{ text: `Bolt a 12" wide piece of 3/4" plywood to the roof bow ${fmtIn(bow)} forward of the doors, reaching to the mount position, into two M6 rivnuts. It sits in the furring layer.`, show: ['tv-backer'] }],
         },
         {
           id: 'tv', phase: 'finish', order: 45, view: 'aisle', hours: 2, needs: ['ceiling-panels', 'tv-backer', 'wires'],
+          tools: ['drill', 'helper'],
           title: 'Hang the TV',
           how: [
             { text: 'Screw the flip-down mount through the ceiling panel into the backer.', show: ['tv-mount', 'tv-backer'] },

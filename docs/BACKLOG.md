@@ -169,3 +169,4 @@ the same PR. When you find new work you won't do now, add it with enough context
 - Water heaters don't fit the family build's galley as drawn; propane fits in none of the samples.
 - Panels "ahead of the build" on the roof are drawn past the end of the 3D shell.
 - `public/voice/` keeps old clips forever; add a prune option.
+

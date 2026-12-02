@@ -244,7 +244,7 @@ function solar(ctx: Ctx, o: SolarOpts): Contribution {
             why: 'Every bolt into the roof is sealed and hose-tested while the ceiling is still open, so a leak shows before it can soak the insulation.',
             how: roofStep,
             check: 'Hose test the feet before the ceiling goes in.',
-            tools: ['M8 x 1.25 tap', 'Torque wrench', 'Ladder', 'Helper'],
+            tools: ['m8-tap', 'socket-set', 'torque-wrench', 'caulk-gun', 'ladder', 'helper'],
           }]),
       {
         id: 'solar-gland', phase: 'prep', order: 38, view: 'top', hours: 1, needs: ['layout'],
@@ -256,7 +256,7 @@ function solar(ctx: Ctx, o: SolarOpts): Contribution {
           { text: 'Push the PV pair through and leave 3 ft coiled on the roof in a bag. Inside, it is pulled to the bay with the other wires.', show: ['solar-in', 'solar-gland'] },
         ],
         check: 'Hose test before the insulation goes up.',
-        tools: ['Step drill', 'File'],
+        tools: ['drill', 'step-drill', 'deburr', 'caulk-gun', 'ladder'],
       },
       {
         id: 'solar-panels', phase: 'finish', order: 35, view: 'top', hours: o.flex ? 4 : 3, needs: ['solar-gland', 'wires', 'ceiling-panels', ...(o.flex ? [] : ['rack-feet']), 'power-mount', 'station'],
@@ -267,7 +267,7 @@ function solar(ctx: Ctx, o: SolarOpts): Contribution {
           bayText,
         ],
         check: `In full sun, the ${station ? 'station' : 'controller'} shows close to the panel watts coming in. Write it down with the date.`,
-        tools: ['MC4 crimper', 'Ladder'],
+        tools: ['mc4-crimper', 'wire-stripper', 'multimeter', 'ladder', 'helper', ...(o.flex ? ['caulk-gun'] : [])],
       },
     ],
     info: {

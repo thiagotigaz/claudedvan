@@ -204,10 +204,11 @@ export const WALLS_PLY = defineModule({
             { text: 'Wipe the steel with isopropyl alcohol first, and warm the deadener with a heat gun on a cold day so it sticks.', show: ['deadener', 'deadener-floor', 'deadener-tub'] },
           ],
           check: 'Knock again: the panels thud instead of ringing.',
-          tools: ['Hard roller', 'Heat gun', 'Utility knife'],
+          tools: ['hard-roller', 'heat-gun', 'utility-knife'],
         },
         {
           id: 'rivnuts', phase: 'rough', order: 10, view: 'side', hours: 5, needs: ['layout', 'clean'],
+          tools: ['drill', 'step-drill', 'rivnut-tool'],
           title: 'Rivnuts in every pillar',
           why: 'Every furring strip, ledger and pulley block bolts into one. They are much easier to set before insulation.',
           how: [
@@ -219,6 +220,7 @@ export const WALLS_PLY = defineModule({
         },
         {
           id: 'insulate', phase: 'rough', order: 20, view: 'side', hours: 10, needs: ['rivnuts', 'fan', 'deadener'],
+          tools: ['utility-knife'],
           title: `${insulName} on the walls and ceiling`,
           how: [
             { text: v.insulation === 'thinsulate'
@@ -231,6 +233,7 @@ export const WALLS_PLY = defineModule({
         },
         {
           id: 'furring', phase: 'close', order: 10, view: 'side', hours: 6, needs: ['rough-check'],
+          tools: ['miter-saw', 'drill', 'socket-set'],
           title: 'Furring on the walls and ceiling',
           how: [
             { text: `Bolt 1x3 furring to the rivnuts: ${rows.length} rows on each wall, and a strip across the ceiling on each of the ${shell.pillars.length} roof bows.`, show: ['furring'] },
@@ -240,6 +243,7 @@ export const WALLS_PLY = defineModule({
         },
         {
           id: 'wall-panels', phase: 'close', order: 30, view: 'aisle', hours: 10, needs: ['furring', 'ledgers'],
+          tools: ['track-saw', 'jigsaw', 'drill', 'impact-driver'],
           title: 'Wall panels',
           how: [
             { text: 'Make each panel from a cardboard template.', show: ['wall-panel'] },
@@ -250,6 +254,7 @@ export const WALLS_PLY = defineModule({
         },
         {
           id: 'ceiling-panels', phase: 'close', order: 40, view: 'aisle', hours: 8, needs: ['furring', 'block-backers'],
+          tools: ['impact-driver', 'ladder', 'helper'],
           title: v.ceiling === 'ply' ? 'Ceiling panels' : 'Tongue and groove ceiling',
           how: [
             { text: 'Pull the light and fan wires through as each panel goes up.', show: ['ceiling-panel', 'fan-power'] },

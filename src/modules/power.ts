@@ -319,7 +319,7 @@ export const LIFEPO4_12V = defineModule({
             { text: `Screw a 1/2" plywood board, ${fmtIn(bay.d1 - bay.d0)} long and ${fmtIn(bay.top - 1)} tall, to the wall at the bay, bolted into the two rivnuts in the pillar.`, show: ['power-board'] },
             { text: 'Cut slots in the tray for two cam-buckle straps per battery. Paint the board and tray before anything goes on them.', show: ['battery-tray'] },
           ],
-          tools: ['Jigsaw', 'Drill'],
+          tools: ['track-saw', 'jigsaw', 'drill', 'socket-set'],
         },
         {
           id: 'power-connect', phase: 'finish', order: 30, view: 'side', hours: 6, needs: ['power-mount', 'wires', 'boxes'],
@@ -334,7 +334,7 @@ export const LIFEPO4_12V = defineModule({
             { text: 'Feed the fuse block from the positive busbar. Land every labeled 12V tail on its own fuse, sized for the wire: 15 A on 14 AWG, 30 A on 10 AWG.', show: ['fuse-block', '@runs:dc'] },
           ],
           check: 'Before switching on: every lug tight, every fuse out. The battery monitor reads 13 V or more. Then one fuse at a time, checking each socket and light.',
-          tools: ['Hydraulic lug crimper', 'Torque wrench', 'Multimeter'],
+          tools: ['lug-crimper', 'crimper', 'wire-stripper', 'heat-gun', 'torque-wrench', 'multimeter'],
         },
       ],
       info: {
@@ -426,6 +426,7 @@ export const POWER_STATION = defineModule({
       steps: [
         {
           id: step, phase: 'finish', order: 30, view: 'side', hours: alt ? 4 : 1, needs: ['wires'],
+          tools: ['drill', 'track-saw', ...(wired ? ['wire-stripper', 'crimper'] : [])],
           title: late ? 'Power station, later' : 'Strap in the power station',
           how: [
             { text: `Set the ${st.name} in the electrical bay on a 1/2" plywood pad and strap it to two rivnuts in the pillar, so it cannot slide in a hard stop.`, show: ['station'] },

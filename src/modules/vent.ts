@@ -40,7 +40,7 @@ export const MAXXFAN = defineModule({
             { text: 'Butyl tape under the flange, screws, then self-leveling lap sealant over every screw and the flange edge.', show: ['fan'] },
           ],
           check: 'Hose test it before the ceiling goes in.',
-          tools: ['Jigsaw with metal blades', 'Step drill', 'File'],
+          tools: ['drill', 'step-drill', 'jigsaw', 'metal-blades', 'deburr', 'caulk-gun', 'ladder'],
         },
       ],
       bom: [

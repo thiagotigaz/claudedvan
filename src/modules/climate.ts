@@ -74,10 +74,11 @@ export const ROOF_AC_12V = defineModule({
             { text: 'Set the roof unit on its gasket, clamp it from inside, and seal every screw with lap sealant.', show: ['roof-ac'] },
           ],
           check: 'Hose test before the ceiling goes in.',
-          tools: ['Jigsaw with metal blades', 'Helper', 'Ladder'],
+          tools: ['drill', 'step-drill', 'jigsaw', 'metal-blades', 'deburr', 'caulk-gun', 'ladder', 'helper'],
         },
         {
           id: 'ac-finish', phase: 'finish', order: 40, view: 'aisle', hours: 3, needs: ['ceiling-panels', 'wires'],
+          tools: ['jigsaw', 'lug-crimper', 'heat-gun'],
           title: 'Fit the air conditioner grille and connect it',
           how: [
             { text: 'Cut the ceiling panel around the opening and fit the inside grille and controls.', show: ['ac-grille'] },
@@ -136,6 +137,7 @@ export const ROOF_AC_120V = defineModule({
       steps: [
         {
           id: 'ac-hole', phase: 'prep', order: 36, view: 'top', hours: 6, needs: ['layout', 'fan'],
+          tools: ['drill', 'step-drill', 'jigsaw', 'metal-blades', 'deburr', 'caulk-gun', 'ladder', 'helper'],
           title: 'Cut the air conditioner hole and fit the roof unit',
           how: [
             { text: `Cut a 14 1/4" square centered ${fmtIn(at)} from the rear doors, between two roof bows.`, show: ['roof-ac'] },
@@ -146,6 +148,7 @@ export const ROOF_AC_120V = defineModule({
         },
         {
           id: 'ac-finish', phase: 'finish', order: 40, view: 'aisle', hours: 2, needs: ['ceiling-panels', 'wires'],
+          tools: ['jigsaw'],
           title: 'Fit the air conditioner ceiling unit',
           how: [{ text: 'Cut the ceiling panel around the opening, fit the ceiling assembly and connect the 120V lead.', show: ['ac-grille', 'ac-power'] }],
         },

@@ -140,10 +140,11 @@ export const ELECTRICAL_STAR = defineModule({
             { text: 'Pull a spare string along the chase for whatever you forget.', show: ['run-main'] },
           ],
           check: 'Every run in the list has a labeled tail at both ends.',
-          tools: ['Wire fish tape', 'Label maker', 'Step drill'],
+          tools: ['drill', 'step-drill', 'fish-tape', 'label-maker', 'wire-stripper'],
         },
         {
           id: 'boxes', phase: 'close', order: 35, view: 'aisle', hours: 3, needs: ['wall-panels'],
+          tools: ['jigsaw', 'drill'],
           title: 'Cut the socket holes',
           how: [
             { text: 'Find each tail behind the panel from your photos and the small pilot hole.', show: ['@fixtures'] },
@@ -210,6 +211,7 @@ export const SPEAKERS = defineModule({
       steps: [
         {
           id: 'speaker-wire', phase: 'rough', order: 40, view: 'side', hours: 2, needs: ['insulate'],
+          tools: ['wire-stripper', 'label-maker'],
           title: 'Speaker wire',
           how: [
             { text: `${runs.length} runs from the electrical bay, beside the power wires but not bundled with them, to stop hum.`, show: ['@runs:spk'] },
