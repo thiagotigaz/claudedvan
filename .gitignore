@@ -7,3 +7,6 @@ dist
 .env
 .env.*
 public/voice/
+
+# Ford/Mercedes/Ram manuals: copyrighted, kept local only
+docs/vans/manuals/

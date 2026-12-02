@@ -111,3 +111,11 @@ the pages. The profile uses the 3.5" lift only as a derived estimate with a note
    `curveStartBare`, `slideRear`, `floorRib`, `wallCavity`, `pillarFirst`, `pillarSpacing`.
 6. Decide whether `'High roof (Trail)'` should get a place in `ROOF_ORDER` (a change to `index.ts`, outside
    this change). Until then the Trail sorts last in the roof list.
+
+## Ford's layout book (read 2026-12-02)
+
+The owner downloaded Ford's Transit layout books for MY2020 and MY2021 and the BEMM (12/2020) from the
+publications page in a browser. Neither book covers the Trail (2023 and later), so this profile stays
+`estimate`. The regular 148 high roof's Ford figures (81.5" max cargo height, 54.8" between the wheel
+tubs, 61.7" rear door, 51.2" sliding door) are the likely values. Drill zones, mounting points and
+CCP1/CCP2: `docs/vans/transit-ford-manuals.md`.
