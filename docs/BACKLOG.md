@@ -145,8 +145,10 @@ the same PR. When you find new work you won't do now, add it with enough context
 - Sliding door height into the van profiles (`slideHeight`); the cabinets module uses an estimate.
 - Factory roof points drawn evenly spaced; use Ford's real positions.
 - Share a build by link (recipe in the URL), open read-only with "make a copy" (`docs/MISSION.md`).
-- Record voice clips for the new steps: `npm run voice -- --dry-run` shows the cost (about 15,000
-  characters as of 2026-12-01); tell the owner the count before recording.
+- Record voice clips for the new steps: `npm run voice -- --dry-run` shows the cost (423 files,
+  63,288 characters as of 2026-12-01, now that every sample build is recorded on every van); tell
+  the owner the count before recording. Until then those lines are silent: the browser voice is
+  gone, so voices never mix.
 - 2D drawings exist only for the lifting-bunk bed; the platform bed has none.
 - Show a van value's `ref` link and its spec/estimate badge source on the Setup page. The `ref`
   field exists on `NumDef` but nothing displays it yet (needs `npm run shots` and visual review).

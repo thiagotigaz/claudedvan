@@ -55,8 +55,9 @@ bought writes `data/purchases.csv`, so it only works under `npm run dev`.
 
 On the Build page, tick **Read aloud** next to Play. A woman's voice reads each instruction, and
 Play waits for her to finish before moving on. The recordings are made ahead of time with
-ElevenLabs, so the public site only serves mp3 files and never sees the API key. Anything without a
-recording, like a text that changed with your own dimensions, is read by the browser's own voice.
+ElevenLabs, so the public site only serves mp3 files and never sees the API key. Only that one voice
+is ever used: a text without a recording, like one that changed with your own dimensions, stays
+silent and Play moves on with its timer. `npm run voice` records every sample build on every van.
 
 Put the key in `.env` in the project folder (it is not in git):
 
