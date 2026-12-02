@@ -92,7 +92,7 @@ export function layout(project: Project): Footprint[] {
 
   // anything else a module stands on the floor, one rectangle per part and side (a subwoofer,
   // a water heater, a tank on each wheel well): a part on both sides is two rectangles, not one across
-  const known = new Set(['floor', 'walls', 'bed', 'underbed', 'galley', 'bathroom']);
+  const known = new Set(['floor', 'walls', 'seats', 'bed', 'underbed', 'galley', 'bathroom']);
   const others = new Map<string, Solid[]>();
   for (const s of solids) {
     if (!s.module || s.module === 'base' || s.part === 'bay' || !onFloor(s)) continue;

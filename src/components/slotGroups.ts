@@ -2,12 +2,19 @@ import { SLOTS } from '../engine/types';
 
 type Slot = (typeof SLOTS)[number];
 
-/** Sections of the Setup page, in the order they show. */
+/**
+ * Sections of the Setup page, in the order they show. Small sections, one per thing you decide
+ * about (where you sleep, what you cook on, where the power comes from), so none of them grows
+ * into a long list as modules are added.
+ */
 export const GROUPS = [
   { id: 'shell', name: 'Shell', note: 'Floor, walls, ceiling and what goes through the roof.' },
-  { id: 'sleeping', name: 'Sleeping', note: 'Beds, and what lives under them.' },
-  { id: 'living', name: 'Living', note: 'Kitchen, bathroom, storage and screens.' },
-  { id: 'systems', name: 'Systems', note: 'Wires, power, water, air and heat.' },
+  { id: 'seats', name: 'Seats and beds', note: 'The 2nd-row bench, the beds, and what lives under them.' },
+  { id: 'kitchen', name: 'Kitchen, bath and storage', note: 'Galley, bathroom and cabinets.' },
+  { id: 'water', name: 'Water', note: 'Tanks, pipes and hot water.' },
+  { id: 'power', name: 'Power', note: 'The wiring, batteries, chargers and solar.' },
+  { id: 'comfort', name: 'Heat and cooling', note: 'Air conditioning and heat.' },
+  { id: 'media', name: 'TV and sound', note: 'Screen, speakers and amplifier.' },
   { id: 'other', name: 'Other', note: 'Slots that have no section yet.' },
 ] as const;
 export type GroupId = (typeof GROUPS)[number]['id'];
@@ -26,35 +33,39 @@ export const GROUP_OF: Record<string, GroupId> = {
   vent: 'shell',
   roof: 'shell',
 
-  bed: 'sleeping',
-  bunk: 'sleeping',
-  underbed: 'sleeping',
-  seating: 'sleeping',
-  seats: 'sleeping',
+  seats: 'seats',
+  seating: 'seats',
+  bed: 'seats',
+  bunk: 'seats',
+  underbed: 'seats',
 
-  layout: 'living',
-  galley: 'living',
-  kitchen: 'living',
-  fridge: 'living',
-  table: 'living',
-  bathroom: 'living',
-  storage: 'living',
-  cabinets: 'living',
-  overhead: 'living',
-  media: 'living',
-  lighting: 'living',
+  layout: 'kitchen',
+  galley: 'kitchen',
+  kitchen: 'kitchen',
+  fridge: 'kitchen',
+  table: 'kitchen',
+  bathroom: 'kitchen',
+  storage: 'kitchen',
+  cabinets: 'kitchen',
+  overhead: 'kitchen',
 
-  electrical: 'systems',
-  power: 'systems',
-  battery: 'systems',
-  charging: 'systems',
-  solar: 'systems',
-  audio: 'systems',
-  plumbing: 'systems',
-  water: 'systems',
-  climate: 'systems',
-  heat: 'systems',
-  heater: 'systems',
+  water: 'water',
+  plumbing: 'water',
+  hotwater: 'water',
+
+  electrical: 'power',
+  power: 'power',
+  battery: 'power',
+  charging: 'power',
+  solar: 'power',
+  lighting: 'power',
+
+  climate: 'comfort',
+  heat: 'comfort',
+  heater: 'comfort',
+
+  media: 'media',
+  audio: 'media',
 };
 
 export const groupOf = (slotId: string): GroupId => GROUP_OF[slotId] ?? 'other';

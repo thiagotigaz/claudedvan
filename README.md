@@ -139,6 +139,7 @@ on the real van and change it on the Setup page or in the profile file.
 - `solids`, `surfaces`, `runs` and `fixtures` for 3D, each tagged with the step that builds it,
 - `bom` lines that point at catalog ids, with quantities computed from its geometry,
 - `parts` for the cut list, and `checks`,
+- `holes` it drills through the floor steel, so the van maker's no-drill zones can be checked,
 - `loads` it draws from the battery each day, for the energy budget; a battery bank sums them in
   `settle`, which runs once every module has contributed.
 
@@ -153,6 +154,13 @@ start at a water heater when there is one. A bathroom goes on either side, right
 or at the front by the bench; its checks catch the sliding door, a narrow aisle, or landing on the
 galley. A build-wide check fails if any socket, stub or cabinet stands in the sliding door opening.
 `layout(project)` in `src/engine/layout.ts` returns the floor plan as labeled rectangles.
+
+**Van maker's manual**: a profile can carry `manual` (`VanManual` in `src/engine/types.ts`): rules
+from the maker's upfit manual, each tied to a step id and a page, which `compose` adds to that step
+whenever the build has it; and floor zones not to drill (over the fuel tank), measured from the B
+pillar. `src/engine/manual.ts` marks the zones at layout, adds the maker's drilling care to every
+step whose holes fall inside one, and adds the "Floor holes clear of the fuel tank" check. The
+Transits use Ford's BEMM (`src/vans/fordTransitManual.ts`, notes in `docs/vans/transit-ford-manuals.md`).
 
 **Phases** are fixed: prep, floor, rough-in, close, furniture, finish. Every step sits in one of
 them, so wiring always comes before the panels. `compose` sorts the steps and reports any step that

@@ -12,7 +12,8 @@ export const BASE = defineModule({
   name: 'The van',
   blurb: 'Bare shell and the steps every build shares.',
   params: {},
-  build: ({ p, g }) => {
+  build: (ctx) => {
+    const { p, g } = ctx;
     const { shell, well, floor } = g;
     const L = shell.length;
     const H = p.interiorHeight;
@@ -29,10 +30,12 @@ export const BASE = defineModule({
     b.as({ until: 'floor-insulate' });
     b.add('mark-center', 'mark', -0.3, 0.3, -floor.top, -floor.top + 0.12, 0, L);
     b.at('strip');
-    // the 2nd-row bench stays; drawn for orientation
+    // the 2nd-row bench stays, unless a module replaces it; drawn for orientation
     b.as({});
-    b.add('bench', 'future', -shell.pillarAt(0) + 2, 14, 0, 17, L + 2, L + 20);
-    b.add('bench', 'future', -shell.pillarAt(0) + 2, 14, 17, 38, L + 2, L + 6);
+    if (!ctx.has('seats')) {
+      b.add('bench', 'future', -shell.pillarAt(0) + 2, 14, 0, 17, L + 2, L + 20);
+      b.add('bench', 'future', -shell.pillarAt(0) + 2, 14, 17, 38, L + 2, L + 6);
+    }
 
     const surfaces: Surface[] = SIDES.flatMap((side) => [
       { part: 'skin', kind: 'steel', step: 'strip', side, h0: -floor.top, h1: H, d0: 0, d1: L, offset: shell.wallBuild + shell.cavity },

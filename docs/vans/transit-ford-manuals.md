@@ -106,6 +106,16 @@ Notes:
   Aux 4 with the engine running. Water heaters and inverters must use ignition or engine-run feeds,
   not always-on ones.
 
+## In the app
+
+`src/vans/fordTransitManual.ts` carries these rules for the six Transit profiles (`manual` in each
+profile). The build adds each rule, with its page, to the step it belongs to (strip, layout, rivnuts,
+wires, power-connect, floor-ply, cabinets, heater-holes, posts), tapes out the fuel tank zones at
+layout, adds Ford's drilling care to every step whose floor holes fall in a zone, and the check
+"Floor holes clear of the fuel tank" lists them. The zones are placed from the front edge of the
+sliding door opening as the B pillar center line, which puts them about 2" further back than Ford's,
+on the safe side.
+
 ## Transit Trail
 
 The Trail (2023 and later) is not in the MY2020 or MY2021 books. Its profile stays `estimate`; the

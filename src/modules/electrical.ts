@@ -160,6 +160,35 @@ export const ELECTRICAL_STAR = defineModule({
   },
 });
 
+/** Where four speakers and a subwoofer go, and the wire from the bay to each: shared by both audio options. */
+function speakerPlan(ctx: Ctx, height: number, withSub: boolean) {
+  const { g } = ctx;
+  const bed = ctx.has('bed');
+  const dBed = bed ? g.zone.d0 + 10 : 20;
+  const dAisle = g.shell.length - 30;
+  const hBed = bed ? (g.lower.mattressTop + g.bunk.sleep.frameBottom) / 2 : 44;
+  const spots: Fixture[] = [-1, 1].flatMap((s) => [
+    { id: `spk-bed-${s}`, label: `Speaker, bed, ${s < 0 ? 'driver' : 'passenger'} side`, system: 'spk' as const, cable: 'wire-speaker', step: 'layout', x: s * (g.halfAt(hBed) - 0.25), h: hBed, d: dBed },
+    { id: `spk-aisle-${s}`, label: `Speaker, aisle, ${s < 0 ? 'driver' : 'passenger'} side`, system: 'spk' as const, cable: 'wire-speaker', step: 'layout', x: s * (g.halfAt(height) - 0.25), h: height, d: dAisle },
+  ]);
+  // subwoofer: under the bed, behind the wheel well, across from the electrical bay
+  const solids: Solid[] = [];
+  const bay = bayOf(ctx);
+  const subSide = -bay.side;
+  const sub = { x0: -bay.x1, x1: -bay.x0, d0: bay.d0, d1: Math.min(bay.d1, bay.d0 + 16), h: Math.min(14, bay.top) };
+  const subAt = { x: subSide * (g.halfAt(sub.h) - 0.25), d: (sub.d0 + sub.d1) / 2 };
+  if (withSub) {
+    spots.push({ id: 'sub', label: 'Subwoofer signal', system: 'spk', cable: 'wire-speaker', step: 'layout', x: subAt.x, h: sub.h, d: subAt.d });
+    const box = boxes('speaker-wire');
+    box.add('subwoofer', 'future', sub.x0, sub.x1, 0, sub.h - 1, sub.d0, sub.d1);
+    solids.push(...box.out);
+  }
+  const runs: Run[] = spots.map((f) => ({ id: `run-${f.id}`, system: 'spk', label: f.label, from: 'Electrical bay', to: f.label, step: 'speaker-wire', item: 'wire-speaker', pts: wire(ctx, ctx.p.wireChase + 4, f) }));
+  return { spots, solids, runs, sub, subSide, subAt, ft: runs.reduce((s, r) => s + runFeet(r), 0) };
+}
+
+const SPK_HEIGHT = { value: 66, source: 'design' as const, label: 'Aisle speaker height', step: 1 };
+
 /** Speaker wire from the bay, where a small amplifier can go later, to four speakers. */
 export const SPEAKERS = defineModule({
   id: 'speakers-4',
@@ -168,35 +197,15 @@ export const SPEAKERS = defineModule({
   blurb: 'A pair beside the bed, a pair over the aisle and a subwoofer under the bed, wired from the electrical bay. Speakers can be bought later. The wire cannot.',
   requires: ['electrical'],
   params: {
-    height: { value: 66, source: 'design', label: 'Aisle speaker height', step: 1 },
+    height: SPK_HEIGHT,
     sub: { kind: 'choice', value: 'yes', label: 'Subwoofer', choices: [{ id: 'yes', label: 'Yes, under the bed' }, { id: 'no', label: 'No' }], note: 'A powered subwoofer needs a signal wire and its own 12V feed.' },
   },
   build: (ctx, v) => {
     const { g } = ctx;
-    const bed = ctx.has('bed');
-    const dBed = bed ? g.zone.d0 + 10 : 20;
-    const dAisle = g.shell.length - 30;
-    const hBed = bed ? (g.lower.mattressTop + g.bunk.sleep.frameBottom) / 2 : 44;
-    const spots: Fixture[] = [-1, 1].flatMap((s) => [
-      { id: `spk-bed-${s}`, label: `Speaker, bed, ${s < 0 ? 'driver' : 'passenger'} side`, system: 'spk' as const, cable: 'wire-speaker', step: 'layout', x: s * (g.halfAt(hBed) - 0.25), h: hBed, d: dBed },
-      { id: `spk-aisle-${s}`, label: `Speaker, aisle, ${s < 0 ? 'driver' : 'passenger'} side`, system: 'spk' as const, cable: 'wire-speaker', step: 'layout', x: s * (g.halfAt(v.height) - 0.25), h: v.height, d: dAisle },
-    ]);
-    // subwoofer: under the bed, behind the wheel well, across from the electrical bay
-    const solids: Solid[] = [];
-    const power: Fixture[] = [];
-    const bay = bayOf(ctx);
-    const subSide = -bay.side;
-    if (v.sub === 'yes') {
-      const sub = { x0: -bay.x1, x1: -bay.x0, d0: bay.d0, d1: Math.min(bay.d1, bay.d0 + 16), h: Math.min(14, bay.top) };
-      const c = { x: (sub.x0 + sub.x1) / 2, d: (sub.d0 + sub.d1) / 2 };
-      spots.push({ id: 'sub', label: 'Subwoofer signal', system: 'spk', cable: 'wire-speaker', step: 'layout', x: subSide * (g.halfAt(sub.h) - 0.25), h: sub.h, d: c.d });
-      power.push({ id: 'sub-power', label: 'Subwoofer 12V power', note: 'Fused at the bay. A remote-on wire can share the speaker cable.', system: 'dc', cable: 'wire-10-2', step: 'layout', x: subSide * (g.halfAt(sub.h - 2) - 0.25), h: sub.h - 2, d: c.d + 2 });
-      const box = boxes('speaker-wire');
-      box.add('subwoofer', 'future', sub.x0, sub.x1, 0, sub.h - 1, sub.d0, sub.d1);
-      solids.push(...box.out);
-    }
-    const runs: Run[] = spots.map((f) => ({ id: `run-${f.id}`, system: 'spk', label: f.label, from: 'Electrical bay', to: f.label, step: 'speaker-wire', item: 'wire-speaker', pts: wire(ctx, ctx.p.wireChase + 4, f) }));
-    const ft = runs.reduce((s, r) => s + runFeet(r), 0);
+    const { spots, solids, runs, sub, subSide, subAt, ft } = speakerPlan(ctx, v.height, v.sub === 'yes');
+    const power: Fixture[] = v.sub === 'yes'
+      ? [{ id: 'sub-power', label: 'Subwoofer 12V power', note: 'Fused at the bay. A remote-on wire can share the speaker cable.', system: 'dc', cable: 'wire-10-2', step: 'layout', x: subSide * (g.halfAt(sub.h - 2) - 0.25), h: sub.h - 2, d: subAt.d + 2 }]
+      : [];
     return {
       solids,
       fixtures: [...spots, ...power],
@@ -219,6 +228,101 @@ export const SPEAKERS = defineModule({
             { text: 'At each speaker spot, glue a printed ring to the pillar or a plywood backer between pillars so the panel has something to hold the speaker.', show: spots.map((f) => f.id) },
             { text: 'Label both ends: which speaker, which side, + and −.', show: ['bay', ...spots.map((f) => f.id)] },
           ],
+        },
+      ],
+    };
+  },
+});
+
+/** Amplifier and DSP size along the van, tall, out from the wall, inches (a compact 5-channel class D). */
+const AMP: [number, number, number] = [10, 2.25, 7];
+
+/**
+ * A whole sound system on the house battery: a head unit (or the van's radio), a DSP amplifier in
+ * the electrical bay driving four speakers and a passive subwoofer, tuned for where you sit.
+ */
+export const SOUND_SYSTEM = defineModule({
+  id: 'sound-dsp',
+  slot: 'audio',
+  name: 'Full sound system with a DSP amplifier',
+  blurb: 'A marine Bluetooth head unit on the house battery, a 5-channel DSP amplifier in the electrical bay, four marine speakers and a 10" subwoofer in a sealed box under the bed, tuned for the bed and the bench. Or feed it from the van\'s own radio.',
+  requires: ['electrical'],
+  params: {
+    height: SPK_HEIGHT,
+    source: {
+      kind: 'choice', value: 'marine', label: 'What plays the music',
+      choices: [{ id: 'marine', label: 'Marine Bluetooth head unit, house battery' }, { id: 'factory', label: 'The van\'s own radio' }],
+      note: 'A head unit on the house battery plays with the engine off. The van\'s radio needs the key on, and its speaker wires feed the amplifier\'s speaker-level inputs.',
+    },
+    headHeight: { value: 48, min: 20, source: 'design', label: 'Head unit height', step: 1, note: 'On the wall over the aisle, where you reach it from the bench and the bed.' },
+  },
+  build: (ctx, v) => {
+    const { g } = ctx;
+    const L = g.shell.length;
+    const { spots, solids, runs, ft } = speakerPlan(ctx, v.height, true);
+    const marine = v.source === 'marine';
+    const head: Fixture = marine
+      ? { id: 'head-unit', label: 'Head unit', note: 'Fused 12V, ground and the remote-on wire from the bay, plus the line-out cable to the amplifier.', system: 'dc', cable: 'wire-14-2', step: 'layout', x: -(g.halfAt(v.headHeight) - 0.25), h: v.headHeight, d: L - 18 }
+      : { id: 'head-unit', label: 'Van radio speaker wires', note: 'Tapped behind the driver seat; they feed the amplifier\'s speaker-level inputs.', system: 'spk', cable: 'wire-speaker', step: 'layout', x: -(ctx.p.widthLow / 2 - 4), h: 6, d: L + 4 };
+    const signal: Run = { id: 'run-head-signal', system: 'spk', label: marine ? 'Line out, head unit to amplifier' : 'Van radio to amplifier', from: 'Electrical bay', to: head.label, step: 'speaker-wire', item: marine ? 'rca-cable' : 'wire-speaker', pts: wire(ctx, ctx.p.wireChase + 4, head) };
+    const sigFt = runFeet(signal);
+    return {
+      solids,
+      fixtures: [...spots, head],
+      runs: [...runs, signal],
+      bay: [{ part: 'amp', label: 'DSP amplifier, 5 channels', step: 'sound', size: AMP }],
+      loads: [{ id: 'audio', label: 'Sound system', watts: marine ? 55 : 45, hoursPerDay: 3, step: 'sound' }],
+      checks: [
+        {
+          id: 'sound-source', label: 'Music with the engine off', value: marine ? 'yes' : 'key on only', status: marine ? 'ok' : 'warn',
+          detail: marine
+            ? 'The head unit and amplifier run on the house battery; the amplifier\'s remote wire turns it off with the head unit.'
+            : 'The van\'s radio needs the key on, and Ford\'s battery saver cuts it after a while. For music in camp, pick the marine head unit.',
+        },
+      ],
+      bom: [
+        { item: 'wire-speaker', qty: rolls('wire-speaker', ft + (marine ? 0 : sigFt)), step: 'speaker-wire', for: `${Math.round(ft + (marine ? 0 : sigFt))} ft in ${runs.length + (marine ? 0 : 1)} runs` },
+        ...(marine ? [{ item: 'rca-cable', qty: 1, step: 'speaker-wire', for: `${sigFt} ft, head unit to amplifier` }] : []),
+        { item: 'amp-kit-8awg', qty: 1, step: 'speaker-wire', for: 'amplifier power, ground, fuse and remote wire' },
+        { item: 'speakers', qty: 2, step: 'sound', for: 'two pairs' },
+        { item: 'sub-10-sealed', qty: 1, step: 'sound' },
+        { item: 'dsp-amp', qty: 1, step: 'sound' },
+        ...(marine ? [{ item: 'head-unit-marine', qty: 1, step: 'sound' }] : []),
+      ],
+      info: {
+        subwoofer: { name: 'Subwoofer', note: 'A 10" driver in a sealed box, passive, driven by the amplifier\'s fifth channel.', items: ['sub-10-sealed'] },
+        amp: { name: 'DSP amplifier', note: 'In the electrical bay: four speaker channels and one for the subwoofer, with crossovers, delay and EQ.', items: ['dsp-amp', 'amp-kit-8awg'] },
+        ...(marine ? { 'head-unit': { name: 'Marine head unit', note: 'Bluetooth, radio and USB, on the house battery.', items: ['head-unit-marine'] } } : {}),
+      },
+      steps: [
+        {
+          id: 'speaker-wire', phase: 'rough', order: 40, view: 'side', hours: 3, needs: ['insulate'],
+          tools: ['wire-stripper', 'label-maker'],
+          title: 'Speaker and amplifier wiring',
+          how: [
+            { text: `${runs.length} speaker runs from the electrical bay, where the amplifier goes, beside the power wires but not bundled with them, to stop hum.`, show: ['@runs:spk'] },
+            { text: 'The subwoofer pair runs to the spot under the bed; the passive subwoofer needs no power of its own.', show: ['subwoofer', 'sub'] },
+            marine
+              ? { text: `To the head unit, ${fmtIn(v.headHeight)} up on the driver wall over the aisle: fused 12V and ground on the 14/2, a thin remote-on wire, and the line-out cable to the amplifier, pulled together.`, show: ['head-unit', 'run-head-signal'] }
+              : { text: 'From the van\'s radio: tap the front door speaker wires behind the driver seat (never cut them without a plug-in adapter) and run the pair to the amplifier\'s speaker-level inputs.', show: ['head-unit', 'run-head-signal'] },
+            { text: 'Leave room at the bay for the amplifier\'s own 8 AWG power and ground: it gets its own fuse at the busbar, not the 12V fuse block.', show: ['bay'] },
+            { text: 'At each speaker spot, glue a printed ring to the pillar or a plywood backer between pillars so the panel has something to hold the speaker.', show: spots.map((f) => f.id) },
+            { text: 'Label both ends: which speaker, which side, + and −.', show: ['bay', ...spots.map((f) => f.id)] },
+          ],
+        },
+        {
+          id: 'sound', phase: 'finish', order: 48, view: 'side', hours: 5, needs: ['speaker-wire', 'wall-panels', 'power-connect'],
+          tools: ['wire-stripper', 'multimeter', 'drill'],
+          title: 'Fit and tune the sound system',
+          how: [
+            { text: 'Mount the amplifier in the bay where air can reach it. 8 AWG power from the busbar through its fuse, within 7" of the busbar, and a short 8 AWG ground to the negative bus.', show: ['amp', 'bay'] },
+            { text: 'Set the subwoofer box under the bed and strap it down. Fit the four speakers in their rings.', show: ['subwoofer', ...spots.map((f) => f.id)] },
+            ...(marine ? [{ text: 'Fit the head unit in the wall panel and connect its power, remote-on wire and line-out cable.', show: ['head-unit'] }] : []),
+            { text: 'Turn every gain down. Play a test tone at the volume you listen loud at, and raise each channel\'s gain until just before it distorts.', show: ['amp'] },
+            { text: 'In the amplifier\'s DSP app: speakers high-passed at 80 Hz, the subwoofer low-passed at 80 Hz. Delay the nearer speakers so the sound arrives together where you sit most (the bed, or the bench), then flatten the worst peaks with the EQ.', show: ['amp'] },
+            { text: 'Listen with the engine off and running. A whine that follows the engine is a ground problem: check the amplifier ground and the line-out cable\'s route.', show: ['amp'] },
+          ],
+          check: 'The amplifier turns off with the head unit, nothing distorts at full volume, and the bass sounds like it comes from the front.',
         },
       ],
     };

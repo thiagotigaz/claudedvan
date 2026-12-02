@@ -6,9 +6,10 @@ import { vanById } from '../vans';
 import { CATALOG, PURCHASES, item, type CatalogItem, type Purchase } from './catalog';
 import { packBoards, runFeet } from './geom';
 import { doorCheck } from './layout';
+import { applyManual } from './manual';
 import {
   PHASES, SLOTS,
-  type Anchor, type AnchorType, type BayItem, type BomLine, type Charge, type Check, type Contribution, type Ctx, type Fixture, type Load, type ModuleDef, type ParamDefs,
+  type Anchor, type AnchorType, type BayItem, type BomLine, type Charge, type Check, type Contribution, type Ctx, type Fixture, type FloorHole, type Load, type ModuleDef, type ParamDefs,
   type PartInfo, type PartRow, type PhaseId, type Recipe, type Run, type SlotId, type Solid, type Step, type Surface, type Value,
 } from './types';
 
@@ -17,9 +18,10 @@ export function valuesFor(owner: string, defs: ParamDefs, values: Recipe['values
   const out: Record<string, Value> = {};
   for (const [k, def] of Object.entries(defs)) {
     const v = values[`${owner}.${k}`];
-    if (v === undefined || typeof v !== typeof def.value) out[k] = def.value;
-    else if (def.kind === 'choice') out[k] = def.choices.some((c) => c.id === v) ? v : def.value;
-    else {
+    // a number saved before an option became a choice (a TV size) still picks its choice
+    if (def.kind === 'choice' && v !== undefined) out[k] = def.choices.some((c) => c.id === String(v)) ? String(v) : def.value;
+    else if (v === undefined || typeof v !== typeof def.value) out[k] = def.value;
+    else if (def.kind !== 'choice') {
       const n = Number(v);
       out[k] = Number.isFinite(n) ? Math.min(def.max ?? Infinity, Math.max(def.min ?? 0, n)) : def.value;
     }
@@ -89,6 +91,8 @@ export interface Project {
   runs: Run[];
   fixtures: Fixture[];
   anchors: Anchor[];
+  /** every hole through the floor steel, checked against the van maker's no-drill zones */
+  holes: FloorHole[];
   anchorTypes: AnchorType[];
   bom: PricedLine[];
   parts: PartRow[];
@@ -164,6 +168,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   const surfaces: Surface[] = [];
   const runs: Run[] = [];
   const anchors: Anchor[] = [];
+  const holes: FloorHole[] = [];
   const anchorTypes: AnchorType[] = [];
   const lines: (BomLine & { module: string })[] = [];
   const parts: PartRow[] = [];
@@ -187,6 +192,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
     runs.push(...(c.runs ?? []).map((r) => ({ ...r, ft: runFeet(r) })));
     fixtures.push(...(c.fixtures ?? []));
     anchors.push(...(c.anchors ?? []));
+    holes.push(...(c.holes ?? []));
     anchorTypes.push(...(c.anchorTypes ?? []));
     lines.push(...(c.bom ?? []).map((l) => ({ ...l, module: m.def.id })));
     parts.push(...(c.parts ?? []));
@@ -206,6 +212,13 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
 
   // ---- nothing in the sliding door opening, whichever module put it there ----
   checks.push(doorCheck(g, fixtures, solids));
+
+  // ---- what the van maker's manual says: rules on steps, floor zones over the fuel tank ----
+  const manual = applyManual(van.manual, p, g, steps, holes);
+  extensions.push(...manual.extend);
+  solids.push(...manual.solids);
+  Object.assign(info, manual.info);
+  checks.push(...manual.checks);
 
   // ---- instructions other modules add to a step, then the step's own closing ones ----
   for (const s of steps) {
@@ -285,7 +298,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   }
 
   return {
-    recipe, van, modules, p, g, steps, stepIndex, solids, surfaces, runs, fixtures, anchors, anchorTypes, bom, parts, info, checks, loads, charges, problems,
+    recipe, van, modules, p, g, steps, stepIndex, solids, surfaces, runs, fixtures, anchors, holes, anchorTypes, bom, parts, info, checks, loads, charges, problems,
     totals: { now, later, contingency: Math.round((now * recipe.contingency) / 100), byStep, byModule },
   };
 }

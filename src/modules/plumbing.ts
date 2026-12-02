@@ -96,6 +96,7 @@ export const PEX_ROUGHIN = defineModule({
     return {
       solids: b.out,
       fixtures: [...own, fill],
+      holes: sink ? [{ id: 'drain', label: 'Sink drain', step: 'drain-hole', x: sink.x, d: sink.d }] : [],
       runs,
       bom: [
         { item: 'drain-fitting', qty: 1, step: 'drain-hole' },

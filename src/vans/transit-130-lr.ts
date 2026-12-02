@@ -1,4 +1,5 @@
 import type { VanProfile } from '../engine/types';
+import { FORD_TRANSIT_BEMM } from './fordTransitManual';
 
 /**
  * Ford Transit 130" wheelbase, regular length, low roof, cargo van.
@@ -21,6 +22,7 @@ export const transit130lr: VanProfile = {
   make: 'Ford',
   wheelbase: 130,
   roof: 'Low roof',
+  manual: FORD_TRANSIT_BEMM,
   blurb: 'Cargo van, regular length, low roof: about 57 inches of headroom inside, so nobody stands up. Published numbers cover 2015 to 2026 but were seen only on 2025 and 2026 pages, so check your year. The shortest and lowest Transit; most of the sample build (the bunk, overhead cabinets, roof gear) will not fit, and the checks say so. All numbers are estimates until measured.',
   params: {
     heightBare: { value: 56.9, min: 50, source: 'spec', ref: FORD_PUBS, label: 'Floor rib tops to roof bows', note: `${BBLB}: H505 Cargo Height Maximum 56.9" for the 130" wheelbase low roof van ("Medium" wheelbase, Low roof column). Ford gives the maximum height; from the floor rib tops to the underside of the roof bows can be a little less. Measure to confirm.` },
