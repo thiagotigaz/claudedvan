@@ -2,6 +2,13 @@ import { boxes } from '../engine/geom';
 import { defineModule } from '../engine/types';
 import { fmtIn } from '../model/format';
 
+/** Catalog item and average draw per size. Watts are estimates for LED 12V sets (a 40" was measured at about 6.65 A by one reviewer while bright). */
+const TV: Record<string, { item: string; mount: string; watts: number }> = {
+  '24': { item: 'tv-12v', mount: 'tv-mount', watts: 25 },
+  '32': { item: 'tv-12v-32', mount: 'tv-mount-large', watts: 40 },
+  '40': { item: 'tv-12v-40', mount: 'tv-mount-large', watts: 60 },
+};
+
 /**
  * A TV on a flip-down ceiling mount, just behind the 2nd-row seats, facing the beds.
  * Folded flat against the ceiling while you walk under it.
@@ -10,16 +17,22 @@ export const CEILING_TV = defineModule({
   id: 'ceiling-tv',
   slot: 'media',
   name: 'Flip-down ceiling TV',
-  blurb: 'A 24" 12V TV on a ceiling mount behind the 2nd-row seats. It folds flat while you walk under it and drops down facing both beds. Power is pulled now; the mount bolts to a roof bow through a plywood backer.',
+  blurb: 'A 12V TV, 24", 32" or 40", on a ceiling mount behind the 2nd-row seats. It folds flat while you walk under it and drops down facing both beds. Power is pulled now; the mount bolts to a roof bow through a plywood backer.',
   params: {
-    size: { value: 24, min: 15, max: 40, source: 'design', label: 'TV size, diagonal', step: 1 },
+    size: {
+      kind: 'choice', value: '24', label: 'TV size, diagonal',
+      choices: [{ id: '24', label: '24"' }, { id: '32', label: '32"' }, { id: '40', label: '40"' }],
+      note: 'A bigger screen hangs lower when it is down and weighs more on the mount and the roof bow.',
+    },
     gapToSeat: { value: 8, min: 2, source: 'design', label: 'Mount distance in front of the bench back', note: 'Leave room for heads in the 2nd row.', step: 0.5 },
   },
   build: (ctx, v) => {
     const { g, p, solids } = ctx;
     const H = p.interiorHeight;
-    const w = v.size * 0.87; // a 16:9 screen is 0.87 of its diagonal wide and 0.49 tall
-    const h = v.size * 0.49;
+    const size = Number(v.size);
+    const tv = TV[v.size] ?? TV['24'];
+    const w = size * 0.87; // a 16:9 screen is 0.87 of its diagonal wide and 0.49 tall
+    const h = size * 0.49;
     const at = g.shell.length - v.gapToSeat;
     const bow = g.shell.pillars.reduce((a, c) => (Math.abs(c - at) < Math.abs(a - at) ? c : a));
     const backer = { d0: Math.min(at - 4, bow - 2), d1: Math.max(at + 4, bow + 2) };
@@ -37,11 +50,11 @@ export const CEILING_TV = defineModule({
     const fromBed = ctx.has('bed') ? at - (g.zone.d0 + g.zone.d1) / 2 : 0;
     return {
       solids: b.out,
-      loads: [{ id: 'tv', label: 'TV', watts: Math.round(v.size), hoursPerDay: 2, step: 'tv' }],
+      loads: [{ id: 'tv', label: 'TV', watts: tv.watts, hoursPerDay: 2, step: 'tv' }],
       fixtures: [{ id: 'tv-power', label: 'TV power, 12V', note: 'A 12V TV runs straight off the battery, no inverter.', system: 'dc', cable: 'wire-14-2', step: 'layout', x: 5, h: H, d: at + 2 }],
       checks: [
         { id: 'tv-clear', label: 'TV folds up clear of the ceiling', value: clash.length ? 'blocked' : 'clear', status: clash.length ? 'fail' : 'ok', detail: clash.length ? `Folded up, the screen hits: ${[...new Set(clash.map((s) => s.part))].join(', ')}. Move the TV or the other part.` : `Folded flat it covers ${fmtIn(fold.d0)} to ${fmtIn(fold.d1)} on the ceiling.` },
-        ...(ctx.has('bed') ? [{ id: 'tv-distance', label: 'TV distance from the beds', value: fmtIn(fromBed), status: (fromBed <= 120 ? 'ok' : 'warn') as 'ok' | 'warn', detail: `From the middle of the beds. A ${v.size}" screen is comfortable up to about ${fmtIn(v.size * 4)}.` }] : []),
+        ...(ctx.has('bed') ? [{ id: 'tv-distance', label: 'TV distance from the beds', value: fmtIn(fromBed), status: (fromBed <= 120 ? 'ok' : 'warn') as 'ok' | 'warn', detail: `From the middle of the beds. A ${size}" screen is comfortable up to about ${fmtIn(size * 4)}.` }] : []),
         { id: 'tv-head', label: 'Headroom under the TV when down', value: fmtIn(H - 2 - h), status: H - 2 - h >= 60 ? 'ok' : 'warn', detail: 'Only while it is down. Folded, it sits flat on the ceiling.' },
       ],
       extend: [{ step: 'layout', how: [{ text: `Mark the TV mount on the ceiling, ${fmtIn(at)} forward of the rear doors, on the center line.`, show: ['tv-mount'], view: 'side' }] }],
@@ -64,12 +77,12 @@ export const CEILING_TV = defineModule({
         },
       ],
       bom: [
-        { item: 'tv-12v', qty: 1, step: 'tv', for: `${v.size}" screen` },
-        { item: 'tv-mount', qty: 1, step: 'tv' },
+        { item: tv.item, qty: 1, step: 'tv', for: `${size}" screen` },
+        { item: tv.mount, qty: 1, step: 'tv' },
       ],
       info: {
-        tv: { name: `${v.size}" TV`, note: 'Shown dropped down, facing the beds.', items: ['tv-12v'] },
-        'tv-mount': { name: 'Flip-down ceiling mount', items: ['tv-mount'] },
+        tv: { name: `${size}" TV`, note: 'Shown dropped down, facing the beds.', items: [tv.item] },
+        'tv-mount': { name: 'Flip-down ceiling mount', note: size > 24 ? 'Rated for the TV\'s weight, with room to spare: it hangs over heads.' : undefined, items: [tv.mount] },
         'tv-backer': { name: 'TV backer', note: '3/4" plywood bolted to a roof bow.', items: ['ply-birch-3-4'] },
       },
     };

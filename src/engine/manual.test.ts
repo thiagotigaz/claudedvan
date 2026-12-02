@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+import { RECIPES } from '../recipes';
+import { compose, withModule } from './compose';
+import { placeZones } from './manual';
+import { howOf, type Recipe } from './types';
+
+const family = RECIPES.find((r) => r.id === 'family-four-transit')!;
+const check = (r: Recipe, id: string) => compose(r).checks.find((c) => c.id === id);
+const text = (r: Recipe, step: string) => compose(r).steps.find((s) => s.id === step)?.how.map((h) => howOf(h).text).join('\n') ?? '';
+
+describe("Ford's BEMM in the build", () => {
+  it('places the fuel tank zone from the B pillar, behind the sliding door', () => {
+    const p = compose(family);
+    const [tank] = placeZones(p.van.manual, p.p);
+    expect(tank.at.d0).toBeCloseTo(p.p.slideRear + p.p.slideWidth - 63);
+    expect(tank.at.x0).toBe(-20);
+    expect(tank.at.x1).toBe(5);
+  });
+
+  it('adds its rules, with the page, to the steps the build has', () => {
+    expect(text(family, 'strip')).toMatch(/boron steel.*Ford BEMM 12\/2020, p\. 146/s);
+    expect(text(family, 'wires')).toMatch(/CCP2/);
+    expect(text(family, 'wires')).toMatch(/never at the 60 A CCP1/);
+    expect(text(family, 'power-connect')).toMatch(/13\.0 V/);
+    expect(text(family, 'layout')).toMatch(/fuel tank zone/i);
+  });
+
+  it('warns about heater holes over the tank, and adds the care to the step that drills them', () => {
+    const c = check(family, 'no-drill-floor');
+    expect(c?.status).toBe('warn');
+    expect(c?.detail).toMatch(/Diesel heater holes/);
+    expect(text(family, 'heater-holes')).toMatch(/drill stop/);
+    // the post feet are at the rear doors, far behind the tank
+    expect(c?.detail).not.toMatch(/Post foot/);
+    expect(text(family, 'post-holes')).not.toMatch(/drill stop and a drill shield/);
+  });
+
+  it('passes when nothing is drilled over the tank', () => {
+    const r = withModule(family, 'heat', undefined);
+    expect(check(r, 'no-drill-floor')?.status).toBe('ok');
+  });
+
+  it('leaves vans without a manual alone', () => {
+    const r: Recipe = { ...family, van: 'promaster-159-hr' };
+    expect(check(r, 'no-drill-floor')).toBeUndefined();
+    expect(text(r, 'strip')).not.toMatch(/BEMM/);
+  });
+});
+
+describe('folding 2nd-row bench', () => {
+  it('replaces the factory bench and keeps four belted seats', () => {
+    const p = compose(family);
+    expect(p.solids.filter((s) => s.part === 'bench').every((s) => s.module === 'bench-fold')).toBe(true);
+    expect(p.checks.find((c) => c.id === 'belted-seats')?.value).toBe('4');
+    const bare = compose(withModule(family, 'seats', undefined));
+    expect(bare.solids.filter((s) => s.part === 'bench').every((s) => s.module === 'base')).toBe(true);
+  });
+
+  it('drills no holes on the factory anchors, and holes over the tank when it needs new ones', () => {
+    expect(compose(family).holes.some((h) => h.step === 'bench-holes')).toBe(false);
+    const r = { ...family, values: { ...family.values, 'bench-fold.anchors': 'drill' } };
+    const p = compose(r);
+    expect(p.holes.filter((h) => h.step === 'bench-holes')).toHaveLength(4);
+    expect(p.steps.some((s) => s.id === 'bench-holes' && s.phase === 'floor')).toBe(true);
+    expect(p.problems).toEqual([]);
+  });
+
+  it('says what is in the way when it folds flat, and clears when it folds short', () => {
+    expect(check(family, 'bench-fold-room')?.status).toBe('warn');
+    expect(check({ ...family, values: { ...family.values, 'bench-fold.folded': 18 } }, 'bench-fold-room')?.status).toBe('ok');
+  });
+});
+
+describe('TV sizes', () => {
+  it('prices and draws the size picked, and reads an old numeric size', () => {
+    for (const [size, item] of [['24', 'tv-12v'], ['32', 'tv-12v-32'], ['40', 'tv-12v-40']] as const) {
+      const p = compose({ ...family, values: { ...family.values, 'ceiling-tv.size': size } });
+      expect(p.bom.some((l) => l.item === item), size).toBe(true);
+      const tv = p.solids.find((s) => s.part === 'tv')!;
+      expect(tv.x1 - tv.x0).toBeCloseTo(Number(size) * 0.87);
+    }
+    const old = compose({ ...family, values: { ...family.values, 'ceiling-tv.size': 32 } });
+    expect(old.bom.some((l) => l.item === 'tv-12v-32')).toBe(true);
+  });
+});
+
+describe('full sound system', () => {
+  it('puts the amplifier in the bay, a head unit on the wall, and tunes it at the end', () => {
+    const p = compose(family);
+    expect(p.problems).toEqual([]);
+    expect(p.solids.some((s) => s.part === 'amp')).toBe(true);
+    expect(p.fixtures.some((f) => f.id === 'head-unit')).toBe(true);
+    for (const item of ['dsp-amp', 'head-unit-marine', 'sub-10-sealed', 'amp-kit-8awg', 'rca-cable']) expect(p.bom.some((l) => l.item === item), item).toBe(true);
+    const tune = p.steps.find((s) => s.id === 'sound');
+    expect(tune?.phase).toBe('finish');
+    expect(p.loads.some((l) => l.label === 'Sound system')).toBe(true);
+  });
+
+  it('can play from the van radio instead, and says it needs the key on', () => {
+    const p = compose({ ...family, values: { ...family.values, 'sound-dsp.source': 'factory' } });
+    expect(p.bom.some((l) => l.item === 'head-unit-marine')).toBe(false);
+    expect(p.checks.find((c) => c.id === 'sound-source')?.status).toBe('warn');
+  });
+});

@@ -95,6 +95,7 @@ export const WATER_HEATER_120V = defineModule({
     return {
       solids: b.out,
       fixtures,
+      holes: [{ id: 'wh-relief', label: 'Water heater relief line', step: 'wh-relief-hole', x: rx, d: box.d1 + 0.85 }],
       checks: [
         fitCheck(at, dims),
         {

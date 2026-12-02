@@ -134,7 +134,7 @@ describe('the electrical bay', () => {
     const big = check(powered({ 'lifepo4-12v.count': 4 }), 'bay-fit');
     expect(big.status).toBe('warn');
     expect(big.detail).toMatch(/more length/);
-    const small = check(powered({ 'lifepo4-12v.size': '100', 'lifepo4-12v.count': 1, 'lifepo4-12v.dcdc': '0', 'lifepo4-12v.inverter': '0' }, { solar: undefined }), 'bay-fit');
+    const small = check(powered({ 'lifepo4-12v.size': '100', 'lifepo4-12v.count': 1, 'lifepo4-12v.dcdc': '0', 'lifepo4-12v.inverter': '0' }, { solar: undefined, audio: undefined }), 'bay-fit');
     expect(small.status).toBe('ok');
   });
 

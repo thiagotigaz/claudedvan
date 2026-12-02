@@ -5,12 +5,13 @@ export const RECIPES: Recipe[] = [
   {
     id: 'family-four-transit',
     name: 'Family of four, Transit 148',
-    blurb: 'Two adults on a fixed bed across the van, two kids on a bunk that lifts out of the way. A galley with a fridge and sink, overhead cabinets, a toilet cabinet, rooftop air conditioning and a ceiling TV. Cook outside on a slab at the rear doors too.',
+    blurb: 'Two adults on a fixed bed across the van, two kids on a bunk that lifts out of the way. A galley with a fridge and sink, overhead cabinets, a toilet cabinet, rooftop air conditioning, a ceiling TV and a sound system with a DSP amplifier. The 2nd-row bench folds flat. Cook outside on a slab at the rear doors too.',
     van: 'transit-148-hr',
     modules: {
       floor: 'floor-foam-ply',
       walls: 'walls-ply',
       vent: 'maxxfan',
+      seats: 'bench-fold',
       bed: 'bunk-over-bed',
       underbed: 'slab-drawers',
       water: 'wheel-well-tanks',
@@ -23,11 +24,11 @@ export const RECIPES: Recipe[] = [
       power: 'lifepo4-12v',
       solar: 'solar-rigid',
       electrical: 'electrical-star',
-      audio: 'speakers-4',
+      audio: 'sound-dsp',
       plumbing: 'pex-roughin',
     },
     values: {
-      'speakers-4.height': 60,
+      'sound-dsp.height': 60,
       // clear of the water tanks, which run past the wheel wells at both ends
       'galley-build.length': 42,
       // the family cooks outside on the slab with the camp stove, so the counter keeps its room for the sink
@@ -101,12 +102,13 @@ export const RECIPES: Recipe[] = [
   {
     id: 'family-bath-front-transit',
     name: 'Family of four, bathroom by the bench',
-    blurb: 'The family build with the toilet cabinet moved to the front, on the driver side against the back of the bench, and a shorter galley between it and the bed, starting over the wheel well. The whole passenger side stays open, so the sliding door opens onto the aisle and the toilet is the first thing inside it.',
+    blurb: 'The family build with the toilet cabinet moved to the front, on the driver side against the back of the bench, and a shorter galley between it and the bed, starting over the wheel well. The whole passenger side stays open, so the sliding door opens onto the aisle and the toilet is the first thing inside it. A folding 2nd-row bench and a full sound system.',
     van: 'transit-148-hr',
     modules: {
       floor: 'floor-foam-ply',
       walls: 'walls-ply',
       vent: 'maxxfan',
+      seats: 'bench-fold',
       bed: 'bunk-over-bed',
       underbed: 'slab-drawers',
       galley: 'galley-later',
@@ -114,7 +116,7 @@ export const RECIPES: Recipe[] = [
       climate: 'roof-ac-12v',
       media: 'ceiling-tv',
       electrical: 'electrical-star',
-      audio: 'speakers-4',
+      audio: 'sound-dsp',
       plumbing: 'pex-roughin',
     },
     values: {

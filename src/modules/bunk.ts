@@ -181,6 +181,7 @@ export const BUNK_OVER_BED = defineModule({
     return {
       solids: b.out,
       anchors,
+      holes: anchors.filter((a) => a.type === 'post-foot').map((a, i) => ({ id: `post-foot-${i}`, label: 'Post foot bolts', step: 'post-holes', x: a.x, d: a.d })),
       anchorTypes: [
         { type: 'post-foot', label: 'Through the floor', note: 'Post feet. Two 3/8" bolts each, steel plate underneath.', color: '--a-foot' },
         { type: 'rivnut-m8', label: 'M8 rivnut', note: 'In a pillar, for a ledger bolt.', color: '--a-wall' },

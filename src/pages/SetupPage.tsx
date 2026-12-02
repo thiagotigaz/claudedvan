@@ -187,7 +187,7 @@ const SlotCard = memo(function SlotCard({ slot, chosen, m, changed, options, bas
         <button type="button" aria-expanded={open} aria-controls={`slotbody-${slot.id}`} onClick={() => onToggle(slot.id)}>
           <span className="chev" aria-hidden="true" />
           <span className="sname">{slot.name}</span>
-          <span className="spick">{m ? m.def.name : 'None'}</span>
+          <span className="spick">{m ? m.def.name : 'none' in slot ? slot.none.name : 'None'}</span>
           <span className="sprice mono">{m && cost !== undefined ? usd(cost) : ''}</span>
         </button>
       </h3>
@@ -195,7 +195,7 @@ const SlotCard = memo(function SlotCard({ slot, chosen, m, changed, options, bas
         <div className="slot-body" id={`slotbody-${slot.id}`}>
           <div className="options">
             {choicesFor(slot.id).map((def) => row(def.id, def.name, def.blurb))}
-            {!slot.required && row(undefined, 'None', 'Leave this out of the build.')}
+            {!slot.required && ('none' in slot ? row(undefined, slot.none.name, slot.none.blurb) : row(undefined, 'None', 'Leave this out of the build.'))}
           </div>
           {m && Object.keys(m.def.params).length > 0 && (
             <details>

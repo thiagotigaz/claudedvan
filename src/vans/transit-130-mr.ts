@@ -1,4 +1,5 @@
 import type { VanProfile } from '../engine/types';
+import { FORD_TRANSIT_BEMM } from './fordTransitManual';
 
 /**
  * Ford Transit 130" wheelbase, regular length, medium roof, cargo van.
@@ -26,6 +27,7 @@ export const transit130mr: VanProfile = {
   make: 'Ford',
   wheelbase: 130,
   roof: 'Medium roof',
+  manual: FORD_TRANSIT_BEMM,
   name: 'Ford Transit 130 medium roof',
   blurb: 'Cargo van, regular length, medium roof: about 72 inches of headroom inside, taller than the low roof but well short of the 148 high roof. The cargo length is about 17.7 inches shorter than the regular 148, and the roof is lower than the high roof, so the sample build (the bunk, overhead cabinets, galley and tanks) may not fit; the checks say what does not. Numbers were seen only on 2025 and 2026 pages, not checked year by year, and a Ford lineup table says this body is not offered in 2026, so check your year. All numbers are estimates until measured.',
   params: {

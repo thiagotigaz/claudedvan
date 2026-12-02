@@ -64,10 +64,19 @@ the same PR. When you find new work you won't do now, add it with enough context
   gaps" 4). Still open: the Sprinter (Mercedes Body/Equipment Guidelines, free registration) and the
   ProMaster (Ram's Body Builder Guide), read the same way: PDFs in `docs/vans/manuals/` (gitignored),
   numbers and page references in the docs.
-- **Make the build steps follow Ford's BEMM** (`docs/vans/transit-ford-manuals.md`): the house
-  battery's charge feed through CCP2 (175 A) or a load-shed relay, never CCP1; the floor no-drill
-  zone over the fuel tank in the floor and post-foot steps; the wall wiring zones in the cladding
-  step; the 30 kg limit on the upper wall fixings for anything hung high (overhead cabinets).
+- **Diesel heater over the fuel tank** (family Transit build): under the bench's driver half its
+  holes land in Ford's precautionary floor zone (BEMM p. 148; the "Floor holes clear of the fuel
+  tank" check warns). Options: the passenger half (but its exhaust must not exit under the sliding
+  door), the passenger seat base, or drilling with Ford's care after looking underneath. Decide and
+  set it in the recipe.
+- **Folding bench: confirm the product.** `bench-fold` prices Northwest Overland's Transit bench bed
+  ($2,500, search excerpt only, no crash test named). Get the maker's drawing for the folded length
+  (`bench-fold.folded`, a guess at 72") and its test documents; in both family builds it can't fold
+  fully flat today (galley, toilet cabinet in the way: see the "Room to fold the bench flat" check).
+- **Sound system prices are search excerpts.** `dsp-amp*`, `head-unit-marine`, `sub-10-sealed`,
+  `amp-kit-8awg`, `rca-cable`, `tv-12v-32*`, `tv-12v-40`, `tv-mount-large` and `bench-*` rows in
+  `data/catalog.csv` are `estimate`: open each page, confirm price and size, and mark them verified.
+  The amplifier also goes in the electrical bay, which is already too small in the family build.
 - Van profiles: **ProMaster 159 HR** research is in `docs/vans/promaster-159-hr.md` (2026-12-01),
   but it is unfinished: no Ram document could be read (Ram's body builder guide was not found; the
   Ram spec PDFs came back binary or 404, dealer and upfit pages returned 403 or script only), so

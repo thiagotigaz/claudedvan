@@ -390,6 +390,7 @@ export const DIESEL_HEATER = defineModule({
     return {
       solids: [...b.out, ...co.solids],
       fixtures: [power],
+      holes: [[px, pd], [ix, id], [fx, fd]].map(([x, d], i) => ({ id: `heater-hole-${i}`, label: 'Diesel heater holes', step: 'heater-holes', x, d })),
       checks,
       bom,
       extend: [{ step: 'layout', how: [{ text: `Mark the diesel heater ${place}: its three holes through the floor, and where the exhaust ends, ${exitText}.`, show: ['mark-heater'], view: 'top' }] }],
@@ -538,6 +539,7 @@ export const DIESEL_COMBI = defineModule({
     return {
       solids: [...b.out, ...co.solids],
       fixtures,
+      holes: [{ id: 'combi-drain', label: 'Heater frost drain and fuel line', step: 'combi-holes', x: cx, d: box.d0 + 2.4 }],
       checks,
       bom: [
         { item: 'truma-combi-d', qty: 1, step: 'combi-cowl', for: 'bought first: the cowl and floor holes follow its templates' },

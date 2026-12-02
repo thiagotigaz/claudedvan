@@ -229,6 +229,7 @@ export const WET_BATH = defineModule({
     return {
       solids: b.out,
       fixtures,
+      holes: [{ id: 'shower-drain', label: 'Shower drain', step: 'shower-drain', x: (at.x0 + at.x1) / 2, d: mid }],
       loads: [...t.fixtures.filter((f) => f.id === 'toilet-fan').map((f) => ({ id: f.id, label: 'Toilet fan', watts: 2, hoursPerDay: 24 })), { id: 'bath-fan', label: 'Bathroom fan', watts: 20, hoursPerDay: 0.5 }],
       checks: [
         ...at.checks,

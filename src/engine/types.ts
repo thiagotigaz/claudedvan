@@ -46,6 +46,43 @@ export interface VanProfile {
   roof: string;
   blurb: string;
   params: VanDefs;
+  /** what the maker's upfit manual says, applied to the build: rules added to steps, floor zones not to drill */
+  manual?: VanManual;
+}
+
+/** A rule from the van maker's upfit manual, added to a step whenever the build has that step. */
+export interface ManualRule {
+  step: string;
+  text: string;
+  /** page in the manual, as "p. 148" */
+  page: string;
+  show?: string[];
+}
+/**
+ * A floor area the maker says to drill only with care (over the fuel tank).
+ * `d0`/`d1` run along the van from the front edge of the sliding door opening, which is the B pillar
+ * (forward positive); `x0`/`x1` across from the center line, driver side negative.
+ */
+export interface NoDrillZone {
+  id: string;
+  label: string;
+  page: string;
+  x0: number;
+  x1: number;
+  d0: number;
+  d1: number;
+  /** only some vans have it (an option), so a hole in it is worth a look, not a stop */
+  optional?: string;
+}
+export interface VanManual {
+  /** short name, shown after every rule: "Ford BEMM 12/2020" */
+  name: string;
+  /** where the maker publishes it */
+  ref: string;
+  rules: ManualRule[];
+  noDrill: NoDrillZone[];
+  /** what to do at a hole in a no-drill zone, added to the step that drills it */
+  drillCare: string;
 }
 export type VanKey =
   | 'heightBare' | 'widthLowBare' | 'widthTopBare' | 'curveStartBare'
@@ -173,6 +210,14 @@ export interface Fixture {
   d: number;
 }
 
+/** A hole through the van's floor steel, checked against the maker's no-drill zones. */
+export interface FloorHole {
+  id: string;
+  label: string;
+  step: string;
+  x: number;
+  d: number;
+}
 export interface Anchor {
   type: string;
   step: string;
@@ -278,6 +323,8 @@ export interface Contribution {
   fixtures?: Fixture[];
   anchors?: Anchor[];
   anchorTypes?: AnchorType[];
+  /** every hole this module drills through the floor steel */
+  holes?: FloorHole[];
   bom?: BomLine[];
   parts?: PartRow[];
   info?: Record<string, PartInfo>;
@@ -313,6 +360,7 @@ export const SLOTS = [
   { id: 'floor', name: 'Floor', required: true },
   { id: 'walls', name: 'Walls and ceiling', required: true },
   { id: 'vent', name: 'Roof fan', required: false },
+  { id: 'seats', name: '2nd-row bench', required: false, none: { name: 'The bench the van came with', blurb: 'Keep the factory bench, or whatever is bolted there now. Drawn for orientation only.' } },
   { id: 'bed', name: 'Bed', required: false },
   { id: 'underbed', name: 'Under the bed', required: false },
   { id: 'water', name: 'Water tanks', required: false },
@@ -324,7 +372,7 @@ export const SLOTS = [
   { id: 'media', name: 'TV', required: false },
   { id: 'power', name: 'Batteries and charging', required: false },
   { id: 'solar', name: 'Solar', required: false },
-  { id: 'audio', name: 'Speakers', required: false },
+  { id: 'audio', name: 'Sound', required: false },
   { id: 'storage', name: 'Overhead storage', required: false },
   { id: 'electrical', name: 'Electrical rough-in', required: false },
   { id: 'plumbing', name: 'Plumbing rough-in', required: false },

@@ -1,4 +1,5 @@
 import type { VanProfile } from '../engine/types';
+import { FORD_TRANSIT_BEMM } from './fordTransitManual';
 
 /**
  * Ford Transit 148" wheelbase, regular length (Long, not Long-EL), medium roof, cargo van.
@@ -25,6 +26,7 @@ export const transit148mr: VanProfile = {
   make: 'Ford',
   wheelbase: 148,
   roof: 'Medium roof',
+  manual: FORD_TRANSIT_BEMM,
   name: 'Ford Transit 148 medium roof',
   blurb: 'Cargo van, regular long body, medium roof: about 72 inches of factory cargo height, about 69 inches finished after the floor and ceiling go in. Whether you can stand depends on how tall you are and how thick your floor and ceiling are. The body is the same as the 148 high roof with a lower roof, so most numbers are copied from it. The sample build (the bunk, overhead cabinets, roof gear) may not fit under this roof; the checks say what does not. The 72 inch figure is for 2025 and 2026; a 2027 listing says 70.3 inches and 2020 to 2024 were not checked, so check your year. All numbers are estimates until measured.',
   params: {

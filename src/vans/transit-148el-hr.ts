@@ -1,4 +1,5 @@
 import type { VanProfile } from '../engine/types';
+import { FORD_TRANSIT_BEMM } from './fordTransitManual';
 
 /**
  * Ford Transit 148" wheelbase, extended length (Long-EL), high roof, cargo van.
@@ -19,6 +20,7 @@ export const transit148elhr: VanProfile = {
   make: 'Ford',
   wheelbase: 148,
   roof: 'Extended high roof',
+  manual: FORD_TRANSIT_BEMM,
   blurb: 'Cargo van, long extended body, high roof only. Published numbers cover 2015 to 2026 but were checked only against 2026 sources, so every number is an estimate. About 28 inches longer behind the rear wheels than the regular 148. Walls lean in toward the roof.',
   params: {
     heightBare: { value: 81.5, min: 50, source: 'spec', ref: FORD_PUBS, label: 'Floor rib tops to roof bows', note: `${BBLB}: H505 Cargo Height Maximum 81.5" for the 148" extended high roof van ("Jumbo" wheelbase, High roof column). Ford gives the maximum height; from the floor rib tops to the underside of the roof bows can be a little less. Measure to confirm.` },
