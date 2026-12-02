@@ -46,7 +46,7 @@ export function BuyButton({ item, compact = false }: { item?: CatalogItem; compa
   const s = store(item.link);
   if (!s) return null;
   return (
-    <a className={`buy${compact ? ' compact' : ''}`} href={item.link} target="_blank" rel="noopener noreferrer" title={item.link}>
+    <a className={`buy${compact ? ' compact' : ''}`} href={item.link} target="_blank" rel="noopener noreferrer" title={item.link} data-item={item.id}>
       {s.search ? `Search ${s.name}` : s.name} <span aria-hidden="true">↗</span>
       <span className="sr-only"> (opens in a new tab)</span>
     </a>

@@ -1,3 +1,4 @@
+import { track } from '../analytics';
 import type { Recipe } from '../engine/types';
 import { vanById } from '../vans';
 import { VanPicker } from './VanPicker';
@@ -13,6 +14,7 @@ export function SetupIntro({ recipe, setRecipe, onDone }: { recipe: Recipe; setR
           selected={recipe.van}
           onPick={(id) => {
             setRecipe({ ...recipe, van: id });
+            track('van_selected', { van_id: id, make: vanById(id).make, source: 'picker' });
             onDone();
           }}
         />

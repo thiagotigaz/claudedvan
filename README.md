@@ -87,6 +87,34 @@ records everything again.
 `public/voice/` is not in git. Run `npm run voice` on the machine you deploy from before
 `npm run deploy`, or the site goes up without recordings and uses the browser's voice.
 
+## Analytics
+
+`src/analytics.ts` sends anonymous usage statistics to Google Analytics 4. It is the only file that talks to `gtag`; everything else calls `track(event, params)`.
+
+- **Where:** only https://claudedvan.com. https://dev.claudedvan.com sends only with `?ga_debug=1`, to GA4 DebugView. Localhost, `npm run dev` and the tests send nothing.
+- **How:** gtag.js loads from Google after the page has painted; if it is blocked, nothing changes. No Google signals and no ad personalization, and ad storage is denied.
+- **What:** page views (sent by the app on each page and each Build step you stop on), and the events below. Values are ids, counts and short strings, never free text or your build. A share link carries the whole build in its hash, so every hit goes out with a `page_location` cut down to the page and the step (`https://claudedvan.com/#build/layout`).
+
+| Event | When | Params |
+|---|---|---|
+| `van_selected` | A van is picked | `van_id`, `make`, `source` (`picker` or `setup`) |
+| `sample_selected` | A sample build is picked | `sample_id` |
+| `module_changed` | A part of the build is swapped on Setup | `slot`, `from_option`, `to_option` |
+| `setup_section_opened` | A Setup section opens | `section` |
+| `build_step_viewed` | You stop on a Build step for 1.5 s | `step_index`, `step_id`, `phase`, `method` (`arrow`, `key`, `picker`, `link` or `play`) |
+| `model_orbited` | First drag of the 3D view on a step | `step_id` |
+| `part_clicked` | A part, wire or pipe is clicked in 3D | `part_id`, `step_id` |
+| `voice_played`, `voice_paused` | Play or pause with Read aloud on | `step_id` |
+| `slider_used` | The bunk slider moves, once per step | `step_id` |
+| `buy_link_clicked` | A store link is clicked | `item_id`, `store`, `page`, `step_id` on Build |
+| `share` | A share link is copied | `method`, `content_type` |
+| `shared_build_opened` | A share link is opened | `valid` |
+| `build_json_copied`, `build_json_loaded` | The build JSON is copied or loaded | |
+| `outbound_clicked` | Any other link off the site | `domain`, `page` |
+| `app_error` | A crash, a failed promise, a page that broke, or WebGL lost | `kind`, `message` (100 characters, links removed) |
+
+User properties: `viewport` (`phone` under 640 px, `tablet` under 1024 px, `desktop`) and `webgl` (`yes` or `no`).
+
 ## How it is built
 
 ```

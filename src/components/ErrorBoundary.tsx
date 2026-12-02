@@ -1,10 +1,14 @@
 import { Component, type ReactNode } from 'react';
+import { trackError } from '../analytics';
 
 /** If a page throws, show what happened and a way out, instead of a blank screen. */
 export class ErrorBoundary extends Component<{ children: ReactNode; onReset: () => void }, { error: Error | null }> {
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) {
     return { error };
+  }
+  componentDidCatch(error: Error) {
+    trackError('react', error.message);
   }
   render() {
     if (!this.state.error) return this.props.children;
