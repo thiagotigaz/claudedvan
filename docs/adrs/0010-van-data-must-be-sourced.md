@@ -9,7 +9,7 @@
   owner sets `measured`.
 - Adding a van starts with `docs/vans/<van-id>.md`: every dimension with value, source and
   confidence, model years, and which source the profile uses when they disagree.
-- US vans only for now: Ford Transit first (the owner is buying a Transit 250 High Roof), then
+- US vans only for now: Ford Transit first (the reference build is a Transit 250 High Roof), then
   Sprinter, then ProMaster.
 
 ## Consequences

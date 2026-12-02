@@ -5,9 +5,9 @@
 
 ## Context
 
-The owner is building a camper for a family of four (two adults, two kids) on weekend trips,
-from a used Ford Transit passenger van, within about $40,000 including the van. They have a
-garage, are handy, and own a 3D printer. Everything in this file came from them.
+The reference build is a camper for a family of four (two adults, two kids) on weekend trips,
+from a used Ford Transit passenger van, with a target of about $40,000 including the van. It
+assumes a garage, a handy builder and a 3D printer. Everything in this file came from the owner.
 
 ## Decision
 
@@ -34,7 +34,7 @@ garage, are handy, and own a 3D printer. Everything in this file came from them.
 
 ## Consequences
 
-- Prices and checks for this build are the owner's working budget; keep the sample passing its
+- Prices and checks for this build are the reference budget; keep the sample passing its
   checks or say in its blurb what fails and why.
 
 ## Alternatives considered

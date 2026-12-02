@@ -5,9 +5,9 @@ family build, the step text, or anything they will see.
 
 ## The family and the van
 
-- Family of four: two adults, two kids. Weekend trips. Everyone sleeps inside.
-- Buying a used **Ford Transit 250 High Roof** passenger van; budget about $40,000 all in.
-- Has a garage, is handy, owns a 3D printer (parts in PETG, ASA or PA-CF; never PLA, never
+- The reference build: a family of four, two adults and two kids. Weekend trips. Everyone sleeps inside.
+- A used **Ford Transit 250 High Roof** passenger van; target about $40,000 all in, van included.
+- Assumes a garage, a handy builder and a 3D printer (parts in PETG, ASA or PA-CF; never PLA, never
   load-bearing).
 - The project will run for over a year, and the design will change many times.
 
