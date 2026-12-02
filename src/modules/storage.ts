@@ -280,6 +280,7 @@ export const OVERHEAD_CABINETS = defineModule({
         ? [
             {
               id: 'cabinets', phase: 'furniture', order: 75, view: 'aisle', hours: 4 + 3 * runs.length, needs: ['wall-panels', 'ceiling-panels'],
+              tools: ['track-saw', 'jigsaw', 'table-saw', 'clamps', 'drill', 'helper'],
               title: v.doors === 'flip' ? 'Overhead cabinets' : 'Overhead shelves',
               how,
               check: 'Hang on the front edge with your full weight. Nothing moves or creaks.',

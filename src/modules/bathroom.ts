@@ -158,6 +158,7 @@ export const TOILET_CABINET = defineModule({
         ...t.steps,
         {
           id: 'bathroom', phase: 'furniture', order: 88, view: 'aisle', hours: 6, needs: ['wall-panels', 'floor-vinyl'],
+          tools: ['track-saw', 'drill', 'impact-driver'],
           title: 'Toilet cabinet and curtain',
           how: [
             { text: `Build a 3/4" plywood box ${fmtIn(v.length)} long, ${fmtIn(v.depth)} deep and ${fmtIn(v.height)} tall against the ${at.name} wall. A hinged lid makes it a seat.`, show: ['toilet-cabinet'] },
@@ -250,6 +251,7 @@ export const WET_BATH = defineModule({
         ...t.steps,
         {
           id: 'shower-drain', phase: 'floor', order: 13, view: 'under', hours: 2, needs: ['layout'],
+          tools: ['drill', 'hole-saw', 'jack-stands', 'headlamp', 'caulk-gun'],
           title: 'Shower drain hole',
           how: [
             { text: 'Check underneath, as for the post holes. Hole-saw the floor at the center of the shower, paint the edge, fit the drain fitting with sealant and cap it.', show: ['shower-drain'] },
@@ -258,6 +260,7 @@ export const WET_BATH = defineModule({
         },
         {
           id: 'bathroom', phase: 'furniture', order: 88, view: 'aisle', hours: 14, needs: ['wall-panels', 'floor-vinyl', 'plumbing'],
+          tools: ['track-saw', 'level', 'caulk-gun', 'drill', 'utility-knife'],
           title: 'Build the wet bath',
           how,
         },

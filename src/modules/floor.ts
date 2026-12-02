@@ -28,6 +28,7 @@ const floorArea = (ctx: Ctx) => {
 
 const wellsStep = (ctx: Ctx): Step => ({
   id: 'wells', phase: 'floor', order: 50, view: 'aisle', hours: ctx.has('water') ? 1 : 5, needs: ['floor-vinyl'],
+  tools: ctx.has('water') ? ['multitool', 'utility-knife'] : ['track-saw', 'jigsaw', 'drill', 'multitool'],
   title: ctx.has('water') ? 'Get the wheel wells ready for the tanks' : 'Box the wheel wells',
   how: ctx.has('water')
     ? [
@@ -69,6 +70,7 @@ export const FLOOR_FOAM_PLY = defineModule({
       steps: [
         {
           id: 'floor-insulate', phase: 'floor', order: 20, view: 'aisle', hours: 6, needs: ['layout', 'post-holes', 'drain-hole', 'hard-points'],
+          tools: ['utility-knife', 'caulk-gun'],
           title: 'Foam in the valleys, then foam board',
           how: [
             { text: 'Rip strips from one sheet of foam board to the depth of the rib valleys. Glue them into every valley.', show: ['floor-foam'] },
@@ -79,6 +81,7 @@ export const FLOOR_FOAM_PLY = defineModule({
         },
         {
           id: 'floor-ply', phase: 'floor', order: 30, view: 'aisle', hours: 8, needs: ['floor-insulate'],
+          tools: ['track-saw', 'jigsaw', 'caulk-gun', 'utility-knife'],
           title: 'Plywood subfloor',
           how: [
             { text: 'Make a cardboard template of the whole floor first. The wheel tubs and door steps are the fiddly bits.', show: ['wheel-tub'] },
@@ -90,6 +93,7 @@ export const FLOOR_FOAM_PLY = defineModule({
         },
         {
           id: 'floor-vinyl', phase: 'floor', order: 40, view: 'aisle', hours: 4, needs: ['floor-ply'],
+          tools: ['utility-knife'],
           title: 'Glue-down vinyl',
           how: [
             { text: 'Glue-down sheet or plank only. Click-lock floating floors creak and buckle in a hot van.', show: ['floor-vinyl'] },
@@ -143,11 +147,13 @@ export const FLOOR_PLY_ONLY = defineModule({
       steps: [
         {
           id: 'floor-insulate', phase: 'floor', order: 20, view: 'aisle', hours: 2, needs: ['layout', 'post-holes', 'drain-hole'],
+          tools: ['utility-knife'],
           title: 'Closed-cell mat',
           how: [{ text: 'Roll the mat over the ribs and tape the seams. It stops the plywood squeaking on the steel.', show: ['floor-foam'] }],
         },
         {
           id: 'floor-ply', phase: 'floor', order: 30, view: 'aisle', hours: 6, needs: ['floor-insulate'],
+          tools: ['track-saw', 'jigsaw', 'caulk-gun'],
           title: 'Plywood floor',
           how: [
             { text: 'Cardboard template first, then cut the plywood.', show: ['floor-ply', 'wheel-tub'] },
@@ -157,6 +163,7 @@ export const FLOOR_PLY_ONLY = defineModule({
         },
         {
           id: 'floor-vinyl', phase: 'floor', order: 40, view: 'aisle', hours: 4, needs: ['floor-ply'],
+          tools: ['utility-knife'],
           title: 'Glue-down vinyl',
           how: [{ text: 'Glue-down sheet or plank only. Cover it with cardboard for the rest of the build.', show: ['floor-vinyl'] }],
         },

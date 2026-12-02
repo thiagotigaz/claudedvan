@@ -48,6 +48,11 @@ bought writes `data/purchases.csv`, so it only works under `npm run dev`.
 - **Drawings**: dimensioned side, rear, top, corner and floor drawings of the lifting-bunk bed.
 - **Cut list**: every part with its size, and how the cuts pack onto boards.
 - **Budget**: the shopping list, priced from the catalog, grouped by phase or category.
+- **Tools**: every tool your build's steps call for, by kind (cutting, drilling, measuring, the van's
+  steel, electrical, plumbing, finishing, safety), with the step that first needs it, cheaper
+  stand-ins (a circular saw for the track and miter saws), and buying options from
+  `data/catalog-tools-*.csv`. Tick what you own; the totals are what is left to buy. Steps name
+  tools by id (`tools: ['jigsaw']`); the list is in `src/tools/index.ts`.
 - **Sources**: for each van, every dimension that links to a published or builder source, with its
   source kind, and how many of the van's numbers are still estimates.
 
