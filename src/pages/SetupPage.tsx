@@ -1,4 +1,5 @@
 import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { track } from '../analytics';
 import { CompareBuilds, type Build } from '../components/CompareBuilds';
 import { Fold, type FoldDef } from '../components/Fold';
 import { useStored } from '../components/useStored';
@@ -12,6 +13,7 @@ import { shareHash } from '../engine/share';
 import { SLOTS, type ParamDef, type Recipe, type Value } from '../engine/types';
 import { refHost, usd } from '../model/format';
 import { RECIPES } from '../recipes';
+import { vanById } from '../vans';
 
 function ParamInput({ k, def, value, changed, onChange, readOnly = false }: { k: string; def: ParamDef; value: Value; changed: boolean; onChange: (v: Value | undefined) => void; readOnly?: boolean }) {
   return (
@@ -251,6 +253,7 @@ export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { re
   }, [setRecipe, readOnly]);
   const setModule = useCallback((slot: SlotDef['id'], id: string | undefined) => {
     if (readOnly) return;
+    track('module_changed', { slot, from_option: latest.current.modules[slot] ?? 'none', to_option: id ?? 'none' });
     setRecipe(withModule(latest.current, slot, id));
   }, [setRecipe, readOnly]);
 
@@ -279,7 +282,10 @@ export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { re
   // opening a section folds the one that was open, so bring the new one's header to the top
   const toggleFold = useCallback((id: string) => {
     setOpenFold((o) => (o === id ? '' : id));
-    if (openFold !== id) scrollTo(`fold-${id}`);
+    if (openFold !== id) {
+      track('setup_section_opened', { section: id });
+      scrollTo(`fold-${id}`);
+    }
   }, [openFold, setOpenFold]);
   const toggleSlot = useCallback((slot: string) => setOpenSlot((o) => (o === slot ? null : slot)), []);
   // a click on the floor plan opens the slot's section and the slot, and scrolls to it
@@ -292,6 +298,7 @@ export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { re
   const exportJson = async () => {
     const text = JSON.stringify(recipe, null, 2);
     setJson(text);
+    track('build_json_copied');
     try {
       await navigator.clipboard.writeText(text);
       setMsg('Copied to the clipboard.');
@@ -301,6 +308,7 @@ export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { re
   };
   const copyLink = async () => {
     const link = window.location.origin + window.location.pathname + window.location.search + shareHash(recipe);
+    track('share', { method: 'link', content_type: 'build' });
     try {
       await navigator.clipboard.writeText(link);
       setMsg('Link copied.');
@@ -317,6 +325,7 @@ export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { re
       if (!parsed.van || !parsed.modules) throw new Error('missing van or modules');
       const r = sanitizeRecipe(parsed, recipe);
       setRecipe(r);
+      track('build_json_loaded');
       setMsg(`Loaded "${r.name}".`);
     } catch (e) {
       setMsg(`That is not a recipe: ${(e as Error).message}`);
@@ -344,7 +353,10 @@ export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { re
         <>
           <div className="samples">
             {samples.map(({ recipe: r, project: p }) => (
-              <button key={r.id} type="button" className={`sample${r.id === recipe.id ? ' on' : ''}`} disabled={readOnly} onClick={() => setRecipe({ ...structuredClone(r), done: recipe.done })} title={r.blurb}>
+              <button key={r.id} type="button" className={`sample${r.id === recipe.id ? ' on' : ''}`} disabled={readOnly} onClick={() => {
+                  setRecipe({ ...structuredClone(r), done: recipe.done });
+                  track('sample_selected', { sample_id: r.id });
+                }} title={r.blurb}>
                 <strong>{r.name}</strong>
                 <span className="blurb">{r.blurb}</span>
                 <span className="mono">{usd(p.totals.now)}</span>
@@ -368,7 +380,10 @@ export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { re
       guide: 'Pick your van; everything is sized to it. Then open Shell dimensions and type in what you measure on the real van. Estimates are marked.',
       body: (
         <>
-          <VanPicker selected={recipe.van} onPick={(id) => setRecipe({ ...recipe, van: id })} disabled={readOnly} foldMakes />
+          <VanPicker selected={recipe.van} onPick={(id) => {
+            setRecipe({ ...recipe, van: id });
+            track('van_selected', { van_id: id, make: vanById(id).make, source: 'setup' });
+          }} disabled={readOnly} foldMakes />
           <details>
             <summary>Shell dimensions, bare steel <span className="muted">· {estimates.length} still estimates</span></summary>
             <p className="sub">Measure each estimate on the real van, type it in, and it is used everywhere.</p>

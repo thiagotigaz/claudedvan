@@ -9,6 +9,7 @@ import { fmtIn, usd } from '../model/format';
 import { LayoutTable } from './LayoutTable';
 import { LineRow } from '../components/Buy';
 import { say, stopSpeaking } from '../components/speak';
+import { track, trackOnce } from '../analytics';
 import { toolById } from '../tools';
 import { Box, CameraWatch, FixtureMesh, KIND_TOKEN, LabelProjector, RunMesh, ShellLines, SurfaceMesh, SYSTEM_LABEL, SYSTEM_TOKEN, useTokens, V, type Handlers } from '../scene/Scene';
 
@@ -26,6 +27,9 @@ const fromHash = () => {
   const n = Number(sub);
   return { step, view: view && view in VIEWS ? (view as ViewKey) : undefined, sel: sel ? decodeURIComponent(sel) : null, sub: sub && n >= 1 ? n - 1 : null };
 };
+
+/** How you got to a step, for analytics. */
+type StepVia = 'arrow' | 'key' | 'picker' | 'link' | 'play';
 
 const SURFACE_OPACITY = { steel: 0.07, pillar: 0.55, insul: 0.4, panel: 0.9 } as const;
 
@@ -92,7 +96,10 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
   useEffect(() => {
     const on = () => {
       const h = fromHash();
-      if (h.step && stepIndex.has(h.step)) setStepId(h.step);
+      if (h.step && stepIndex.has(h.step) && h.step !== stepId) {
+        via.current = 'link';
+        setStepId(h.step);
+      }
       if (h.view) goTo(h.view);
       setSel(h.sel);
       setSub(h.sub);
@@ -110,8 +117,9 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
     c.target.copy(target);
     c.update();
   };
-  const goStep = (i: number, keepPlaying = false) => {
+  const goStep = (i: number, how: StepVia, keepPlaying = false) => {
     const s = steps[Math.max(0, Math.min(steps.length - 1, i))];
+    if (s.id !== stepId) via.current = how;
     setStepId(s.id);
     setSub(keepPlaying ? 0 : null);
     if (!keepPlaying) {
@@ -130,6 +138,26 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
     const v = subs[i]?.view ?? step.view;
     if (v && v !== view) goTo(v);
   };
+  // one event per step you stop on: holding an arrow key through ten steps sends the last one
+  const via = useRef<StepVia | null>(null);
+  useEffect(() => {
+    const how = via.current;
+    if (!how) return;
+    const timer = setTimeout(() => {
+      via.current = null;
+      track('build_step_viewed', { step_index: cur + 1, step_id: stepId, phase: step.phase, method: how });
+    }, 1500);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepId]);
+  const togglePlay = () => {
+    if (readAloud) track(playing ? 'voice_paused' : 'voice_played', { step_id: stepId });
+    setPlaying(!playing);
+  };
+  const moveBunk = (x: number) => {
+    setT(x);
+    trackOnce(`slider:${stepId}`, 'slider_used', { step_id: stepId });
+  };
   const toggleReadAloud = (on: boolean) => {
     setReadAloud(on);
     if (!on) stopSpeaking();
@@ -147,7 +175,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
     const next = () => {
       if (sub === null) goSub(0);
       else if (sub < subs.length - 1) goSub(sub + 1);
-      else if (keepGoing.current && cur < steps.length - 1) goStep(cur + 1, true);
+      else if (keepGoing.current && cur < steps.length - 1) goStep(cur + 1, 'play', true);
       else setPlaying(false);
     };
     const text = sub === null ? undefined : subs[sub]?.text;
@@ -170,8 +198,8 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.key === 'ArrowRight') goStep(cur + 1);
-      if (e.key === 'ArrowLeft') goStep(cur - 1);
+      if (e.key === 'ArrowRight') goStep(cur + 1, 'key');
+      if (e.key === 'ArrowLeft') goStep(cur - 1, 'key');
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         goSub(Math.min(subs.length - 1, (sub ?? -1) + 1));
@@ -182,7 +210,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
       }
       if (e.key === ' ') {
         e.preventDefault();
-        setPlaying((x) => !x);
+        togglePlay();
       }
       if (e.key === 'Escape') setSel(null);
     };
@@ -203,6 +231,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
     click: (id) => (e: ThreeEvent<PointerEvent | MouseEvent>) => {
       e.stopPropagation();
       setSel(id);
+      track('part_clicked', { part_id: id, step_id: stepId });
     },
   };
 
@@ -312,7 +341,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
                   const cost = project.totals.byStep.get(s.id);
                   return (
                     <li key={s.id} className={`${i === cur ? 'on' : ''}${done.has(s.id) ? ' done' : ''}`}>
-                      <button type="button" onClick={() => goStep(i)} aria-current={i === cur ? 'step' : undefined}>
+                      <button type="button" onClick={() => goStep(i, 'picker')} aria-current={i === cur ? 'step' : undefined}>
                         <span className="n">{done.has(s.id) ? '✓' : i + 1}</span>
                         <span className="tt">{s.title}</span>
                         {cost ? <span className="cost">{usd(cost)}</span> : null}
@@ -328,13 +357,13 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
 
       <section className="stage">
         <div className="stagebar stepbar">
-          <button type="button" onClick={() => goStep(cur - 1)} disabled={cur === 0} aria-label="Previous step">‹</button>
+          <button type="button" onClick={() => goStep(cur - 1, 'arrow')} disabled={cur === 0} aria-label="Previous step">‹</button>
           <div className="stepname">
             <span className="muted">Step {cur + 1} of {steps.length} · {phase.name}</span>
             <strong title={step.title}>{step.title}</strong>
           </div>
-          <button type="button" onClick={() => goStep(cur + 1)} disabled={cur === steps.length - 1} aria-label="Next step">›</button>
-          <select className="stepselect" value={stepId} onChange={(e) => goStep(idx(e.target.value))} aria-label="Jump to step">
+          <button type="button" onClick={() => goStep(cur + 1, 'arrow')} disabled={cur === steps.length - 1} aria-label="Next step">›</button>
+          <select className="stepselect" value={stepId} onChange={(e) => goStep(idx(e.target.value), 'picker')} aria-label="Jump to step">
             {steps.map((s, i) => (
               <option key={s.id} value={s.id}>{i + 1}. {s.title}</option>
             ))}
@@ -347,7 +376,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
             <directionalLight position={[60, 140, 80]} intensity={1.3} />
             <directionalLight position={[-80, 60, -120]} intensity={0.5} />
             <directionalLight position={[0, -120, 0]} intensity={0.4} />
-            <OrbitControls ref={controls} makeDefault target={target} enableDamping={false} />
+            <OrbitControls ref={controls} makeDefault target={target} enableDamping={false} onStart={() => trackOnce(`orbit:${stepId}`, 'model_orbited', { step_id: stepId })} />
             <CameraWatch half={g.shell.skinAt(0) + 4} roof={g.shell.roof + 4} onChange={setCam} />
 
             <ShellLines g={g} H={H} color={get('--ink')} />
@@ -474,7 +503,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
               <p className="small muted">Nothing to buy for this. It is part of the van, or made from scraps.</p>
             )}
             {selected.step && stepIndex.has(selected.step) && (
-              <button type="button" className="linkish" onClick={() => goStep(idx(selected.step!))}>
+              <button type="button" className="linkish" onClick={() => goStep(idx(selected.step!), 'link')}>
                 Built in step {idx(selected.step) + 1}: {steps[idx(selected.step)].title}
               </button>
             )}
@@ -498,12 +527,12 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
             <div className="needs">
               <span className="muted small">Done first:</span>
               {needs.map((n) => (
-                <button key={n} type="button" className={`chip${done.has(n) ? ' done' : ''}`} onClick={() => goStep(idx(n))}>{done.has(n) ? '✓ ' : ''}{steps[idx(n)].title}</button>
+                <button key={n} type="button" className={`chip${done.has(n) ? ' done' : ''}`} onClick={() => goStep(idx(n), 'link')}>{done.has(n) ? '✓ ' : ''}{steps[idx(n)].title}</button>
               ))}
             </div>
           )}
           <div className="playbar">
-            <button type="button" className={`play${playing ? ' on' : ''}`} onClick={() => setPlaying(!playing)} aria-pressed={playing}>
+            <button type="button" className={`play${playing ? ' on' : ''}`} onClick={togglePlay} aria-pressed={playing}>
               {playing ? '❚❚ Pause' : '▶ Play this step'}
             </button>
             <label className="inline small">
@@ -539,7 +568,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
             <div className="needs">
               <span className="muted small">Lets you do:</span>
               {unlocks.map((s) => (
-                <button key={s.id} type="button" className="chip" onClick={() => goStep(idx(s.id))}>{s.title}</button>
+                <button key={s.id} type="button" className="chip" onClick={() => goStep(idx(s.id), 'link')}>{s.title}</button>
               ))}
             </div>
           )}
@@ -587,9 +616,9 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
           {/* only a bed with something that moves gets the slider */}
           {project.solids.some((s) => s.move) && (
             <div className="slider">
-              <button type="button" className={t === 0 ? 'active' : ''} onClick={() => setT(0)}>Bunk down</button>
-              <input type="range" min={0} max={1} step={0.01} value={t} onChange={(e) => setT(Number(e.target.value))} aria-label="Bunk position between sleep and raised" />
-              <button type="button" className={t === 1 ? 'active' : ''} onClick={() => setT(1)}>Up</button>
+              <button type="button" className={t === 0 ? 'active' : ''} onClick={() => moveBunk(0)}>Bunk down</button>
+              <input type="range" min={0} max={1} step={0.01} value={t} onChange={(e) => moveBunk(Number(e.target.value))} aria-label="Bunk position between sleep and raised" />
+              <button type="button" className={t === 1 ? 'active' : ''} onClick={() => moveBunk(1)}>Up</button>
             </div>
           )}
         </section>

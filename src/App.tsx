@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { track, trackPage } from './analytics';
 import { compose, sanitizeRecipe } from './engine/compose';
 import { hasSavedBuild } from './engine/saved';
 import { decodeShare, SHARE_PREFIX } from './engine/share';
@@ -116,14 +117,31 @@ export function App() {
   }, [recipe, intro]);
 
   useEffect(() => {
+    if (first.shared || first.error) track('shared_build_opened', { valid: first.shared ? 'yes' : 'no' });
     if (window.location.hash.startsWith(SHARE_PREFIX)) clearShareHash();
-  }, []);
+  }, [first]);
+
+  // a page view for each page, and for each build step you stay on: stepping through quickly sends one
+  const buildStep = buildHash.split('/')[1];
+  const lastPage = useRef('');
+  const at = project.stepIndex.get(buildStep ?? '');
+  const title = page === 'build' ? (at === undefined ? 'Build' : `Build: step ${at + 1} – ${project.steps[at].title}`) : PAGES.find((p) => p.id === page)!.label;
+  useEffect(() => {
+    // the Build page names its step a moment after it opens
+    if (page === 'build' && !buildStep) return;
+    const timer = setTimeout(() => {
+      lastPage.current = page;
+      trackPage(page, title);
+    }, page === lastPage.current ? 1500 : 300);
+    return () => clearTimeout(timer);
+  }, [page, buildStep, title]);
 
   useEffect(() => {
     const onHash = () => {
       if (window.location.hash.startsWith(SHARE_PREFIX)) {
         const r = readShare(window.location.hash);
         if (r.shared) setShared(r.shared);
+        track('shared_build_opened', { valid: r.shared ? 'yes' : 'no' });
         setConfirming(false);
         setShareError(r.error);
         clearShareHash();

@@ -17,6 +17,7 @@ export function SourcesPage() {
         An estimate is a number nobody has measured on a real van yet, even if a builder's page is linked. To add a source, set the{' '}
         <code>ref</code> on that parameter in <code>src/vans/&lt;van&gt;.ts</code>.
       </p>
+      <p className="small muted">Anonymous usage statistics via Google Analytics.</p>
       {SOURCES.map(({ van, rows, estimates, total }) => (
         <section key={van.id} id={`van-${van.id}`}>
           <h2>
