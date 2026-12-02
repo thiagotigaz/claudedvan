@@ -22,3 +22,4 @@ write the superseding ADR in the same PR, or ask the owner.
 | [0011](0011-hosting-and-voice.md) | Static site on claudedvan.com; voice-over recorded offline | Accepted |
 | [0012](0012-owner-family-build.md) | The owner's own build: what is picked and why | Accepted, changes often |
 | [0013](0013-sound-deadening.md) | Sound deadener on the walls, floor and wheel wells | Accepted |
+| [0014](0014-accounts-backend-stack.md) | Accounts and a small backend: pnpm workspace, Hono, Postgres, Better Auth | Proposed |
