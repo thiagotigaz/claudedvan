@@ -613,3 +613,33 @@ details.vanmake[open] > summary { margin-bottom: 4px; }
   .samples { grid-template-columns: 1fr; }
 }
 /* ---------- end setup page ---------- */
+
+/* ---------- tools page ---------- */
+.toollist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.toolrow { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.toolrow.owned { opacity: 0.6; }
+.tool-have { display: grid; place-items: center; width: 28px; height: 28px; cursor: pointer; }
+.tool-have input { width: 20px; height: 20px; margin: 0; cursor: pointer; }
+.tool-main { display: grid; gap: 4px; min-width: 0; }
+.tool-name { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.tool-name strong { font-size: 14.5px; }
+.tool-why { font-size: 13px; color: var(--ink); max-width: 70ch; }
+.tool-use { font-size: 12.5px; color: var(--muted); }
+.tool-use a { color: inherit; }
+.tool-steps, .tool-options { border-top: 0; padding: 2px 0 0; }
+.tool-steps summary, .tool-options summary { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.tool-steps ol { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 2px; }
+.tool-options ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.tool-options li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; font-size: 12.5px; }
+.tool-oname { min-width: 0; overflow-wrap: anywhere; }
+.tool-buy { display: grid; gap: 4px; justify-items: end; text-align: right; }
+.tool-price { font-weight: 600; font-size: 14px; }
+.tag.need-must { color: var(--ink); border-color: var(--ink); }
+.tag.need-worth { color: var(--muted); }
+.tag.need-borrow, .tag.need-alt { color: var(--move); border-color: var(--move); }
+@media (max-width: 640px) {
+  .toolrow { grid-template-columns: 28px minmax(0, 1fr); }
+  .tool-buy { grid-column: 2; justify-items: start; text-align: left; grid-auto-flow: column; align-items: center; justify-content: start; gap: 8px; }
+  .tool-options li { grid-template-columns: minmax(0, 1fr) auto; }
+}
+/* ---------- end tools page ---------- */

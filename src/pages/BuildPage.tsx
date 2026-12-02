@@ -9,6 +9,7 @@ import { fmtIn, usd } from '../model/format';
 import { LayoutTable } from './LayoutTable';
 import { LineRow } from '../components/Buy';
 import { say, stopSpeaking } from '../components/speak';
+import { toolById } from '../tools';
 import { Box, CameraWatch, FixtureMesh, KIND_TOKEN, LabelProjector, RunMesh, ShellLines, SurfaceMesh, SYSTEM_LABEL, SYSTEM_TOKEN, useTokens, V, type Handlers } from '../scene/Scene';
 
 const VIEWS: Record<ViewKey, { label: string; pos: (L: number) => [number, number, number] }> = {
@@ -532,7 +533,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
           </ol>
           {stepId === 'layout' && <LayoutTable project={project} onPick={(id) => setSel(id)} />}
           {step.check && <p className="checkline"><strong>Before moving on:</strong> {step.check}</p>}
-          {step.tools && <p className="small muted">Tools: {step.tools.join(', ')}</p>}
+          {step.tools && <p className="small muted">Tools: {step.tools.map((id) => toolById(id)?.name ?? id).join(', ')} · <a href="#tools">all tools</a></p>}
           {step.hours ? <p className="small muted">About {step.hours} hours.</p> : null}
           {unlocks.length > 0 && (
             <div className="needs">

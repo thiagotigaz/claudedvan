@@ -176,6 +176,7 @@ export const PLATFORM_BED = defineModule({
       steps: [
         {
           id: 'ledgers', phase: 'close', order: 20, view: 'side', hours: 4, needs: ['rivnuts', 'rough-check'],
+          tools: ['laser-level', 'miter-saw', 'drill', 'socket-set'],
           title: 'Bolt the bed ledgers to the pillars',
           why: 'The ledgers carry the whole bed. Both walls must be dead level with each other, or the bed rocks.',
           how: [
@@ -187,6 +188,7 @@ export const PLATFORM_BED = defineModule({
         },
         {
           id: 'beams', phase: 'furniture', order: 30, view: 'aisle', hours: 3, needs: ['floor-vinyl', 'wall-panels', 'ledgers', 'carcass', 'center-legs'],
+          tools: ['miter-saw', 'drill', 'clamps'],
           title: `${numWord(n, true)} beams across the van`,
           how: [
             { text: `Cut ${numWord(n)} 2x4 beams ${fmtIn(lower.beamLen)} long, pillar face to pillar face less 1/8" at each end. Set them on edge on the ledgers.`, show: ['bed-beam'] },
@@ -198,6 +200,7 @@ export const PLATFORM_BED = defineModule({
         },
         {
           id: 'deck', phase: 'furniture', order: 40, view: 'aisle', hours: 3, needs: ['beams'],
+          tools: ['track-saw', 'jigsaw', 'hole-saw', 'drill', 'impact-driver', 'sander'],
           title: 'Bed deck',
           how: [
             { text: sheets === 2 ? `Two sheets of 3/4" plywood that meet over the middle beam, ${fmtIn(lower.length)} wide.` : `${numWord(sheets, true)} sheets of 3/4" plywood that meet over beams, ${fmtIn(lower.length)} wide.`, show: ['bed-deck'] },
@@ -208,11 +211,13 @@ export const PLATFORM_BED = defineModule({
         },
         {
           id: 'mattresses', phase: 'finish', order: 10, view: 'aisle', hours: 1, needs: ['deck'],
+          tools: ['carving-knife', 'tape-measure'],
           title: 'Mattress',
           how: [{ text: `Cut a ${size(mat.id)} mattress to ${bedSize}. An electric carving knife cuts foam cleanly.`, show: ['lower-mattress'] }],
         },
         {
           id: 'load-test', phase: 'finish', order: 20, view: 'aisle', hours: 1, needs: ['mattresses'],
+          tools: ['socket-set'],
           title: 'Load test with sandbags',
           how: [
             'Put 500 lb of sandbags on the bed, half of it in the middle. Leave it overnight.',

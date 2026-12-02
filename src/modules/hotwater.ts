@@ -117,10 +117,11 @@ export const WATER_HEATER_120V = defineModule({
             { text: 'Check underneath first, as for the post holes: nothing within 1" of the spot.', show: ['mark-water-heater'] },
             { text: 'Drill a 3/4" hole at the back corner of the water heater spot. Prime the edge. Mark it on the wall: the new floor goes over it and you drill up through it later.', show: ['mark-water-heater'] },
           ],
-          tools: ['Step drill', 'Flashlight'],
+          tools: ['drill', 'step-drill', 'deburr', 'jack-stands', 'headlamp'],
         },
         {
           id: 'hot-water', phase: 'finish', order: 52, view: 'aisle', hours: 4, needs: ['wall-panels', 'plumbing', 'wires', 'wh-relief-hole', ...(at.region?.id === 'galley' ? ['galley'] : [])],
+          tools: ['pex-cutter', 'ptfe-tape', 'drill'],
           title: 'Install the water heater',
           how: [
             { text: `Set it ${where} on a plywood shelf or the floor and hold it with two metal straps: 2.5 gal of water is 25 lb that keeps going in a hard stop.`, show: ['water-heater-body'] },
@@ -233,10 +234,11 @@ export const WATER_HEATER_PROPANE = defineModule({
             { text: 'Slide the heater in from outside on butyl, screw the flange, seal the screws.', show: ['wh-door'] },
           ],
           check: 'Hose test from outside before the insulation goes in.',
-          tools: ['Jigsaw with metal blades', 'Drill'],
+          tools: ['drill', 'step-drill', 'jigsaw', 'metal-blades', 'deburr', 'caulk-gun'],
         },
         {
           id: 'hot-water', phase: 'finish', order: 52, view: 'aisle', hours: 5, needs: ['wh-wall-hole', 'wall-panels', 'plumbing', 'wires'],
+          tools: ['pex-cutter', 'ptfe-tape', 'wire-stripper', 'crimper'],
           title: 'Connect the water heater and the propane',
           how: [
             { text: `Box the back of the heater in ${where}. Cold stub to its inlet, hot outlet to the hot line, a shutoff on each and a crossover to bypass it.`, show: ['water-heater-body', 'water-heater-cold', 'water-heater'] },

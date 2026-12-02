@@ -407,7 +407,7 @@ export const DIESEL_HEATER = defineModule({
             ...(v.where === 'floor' ? [{ text: 'The new floor goes over these holes. Mark them on the wall, and drill up through the plywood from the steel holes later, as for the post feet.', show: ['mark-heater'] }] : []),
           ],
           check: 'Every hole is clear underneath and painted, and the exhaust has a clear path to its exit.',
-          tools: ['Jack and stands', 'Flashlight', 'Step drill'],
+          tools: ['drill', 'step-drill', 'deburr', 'jack-stands', 'headlamp', 'utility-knife'],
         },
         {
           id: 'heater', phase: 'furniture', order: 60, view: 'aisle', hours: 3, needs: ['heater-holes', 'wires', ...(v.where === 'floor' ? ['floor-vinyl'] : [])],
@@ -417,7 +417,7 @@ export const DIESEL_HEATER = defineModule({
             { text: 'Warm air: the duct to the outlet, as short and straight as it goes. Leave a gap so the heater can draw cabin air back in.', show: ['heater-outlet'] },
             { text: 'Connect the power tail, fused at the bay. Mount the controller where you can reach it from the bed and run its cable.', show: ['heater-power', 'run-heater-power'] },
           ],
-          tools: ['Socket set'],
+          tools: ['socket-set', 'wire-stripper', 'crimper'],
         },
         {
           id: 'heater-under', phase: 'furniture', order: 61, view: 'under', hours: 4, needs: ['heater'],
@@ -428,7 +428,7 @@ export const DIESEL_HEATER = defineModule({
             fuelHow,
           ],
           check: 'Nothing under the van touches the exhaust, and every fuel joint is clamped.',
-          tools: ['Jack and stands', 'Socket set'],
+          tools: ['jack-stands', 'socket-set', 'headlamp'],
         },
         {
           id: 'heater-test', phase: 'finish', order: 46, view: 'aisle', hours: 2, needs: ['heater-under'],
@@ -560,7 +560,7 @@ export const DIESEL_COMBI = defineModule({
             { text: 'Prime the bare edge, set the cowl in butyl and sealant, screw it, and seal the screws.', show: ['combi-cowl'] },
           ],
           check: 'Hose test from outside before the insulation goes in.',
-          tools: ['Jigsaw with metal blades', 'Step drill'],
+          tools: ['drill', 'step-drill', 'jigsaw', 'metal-blades', 'deburr', 'caulk-gun'],
         },
         {
           id: 'combi-holes', phase: 'floor', order: 14, view: 'under', hours: 2, needs: ['layout'],
@@ -570,10 +570,11 @@ export const DIESEL_COMBI = defineModule({
             { text: CHECK_UNDER, show: ['mark-combi'] },
             { text: 'Open them to size, deburr, prime the edges. The floor goes over them: mark them on the wall to drill up through the plywood later.', show: ['mark-combi'] },
           ],
-          tools: ['Jack and stands', 'Flashlight', 'Step drill'],
+          tools: ['drill', 'step-drill', 'deburr', 'jack-stands', 'headlamp'],
         },
         {
           id: 'combi', phase: 'furniture', order: 62, view: 'aisle', hours: 10, needs: ['combi-holes', 'combi-cowl', 'wires', 'plumbing', 'floor-vinyl'],
+          tools: ['socket-set', 'jack-stands', 'pex-cutter'],
           title: 'Install the combi heater',
           how: [
             { text: `Screw the unit down ${spot.region?.name ?? ''}, then the exhaust and air pipe to the cowl, as short as the manual allows.`, show: ['combi', 'combi-flue', 'combi-cowl'] },

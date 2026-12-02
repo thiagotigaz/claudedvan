@@ -90,6 +90,7 @@ export const SLAB_DRAWERS = defineModule({
       steps: [
         {
           id: 'carcass', phase: 'furniture', order: 10, view: 'rear', hours: 8, needs: ['floor-vinyl', 'wells', 'wall-panels'],
+          tools: ['track-saw', 'drill', 'impact-driver', 'clamps', 'speed-square'],
           title: 'Carcass between the wheel wells',
           how: [
             { text: `Two 3/4" birch sides ${fmtIn(lower.beamBottom)} tall and ${fmtIn(g.p.zoneDepth)} deep, one against each wheel well box.`, show: ['carcass'] },
@@ -101,6 +102,7 @@ export const SLAB_DRAWERS = defineModule({
         },
         {
           id: 'slab', phase: 'furniture', order: 80, view: 'rear', hours: 5, needs: ['carcass', 'deck'],
+          tools: ['track-saw', 'drill'],
           title: 'Kitchen slab',
           how: [
             { text: `Mount the ${fmtIn(slab.travel)} locking slides to the carcass sides, ${fmtIn(slab.bottom)} up.`, show: ['slab'] },
@@ -111,6 +113,7 @@ export const SLAB_DRAWERS = defineModule({
         },
         {
           id: 'drawers', phase: 'furniture', order: 85, view: 'aisle', hours: 8, needs: ['carcass', 'deck'],
+          tools: ['track-saw', 'table-saw', 'pocket-hole-jig', 'clamps'],
           title: 'Two aisle drawers',
           how: [
             { text: `Boxes ${fmtIn(drawers.boxW)} wide, ${fmtIn(drawers.len)} long, ${fmtIn(drawers.boxH)} tall in 1/2" plywood, pocket screwed and glued.`, show: ['drawer'] },
@@ -182,6 +185,7 @@ export const OPEN_GARAGE = defineModule({
       steps: [
         {
           id: 'center-legs', phase: 'furniture', order: 25, view: 'rear', hours: 2, needs: ['floor-vinyl'],
+          tools: ['miter-saw', 'drill'],
           title: 'Two legs for the middle beam',
           how: [
             { text: `Two 2x4 legs ${fmtIn(lower.beamBottom)} long, a third of the way in from each wheel well.`, show: ['center-leg'] },
@@ -190,6 +194,7 @@ export const OPEN_GARAGE = defineModule({
         },
         {
           id: 'garage', phase: 'furniture', order: 80, view: 'rear', hours: 2, needs: ['deck'],
+          tools: ['drill', 'impact-driver'],
           title: 'Tie-downs and bins',
           how: [{ text: 'Screw L-track to the floor plywood along each side of the bay.', show: ['l-track'] }, { text: 'Strap bins to it so nothing slides on a hard stop.', show: ['bin'] }],
         },
@@ -371,6 +376,7 @@ export const DRAWER_BANK = defineModule({
       steps: [
         {
           id: 'carcass', phase: 'furniture', order: 10, view: 'rear', hours: 6 + dividerXs.length, needs: ['floor-vinyl', 'wells', 'wall-panels'],
+          tools: ['track-saw', 'drill', 'impact-driver', 'clamps', 'speed-square'],
           title: 'Drawer carcass between the wheel wells',
           how: [
             { text: `Two 3/4" birch sides ${L(top)} tall and ${L(g.p.zoneDepth)} deep, one against each wheel well box.`, show: ['carcass'] },
@@ -384,6 +390,7 @@ export const DRAWER_BANK = defineModule({
         },
         {
           id: 'drawers', phase: 'furniture', order: 85, view: 'rear', hours: 2 * nBoxes, needs: ['carcass', 'deck'],
+          tools: ['track-saw', 'table-saw', 'pocket-hole-jig', 'clamps'],
           title: `${numWord(nBoxes, true)} under-bed drawers`,
           how: [
             { text: `Boxes ${L(boxW)} wide and ${L(boxH)} tall in 1/2" plywood, pocket screwed and glued, as long as their slides.`, show: ['bank-drawer'] },

@@ -227,11 +227,12 @@ export const BUNK_OVER_BED = defineModule({
             ...(front ? [{ text: 'For the front feet, take the wheel off or pull the liner and check the bolt tails will clear the tire at full bump.', show: ['wheel-tub'] }] : []),
           ],
           check: 'Every hole is clear underneath and painted.',
-          tools: ['Jack and stands', 'Flashlight', 'Step drill'],
+          tools: ['drill', 'step-drill', 'deburr', 'jack-stands', 'headlamp'],
         },
         ...(pads
           ? [{
               id: 'hard-points', phase: 'floor' as const, order: 15, view: 'aisle' as const, hours: 1, needs: ['post-holes'],
+              tools: ['track-saw'],
               title: 'Plywood pads under the rear post feet',
               why: 'A bolt clamping foam crushes it and loosens. A pad of plywood in place of the foam gives it something solid.',
               how: [
@@ -243,6 +244,7 @@ export const BUNK_OVER_BED = defineModule({
           : []),
         {
           id: 'block-backers', phase: 'close', order: 15, view: 'top', hours: 2, needs: ['furring'],
+          tools: ['track-saw', 'socket-set'],
           title: 'Backers for the pulley blocks',
           how: [
             { text: `At each of the ${backers.length} block positions, cut a 10" wide piece of 1/2" plywood long enough to reach the nearest roof bow, up to ${fmtIn(Math.max(...backers.map((x) => x.d1 - x.d0)))}.`, show: ['backer'] },
@@ -252,6 +254,7 @@ export const BUNK_OVER_BED = defineModule({
         },
         {
           id: 'ledgers', phase: 'close', order: 20, view: 'side', hours: 4, needs: ['rivnuts', 'rough-check'],
+          tools: ['laser-level', 'miter-saw', 'drill', 'socket-set'],
           title: 'Bolt the bed ledgers to the pillars',
           why: 'The ledgers carry the bed. Both walls must be dead level with each other, or the bed rocks.',
           how: [
@@ -278,10 +281,11 @@ export const BUNK_OVER_BED = defineModule({
             { text: 'Drill and bolt each post to its foot. At the top, fix each post through the wall panel into the furring row behind it with an angle bracket.', show: ['@anchors:post-top', '@anchors:post-foot'] },
           ],
           check: 'Diagonals equal, every post plumb both ways, nothing rocks when you push a post.',
-          tools: ['4 ft level', 'Tape measure', 'Clamps'],
+          tools: ['drill', 'socket-set', 'level', 'tape-measure', 'clamps', 'jack-stands', 'helper'],
         },
         {
           id: 'beams', phase: 'furniture', order: 30, view: 'aisle', hours: 4, needs: ['posts', 'ledgers', 'carcass', 'center-legs'],
+          tools: ['miter-saw', 'drill', 'socket-set', 'clamps'],
           title: `${numWord(lower.beams.length, true)} beams across the van`,
           how: [
             { text: `Cut ${numWord(lower.beams.length)} 2x4 beams ${fmtIn(lower.beamLen)} long. Set them on edge on the ledgers.`, show: ['bed-beam'] },
@@ -295,6 +299,7 @@ export const BUNK_OVER_BED = defineModule({
         },
         {
           id: 'deck', phase: 'furniture', order: 40, view: 'aisle', hours: 4, needs: ['beams'],
+          tools: ['track-saw', 'jigsaw', 'hole-saw', 'drill', 'impact-driver', 'sander'],
           title: 'Lower bed deck',
           how: [
             { text: lower.deckPieces.length === 2 ? `Two sheets of 3/4" plywood that meet over the middle beam, ${fmtIn(lower.length)} wide.` : `${numWord(lower.deckPieces.length, true)} sheets of 3/4" plywood that meet over beams, ${fmtIn(lower.length)} wide.`, show: ['bed-deck'] },
@@ -305,6 +310,7 @@ export const BUNK_OVER_BED = defineModule({
         },
         {
           id: 'bunk-rests', phase: 'furniture', order: 50, view: 'aisle', hours: 4, needs: ['posts'],
+          tools: ['miter-saw', 'drill', 'socket-set'],
           title: 'Bunk rests, guide rails and pegs',
           how: [
             { text: `Bolt a 2x4 rest along the inside of each pair of posts with its top at ${fmtIn(stretcher.top)}. The bunk sits on these to sleep.`, show: ['stretcher'] },
@@ -314,6 +320,7 @@ export const BUNK_OVER_BED = defineModule({
         },
         {
           id: 'bunk', phase: 'furniture', order: 60, view: 'aisle', hours: 6, needs: ['bunk-rests'],
+          tools: ['miter-saw', 'track-saw', 'pocket-hole-jig', 'clamps', 'drill'],
           title: 'Build the bunk',
           how: [
             { text: `1x4 frame ${fmtIn(bunk.length)} x ${fmtIn(bunk.depth)}, with a center rail, pocket screwed and glued.`, show: ['bunk-frame'] },
@@ -324,6 +331,7 @@ export const BUNK_OVER_BED = defineModule({
         },
         {
           id: 'lift', phase: 'furniture', order: 70, view: 'aisle', hours: 4, needs: ['bunk', 'ceiling-panels', 'block-backers'],
+          tools: ['drill', 'socket-set', 'ladder'],
           title: 'Pulleys and lift line',
           how: [
             { text: 'Bolt a single block through the ceiling into each backer, and the two gathering blocks above the driver-side front post.', show: ['blocks', 'backer'] },
@@ -334,6 +342,7 @@ export const BUNK_OVER_BED = defineModule({
         },
         {
           id: 'mattresses', phase: 'finish', order: 10, view: 'aisle', hours: 2, needs: ['deck', 'bunk'],
+          tools: ['carving-knife', 'tape-measure'],
           title: 'Mattresses',
           how: [
             { text: `Lower: cut a ${size(lowerMat.id)} mattress to ${fmtIn(lower.length)} x ${fmtIn(lower.depth)} and notch the four corners for the posts. An electric carving knife cuts foam cleanly.`, show: ['lower-mattress'] },
@@ -342,6 +351,7 @@ export const BUNK_OVER_BED = defineModule({
         },
         {
           id: 'load-test', phase: 'finish', order: 20, view: 'aisle', hours: 2, needs: ['lift', 'mattresses'],
+          tools: ['socket-set'],
           title: 'Load test with sandbags',
           how: [
             { text: 'Put 400 lb of sandbags on the bunk resting on its rests. Leave it overnight.', show: ['bunk-mattress', 'stretcher'] },

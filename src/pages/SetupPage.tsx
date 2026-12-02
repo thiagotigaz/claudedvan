@@ -1,5 +1,7 @@
-import { memo, useCallback, type Dispatch, type ReactNode, type SetStateAction, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CompareBuilds, type Build } from '../components/CompareBuilds';
+import { Fold, type FoldDef } from '../components/Fold';
+import { useStored } from '../components/useStored';
 import { LayoutMap } from '../components/LayoutMap';
 import { VanPicker } from '../components/VanPicker';
 import { groupOf, groupSlots } from '../components/slotGroups';
@@ -95,26 +97,6 @@ const delta = (a: number, b: number) => {
   const d = Math.round(a - b);
   return d === 0 ? 'same' : d > 0 ? `+${usd(d)}` : `−${usd(-d)}`;
 };
-
-/** A small piece of page state kept in this browser. Storage can be missing; the page works without it. */
-function useStored<T>(key: string, init: T): [T, Dispatch<SetStateAction<T>>] {
-  const [v, setV] = useState<T>(() => {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw === null ? init : (JSON.parse(raw) as T);
-    } catch {
-      return init;
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem(key, JSON.stringify(v));
-    } catch {
-      // private window or storage full: keep it for this visit only
-    }
-  }, [key, v]);
-  return [v, setV];
-}
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -242,44 +224,6 @@ function useMedia(query: string) {
     return () => mq.removeEventListener('change', update);
   }, [query]);
   return on;
-}
-
-interface FoldDef {
-  id: string;
-  title: string;
-  /** one line shown on the folded header: what is picked, or what needs attention */
-  summary: string;
-  tone?: 'ok' | 'warn' | 'fail';
-  /** what to do in this section, shown when it opens */
-  guide: string;
-  body: ReactNode;
-}
-
-/** One numbered section of the page. Only one is open at a time; Next opens the one below. */
-function Fold({ n, f, open, onToggle, next }: { n: number; f: FoldDef; open: boolean; onToggle: (id: string) => void; next?: FoldDef }) {
-  return (
-    <section className={`fold${open ? ' open' : ''}`} id={`fold-${f.id}`}>
-      <h2 className="fold-head">
-        <button type="button" aria-expanded={open} aria-controls={`foldbody-${f.id}`} onClick={() => onToggle(f.id)}>
-          <span className="fold-n">{n}</span>
-          <span className="fold-title">{f.title}</span>
-          <span className={`fold-sum${f.tone ? ` ${f.tone}` : ''}`}>{f.summary}</span>
-          <span className="chev" aria-hidden="true" />
-        </button>
-      </h2>
-      {open && (
-        <div className="fold-body" id={`foldbody-${f.id}`}>
-          <p className="fold-guide">{f.guide}</p>
-          {f.body}
-          {next && (
-            <div className="fold-next">
-              <button type="button" className="play" onClick={() => onToggle(next.id)}>Next: {next.title} →</button>
-            </div>
-          )}
-        </div>
-      )}
-    </section>
-  );
 }
 
 export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { recipe: Recipe; setRecipe: (r: Recipe) => void; project: Project; readOnly?: boolean }) {

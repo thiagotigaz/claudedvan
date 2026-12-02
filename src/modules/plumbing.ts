@@ -109,6 +109,7 @@ export const PEX_ROUGHIN = defineModule({
         ...(crossings.length
           ? [{
               id: 'floor-pex', phase: 'floor' as const, order: 18, view: 'top' as const, hours: 2, needs: ['layout', 'drain-hole'],
+              tools: ['pex-cutter', 'tape-measure'],
               title: 'Water lines across the floor',
               why: 'Some water stubs are on the other side of the aisle from the water. The only hidden way across is under the floor, and the floor goes down next.',
               how: [
@@ -120,6 +121,7 @@ export const PEX_ROUGHIN = defineModule({
           : []),
         {
           id: 'drain-hole', phase: 'floor', order: 12, view: 'under', hours: 2, needs: ['layout'],
+          tools: ['drill', 'hole-saw', 'jack-stands', 'headlamp', 'caulk-gun'],
           title: 'Drain hole under the sink',
           how: [
             { text: 'Check underneath first, as for the post holes.', show: ['drain'] },
@@ -129,6 +131,7 @@ export const PEX_ROUGHIN = defineModule({
         },
         {
           id: 'plumbing', phase: 'rough', order: 50, view: 'side', hours: 5, needs: ['insulate', 'wells', 'drain-hole'],
+          tools: ['pex-cutter', 'drill', 'hole-saw', 'caulk-gun'],
           title: 'Water lines and fill port',
           why: 'Water runs low and wires run high, so a leak never drips on a connection.',
           how: [

@@ -276,7 +276,7 @@ export const WHEEL_WELL_TANKS = defineModule({
             { text: `Order ${tanks.length === 1 ? 'the tank' : 'both tanks'}: ${tanks.map((t) => `${t.model.name} on the ${t.side} side`).join(', ')}. Check the port thread (NPT or BSPT) before buying fittings.`, show: tankIds.length ? ['mark-tank'] : [] },
           ],
           check: 'The tub fits under the tank arch with room to spare all round.',
-          tools: ['Tape measure'],
+          tools: ['tape-measure'],
         },
         {
           id: 'tanks', phase: 'furniture', order: 5, view: 'rear', hours: 4, needs: ['wells', 'wall-panels', 'tank-order', 'ledgers'],
@@ -291,7 +291,7 @@ export const WHEEL_WELL_TANKS = defineModule({
             { text: 'Leak test: fill each tank to the top and leave it 24 hours on dry paper towels.', show: [...tankIds, ...ends] },
           ],
           check: 'Dry towels after 24 hours. Full, a hard shove at the top does not move the tank at all.',
-          tools: ['Drill', 'PTFE tape', 'Paper towels'],
+          tools: ['drill', 'ptfe-tape', 'utility-knife'],
         },
       ],
       info: {

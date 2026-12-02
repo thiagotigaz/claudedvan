@@ -134,6 +134,7 @@ export const GALLEY_LATER = defineModule({
       steps: [
         {
           id: 'galley', phase: 'finish', order: 50, view: 'aisle', hours: 0, needs: ['wall-panels'],
+          tools: ['tape-measure'],
           title: 'Galley, later',
           why: 'Not built in this phase. Its wires and water lines are already in the walls, so it bolts in without opening anything.',
           how: [
@@ -521,6 +522,7 @@ export const GALLEY_BUILD = defineModule({
     const steps: Step[] = [
       {
         id: 'galley-carcass', phase: 'furniture', order: 45, view: 'aisle', hours: 8, needs: ['wall-panels', 'floor-vinyl'],
+        tools: ['track-saw', 'drill', 'impact-driver', 'clamps', 'level'],
         title: 'Galley carcass',
         why: 'Built on the finished floor and screwed to the furring behind the wall panels, like the bed.',
         how: [
@@ -533,11 +535,13 @@ export const GALLEY_BUILD = defineModule({
       },
       {
         id: 'galley-fronts', phase: 'furniture', order: 46, view: 'aisle', hours: 3 + drawerRows.length * 1.5 + doors * 0.5, needs: ['galley-carcass'],
+        tools: ['drill', 'hinge-jig'],
         title: drawerRows.length && doors ? 'Galley drawers and doors' : drawerRows.length ? 'Galley drawers' : 'Galley doors',
         how: fronts.length ? fronts : [{ text: 'Open shelves, nothing to hang.', show: ['galley-carcass'] }],
       },
       {
         id: 'galley-top', phase: 'furniture', order: 47, view: 'aisle', hours: 5, needs: ['galley-carcass'],
+        tools: ['track-saw', 'jigsaw', 'sander', 'drill', 'caulk-gun'],
         title: 'Countertop, sink and stove',
         how: [
           { text: `Cut the ${top / 12} ft butcher block to ${L(v.length)} x ${L(v.depth)} and seal every face, cut edges too. Screw it on from below through the top rail, with slotted holes so the wood can move.`, show: ['countertop'] },
@@ -548,6 +552,7 @@ export const GALLEY_BUILD = defineModule({
       },
       {
         id: 'galley-appliances', phase: 'finish', order: 30, view: 'aisle', hours: 4, needs: ['galley-top', 'galley-fronts'],
+        tools: ['pex-cutter', 'ptfe-tape', 'drill'],
         title: ownTank ? 'Water, tank and fridge' : water ? 'Water and fridge' : 'Fridge',
         how: [
           ...(water
