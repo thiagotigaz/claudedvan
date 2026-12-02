@@ -114,6 +114,7 @@ export function initAnalytics() {
   };
   gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
   gtag('js', new Date());
+  gtag('set', { send_page_view: false, page_location: cleanUrl(window.location.href) });
   gtag('config', ID, {
     send_page_view: false,
     allow_google_signals: false,
