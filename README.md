@@ -11,6 +11,13 @@ bed, galley, batteries, solar, heat, hot water, wiring, speakers, plumbing. The 
 
 Swap a module and everything updates. A build is a small piece of JSON, so it can be shared.
 
+> **An experiment, not build advice.** claudedvan ("Claude'd van") is planned and written almost
+> entirely by AI: Claude, and the agents of [mergecrew](https://github.com/mergecrew/mergecrew),
+> which open most of this repo's pull requests. Dimensions marked `estimate` are not
+> manufacturer specs, prices drift, and nothing here has been checked by an electrician, an
+> engineer or a van upfitter. Before you cut, drill, wire or hang anything, check it against the
+> manufacturer's documents and ask a qualified person. See [Disclaimer](#disclaimer).
+
 ## Run it
 
 ```sh
@@ -149,3 +156,20 @@ The rope only moves the bunk. When anyone is on it, the bunk sits on the 2x4 res
 parked high, steel pegs through the posts hold it. Nothing printed and nothing roped ever carries a
 person. The only holes through the floor are the four post feet and the drain, and each is checked
 from underneath before drilling.
+
+## Contributing
+
+Issues and pull requests are welcome. Pull requests from people are reviewed and merged by hand;
+only pull requests that mergecrew's GitHub App opens from a branch in this repository merge
+themselves once `ci` passes.
+
+## Disclaimer
+
+This is a hobby project, provided as is, with no warranty (see the license). It is not
+professional electrical, structural, gas, plumbing or vehicle advice, and it does not check local
+codes, vehicle weight ratings or the manufacturer's body builder rules. Store links are plain links
+with no affiliate tags; nobody here is paid by any store.
+
+## License
+
+[Apache 2.0](LICENSE).

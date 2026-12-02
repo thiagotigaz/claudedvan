@@ -5,7 +5,7 @@ pick your own van, pick a module for each part of the build, change any dimensio
 build order, a 3D view of every step, a cut list and a priced shopping list. A build is a small
 piece of JSON, so it can be shared with a link.
 
-The owner is buying a **Ford Transit 250 High Roof**, so that van comes first and has to be right.
+The reference build is a **Ford Transit 250 High Roof**, so that van comes first and has to be right.
 
 ## Scope for now
 

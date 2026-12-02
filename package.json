@@ -1,6 +1,7 @@
 {
   "name": "camper-van",
   "private": true,
+  "license": "Apache-2.0",
   "version": "0.1.0",
   "type": "module",
   "description": "Build workbench for a Ford Transit family camper: parametric drawings, cut list, budget.",
