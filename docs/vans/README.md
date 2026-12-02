@@ -130,9 +130,11 @@ URL. Check the model year on anything you open.
 
 - **Ford Body Builder Layout Book and Body and Equipment Mounting Manual (BEMM)**, from Ford's
   upfit publications page: `https://www.fordpro.com/en-us/upfit/publications/`.
-  *Blocked in research:* the tool got a 403 (`docs/vans/transit-148-hr.md`, F3). It may need a
-  browser. That doc says "Show More" in the Body Builder Layout Book section reaches the 2020 and
-  later books.
+  *Opened* in a browser by the owner (automated fetches get 403). The MY2020 and MY2021 layout books
+  and the 12/2020 BEMM were downloaded and read on 2026-12-02: `docs/vans/transit-ford-manuals.md`.
+  **The PDFs are Ford's copyright and the repo is public:** keep them in `docs/vans/manuals/`, which is
+  gitignored, and commit only the numbers with page references. The same goes for the Mercedes and Ram
+  manuals.
 - **Ford's yearly spec PDFs** on `fromtheroad.ford.com`. The URLs are in
   `docs/vans/transit-lineup.md`, rows S1 (2025) and S2 (2026). *Blocked or unverified:* other
   docs record 403 and search excerpts only, so nothing from them counts as read yet.

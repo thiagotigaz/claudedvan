@@ -108,3 +108,22 @@ and the roof height is 50 less the ceiling build-up (about 1").
 2. Find the pillar, wheelhouse and sliding door positions on the 148" body (Body Builders Layout
    Book). They are shared with the 148 HR profile, so one read promotes both.
 3. The owner measures the real van. That is the only way to get `measured`.
+
+## Ford's layout book (read 2026-12-02)
+
+The owner downloaded Ford's Transit Body Builder Layout Book (MY2020, rev. 2020-12-28; MY2021 has the
+same figures) from https://www.fordpro.com/en-us/upfit/publications/, and it was read in full. Its
+"Transit Van, Long, Low roof" column on p. 19 supersedes the excerpts above for these four values, now `spec`
+in the profile:
+
+| key | Ford | Ford's label |
+|---|---|---|
+| `heightBare` | 56.9" | H505 Cargo Height Maximum (the profile measures to the roof bows, which can be a little lower: measure) |
+| `wellsBare` | 54.8" | W201 Cargo Width Between Wheelhouse |
+| `doorOpening` | 61.7" (was 61") | W203 Rear Cargo Door Opening Width |
+| `slideWidth` | 51.2" | L508 Side Cargo Door Opening Width, Sliding |
+
+Also from p. 19, not profile values: rear door opening height 49.5", side door opening height 49.6",
+cargo length at the floor 143.7". Drill zones, mounting points and upfitter power (CCP1/CCP2), which
+apply to every Transit body: `docs/vans/transit-ford-manuals.md`. Every other value in the profile
+is still an estimate.

@@ -2,11 +2,13 @@
 
 Profile: `src/vans/transit-148-hr.ts` (`transit-148-hr`). Rules: ADR-0010, `docs/MISSION.md`.
 Tie-downs, wall pillars, wiring pass-throughs and roof bows: `docs/vans/transit-148-hr-details.md`.
+Ford's drill zones, mounting points and upfitter power (CCP1/CCP2): `docs/vans/transit-ford-manuals.md`.
 
-**Status: unfinished research.** No value in the profile has been read from a Ford document.
-All 17 values are `estimate`, and none has a `ref`. The three values that used to claim `spec`
-with no URL (`wellsBare`, `slideWidth`, `doorOpening`) are demoted to `estimate`. See "How this
-was researched" and "Open gaps" at the bottom.
+**Status: four values are Ford's.** On 2026-12-02 the owner downloaded Ford's Body Builder Layout
+Book (MY2020 and MY2021) and the BEMM (12/2020), and they were read in full. `heightBare`,
+`wellsBare`, `doorOpening` and `slideWidth` are now `spec` from the layout book, p. 19.
+`doorOpening` changed from 61" to Ford's 61.7". Ford publishes none of the other 13 values, so they
+stay `estimate` until the owner measures them. See "Open gaps" at the bottom.
 
 ## Scope and naming
 
@@ -15,12 +17,10 @@ was researched" and "Open gaps" at the bottom.
 - Model years the owner cares about: 2020 and later. The profile `blurb` says "2015 and later".
   Nothing found shows the numbers apply to 2020 and later only, so the `blurb` is unchanged.
   Every row below says "not confirmed" for years, because no source was read in full.
-- **Naming.** Ford's 2020 body application guide is reported (search-result excerpt; the PDF
-  itself could not be read) to name the 148" bodies "Long 148''" and "Extended 148''". In this
-  project "regular length" means the non-extended 148" body, which should be Ford's "Long 148''"
-  (to confirm). Do not apply Extended-length numbers to this profile. For example, a 2020 Ford
-  brochure excerpt gives 77.0" cargo height next to "HR Extended Length" and 81.5" in another
-  column. Which column is the 148 HR is not confirmed.
+- **Naming.** Ford's layout book (MY2020, p. 19) names the wheelbases Medium (130"), Long (148")
+  and Jumbo (148" extended). This profile is the **Long, High roof, Transit Van** column. Do not
+  apply Jumbo numbers to it. The 77.0" seen in a brochure excerpt is the high roof passenger wagon,
+  not the van (the same table, wagon columns).
 
 ## Sources
 
@@ -28,14 +28,15 @@ was researched" and "Open gaps" at the bottom.
 |---|---|---|---|
 | F1 | Ford, 2020 Transit brochure (copy hosted by a dealer-software site) | https://cdn.dealereprocess.org/cdn/brochures/ford/2020-transit.pdf | **No.** Fetch failed (file too large). Only a search-result excerpt was read: columns are unlabeled, so the 148 HR column is a guess. |
 | F2 | Ford, 2020 Body Application Guide (copy hosted by a third party) | https://xr793.com/wp-content/uploads/2020/03/2020-Ford-Body-Application-Guide.pdf | **No.** Fetch returned binary PDF data that could not be read. |
-| F3 | Ford Body Builder Layout Book, Body and Equipment Mounting Manual (BEMM) | `fordbbas.com/publications`, `fordpro.com/upfit/publications` | **No.** `https://www.fordpro.com/en-us/upfit/publications/` returned 403. `https://fordbbas.com/publications` returned 404, and `https://fordbbas.com/` now serves an unrelated casino page, so the domain looks hijacked. Do not use it. |
+| F3 | Ford Body Builder Layout Book (MY2020 rev. 2020-12-28, and MY2021) and Body and Equipment Mounting Manual (BEMM, 12/2020) | https://www.fordpro.com/en-us/upfit/publications/ | **Yes**, 2026-12-02. The page opens in a browser (automated fetches get 403); the owner downloaded the PDFs and they were read in full. Local copies in `docs/vans/manuals/` (gitignored: Ford's copyright). `fordbbas.com`, printed in the PDFs, is hijacked: do not use it. Numbers and pages: `docs/vans/transit-ford-manuals.md`. |
 | B1 | upfitsupply.com, 148 WB interior cargo measurements (builder/dealer) | https://upfitsupply.com/measurements/ford-transit-148-wb-interior-cargo-measurements/ | **No.** Fetch returned 403. Numbers below are as the planner reported them from search results. |
 | B2 | eurocampers.com, roof height and wheelbase guide (retailer) | https://www.eurocampers.com/ford-transit-roof-height-wheelbase-guide | Page loaded, but the response was cut off before the dimensions. The 81.5" figure is as reported in search results. |
 | B3 | everywherewithclaire.com, Transit dimensions (blog) | https://everywherewithclaire.com/ford-transit-dimensions/ | **Not fetched.** Figure is as reported in search results. |
 | B4 | Ford Transit USA Forum thread quoting Ford's data for the 148 HR | https://www.fordtransitusaforum.com/threads/new-build-layout-planning-resources-dimensions-photos-specs.78163/ | **No.** Fetch returned 409. Figures are as seen in a search excerpt. |
 
-Because no source was opened and read, nothing here qualifies as `spec` under ADR-0010, and no
-`ref` was written to the profile. A URL goes in `ref` only after someone has read the number there.
+F3 is the only source that was read. Its four values are `spec` with `ref` set to Ford's
+publications page; the note on each names the book, edition, page and table row. F1, F2 and B1 to
+B4 were never opened, and their figures are kept below only for comparison.
 
 ## The 17 values
 
@@ -44,17 +45,17 @@ the sources say, and which one the profile uses.
 
 | key | profile value | profile `source` | confidence | years | sources and choice |
 |---|---|---|---|---|---|
-| `heightBare` | 81.5 | estimate | medium | not confirmed | **Disagree.** 81.5" is the figure reported for B2, B3, B4 and in the F1 excerpt (one column, unconfirmed); 79" on B1 (HR inside roof height). Profile uses 81.5": it is the most-repeated figure and matches the F1 excerpt. The published figure appears to be a maximum cargo height, while the profile asks for floor-rib tops to roof bows, which may differ. Not checked. Needs a measurement. |
+| `heightBare` | 81.5 | **spec** (F3) | high | MY2020, MY2021 | **Ford: 81.5"**, H505 Cargo Height Maximum, layout book p. 19. Matches the earlier figure. Ford gives the maximum height; the profile's "floor rib tops to roof bows" can be a little less under a bow. The owner should measure under a bow. B1's 79" is a builder figure. |
 | `widthLowBare` | 71.5 | estimate | low | not confirmed | Guess. No pillar-face-to-pillar-face width found from Ford. The F1 excerpt has 71.4" shoulder room next to "HR Extended Length", a different measurement. Not used. |
 | `widthTopBare` | 64 | estimate | low | not confirmed | Guess. No source found. |
 | `curveStartBare` | 51 | estimate | low | not confirmed | Guess. No source found. |
-| `wellsBare` | 54.8 | estimate (was `spec`, no source) | low | not confirmed | **Disagree.** 53.7" (F1 excerpt, "cargo width between wheelhouses", column unconfirmed); 54" (B1, "between wheel wells"). Profile keeps 54.8": nobody could say where it came from. Replace it with the Ford figure after F1 or F3 is read. |
+| `wellsBare` | 54.8 | **spec** (F3) | high | MY2020, MY2021 | **Ford: 54.8"**, W201 Cargo Width Between Wheelhouse, layout book p. 19. The 53.7" in the F1 excerpt is the passenger wagon column of the same table. |
 | `wellStart` | 27 | estimate | low | not confirmed | Guess. No source found. |
 | `wellLength` | 36 | estimate | low | not confirmed | Guess. No source found. |
 | `wellTub` | 12.625 | estimate | low | not confirmed | Guess. B1 lists wheel wells 35" W x 11" H x 7.5" D, so 11" and 12.625" disagree. Profile keeps 12.625" (the 11" is a dealer figure for the well, not necessarily measured from the steel floor). Measure it. |
-| `doorOpening` | 61 | estimate (was `spec`, no source) | low | not confirmed | **Disagree.** 59.8" (F1 excerpt, "rear cargo door opening width", unconfirmed column); 61.5" (B1). Profile keeps 61": no source found. Replace it with the Ford figure after F1 or F3 is read. |
+| `doorOpening` | 61.7 | **spec** (F3) | high | MY2020, MY2021 | **Ford: 61.7"**, W203 Rear Cargo Door Opening Width, layout book p. 19 (was 61"). The 59.8" in the F1 excerpt is the passenger wagon. Ford also gives the opening height: 74.3" (H202). |
 | `slideRear` | 90 | estimate | low | not confirmed | Guess. No source found for the sliding door position from the rear doors; it needs a tape measure. |
-| `slideWidth` | 51.2 | estimate (was `spec`, no source) | low | not confirmed | **Disagree.** 48" (B1, "side door opening"). No source for 51.2". Profile keeps 51.2" so layout checks don't change without a reading from Ford. Replace after F1 or F3 is read. |
+| `slideWidth` | 51.2 | **spec** (F3) | high | MY2020, MY2021 | **Ford: 51.2"**, L508 Side Cargo Door Opening Width - Sliding, layout book p. 19. Height 63.0" (H508). B1's 48" is a builder figure. |
 | `floorAboveGround` | 27.875 | estimate | low | not confirmed | Guess. Depends on load; no source. |
 | `floorRib` | 0.375 | estimate | low | not confirmed | Guess. No source found; measure with a straightedge. |
 | `buildLength` | 111 | estimate | n/a | not confirmed | Design choice, not a Ford figure. The F1 excerpt has cargo length at floor 143.7" (column unconfirmed) and B4 quotes 143.7" at floor and 133.6" at belt for the 148 HR; neither is the same as this build's length. |
@@ -62,8 +63,9 @@ the sources say, and which one the profile uses.
 | `pillarFirst` | 22 | estimate | low | not confirmed | Guess. No source found. The backlog already says Ford's real roof point positions should replace the even spacing. |
 | `pillarSpacing` | 24 | estimate | low | not confirmed | Guess. Transit pillars are not evenly spaced. |
 
-Other figures seen in excerpts and not used by the profile: rear door opening height 62.8" (F1
-excerpt, column unconfirmed), cargo length at floor 143.7" (F1 and B4 excerpts).
+Other Ford figures for this body, not profile values (layout book p. 19): rear door opening height
+74.3", side door opening height 63.0", cargo length 143.7" at the floor and 133.6" at the belt line.
+The 62.8" rear door height in the F1 excerpt is the medium roof wagon.
 
 ## Why `buildLength`, `pillarFirst`, `pillarSpacing`, `wallCavity` and `floorRib` have no source
 
@@ -74,6 +76,9 @@ excerpt, column unconfirmed), cargo length at floor 143.7" (F1 and B4 excerpts).
 
 ## How this was researched
 
+2026-12-02: the owner downloaded Ford's layout books and BEMM from the publications page in a
+browser, and every page was read (F3). The 2026-12-01 notes below are kept for the record.
+
 On 2026-12-01 these URLs were fetched: F1, F2, F3 (both addresses), B1, B2, B4. Ford's own
 publications site could not be reached (403 or 404), a hijacked domain was found where the Body
 Builder Advisory Service address used to be, and the two PDF copies were too large or unreadable
@@ -82,17 +87,12 @@ from reading the documents. The profile was not changed to match any excerpt.
 
 ## Open gaps
 
-1. Read the Ford 2020 and later Body Builder Layout Book and BEMM for the Transit (the owner can
-   open them in a browser from Ford's upfit publications page, "Body Builder Layout Book" section,
-   "Show More" to reach 2020 and later). Record the URL that actually opens, the page, and the
-   model years. Then set `source: 'spec'` with `ref` for `heightBare`, `wellsBare`,
-   `doorOpening`, `slideWidth`, and any others Ford publishes. Check whether the profile's
-   `heightBare` (floor rib tops to roof bows) matches what Ford reports (cargo height maximum).
-2. Confirm which brochure column is the 148 HR non-extended body, and what "Long 148''" covers.
-3. Check whether anything changed between 2015 to 2019 and 2020 and later, and fix the `blurb`.
+1. ~~Read Ford's layout book and BEMM.~~ Done 2026-12-02 (F3): four values are `spec`, and the drill
+   zones, mounting points and CCPs are in `docs/vans/transit-ford-manuals.md`.
+2. ~~Which column is the 148 HR.~~ Ford's "Long, High roof, Transit Van" column (p. 19).
+3. Model years: the MY2020 and MY2021 books agree. 2015 to 2019 and 2022 and later were not read,
+   so the `blurb` ("2015 and later") is unchanged.
 4. The owner measures on the real van and sets `measured`: `widthLowBare`, `widthTopBare`,
    `curveStartBare`, `wellStart`, `wellLength`, `wellTub`, `slideRear`, `floorAboveGround`,
-   `floorRib`, `wallCavity`, `pillarFirst`, `pillarSpacing`.
-5. Add `ref?: string` to `NumDef` in `src/engine/types.ts` (`/** source URL; required for 'spec' by
-   ADR-0010 */`). It was not added in this change because the file could not be rewritten safely
-   with the tools available and no value has a `ref` yet. Do this together with item 1.
+   `floorRib`, `wallCavity`, `pillarFirst`, `pillarSpacing`, and `heightBare` under a roof bow.
+5. ~~Add `ref` to `NumDef`.~~ It exists (`src/engine/types.ts`).

@@ -100,3 +100,22 @@ out from an estimate. **guess** = copied from the regular 148 HR profile, no sou
    positions, wheelhouse position and size, side door position and width.
 2. Open the Jenkins & Wynne page and the Ford table PDF and confirm the excerpt numbers above.
 3. The owner measures the real van. That is the only way to get `measured`.
+
+## Ford's layout book (read 2026-12-02)
+
+The owner downloaded Ford's Transit Body Builder Layout Book (MY2020, rev. 2020-12-28; MY2021 has the
+same figures) from https://www.fordpro.com/en-us/upfit/publications/, and it was read in full. Its
+"Transit Van, Jumbo, High roof" column on p. 19 supersedes the excerpts above for these four values, now `spec`
+in the profile:
+
+| key | Ford | Ford's label |
+|---|---|---|
+| `heightBare` | 81.5" | H505 Cargo Height Maximum (the profile measures to the roof bows, which can be a little lower: measure) |
+| `wellsBare` | 54.8" (1392 mm; the inch row leaves the cell blank) | W201 Cargo Width Between Wheelhouse |
+| `doorOpening` | 61.7" (was 61") | W203 Rear Cargo Door Opening Width |
+| `slideWidth` | 51.2" | L508 Side Cargo Door Opening Width, Sliding |
+
+Also from p. 19, not profile values: rear door opening height 74.3", side door opening height 63.0",
+cargo length at the floor 172.2". Drill zones, mounting points and upfitter power (CCP1/CCP2), which
+apply to every Transit body: `docs/vans/transit-ford-manuals.md`. Every other value in the profile
+is still an estimate.

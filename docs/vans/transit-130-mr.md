@@ -129,3 +129,22 @@ The profile has `min: 50` on `heightBare`, as the other Transit profiles do. 72.
    `slideRear`, `wellStart` and `buildLength`.
 4. The owner measures the real van, including `curveStartBare` and `widthTopBare` on a medium roof.
    That is the only way to get `measured`.
+
+## Ford's layout book (read 2026-12-02)
+
+The owner downloaded Ford's Transit Body Builder Layout Book (MY2020, rev. 2020-12-28; MY2021 has the
+same figures) from https://www.fordpro.com/en-us/upfit/publications/, and it was read in full. Its
+"Transit Van, Medium, Medium roof" column on p. 19 supersedes the excerpts above for these four values, now `spec`
+in the profile:
+
+| key | Ford | Ford's label |
+|---|---|---|
+| `heightBare` | 72.0" | H505 Cargo Height Maximum (the profile measures to the roof bows, which can be a little lower: measure) |
+| `wellsBare` | 54.8" | W201 Cargo Width Between Wheelhouse |
+| `doorOpening` | 61.7" (was 61") | W203 Rear Cargo Door Opening Width |
+| `slideWidth` | 51.2" | L508 Side Cargo Door Opening Width, Sliding |
+
+Also from p. 19, not profile values: rear door opening height 64.9", side door opening height 63.0",
+cargo length at the floor 126.0". Drill zones, mounting points and upfitter power (CCP1/CCP2), which
+apply to every Transit body: `docs/vans/transit-ford-manuals.md`. Every other value in the profile
+is still an estimate.

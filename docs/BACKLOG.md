@@ -57,20 +57,17 @@ the same PR. When you find new work you won't do now, add it with enough context
   current values, and the bay-fit checks, which use `wellsBare` (`betweenWells` in `src/engine/compose.ts`).
   The doc and profile edits that added `docs/vans/promaster-159-hr.md` were made without being able
   to run the tests (metadata and notes only, no value changed).
-- Van profiles (ADR-0010, `docs/MISSION.md`): `docs/vans/transit-148-hr.md` is written, but it
-  is unfinished. No Ford document could be read, so all 17 values are still `estimate` (the three
-  unsourced `spec` values were demoted). Open: read Ford's Body Builder Layout Book / BEMM and
-  promote values to `spec` with a `ref` (the doc's "Open gaps" lists them); add `ref?: string` to
-  `NumDef` in `src/engine/types.ts`; then the other Transit lengths and roofs, the Sprinter, and
-  the other ProMaster sizes (the 159 EXT high roof is done, see below; `docs/vans/` still has no
-  doc for the regular 159 HR, the 136" or the standard roofs).
-  promote values to `spec` with a `ref` (the doc's "Open gaps" lists them); `NumDef.ref` now
-  exists in `src/engine/types.ts`; then the other Transit lengths and roofs, the Sprinter, the
-  other ProMaster lengths and roofs (159 extended, standard roofs).
-  promote values to `spec` with a `ref` (the doc's "Open gaps" lists them); then the other Transit
-  lengths and roofs, the Sprinter, and the other ProMaster lengths and roofs. `NumDef.ref?: string`
-  already exists in `src/engine/types.ts`, so item 5 of that doc's "Open gaps" is stale and can be
-  deleted.
+- Van profiles (ADR-0010): Ford's Transit layout book and BEMM were read on 2026-12-02
+  (`docs/vans/transit-ford-manuals.md`). Six Transit profiles now have `heightBare`, `wellsBare`,
+  `doorOpening` (61" became Ford's 61.7") and `slideWidth` as `spec`. Ford publishes no other
+  profile value, so the rest wait for the owner's tape measure (`docs/vans/transit-148-hr.md`, "Open
+  gaps" 4). Still open: the Sprinter (Mercedes Body/Equipment Guidelines, free registration) and the
+  ProMaster (Ram's Body Builder Guide), read the same way: PDFs in `docs/vans/manuals/` (gitignored),
+  numbers and page references in the docs.
+- **Make the build steps follow Ford's BEMM** (`docs/vans/transit-ford-manuals.md`): the house
+  battery's charge feed through CCP2 (175 A) or a load-shed relay, never CCP1; the floor no-drill
+  zone over the fuel tank in the floor and post-foot steps; the wall wiring zones in the cladding
+  step; the 30 kg limit on the upper wall fixings for anything hung high (overhead cabinets).
 - Van profiles: **ProMaster 159 HR** research is in `docs/vans/promaster-159-hr.md` (2026-12-01),
   but it is unfinished: no Ram document could be read (Ram's body builder guide was not found; the
   Ram spec PDFs came back binary or 404, dealer and upfit pages returned 403 or script only), so
