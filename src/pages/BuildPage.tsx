@@ -330,7 +330,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
           <button type="button" onClick={() => goStep(cur - 1)} disabled={cur === 0} aria-label="Previous step">‹</button>
           <div className="stepname">
             <span className="muted">Step {cur + 1} of {steps.length} · {phase.name}</span>
-            <strong>{step.title}</strong>
+            <strong title={step.title}>{step.title}</strong>
           </div>
           <button type="button" onClick={() => goStep(cur + 1)} disabled={cur === steps.length - 1} aria-label="Next step">›</button>
           <select className="stepselect" value={stepId} onChange={(e) => goStep(idx(e.target.value))} aria-label="Jump to step">

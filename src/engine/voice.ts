@@ -7,6 +7,7 @@
 import { compose } from './compose';
 import { howOf, type Recipe } from './types';
 import { RECIPES } from '../recipes';
+import { VANS } from '../vans';
 
 /** The text as shown, tidied: runs of spaces and line breaks count as one space. */
 export const speechText = (text: string) => text.replace(/\s+/g, ' ').trim();
@@ -67,8 +68,11 @@ export interface VoiceManifest {
   files: Record<string, string>;
 }
 
+/** Every sample build on every van, the way the van picker swaps it (`{ ...recipe, van }`). */
+export const everyBuild = (): Recipe[] => RECIPES.flatMap((r) => VANS.map((v) => ({ ...r, van: v.id })));
+
 /** Every step title and instruction the given builds show, each once, in build order. */
-export function voiceTexts(recipes: Recipe[] = RECIPES): string[] {
+export function voiceTexts(recipes: Recipe[] = everyBuild()): string[] {
   const out = new Set<string>();
   for (const r of recipes) {
     for (const s of compose(r).steps) {

@@ -313,12 +313,14 @@ tr.done td { opacity: 0.6; }
 .steprail .done button { color: var(--muted); }
 .steprail .done .n { color: var(--now); font-weight: 600; }
 .steprail .on button { background: var(--now-fill); color: var(--ink); font-weight: 600; }
-.stepbar { gap: 10px; }
-.stepbar > button { font-size: 18px; line-height: 1; padding: 4px 12px; }
+/* fixed columns, one line each: the arrows never move as the step title changes length */
+.stepbar { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 10px; }
+.stepbar > button { width: 40px; height: 40px; padding: 0; font-size: 22px; line-height: 1; display: grid; place-items: center; }
 .stepname { display: grid; line-height: 1.25; min-width: 0; }
+.stepname > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stepname .muted { font-size: 12px; }
 .stepname strong { font-size: 15px; }
-.stepselect { display: none; margin-left: auto; max-width: 260px; }
+.stepselect { display: none; width: 100%; min-width: 0; }
 .buildpanel h3.steptitle { font-size: 17px; margin: 0; text-wrap: balance; }
 .buildpanel .why { color: var(--muted); font-style: italic; }
 .how { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
@@ -348,13 +350,17 @@ tr.done td { opacity: 0.6; }
 /* ---------- setup page ---------- */
 .setup { gap: 16px; }
 .setuphead { display: grid; gap: 12px; }
-.setuphead .totals { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.setuphead .totals { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.setuphead .totals div { padding: 8px 12px; }
+.setuphead .totals dd { font-size: 18px; }
 .titleinput { font: 700 26px var(--sans); border: 0; border-bottom: 1px dashed var(--line); background: transparent; width: 100%; padding: 0; }
 .titleinput:focus { outline: none; border-bottom-color: var(--dim); }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
 .card > h2 { margin-top: 0; }
 .samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
-.sample { text-align: left; display: grid; gap: 4px; padding: 10px 12px; border-radius: 8px; }
+.sample { text-align: left; display: grid; gap: 4px; padding: 10px 12px; border-radius: 8px; align-content: start; }
+/* long descriptions show three lines until picked; the whole text is on hover */
+.sample:not(.on) .blurb { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .sample span { color: var(--muted); font-size: 12.5px; }
 .sample.on { border-color: var(--now); box-shadow: inset 0 0 0 1px var(--now); background: var(--bg); }
 .vangroups { display: grid; gap: 14px; }
@@ -379,6 +385,7 @@ tr.done td { opacity: 0.6; }
 @media (max-width: 1250px) {
   .build { grid-template-columns: minmax(0, 1fr) 340px; }
   .steprail { display: none; }
+  .stepbar { grid-template-columns: 40px minmax(0, 1fr) 40px minmax(0, 260px); }
   .stepselect { display: block; }
 }
 @media (max-width: 900px) {
@@ -419,8 +426,12 @@ tr.unused td { opacity: 0.7; }
 .swap { width: 100%; font-size: 12px; margin-top: 4px; padding: 2px 4px; }
 .alts { color: var(--dim); margin-top: 2px; }
 @media (max-width: 700px) {
+  /* the step picker sits between the arrows, which stay at the two edges at touch size */
+  .stepbar { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; padding: 6px 8px; }
+  .stepbar > button { width: 44px; height: 44px; }
   .stepbar .stepname { display: none; }
-  .stepselect { flex: 1; max-width: none; margin-left: 0; }
+  .stepselect { order: 1; height: 44px; }
+  .stepbar > button:last-of-type { order: 2; }
   .topbar { gap: 8px; }
   .topbar nav { overflow-x: auto; max-width: 100%; }
   .topbar nav a { white-space: nowrap; padding: 6px 9px; }
@@ -468,7 +479,7 @@ tr.pick:hover td { background: var(--bg); }
 .modebar { display: inline-flex; gap: 4px; justify-self: start; }
 .modebar button { padding: 5px 14px; font-weight: 500; }
 .setupgrid { display: grid; grid-template-columns: minmax(300px, 440px) minmax(0, 1fr); gap: 16px; align-items: start; }
-.setupmain { display: grid; gap: 16px; min-width: 0; }
+.setupmain { display: grid; gap: 10px; min-width: 0; }
 .setupmap { position: sticky; top: 0; display: grid; gap: 8px; max-height: calc(100vh - 80px); overflow-y: auto; }
 .setupmap h2 { margin: 0; }
 .subtotal.failing { color: var(--fail); }
@@ -509,19 +520,47 @@ tr.pick:hover td { background: var(--bg); }
 .sw.lm-sw.lz-seat { background: transparent; border: 1.25px dashed var(--muted); }
 .sw.lm-sw-slider { background: var(--now); border: 0; height: 4px; }
 
-/* collapsible sections of slots */
-.sgroup { display: grid; gap: 10px; }
-.sgroup-head { margin: 0; }
-.sgroup-head button { width: 100%; display: grid; grid-template-columns: 14px auto auto minmax(0, 1fr); gap: 4px 10px; align-items: baseline; text-align: left; padding: 10px 14px; border-radius: 10px; background: var(--surface); }
-.sgroup.open .sgroup-head button { background: transparent; border-color: transparent; padding-left: 4px; }
-.sgroup-head .gname { font-size: 17px; font-weight: 700; }
-.sgroup-head .gcount { font-size: 12px; color: var(--muted); font-weight: 500; }
-.sgroup-head .gsum { font-size: 12.5px; font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chev { width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); align-self: center; transition: transform 0.15s; }
-.sgroup.open .chev { transform: rotate(45deg); }
-.sgroup-body { display: grid; gap: 10px; }
-.slotcard { display: grid; gap: 8px; scroll-margin-top: 12px; }
-.slotcard h3 { font-size: 15px; margin: 0; }
+/* numbered sections, one open at a time */
+.fold { display: grid; scroll-margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.fold.open { border-color: var(--now); box-shadow: 0 0 0 1px var(--now); }
+.fold-head { margin: 0 !important; }
+.fold-head button { width: 100%; min-height: 56px; display: grid; grid-template-columns: 28px auto minmax(0, 1fr) 14px; gap: 2px 12px; align-items: center; text-align: left; padding: 10px 14px; border: 0; border-radius: 10px; background: transparent; }
+.fold-n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 13px var(--mono); border: 1.5px solid var(--line); color: var(--muted); }
+.fold.open .fold-n { background: var(--now); border-color: var(--now); color: var(--surface); }
+.fold-title { font-size: 16px; font-weight: 700; }
+.fold-sum { font-size: 13px; font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; justify-self: end; max-width: 100%; }
+.fold-sum.warn { color: var(--warn); }
+.fold-sum.fail { color: var(--fail); font-weight: 600; }
+.fold-sum.ok { color: var(--ok); }
+.fold-body { display: grid; gap: 12px; padding: 0 16px 16px; min-width: 0; }
+.fold-guide { color: var(--muted); font-size: 13.5px; max-width: 70ch; padding-left: 10px; border-left: 3px solid var(--now); }
+.fold-next { display: flex; justify-content: flex-end; padding-top: 4px; }
+.fold-next button { min-height: 40px; padding: 6px 16px; }
+.chev { width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); justify-self: center; transition: transform 0.15s; }
+.fold.open > .fold-head .chev, .slotcard.open .chev, .setupmap.open .chev { transform: rotate(45deg); }
+
+/* a part inside a section: one line until opened */
+.slots { display: grid; gap: 6px; }
+.slotcard { display: grid; gap: 8px; padding: 0; scroll-margin-top: 8px; background: var(--bg); }
+.slot-head { margin: 0; }
+.slot-head button { width: 100%; min-height: 48px; display: grid; grid-template-columns: 14px auto minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; text-align: left; padding: 8px 12px; border: 0; background: transparent; }
+.slot-head .sname { font-size: 14px; font-weight: 700; }
+.slot-head .spick { font-size: 13px; font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot-head .sprice { font-size: 13px; font-weight: 600; }
+.slot-body { display: grid; gap: 8px; padding: 0 12px 12px; }
+.slotcard.open { background: var(--surface); }
+
+/* the floor plan header folds it away on narrow screens */
+.map-head button { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) 14px; gap: 10px; align-items: baseline; text-align: left; padding: 0; border: 0; background: transparent; font: inherit; }
+.map-head button:disabled { opacity: 1; cursor: default; }
+.map-head button:disabled .chev { display: none; }
+.map-head .subtotal { font-size: 13px; font-weight: 500; color: var(--muted); }
+.map-head .subtotal.failing { color: var(--fail); }
+
+/* folded van makes */
+details.vanmake { border-top: 0; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; }
+details.vanmake > summary { padding: 12px 0; font-size: 14px; }
+details.vanmake[open] > summary { margin-bottom: 4px; }
 
 /* what an option brings besides its price */
 .option .ofacts { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
@@ -558,8 +597,19 @@ tr.pick:hover td { background: var(--bg); }
 }
 @media (max-width: 640px) {
   .cmp-maps, .cmp-pickers { grid-template-columns: 1fr; }
-  .sgroup-head button { grid-template-columns: 14px auto minmax(0, 1fr); }
-  .sgroup-head .gsum { grid-column: 2 / 4; white-space: normal; }
   .option .oblurb, .option .ofacts { grid-column: 1 / 4; }
+  .setuphead .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .setuphead .totals dd { font-size: 16px; }
+  /* the summary goes under the title, so a long one never squeezes it */
+  .fold-head button { grid-template-columns: 28px minmax(0, 1fr) 14px; padding: 10px 12px; }
+  .fold-n { grid-row: 1 / 3; }
+  .fold-title { grid-column: 2; }
+  .fold-sum { grid-column: 2; grid-row: 2; justify-self: start; }
+  .fold-head .chev { grid-column: 3; grid-row: 1 / 3; }
+  .fold-body { padding: 0 12px 14px; }
+  .fold-next button { width: 100%; }
+  .slot-head button { grid-template-columns: 14px minmax(0, 1fr) auto; }
+  .slot-head .spick { grid-column: 2 / 4; grid-row: 2; }
+  .samples { grid-template-columns: 1fr; }
 }
 /* ---------- end setup page ---------- */

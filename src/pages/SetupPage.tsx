@@ -1,8 +1,8 @@
-import { memo, useCallback, type Dispatch, type SetStateAction, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, type Dispatch, type ReactNode, type SetStateAction, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CompareBuilds, type Build } from '../components/CompareBuilds';
 import { LayoutMap } from '../components/LayoutMap';
 import { VanPicker } from '../components/VanPicker';
-import { groupOf, groupSlots, type GroupId } from '../components/slotGroups';
+import { groupOf, groupSlots } from '../components/slotGroups';
 import { recipeKey, whatIfs, type Summary } from '../components/whatIf';
 import { ahPerDay } from '../engine/energy';
 import { choicesFor, compose, sanitizeRecipe, valuesFor, withModule, type Project } from '../engine/compose';
@@ -165,6 +165,10 @@ interface SlotProps {
   setValue: (key: string, v: Value | undefined) => void;
   /** a shared build is only shown: every control that edits the build is disabled */
   readOnly: boolean;
+  open: boolean;
+  onToggle: (slot: string) => void;
+  /** what the chosen module costs on its own */
+  cost?: number;
 }
 
 const sameValues = (a: Record<string, Value> = {}, b: Record<string, Value> = {}) => {
@@ -174,10 +178,11 @@ const sameValues = (a: Record<string, Value> = {}, b: Record<string, Value> = {}
 /** A card only redraws when its own module, its prices or its facts change, so typing in one field stays quick. */
 const sameCard = (a: SlotProps, b: SlotProps) =>
   a.slot === b.slot && a.chosen === b.chosen && a.changed === b.changed && a.options === b.options && a.base === b.base &&
-  a.setModule === b.setModule && a.setValue === b.setValue && a.readOnly === b.readOnly && a.m?.def === b.m?.def && sameValues(a.m?.values, b.m?.values);
+  a.setModule === b.setModule && a.setValue === b.setValue && a.readOnly === b.readOnly && a.m?.def === b.m?.def && sameValues(a.m?.values, b.m?.values) &&
+  a.open === b.open && a.onToggle === b.onToggle && a.cost === b.cost;
 
-/** One slot: its options with price and facts, and the chosen module's own options. */
-const SlotCard = memo(function SlotCard({ slot, chosen, m, changed, options, base, setModule, setValue, readOnly }: SlotProps) {
+/** One slot, folded to a line with what is picked; open, its options with price and facts, and the chosen module's own options. */
+const SlotCard = memo(function SlotCard({ slot, chosen, m, changed, options, base, setModule, setValue, readOnly, open, onToggle, cost }: SlotProps) {
   const isChanged = changed.split(',');
   const row = (id: string | undefined, name: string, blurb: string) => {
     const s = options.get(`${slot.id}:${id ?? ''}`);
@@ -193,32 +198,100 @@ const SlotCard = memo(function SlotCard({ slot, chosen, m, changed, options, bas
     );
   };
   return (
-    <section className="card slotcard" id={`slot-${slot.id}`}>
-      <h3>{slot.name}</h3>
-      <div className="options">
-        {choicesFor(slot.id).map((def) => row(def.id, def.name, def.blurb))}
-        {!slot.required && row(undefined, 'None', 'Leave this out of the build.')}
-      </div>
-      {m && Object.keys(m.def.params).length > 0 && (
-        <details>
-          <summary>Options for {m.def.name}</summary>
-          <div className="paramgrid">
-            {Object.entries(m.def.params).map(([k, def]) => {
-              const key = `${m.def.id}.${k}`;
-              return <ParamInput key={key} k={key} def={def} value={m.values[k]} changed={isChanged.includes(key)} onChange={(v) => setValue(key, v)} readOnly={readOnly} />;
-            })}
+    <section className={`card slotcard${open ? ' open' : ''}`} id={`slot-${slot.id}`}>
+      <h3 className="slot-head">
+        <button type="button" aria-expanded={open} aria-controls={`slotbody-${slot.id}`} onClick={() => onToggle(slot.id)}>
+          <span className="chev" aria-hidden="true" />
+          <span className="sname">{slot.name}</span>
+          <span className="spick">{m ? m.def.name : 'None'}</span>
+          <span className="sprice mono">{m && cost !== undefined ? usd(cost) : ''}</span>
+        </button>
+      </h3>
+      {open && (
+        <div className="slot-body" id={`slotbody-${slot.id}`}>
+          <div className="options">
+            {choicesFor(slot.id).map((def) => row(def.id, def.name, def.blurb))}
+            {!slot.required && row(undefined, 'None', 'Leave this out of the build.')}
           </div>
-        </details>
+          {m && Object.keys(m.def.params).length > 0 && (
+            <details>
+              <summary>Sizes and settings for {m.def.name}</summary>
+              <div className="paramgrid">
+                {Object.entries(m.def.params).map(([k, def]) => {
+                  const key = `${m.def.id}.${k}`;
+                  return <ParamInput key={key} k={key} def={def} value={m.values[k]} changed={isChanged.includes(key)} onChange={(v) => setValue(key, v)} readOnly={readOnly} />;
+                })}
+              </div>
+            </details>
+          )}
+        </div>
       )}
     </section>
   );
 }, sameCard);
 
+/** True while the media query matches. */
+function useMedia(query: string) {
+  const [on, setOn] = useState(() => typeof matchMedia === 'function' && matchMedia(query).matches);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia(query);
+    const update = () => setOn(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, [query]);
+  return on;
+}
+
+interface FoldDef {
+  id: string;
+  title: string;
+  /** one line shown on the folded header: what is picked, or what needs attention */
+  summary: string;
+  tone?: 'ok' | 'warn' | 'fail';
+  /** what to do in this section, shown when it opens */
+  guide: string;
+  body: ReactNode;
+}
+
+/** One numbered section of the page. Only one is open at a time; Next opens the one below. */
+function Fold({ n, f, open, onToggle, next }: { n: number; f: FoldDef; open: boolean; onToggle: (id: string) => void; next?: FoldDef }) {
+  return (
+    <section className={`fold${open ? ' open' : ''}`} id={`fold-${f.id}`}>
+      <h2 className="fold-head">
+        <button type="button" aria-expanded={open} aria-controls={`foldbody-${f.id}`} onClick={() => onToggle(f.id)}>
+          <span className="fold-n">{n}</span>
+          <span className="fold-title">{f.title}</span>
+          <span className={`fold-sum${f.tone ? ` ${f.tone}` : ''}`}>{f.summary}</span>
+          <span className="chev" aria-hidden="true" />
+        </button>
+      </h2>
+      {open && (
+        <div className="fold-body" id={`foldbody-${f.id}`}>
+          <p className="fold-guide">{f.guide}</p>
+          {f.body}
+          {next && (
+            <div className="fold-next">
+              <button type="button" className="play" onClick={() => onToggle(next.id)}>Next: {next.title} →</button>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { recipe: Recipe; setRecipe: (r: Recipe) => void; project: Project; readOnly?: boolean }) {
   const [json, setJson] = useState('');
   const [msg, setMsg] = useState('');
   const [mode, setMode] = useStored<'pick' | 'compare'>('camper-workbench.setup.mode', 'pick');
-  const [closed, setClosed] = useStored<GroupId[]>('camper-workbench.setup.closed', []);
+  // the one section that is open, and the one part open inside it
+  const [openFold, setOpenFold] = useStored<string>('camper-workbench.setup.open', 'sample');
+  const [openSlot, setOpenSlot] = useState<string | null>(null);
+  const wide = useMedia('(min-width: 901px)');
+  const [mapShown, setMapShown] = useState(false);
+  const mapOpen = wide || mapShown;
   // the latest recipe, so the setters below keep one identity and the slot cards can skip redraws
   const latest = useRef(recipe);
   useLayoutEffect(() => {
@@ -258,13 +331,19 @@ export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { re
   const fails = project.checks.filter((c) => c.status === 'fail').length;
   const warns = project.checks.filter((c) => c.status === 'warn').length;
 
-  const toggle = (id: GroupId) => setClosed((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
-  // a click on the floor plan opens the slot's section and scrolls to it
+  const scrollTo = (id: string) => setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+  // opening a section folds the one that was open, so bring the new one's header to the top
+  const toggleFold = useCallback((id: string) => {
+    setOpenFold((o) => (o === id ? '' : id));
+    if (openFold !== id) scrollTo(`fold-${id}`);
+  }, [openFold, setOpenFold]);
+  const toggleSlot = useCallback((slot: string) => setOpenSlot((o) => (o === slot ? null : slot)), []);
+  // a click on the floor plan opens the slot's section and the slot, and scrolls to it
   const jump = useCallback((slot: string) => {
-    const gid = groupOf(slot);
-    setClosed((c) => (c.includes(gid) ? c.filter((x) => x !== gid) : c));
-    setTimeout(() => document.getElementById(`slot-${slot}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
-  }, [setClosed]);
+    setOpenFold(groupOf(slot));
+    setOpenSlot(slot);
+    scrollTo(`slot-${slot}`);
+  }, [setOpenFold]);
 
   const exportJson = async () => {
     const text = JSON.stringify(recipe, null, 2);
@@ -300,19 +379,145 @@ export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { re
     }
   };
 
+  const bad = project.checks.filter((c) => c.status !== 'ok').sort((a, b) => (a.status === b.status ? 0 : a.status === 'fail' ? -1 : 1));
+  const good = project.checks.filter((c) => c.status === 'ok');
+  const checkRow = (c: (typeof project.checks)[number]) => (
+    <li key={c.id} className={c.status}>
+      <span className="pip" aria-label={c.status} />
+      <span className="name">{c.label}</span>
+      <span className="val">{c.value}</span>
+      <span className="detail">{c.detail}</span>
+    </li>
+  );
+
+  const folds: FoldDef[] = [
+    {
+      id: 'sample',
+      title: 'Start from a sample',
+      summary: sample ? `${sample.name}${changedCount ? ` · ${plural(changedCount, 'change')}` : ''}` : 'Your own build',
+      guide: 'Pick the build closest to what you want. It sets the van and every part; change anything after.',
+      body: (
+        <>
+          <div className="samples">
+            {samples.map(({ recipe: r, project: p }) => (
+              <button key={r.id} type="button" className={`sample${r.id === recipe.id ? ' on' : ''}`} disabled={readOnly} onClick={() => setRecipe({ ...structuredClone(r), done: recipe.done })} title={r.blurb}>
+                <strong>{r.name}</strong>
+                <span className="blurb">{r.blurb}</span>
+                <span className="mono">{usd(p.totals.now)}</span>
+              </button>
+            ))}
+          </div>
+          {sample && changedCount > 0 && (
+            <p className="sub">
+              {changedCount} {changedCount === 1 ? 'value differs' : 'values differ'} from the sample.{' '}
+              <button type="button" disabled={readOnly} onClick={() => setRecipe({ ...structuredClone(sample), done: recipe.done })}>Reset to the sample</button>
+            </p>
+          )}
+        </>
+      ),
+    },
+    {
+      id: 'van',
+      title: 'Your van',
+      summary: `${van.name}${estimates.length ? ` · ${plural(estimates.length, 'estimate')}` : ''}`,
+      tone: estimates.length ? 'warn' : undefined,
+      guide: 'Pick your van; everything is sized to it. Then open Shell dimensions and type in what you measure on the real van. Estimates are marked.',
+      body: (
+        <>
+          <VanPicker selected={recipe.van} onPick={(id) => setRecipe({ ...recipe, van: id })} disabled={readOnly} foldMakes />
+          <details>
+            <summary>Shell dimensions, bare steel <span className="muted">· {estimates.length} still estimates</span></summary>
+            <p className="sub">Measure each estimate on the real van, type it in, and it is used everywhere.</p>
+            <div className="paramgrid">
+              {Object.entries(van.params).map(([k, def]) => (
+                <ParamInput key={k} k={`${van.id}.${k}`} def={def} value={vanValues[k]} changed={recipe.values[`${van.id}.${k}`] !== undefined} onChange={(v) => setValue(`${van.id}.${k}`, v)} readOnly={readOnly} />
+              ))}
+            </div>
+          </details>
+        </>
+      ),
+    },
+    ...groups.map((g): FoldDef => {
+      const picked = g.slots.map((sl) => project.modules.find((m) => m.slot === sl.id)?.def.name).filter(Boolean);
+      return {
+        id: g.id,
+        title: g.name,
+        summary: picked.length ? picked.join(' · ') : 'nothing picked',
+        guide: `${g.note} Open a part to compare its options: each shows the whole build's price with it, the steps it adds, holes it cuts in the steel, and checks it breaks or clears.`,
+        body: (
+          <div className="slots">
+            {g.slots.map((slot) => {
+              const m = project.modules.find((x) => x.slot === slot.id);
+              return (
+                <SlotCard
+                  key={slot.id}
+                  slot={slot}
+                  chosen={recipe.modules[slot.id]}
+                  m={m}
+                  changed={Object.keys(recipe.values).filter((k) => k.startsWith(`${recipe.modules[slot.id]}.`)).join(',')}
+                  options={what.options}
+                  base={what.base}
+                  setModule={setModule}
+                  setValue={setValue}
+                  readOnly={readOnly}
+                  open={openSlot === slot.id}
+                  onToggle={toggleSlot}
+                  cost={m ? project.totals.byModule.get(m.def.id) : undefined}
+                />
+              );
+            })}
+          </div>
+        ),
+      };
+    }),
+    {
+      id: 'checks',
+      title: 'Checks',
+      summary: fails ? `${plural(fails, 'check')} failing` : warns ? plural(warns, 'warning') : 'all pass',
+      tone: fails ? 'fail' : warns ? 'warn' : 'ok',
+      guide: 'Fix anything red before you build. Amber is worth a look. Each one says what to change.',
+      body: (
+        <>
+          {bad.length > 0 && <ul className="checks">{bad.map(checkRow)}</ul>}
+          {good.length > 0 && (
+            <details>
+              <summary>{plural(good.length, 'check')} pass</summary>
+              <ul className="checks">{good.map(checkRow)}</ul>
+            </details>
+          )}
+          {project.loads.length > 0 && <EnergyTable project={project} />}
+        </>
+      ),
+    },
+    {
+      id: 'share',
+      title: 'Share and save',
+      summary: `Link or JSON · ${recipe.contingency}% spare money`,
+      guide: 'A build is a small piece of JSON: the van, the modules and the values you changed. Copy a link anyone can open, or copy the JSON and paste one to load it. A link leaves out your finished steps and any swapped parts.',
+      body: (
+        <>
+          <div className="sharebar">
+            <button type="button" onClick={copyLink}>Copy share link</button>
+            <button type="button" onClick={exportJson}>Copy as JSON</button>
+            <button type="button" onClick={importJson} disabled={readOnly || !json.trim()}>Load pasted JSON</button>
+            <label className="inline">
+              Spare money
+              <input type="number" min={0} max={50} value={recipe.contingency} disabled={readOnly} onChange={(e) => setRecipe({ ...recipe, contingency: Number(e.target.value) || 0 })} />%
+            </label>
+            {msg && <span className="muted">{msg}</span>}
+          </div>
+          <textarea className="json" value={json} onChange={(e) => setJson(e.target.value)} placeholder="Paste a build here" rows={6} spellCheck={false} />
+        </>
+      ),
+    },
+  ];
+
   return (
     <main className="page setup">
       <div className="setuphead">
-        <div>
-          <h1>
-            <input className="titleinput" value={recipe.name} onChange={(e) => setRecipe({ ...recipe, name: e.target.value })} aria-label="Build name" readOnly={readOnly} />
-          </h1>
-          <p className="lede">
-            Pick a van and one module for each part of the build. Steps, 3D, cut list and budget all follow. Each option shows the
-            whole build's price with it, the steps it brings, how many of them cut holes in the van's steel, and any check it
-            would break or clear.
-          </p>
-        </div>
+        <h1>
+          <input className="titleinput" value={recipe.name} onChange={(e) => setRecipe({ ...recipe, name: e.target.value })} aria-label="Build name" readOnly={readOnly} />
+        </h1>
         <dl className="totals">
           <div><dt>Build, now</dt><dd>{usd(total)}</dd></div>
           <div><dt>Plus {recipe.contingency}% spare</dt><dd>{usd(total + project.totals.contingency)}</dd></div>
@@ -320,7 +525,7 @@ export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { re
           <div><dt>Steps</dt><dd>{project.steps.length}</dd></div>
         </dl>
         <div className="modebar" role="tablist" aria-label="Setup mode">
-          <button type="button" role="tab" aria-selected={mode === 'pick'} className={mode === 'pick' ? 'active' : ''} onClick={() => setMode('pick')}>Pick modules</button>
+          <button type="button" role="tab" aria-selected={mode === 'pick'} className={mode === 'pick' ? 'active' : ''} onClick={() => setMode('pick')}>Plan the build</button>
           <button type="button" role="tab" aria-selected={mode === 'compare'} className={mode === 'compare' ? 'active' : ''} onClick={() => setMode('compare')}>Compare builds</button>
         </div>
       </div>
@@ -329,121 +534,33 @@ export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { re
         <CompareBuilds builds={builds} />
       ) : (
         <div className="setupgrid">
-          <aside className="card setupmap">
-            <h2>
-              Floor plan
-              <span className={`subtotal${fails ? ' failing' : ''}`}>{fails > 0 ? `${plural(fails, 'check')} failing` : warns > 0 ? plural(warns, 'warning') : 'all checks pass'}</span>
+          <aside className={`card setupmap${mapOpen ? ' open' : ''}`}>
+            <h2 className="map-head">
+              <button type="button" aria-expanded={mapOpen} onClick={() => setMapShown((v) => !v)} disabled={wide}>
+                <span>Floor plan</span>
+                <span className={`subtotal${fails ? ' failing' : ''}`}>{fails > 0 ? `${plural(fails, 'check')} failing` : warns > 0 ? plural(warns, 'warning') : 'all checks pass'}</span>
+                <span className="chev" aria-hidden="true" />
+              </button>
             </h2>
-            <LayoutMap project={project} onPick={jump} />
-            <p className="sub muted small">Seen from above, rear doors at the bottom. Click a footprint to jump to its slot.</p>
+            {mapOpen && (
+              <>
+                <LayoutMap project={project} onPick={jump} />
+                <p className="sub muted small">Seen from above, rear doors at the bottom. Click a footprint to open its part.</p>
+              </>
+            )}
           </aside>
 
           <div className={`setupmain${stale ? ' stale' : ''}`}>
-            <section className="card">
-              <h2>Start from a sample</h2>
-              <div className="samples">
-                {samples.map(({ recipe: r, project: p }) => (
-                  <button key={r.id} type="button" className={`sample${r.id === recipe.id ? ' on' : ''}`} disabled={readOnly} onClick={() => setRecipe({ ...structuredClone(r), done: recipe.done })}>
-                    <strong>{r.name}</strong>
-                    <span>{r.blurb}</span>
-                    <span className="mono">{usd(p.totals.now)}</span>
-                  </button>
-                ))}
-              </div>
-              {sample && changedCount > 0 && (
-                <p className="sub">
-                  {changedCount} {changedCount === 1 ? 'value differs' : 'values differ'} from the sample.{' '}
-                  <button type="button" disabled={readOnly} onClick={() => setRecipe({ ...structuredClone(sample), done: recipe.done })}>Reset to the sample</button>
-                </p>
-              )}
-            </section>
-
+            <p className="lede">Work down the list: open a section, make your picks, then press Next. Steps, 3D, cut list and budget follow every change.</p>
             {project.problems.length > 0 && (
               <section className="card problems">
                 <h2>Problems</h2>
                 <ul>{project.problems.map((x) => <li key={x}>{x}</li>)}</ul>
               </section>
             )}
-
-            <section className="card">
-              <h2>Van</h2>
-              <VanPicker selected={recipe.van} onPick={(id) => setRecipe({ ...recipe, van: id })} disabled={readOnly} />
-              <details>
-                <summary>Shell dimensions, bare steel <span className="muted">· {estimates.length} still estimates</span></summary>
-                <p className="sub">Measure each estimate on the real van, type it in, and it is used everywhere.</p>
-                <div className="paramgrid">
-                  {Object.entries(van.params).map(([k, def]) => (
-                    <ParamInput key={k} k={`${van.id}.${k}`} def={def} value={vanValues[k]} changed={recipe.values[`${van.id}.${k}`] !== undefined} onChange={(v) => setValue(`${van.id}.${k}`, v)} readOnly={readOnly} />
-                  ))}
-                </div>
-              </details>
-            </section>
-
-            {groups.map((g) => {
-              const open = !closed.includes(g.id);
-              const picked = g.slots.map((s) => project.modules.find((m) => m.slot === s.id)?.def.name).filter(Boolean);
-              return (
-                <section key={g.id} className={`sgroup${open ? ' open' : ''}`} id={`group-${g.id}`}>
-                  <h2 className="sgroup-head">
-                    <button type="button" aria-expanded={open} aria-controls={`groupbody-${g.id}`} onClick={() => toggle(g.id)}>
-                      <span className="chev" aria-hidden="true" />
-                      <span className="gname">{g.name}</span>
-                      <span className="gcount mono">{picked.length} of {g.slots.length}</span>
-                      <span className="gsum">{open ? g.note : picked.length ? picked.join(' · ') : 'nothing picked'}</span>
-                    </button>
-                  </h2>
-                  {open && (
-                    <div className="sgroup-body" id={`groupbody-${g.id}`}>
-                      {g.slots.map((slot) => (
-                        <SlotCard
-                          key={slot.id}
-                          slot={slot}
-                          chosen={recipe.modules[slot.id]}
-                          m={project.modules.find((x) => x.slot === slot.id)}
-                          changed={Object.keys(recipe.values).filter((k) => k.startsWith(`${recipe.modules[slot.id]}.`)).join(',')}
-                          options={what.options}
-                          base={what.base}
-                          setModule={setModule}
-                          setValue={setValue}
-                          readOnly={readOnly}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </section>
-              );
-            })}
-
-            <section className="card">
-              <h2>Checks</h2>
-              <ul className="checks">
-                {project.checks.map((c) => (
-                  <li key={c.id} className={c.status}>
-                    <span className="pip" aria-label={c.status} />
-                    <span className="name">{c.label}</span>
-                    <span className="val">{c.value}</span>
-                    <span className="detail">{c.detail}</span>
-                  </li>
-                ))}
-              </ul>
-              {project.loads.length > 0 && <EnergyTable project={project} />}
-            </section>
-
-            <section className="card">
-              <h2>Share this build</h2>
-              <p className="sub">A build is a small piece of JSON: the van, the modules and the values you changed. Copy a link anyone can open to see it, or copy the JSON and paste one to load it. A link leaves out your finished steps and any swapped parts.</p>
-              <div className="sharebar">
-                <button type="button" onClick={copyLink}>Copy share link</button>
-                <button type="button" onClick={exportJson}>Copy as JSON</button>
-                <button type="button" onClick={importJson} disabled={readOnly || !json.trim()}>Load pasted JSON</button>
-                <label className="inline">
-                  Spare money
-                  <input type="number" min={0} max={50} value={recipe.contingency} disabled={readOnly} onChange={(e) => setRecipe({ ...recipe, contingency: Number(e.target.value) || 0 })} />%
-                </label>
-                {msg && <span className="muted">{msg}</span>}
-              </div>
-              <textarea className="json" value={json} onChange={(e) => setJson(e.target.value)} placeholder="Paste a build here" rows={8} spellCheck={false} />
-            </section>
+            {folds.map((f, i) => (
+              <Fold key={f.id} n={i + 1} f={f} open={openFold === f.id} onToggle={toggleFold} next={folds[i + 1]} />
+            ))}
           </div>
         </div>
       )}
