@@ -380,6 +380,7 @@ tr.done td { opacity: 0.6; }
 .sharebar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .sharebar .inline { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
 .sharebar .inline input { width: 56px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); }
+.sharebar .sharenote { flex: 1 0 100%; margin: -2px 0 2px; font-size: 12.5px; color: var(--muted); }
 .json { width: 100%; font: 12px var(--mono); }
 
 @media (max-width: 1250px) {
