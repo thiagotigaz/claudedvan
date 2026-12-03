@@ -1,6 +1,6 @@
 # ADR-0014: Saving and sharing builds in stages: the browser first, a backend only when the numbers ask
 
-**Status:** Proposed — 2026-12-02. Stage 1 changes nothing in ADR-0011: the site stays static.
+**Status:** Accepted — 2026-12-03 (proposed 2026-12-02). Stage 1 changes nothing in ADR-0011: the site stays static.
 Stage 2 or 3, if they happen, amend ADR-0011 in their own PRs.
 
 ## Context

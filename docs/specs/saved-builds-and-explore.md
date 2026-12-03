@@ -1,6 +1,6 @@
 # Spec: saved builds, sharing and Explore, in stages
 
-**Status:** Proposed — 2026-12-02. Why it's staged, the gates and the stack:
+**Status:** Approved by the owner — 2026-12-03. Why it's staged, the gates and the stack:
 [ADR-0014](../adrs/0014-saving-builds-in-stages.md). Tasks:
 [saved-builds-and-explore-tasks.md](saved-builds-and-explore-tasks.md).
 

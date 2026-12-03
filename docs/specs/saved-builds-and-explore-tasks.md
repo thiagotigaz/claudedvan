@@ -4,7 +4,7 @@ The work for [saved-builds-and-explore.md](saved-builds-and-explore.md) and
 [ADR-0014](../adrs/0014-saving-builds-in-stages.md). Each task is one PR, mergeable on its own,
 and leaves `main` working.
 
-- Stage 1 tasks are written in full. Build them after the owner approves the spec.
+- Stage 1 tasks are written in full and approved (2026-12-03). Each task has a GitHub issue; status lives there.
 - Stage 2 tasks are outlined. Detail them when the stage 2 gate is met.
 - Stage 3 gets a task list only when its gate is met.
 
