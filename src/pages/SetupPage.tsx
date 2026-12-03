@@ -228,7 +228,7 @@ function useMedia(query: string) {
   return on;
 }
 
-export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { recipe: Recipe; setRecipe: (r: Recipe) => void; project: Project; readOnly?: boolean }) {
+export function SetupPage({ recipe, setRecipe, pickSample, project, readOnly = false }: { recipe: Recipe; setRecipe: (r: Recipe) => void; pickSample: (sample: Recipe) => void; project: Project; readOnly?: boolean }) {
   const [json, setJson] = useState('');
   const [msg, setMsg] = useState('');
   const [mode, setMode] = useStored<'pick' | 'compare'>('camper-workbench.setup.mode', 'pick');
@@ -348,13 +348,13 @@ export function SetupPage({ recipe, setRecipe, project, readOnly = false }: { re
       id: 'sample',
       title: 'Start from a sample',
       summary: sample ? `${sample.name}${changedCount ? ` · ${plural(changedCount, 'change')}` : ''}` : 'Your own build',
-      guide: 'Pick the build closest to what you want. It sets the van and every part; change anything after.',
+      guide: 'Pick the build closest to what you want. It starts a new build with its van and every part, and your current build stays saved. Change anything after.',
       body: (
         <>
           <div className="samples">
             {samples.map(({ recipe: r, project: p }) => (
               <button key={r.id} type="button" className={`sample${r.id === recipe.id ? ' on' : ''}`} disabled={readOnly} onClick={() => {
-                  setRecipe({ ...structuredClone(r), done: recipe.done });
+                  pickSample(r);
                   track('sample_selected', { sample_id: r.id });
                 }} title={r.blurb}>
                 <strong>{r.name}</strong>

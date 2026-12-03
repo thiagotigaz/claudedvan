@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanUrl, routeOf, sendMode } from './analytics';
+import { buildsBucket, cleanUrl, routeOf, sendMode } from './analytics';
 
 // analytics.ts keeps its state once turned on, so each test loads a fresh copy
 const load = async () => {
@@ -101,5 +101,29 @@ describe('track', () => {
     expect((events[0][2] as { note: string }).note).toHaveLength(100);
     expect(JSON.stringify(calls)).not.toContain('eyJ2');
     expect(scripts).toEqual(['https://www.googletagmanager.com/gtag/js?id=G-HJXCJ7GF1F']);
+  });
+});
+
+describe('the builds user property', () => {
+  it('buckets the count as 1, 2, 3-5 and 6+', () => {
+    expect([1, 2, 3, 5, 6, 50].map(buildsBucket)).toEqual(['1', '2', '3-5', '3-5', '6+', '6+']);
+  });
+
+  it('is set on the live site, and not in the tests', async () => {
+    vi.useFakeTimers();
+    const off = fakeBrowser('https://claudedvan.com/#setup');
+    let a = await load();
+    a.initAnalytics();
+    a.setBuildsCount(3);
+    expect(off.win.dataLayer).toBeUndefined();
+
+    vi.stubEnv('PROD', true);
+    const on = fakeBrowser('https://claudedvan.com/#setup');
+    a = await load();
+    a.initAnalytics();
+    a.setBuildsCount(3);
+    vi.runAllTimers();
+    const calls = on.win.dataLayer!.map((x) => [...x]);
+    expect(calls).toContainEqual(['set', 'user_properties', { builds: '3-5' }]);
   });
 });

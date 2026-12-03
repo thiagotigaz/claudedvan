@@ -1,7 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { track, trackPage } from './analytics';
-import { compose, sanitizeRecipe } from './engine/compose';
-import { hasSavedBuild } from './engine/saved';
+import { setBuildsCount, track, trackPage } from './analytics';
+import { addSample, addShared, editActive, isBuildsChange, isFirstVisit, saveUnlessIntro } from './builds/session';
+import { activeBuild, loadBuilds, type BuildsResult, type BuildsStore } from './builds/store';
+import { compose } from './engine/compose';
 import { decodeShare, SHARE_PREFIX } from './engine/share';
 import { SetupIntro } from './components/SetupIntro';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -40,29 +41,17 @@ const fromHash = (intro = false): PageId => {
   return PAGES.some((p) => p.id === id) ? (id as PageId) : 'build';
 };
 
-const KEY = 'camper-workbench.recipe';
-
-/** A first visit: no saved build, no share link and no page asked for. Read once, before anything is saved. */
-function isFirstVisit(): boolean {
-  const hash = window.location.hash;
-  if (hash !== '' || hash.startsWith(SHARE_PREFIX)) return false;
+/** `localStorage`, or null where even reading the property throws (storage blocked). */
+function local(): Storage | null {
   try {
-    return hasSavedBuild(localStorage, KEY) === false;
+    return window.localStorage;
   } catch {
-    return false; // storage itself is blocked
+    return null;
   }
 }
 
-/** Your build lives in this browser until you copy it out from the Setup page. */
-function loadRecipe(): Recipe {
-  try {
-    const saved = localStorage.getItem(KEY);
-    if (saved) return sanitizeRecipe(JSON.parse(saved), RECIPES[0]);
-  } catch {
-    // fall through to the first sample
-  }
-  return structuredClone(RECIPES[0]);
-}
+/** Your builds live in this browser until you copy them out from the Setup page. */
+const readBuilds = (): BuildsStore => loadBuilds(local() ?? { getItem: () => null }, RECIPES[0]);
 
 /** A share link in the address bar, read without touching anything. */
 function readShare(hash: string): { shared: Recipe | null; error: string | null } {
@@ -76,15 +65,41 @@ const clearShareHash = () => window.history.replaceState(null, '', `${window.loc
 
 export function App() {
   // read before the persistence effect below saves the sample build, which would hide that this is a first visit
-  const [firstVisit] = useState(isFirstVisit);
+  const [firstVisit] = useState(() => {
+    const storage = local();
+    return storage ? isFirstVisit(window.location.hash, storage) : false;
+  });
   // the "Pick your van" step shows until the visitor picks a van, continues, or changes the build
   const [intro, setIntro] = useState(firstVisit);
   const [page, setPage] = useState<PageId>(() => fromHash(firstVisit));
   // the Build link returns to the step you were on
   const [buildHash, setBuildHash] = useState(() => (window.location.hash.startsWith('#build/') ? window.location.hash : '#build'));
-  const [recipe, setRecipe] = useState<Recipe>(loadRecipe);
-  // A build opened from a share link. It is only shown, never saved: `recipe` is what the persistence
-  // effect writes, and it stays the visitor's own until they choose "Use this build".
+  // Every saved build. `recipe` is the active one: every page shows it and edits change it.
+  const [store, setStore] = useState<BuildsStore>(readBuilds);
+  const recipe = activeBuild(store).recipe;
+  // the latest store, so the handlers below keep one identity and two quick edits build on each other
+  const latest = useRef(store);
+  // a store just reloaded from another tab is saved already: writing it back would bounce between tabs
+  const fromOtherTab = useRef(false);
+  const commit = useCallback((next: BuildsStore) => {
+    latest.current = next;
+    setStore(next);
+  }, []);
+  // a build that couldn't be added or saved (too many builds, or too big), said in one line
+  const [notice, setNotice] = useState<string | null>(null);
+  const apply = useCallback(
+    (r: BuildsResult, failed: string): boolean => {
+      if (!r.ok) {
+        setNotice(`${failed} ${r.error.message}`);
+        return false;
+      }
+      commit(r.store);
+      return true;
+    },
+    [commit],
+  );
+  // A build opened from a share link. It is only shown, never saved, until the visitor chooses
+  // "Use this build", which adds it to their builds.
   const [first] = useState(() => readShare(window.location.hash));
   const [shared, setShared] = useState<Recipe | null>(first.shared);
   const [shareError, setShareError] = useState<string | null>(first.error);
@@ -96,25 +111,55 @@ export function App() {
     (r: Recipe) => {
       if (previewing) return;
       setIntro(false);
-      setRecipe(r);
+      apply(editActive(latest.current, r), "Couldn't save that change.");
     },
-    [previewing],
+    [previewing, apply],
   );
-  // "Use this build" asks before it replaces the saved build
-  const [confirming, setConfirming] = useState(false);
-  useEffect(() => {
-    setConfirming(false);
-  }, [shared]);
+  // a sample picked on Setup becomes a new build; the current one stays in the list
+  const pickSample = useCallback(
+    (sample: Recipe) => {
+      if (previewing) return;
+      setIntro(false);
+      if (apply(addSample(latest.current, sample), "Couldn't add the build.")) track('build_created', { source: 'sample' });
+    },
+    [previewing, apply],
+  );
+  // "Use this build" adds the shared build and opens it; the visitor's own builds stay
+  const keepShared = () => {
+    if (!shared) return;
+    if (!apply(addShared(latest.current, shared), "Couldn't add the build.")) return;
+    track('build_created', { source: 'share' });
+    setShared(null);
+  };
 
   useEffect(() => {
-    // during the intro the sample is not the visitor's build yet: saving it would make a reload look like a return visit
-    if (intro) return;
-    try {
-      localStorage.setItem(KEY, JSON.stringify(recipe));
-    } catch {
-      // storage can be unavailable; the build still works for this session
+    if (fromOtherTab.current) {
+      fromOtherTab.current = false;
+      return;
     }
-  }, [recipe, intro]);
+    const storage = local();
+    // during the intro nothing is saved (see saveUnlessIntro). Storage can be full or blocked; the
+    // builds still work for this session.
+    if (storage) saveUnlessIntro(storage, store, intro);
+  }, [store, intro]);
+
+  // Another tab changed the builds: show its list. If both tabs edit the same build, the last write
+  // wins; that is acceptable for now (spec §4).
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      const storage = local();
+      if (!storage || !isBuildsChange(e, storage)) return;
+      fromOtherTab.current = true;
+      commit(loadBuilds(storage, RECIPES[0]));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [commit]);
+
+  const count = store.builds.length;
+  useEffect(() => {
+    setBuildsCount(count);
+  }, [count]);
 
   useEffect(() => {
     if (first.shared || first.error) track('shared_build_opened', { valid: first.shared ? 'yes' : 'no' });
@@ -142,7 +187,6 @@ export function App() {
         const r = readShare(window.location.hash);
         if (r.shared) setShared(r.shared);
         track('shared_build_opened', { valid: r.shared ? 'yes' : 'no' });
-        setConfirming(false);
         setShareError(r.error);
         clearShareHash();
         setPage('setup');
@@ -176,27 +220,15 @@ export function App() {
       </header>
       {shared && (
         <div className="sharebanner" role="status">
-          {confirming ? (
-            <>
-              <span><strong>Replace my saved build?</strong> <em>· with {shared.name}</em></span>
-              <button
-                type="button"
-                onClick={() => {
-                  setRecipe(shared);
-                  setShared(null);
-                }}
-              >
-                Yes, replace
-              </button>
-              <button type="button" onClick={() => setConfirming(false)}>Cancel</button>
-            </>
-          ) : (
-            <>
-              <span><strong>You are looking at a shared build</strong> <em>· {shared.name}</em></span>
-              <button type="button" onClick={() => setConfirming(true)}>Use this build</button>
-              <button type="button" onClick={() => setShared(null)}>Back to my build</button>
-            </>
-          )}
+          <span><strong>You are looking at a shared build</strong> <em>· {shared.name}</em></span>
+          <button type="button" onClick={keepShared} title="Adds it as a new build. Your build stays saved.">Use this build</button>
+          <button type="button" onClick={() => setShared(null)}>Back to my build</button>
+        </div>
+      )}
+      {notice && (
+        <div className="sharenotice" role="alert">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice(null)}>Dismiss</button>
         </div>
       )}
       {shareError && (
@@ -209,7 +241,12 @@ export function App() {
         onReset={() => {
           setShared(null);
           setIntro(false);
-          setRecipe(structuredClone(RECIPES[0]));
+          // a new build from the first sample, so the one that broke is kept; if the list is full, replace it
+          const r = addSample(latest.current, RECIPES[0]);
+          if (r.ok) {
+            commit(r.store);
+            track('build_created', { source: 'sample' });
+          } else apply(editActive(latest.current, structuredClone(RECIPES[0])), "Couldn't start over.");
         }}
       >
       {page === 'build' && (
@@ -218,7 +255,7 @@ export function App() {
         </Suspense>
       )}
       {page === 'setup' && intro && !previewing && <SetupIntro recipe={recipe} setRecipe={edit} onDone={() => setIntro(false)} />}
-      {page === 'setup' && !(intro && !previewing) && <SetupPage recipe={viewing} setRecipe={edit} project={project} readOnly={previewing} />}
+      {page === 'setup' && !(intro && !previewing) && <SetupPage recipe={viewing} setRecipe={edit} pickSample={pickSample} project={project} readOnly={previewing} />}
       {page === 'drawings' && <DrawingsPage project={project} />}
       {page === 'cutlist' && <CutListPage project={project} />}
       {page === 'budget' && <BudgetPage project={project} setRecipe={edit} readOnly={previewing} />}
