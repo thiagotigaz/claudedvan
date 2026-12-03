@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { track } from '../analytics';
+import { allBuildsFile, allBuildsFileName, fileText, fileTooBig, oneBuildFile, oneBuildFileName, openedMessage, readBuildFile } from '../builds/file';
 import type { Removed } from '../builds/session';
 import type { BuildsStore } from '../builds/store';
 import { compose, type Project } from '../engine/compose';
@@ -20,6 +22,22 @@ export interface MyBuildsApi {
   undo: () => void;
   /** "New build" on this van */
   create: (vanId: string) => void;
+  /** "Open a file": adds every build, or none and says why */
+  addFromFile: (recipes: Recipe[]) => string | null;
+}
+
+/** Save text as a file, through a Blob and an `<a download>`: nothing leaves the browser. */
+function saveFile(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  // Firefox only follows a link that is in the page
+  document.body.append(a);
+  a.click();
+  a.remove();
+  // Safari may still be reading the Blob when click() returns
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 /** Each saved build composed once per version of its recipe, for its price here and in Compare builds. */
@@ -53,14 +71,18 @@ const short = (name: string) => (name.length > NAME_MAX ? `${name.slice(0, NAME_
 
 /**
  * My builds, on top of the Setup "My builds, share and save" section: every build this browser
- * keeps, with Open, Duplicate and Delete (with Undo), and "New build" from the van picker.
- * Everything is disabled while a shared build is previewed.
+ * keeps, with Open, Duplicate, Download and Delete (with Undo), "New build" from the van picker,
+ * and "Open a file" and "Download all". Everything that changes the builds is disabled while a
+ * shared build is previewed; downloads still work.
  */
 export function MyBuilds({ my, recipe, project, readOnly }: { my: MyBuildsApi; recipe: Recipe; project: Project; readOnly: boolean }) {
   const { store } = my;
   const [confirming, setConfirming] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const [noted, setNoted] = useState(readNoted);
+  // the one line "Open a file" leaves: what it added, or why it added nothing
+  const [opened, setOpened] = useState<{ text: string; bad: boolean } | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
   // the first change to any build, or a second build, brings the note (a build without `from` came from before the list)
   const changed = store.builds.length > 1 || store.builds.some((b) => b.updatedAt !== b.createdAt || !b.from);
   const last = store.builds.length === 1;
@@ -79,6 +101,41 @@ export function MyBuilds({ my, recipe, project, readOnly }: { my: MyBuildsApi; r
     }
   };
 
+  const downloadOne = (r: Recipe) => {
+    saveFile(oneBuildFileName(r.name), fileText(oneBuildFile(r)));
+    track('build_file_downloaded', { count: 1 });
+  };
+  const downloadAll = () => {
+    saveFile(allBuildsFileName(), fileText(allBuildsFile(store.builds.map((b) => b.recipe))));
+    track('build_file_downloaded', { count: store.builds.length });
+  };
+
+  const openFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    // cleared, so picking the same file again still fires a change
+    input.value = '';
+    if (!file) return;
+    const refuse = (why: string) => {
+      setOpened({ text: `Couldn't open ${file.name}. ${why}`, bad: true });
+      track('build_file_opened', { valid: 'no', count: 0 });
+    };
+    const big = fileTooBig(file.size);
+    if (big) return refuse(big);
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      return refuse("The browser couldn't read it.");
+    }
+    const r = readBuildFile(text);
+    if (!r.ok) return refuse(r.error);
+    const failed = my.addFromFile(r.recipes);
+    if (failed) return refuse(failed);
+    setOpened({ text: openedMessage(r.recipes, r.droppedSwaps), bad: false });
+    track('build_file_opened', { valid: 'yes', count: r.recipes.length });
+  };
+
   return (
     <div className="mybuilds">
       <div className="mb-head">
@@ -86,11 +143,18 @@ export function MyBuilds({ my, recipe, project, readOnly }: { my: MyBuildsApi; r
         <button type="button" onClick={() => setPicking((v) => !v)} disabled={readOnly} aria-expanded={picking}>New build</button>
       </div>
       {!my.saving ? (
-        <p className="mb-note fail" role="alert">This browser isn't saving builds. Copy a share link or the JSON below to keep yours.</p>
+        <p className="mb-note fail" role="alert">
+          <span>This browser isn't saving builds. Download them to keep them.</span>
+          <button type="button" className="mini" onClick={downloadAll}>Download all</button>
+        </p>
       ) : (
         changed && !noted && (
           <p className="mb-note">
-            <span>Your builds live in this browser only. Clearing its data deletes them, so copy a share link or the JSON below to keep a copy.</span>
+            <span>Your builds live in this browser only. Download them to keep a copy.</span>
+            <button type="button" className="mini" onClick={() => {
+              downloadAll();
+              dismissNote();
+            }}>Download all</button>
             <button type="button" className="mini" onClick={dismissNote}>Got it</button>
           </p>
         )
@@ -143,6 +207,7 @@ export function MyBuilds({ my, recipe, project, readOnly }: { my: MyBuildsApi; r
                 <div className="mb-actions">
                   {on ? <span className="mb-tag">Open now</span> : <button type="button" onClick={() => my.open(b.id)} disabled={readOnly}>Open</button>}
                   <button type="button" onClick={() => my.duplicate(b.id)} disabled={readOnly}>Duplicate</button>
+                  <button type="button" onClick={() => downloadOne(b.recipe)} title="Save this build as a file, finished steps and swapped parts included">Download</button>
                   <span title={last ? "The last build can't be deleted." : undefined}>
                     <button type="button" onClick={() => setConfirming(b.id)} disabled={readOnly || last}>Delete</button>
                   </span>
@@ -152,6 +217,17 @@ export function MyBuilds({ my, recipe, project, readOnly }: { my: MyBuildsApi; r
           );
         })}
       </ul>
+      <div className="mb-files">
+        <button type="button" onClick={() => picker.current?.click()} disabled={readOnly}>Open a file</button>
+        <button type="button" onClick={downloadAll} title="Save every build in one file">Download all</button>
+        <input ref={picker} type="file" accept=".json,application/json" hidden onChange={openFile} aria-label="Open a build file" />
+      </div>
+      {opened && (
+        <p className={`mb-note${opened.bad ? ' fail' : ''}`} role={opened.bad ? 'alert' : 'status'}>
+          <span>{opened.text}</span>
+          <button type="button" className="mini" onClick={() => setOpened(null)}>Dismiss</button>
+        </p>
+      )}
     </div>
   );
 }

@@ -12,7 +12,21 @@ import { item } from './catalog';
 import { sanitizeRecipe } from './compose';
 import { SLOTS, type Recipe, type SlotId } from './types';
 
-export type Checked = { ok: true; recipe: Recipe } | { ok: false; error: string };
+/**
+ * `droppedSwaps` counts the swaps left out under `{ unknownSwaps: 'drop' }`; it is only there when
+ * one was.
+ */
+export type Checked = { ok: true; recipe: Recipe; droppedSwaps?: number } | { ok: false; error: string };
+
+export interface CheckOptions {
+  /**
+   * What to do with a swap whose part is no longer in the catalog (renamed or removed), or whose
+   * stand-in is from another group. `refuse` (the default, for share links and the gallery) refuses
+   * the build; `drop` (for build files, #108) leaves the swap out and counts it, so a file saved
+   * before a catalog change still opens. Unknown vans and modules are refused either way.
+   */
+  unknownSwaps?: 'refuse' | 'drop';
+}
 
 /** Longest text a value, a swap or a done step may hold. Real ones are ids of a few dozen characters. */
 export const MAX_TEXT = 200;
@@ -45,7 +59,7 @@ function forbiddenKey(raw: unknown): string | undefined {
  * `swaps`, `done`, `id` and `blurb` are optional (share links leave them out); when present they
  * are checked too.
  */
-export function checkRecipe(raw: unknown, subject = 'The build'): Checked {
+export function checkRecipe(raw: unknown, subject = 'The build', options: CheckOptions = {}): Checked {
   const fail = (error: string): Checked => ({ ok: false, error });
 
   if (!isPlainObject(raw)) return fail(`${subject} does not hold a build.`);
@@ -75,17 +89,31 @@ export function checkRecipe(raw: unknown, subject = 'The build'): Checked {
 
   if (!isFiniteNumber(raw.contingency) || raw.contingency < 0 || raw.contingency > 100) return fail(`${subject} has an invalid spare money percentage.`);
 
-  if (raw.swaps !== undefined) {
-    if (!isPlainObject(raw.swaps)) return fail(`${subject} has part swaps that are not a list of parts.`);
-    for (const [from, to] of Object.entries(raw.swaps)) {
+  let swaps = raw.swaps;
+  let droppedSwaps = 0;
+  if (swaps !== undefined) {
+    if (!isPlainObject(swaps)) return fail(`${subject} has part swaps that are not a list of parts.`);
+    const kept: Record<string, string> = {};
+    for (const [from, to] of Object.entries(swaps)) {
+      if (typeof to !== 'string') return fail(`${subject} swaps "${from}" for a part this workbench does not know.`);
+      if (options.unknownSwaps === 'drop') {
+        const a = item(from);
+        const b = item(to);
+        if (a && b && a.group !== '' && a.group === b.group) kept[from] = to;
+        else droppedSwaps++;
+        continue;
+      }
       if (!item(from)) return fail(`${subject} swaps a part this workbench does not know: "${from}".`);
-      if (typeof to !== 'string' || !item(to)) return fail(`${subject} swaps "${from}" for a part this workbench does not know.`);
+      if (!item(to)) return fail(`${subject} swaps "${from}" for a part this workbench does not know.`);
+      kept[from] = to;
     }
+    swaps = kept;
   }
 
   if (raw.done !== undefined) {
     if (!Array.isArray(raw.done) || !raw.done.every(isShortText)) return fail(`${subject} has finished steps that are not a list of step ids.`);
   }
 
-  return { ok: true, recipe: sanitizeRecipe(raw, RECIPES[0]) };
+  const recipe = sanitizeRecipe(swaps === undefined ? raw : { ...raw, swaps }, RECIPES[0]);
+  return droppedSwaps ? { ok: true, recipe, droppedSwaps } : { ok: true, recipe };
 }

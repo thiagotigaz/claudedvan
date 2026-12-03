@@ -490,7 +490,7 @@ export function SetupPage({ recipe, setRecipe, pickSample, project, my, readOnly
       id: 'share',
       title: 'My builds, share and save',
       summary: `${plural(my.store.builds.length, 'build')} · ${recipe.contingency}% spare money`,
-      guide: 'Every build you start is kept here. Open one to work on it; every page shows the open one. Below, copy a link anyone can open, submit the build to the Explore gallery, or copy the JSON and paste one to load it. A link leaves out your finished steps and any swapped parts.',
+      guide: 'Every build you start is kept here. Open one to work on it; every page shows the open one. Download saves a build as a file, finished steps and swapped parts included; Open a file adds it here or in another browser. Below, copy a link anyone can open, submit the build to the Explore gallery, or copy the JSON and paste one to load it. A link leaves out your finished steps and any swapped parts.',
       body: (
         <>
           <MyBuilds my={my} recipe={recipe} project={project} readOnly={readOnly} />

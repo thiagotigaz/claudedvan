@@ -636,10 +636,13 @@ details.vanmake[open] > summary { margin-bottom: 4px; }
 .mb-actions > span { display: inline-flex; }
 .mb-tag { font-size: 12px; font-weight: 600; color: var(--now); padding: 4px 4px; }
 .mb-ask { font-size: 13px; }
+.mb-files { display: flex; flex-wrap: wrap; gap: 6px; }
 button.danger { border-color: var(--fail); color: var(--fail); }
 @media (max-width: 640px) {
   .mb-row { grid-template-columns: minmax(0, 1fr); }
   .mb-actions { justify-content: flex-start; }
+  /* Open, Duplicate, Download and Delete on one line at phone width */
+  .mb-actions button { padding: 4px 8px; font-size: 14px; }
   .mb-meta { flex-wrap: wrap; }
 }
 /* ---------- end setup page ---------- */
