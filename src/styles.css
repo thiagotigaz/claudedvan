@@ -612,6 +612,35 @@ details.vanmake[open] > summary { margin-bottom: 4px; }
   .slot-head .spick { grid-column: 2 / 4; grid-row: 2; }
   .samples { grid-template-columns: 1fr; }
 }
+/* my builds, on top of the "My builds, share and save" section */
+.mybuilds { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.mb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mb-head h3 { margin: 0; font-size: 15px; }
+.mb-head .muted { font-weight: 400; }
+.mb-note { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 10px; font-size: 13px; border-left: 3px solid var(--dim); background: var(--bg); border-radius: 0 6px 6px 0; }
+.mb-note span { flex: 1 1 240px; min-width: 0; }
+.mb-note.fail { border-left-color: var(--fail); color: var(--fail); }
+.mb-undo { border-left-color: var(--muted); }
+.mb-new { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.mb-new p { margin: 0; }
+.mb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.mb-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.mb-row.on { border-color: var(--now); box-shadow: inset 3px 0 0 var(--now); background: var(--surface); }
+.mb-main { display: grid; gap: 2px; min-width: 0; }
+.mb-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mb-meta { display: flex; gap: 4px 12px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+.mb-meta > span { flex: none; white-space: nowrap; }
+.mb-meta > .mb-van { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mb-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+.mb-actions > span { display: inline-flex; }
+.mb-tag { font-size: 12px; font-weight: 600; color: var(--now); padding: 4px 4px; }
+.mb-ask { font-size: 13px; }
+button.danger { border-color: var(--fail); color: var(--fail); }
+@media (max-width: 640px) {
+  .mb-row { grid-template-columns: minmax(0, 1fr); }
+  .mb-actions { justify-content: flex-start; }
+  .mb-meta { flex-wrap: wrap; }
+}
 /* ---------- end setup page ---------- */
 
 /* ---------- tools page ---------- */

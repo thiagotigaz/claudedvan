@@ -103,7 +103,9 @@ records everything again.
 |---|---|---|
 | `van_selected` | A van is picked | `van_id`, `make`, `source` (`picker` or `setup`) |
 | `sample_selected` | A sample build is picked | `sample_id` |
-| `build_created` | A build is added: a sample picked on Setup, "Use this build" on a shared build, or "Start from this build" on a card from Explore | `source` (`sample`, `share` or `gallery`) |
+| `build_created` | A build is added: a sample picked on Setup, "Use this build" on a shared build, "Start from this build" on a card from Explore, or "New build" or Duplicate in My builds | `source` (`sample`, `share`, `gallery`, `new` or `copy`) |
+| `build_switched` | Another build is opened in My builds | |
+| `build_deleted` | A build is deleted in My builds and not undone (sent when the 10 s Undo closes) | |
 | `gallery_build_opened` | A card is opened on Explore | `build_id` (the gallery or sample id), `kind` (`gallery` or `sample`) |
 | `explore_filtered` | The van filter on Explore changes | `van_id` (`all` for all vans) |
 | `module_changed` | A part of the build is swapped on Setup | `slot`, `from_option`, `to_option` |

@@ -4,6 +4,7 @@ import { CompareBuilds, type Build } from '../components/CompareBuilds';
 import { Fold, type FoldDef } from '../components/Fold';
 import { useStored } from '../components/useStored';
 import { LayoutMap } from '../components/LayoutMap';
+import { MyBuilds, projectOf, type MyBuildsApi } from '../components/MyBuilds';
 import { VanPicker } from '../components/VanPicker';
 import { groupOf, groupSlots } from '../components/slotGroups';
 import { recipeKey, whatIfs, type Summary } from '../components/whatIf';
@@ -228,7 +229,7 @@ function useMedia(query: string) {
   return on;
 }
 
-export function SetupPage({ recipe, setRecipe, pickSample, project, readOnly = false }: { recipe: Recipe; setRecipe: (r: Recipe) => void; pickSample: (sample: Recipe) => void; project: Project; readOnly?: boolean }) {
+export function SetupPage({ recipe, setRecipe, pickSample, project, my, readOnly = false }: { recipe: Recipe; setRecipe: (r: Recipe) => void; pickSample: (sample: Recipe) => void; project: Project; my: MyBuildsApi; readOnly?: boolean }) {
   const [json, setJson] = useState('');
   const [msg, setMsg] = useState('');
   const [mode, setMode] = useStored<'pick' | 'compare'>('camper-workbench.setup.mode', 'pick');
@@ -265,8 +266,16 @@ export function SetupPage({ recipe, setRecipe, pickSample, project, readOnly = f
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const what = useMemo(() => whatIfs(deferred), [key]);
   const stale = recipeKey(recipe) !== key;
-  const samples = useMemo<Build[]>(() => RECIPES.map((r) => ({ id: r.id, recipe: r, project: compose(r) })), []);
-  const builds = useMemo<Build[]>(() => [{ id: 'current', recipe, project }, ...samples], [recipe, project, samples]);
+  const samples = useMemo<Build[]>(() => RECIPES.map((r) => ({ id: r.id, recipe: r, project: compose(r), group: 'Samples' })), []);
+  // Compare builds: the one shown, then your other saved builds, then the samples
+  const saved = useMemo<Build[]>(
+    () => my.store.builds.flatMap((b) => {
+      const p = b.recipe === recipe ? null : projectOf(b.recipe);
+      return p ? [{ id: b.id, recipe: b.recipe, project: p, group: 'Your other builds' }] : [];
+    }),
+    [my.store.builds, recipe],
+  );
+  const builds = useMemo<Build[]>(() => [{ id: 'current', recipe, project }, ...saved, ...samples], [recipe, project, saved, samples]);
 
   const total = project.totals.now;
   const van = project.van;
@@ -450,11 +459,12 @@ export function SetupPage({ recipe, setRecipe, pickSample, project, readOnly = f
     },
     {
       id: 'share',
-      title: 'Share and save',
-      summary: `Link or JSON · ${recipe.contingency}% spare money`,
-      guide: 'A build is a small piece of JSON: the van, the modules and the values you changed. Copy a link anyone can open, or copy the JSON and paste one to load it. A link leaves out your finished steps and any swapped parts.',
+      title: 'My builds, share and save',
+      summary: `${plural(my.store.builds.length, 'build')} · ${recipe.contingency}% spare money`,
+      guide: 'Every build you start is kept here. Open one to work on it; every page shows the open one. Below, copy a link anyone can open, or copy the JSON and paste one to load it. A link leaves out your finished steps and any swapped parts.',
       body: (
         <>
+          <MyBuilds my={my} recipe={recipe} project={project} readOnly={readOnly} />
           <div className="sharebar">
             <button type="button" onClick={copyLink}>Copy share link</button>
             <button type="button" onClick={exportJson}>Copy as JSON</button>

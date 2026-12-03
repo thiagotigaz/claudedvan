@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import type { Project } from '../engine/compose';
 import { moduleById } from '../modules';
 import type { Recipe } from '../engine/types';
@@ -12,6 +12,8 @@ export interface Build {
   id: string;
   recipe: Recipe;
   project: Project;
+  /** shown under this heading in the pickers; builds without one come first */
+  group?: string;
 }
 
 interface Side {
@@ -34,7 +36,7 @@ function List({ items, cls }: { items: string[]; cls?: string }) {
   return <ul className={`cmp-list ${cls ?? ''}`}>{items.map((x, i) => <li key={i}>{x}</li>)}</ul>;
 }
 
-/** Two builds side by side: your own against a sample, or two samples. */
+/** Two builds side by side: the one open, your other saved builds, or the samples. */
 export function CompareBuilds({ builds }: { builds: Build[] }) {
   const [aId, setA] = useState(builds[0].id);
   const [bId, setB] = useState(() => builds.find((x) => x.id !== builds[0].id && x.recipe.id !== builds[0].recipe.id)?.id ?? builds[1]?.id ?? builds[0].id);
@@ -62,7 +64,10 @@ export function CompareBuilds({ builds }: { builds: Build[] }) {
     <label className="cmp-pick">
       <span className="muted">{label}</span>
       <select value={value} onChange={(e) => set(e.target.value)}>
-        {builds.map((x) => <option key={x.id} value={x.id}>{x.id === 'current' ? `Your build: ${x.recipe.name}` : x.recipe.name}</option>)}
+        {[...new Set(builds.map((x) => x.group ?? ''))].map((g) => {
+          const options = builds.filter((x) => (x.group ?? '') === g).map((x) => <option key={x.id} value={x.id}>{x.id === 'current' ? `Your build: ${x.recipe.name}` : x.recipe.name}</option>);
+          return g ? <optgroup key={g} label={g}>{options}</optgroup> : <Fragment key="">{options}</Fragment>;
+        })}
       </select>
     </label>
   );

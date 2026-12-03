@@ -1,0 +1,63 @@
+{
+  "camper-workbench.builds": {
+    "v": 1,
+    "active": "shot-family",
+    "builds": [
+      {
+        "id": "shot-family",
+        "createdAt": "2026-11-02T15:00:00.000Z",
+        "updatedAt": "2026-12-01T18:30:00.000Z",
+        "from": { "kind": "sample", "id": "family-four-transit" },
+        "recipe": {
+          "id": "family-four-transit",
+          "name": "Our Transit",
+          "van": "transit-148-hr",
+          "modules": {
+            "floor": "floor-foam-ply", "walls": "walls-ply", "vent": "maxxfan", "seats": "bench-fold", "bed": "bunk-over-bed",
+            "underbed": "slab-drawers", "water": "wheel-well-tanks", "galley": "galley-build", "bathroom": "toilet-cabinet",
+            "storage": "overhead-cabinets", "climate": "roof-ac-12v", "heat": "diesel-heater", "media": "ceiling-tv",
+            "power": "lifepo4-12v", "solar": "solar-rigid", "electrical": "electrical-star", "audio": "sound-dsp", "plumbing": "pex-roughin"
+          },
+          "values": { "galley-build.length": 42, "galley-build.stove": "none", "galley-build.fridge": "upright", "toilet-cabinet.length": 21 },
+          "contingency": 12
+        }
+      },
+      {
+        "id": "shot-long",
+        "createdAt": "2026-11-20T10:00:00.000Z",
+        "updatedAt": "2026-11-28T09:15:00.000Z",
+        "from": { "kind": "copy" },
+        "recipe": {
+          "id": "couple-sprinter",
+          "name": "Copy of weekend trips with the kids and the dog, Sprinter version two",
+          "van": "sprinter-144-hr",
+          "modules": {
+            "floor": "floor-foam-ply", "walls": "walls-ply", "vent": "maxxfan", "bed": "platform-bed", "underbed": "open-garage",
+            "galley": "galley-later", "electrical": "electrical-star", "plumbing": "pex-roughin"
+          },
+          "values": { "platform-bed.flareDepth": 2 },
+          "contingency": 12
+        }
+      },
+      {
+        "id": "shot-promaster",
+        "createdAt": "2026-10-11T12:00:00.000Z",
+        "updatedAt": "2026-10-11T12:00:00.000Z",
+        "from": { "kind": "new" },
+        "recipe": {
+          "id": "family-four-promaster",
+          "name": "Family of four, ProMaster 159",
+          "van": "promaster-159-hr",
+          "modules": {
+            "floor": "floor-foam-ply", "walls": "walls-ply", "vent": "maxxfan", "bed": "bunk-over-bed", "underbed": "open-garage",
+            "galley": "galley-later", "electrical": "electrical-star", "plumbing": "pex-roughin"
+          },
+          "values": {},
+          "contingency": 12
+        }
+      }
+    ]
+  },
+  "camper-workbench.setup.open": "share",
+  "camper-workbench.setup.mode": "pick"
+}
