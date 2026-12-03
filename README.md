@@ -45,6 +45,11 @@ bought writes `data/purchases.csv`, so it only works under `npm run dev`.
 - **Setup**: a first-time visitor starts on a "Pick your van" step, then sees the full page. Pick a sample, a van, and a module per slot. Each option shows how the whole build's
   price changes with it. Open a module's options to change its dimensions. Copy the build as JSON, or
   paste one in to load it. Your build is saved in this browser.
+  **Build files:** in My builds, "Download" saves one build as `<name>.claudedvan.json` and
+  "Download all" saves every build in `claudedvan-builds-<date>.json`. Unlike a share link, a file
+  keeps the finished steps and swapped parts, so it is the backup and the way to another browser.
+  "Open a file" adds every build in one (or a build from "Copy as JSON"), checked like a share link;
+  a swapped part that is no longer in the catalog is dropped, with a note. Code: `src/builds/file.ts`.
 - **Explore**: builds to start from, by van: the gallery the owner picked (`src/gallery/`), then the
   samples. Each card shows the van, price, seats and how many it sleeps; the family sample is "The
   owner's own build". Open a card to look at the build read-only on every page, then "Start from
@@ -104,9 +109,11 @@ records everything again.
 |---|---|---|
 | `van_selected` | A van is picked | `van_id`, `make`, `source` (`picker` or `setup`) |
 | `sample_selected` | A sample build is picked | `sample_id` |
-| `build_created` | A build is added: a sample picked on Setup, "Use this build" on a shared build, "Start from this build" on a card from Explore, or "New build" or Duplicate in My builds | `source` (`sample`, `share`, `gallery`, `new` or `copy`) |
+| `build_created` | A build is added: a sample picked on Setup, "Use this build" on a shared build, "Start from this build" on a card from Explore, "New build", Duplicate or "Open a file" in My builds (one event per build in the file) | `source` (`sample`, `share`, `gallery`, `new`, `copy` or `file`) |
 | `build_switched` | Another build is opened in My builds | |
 | `build_deleted` | A build is deleted in My builds and not undone (sent when the 10 s Undo closes) | |
+| `build_file_downloaded` | "Download" or "Download all" in My builds | `count` (builds in the file) |
+| `build_file_opened` | A file is picked with "Open a file" | `valid` (`yes` if its builds were added, else `no`), `count` (builds added) |
 | `gallery_build_opened` | A card is opened on Explore | `build_id` (the gallery or sample id), `kind` (`gallery` or `sample`) |
 | `explore_filtered` | The van filter on Explore changes | `van_id` (`all` for all vans) |
 | `gallery_submit_clicked` | "Submit to the gallery" is pressed on Setup | `van_id`, `link_in_body` (`no` when the link was too long and went to the clipboard) |

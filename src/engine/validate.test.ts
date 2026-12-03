@@ -159,3 +159,42 @@ describe('checkRecipe refuses', () => {
     refused({ ...family, values: { x: deep } }, /not a number or text/);
   });
 });
+
+describe('checkRecipe with swaps of parts no longer in the catalog (#108)', () => {
+  const other = CATALOG.find((c) => c.group !== '' && c.group !== swappable.group)!;
+  const swaps = { [swappable.id]: standIn.id, 'renamed-part': standIn.id, [other.id]: 'removed-part' };
+  const drop = { unknownSwaps: 'drop' } as const;
+
+  it('refuses them by default, as share links and the gallery need', () => {
+    refused(json({ ...family, swaps: { 'renamed-part': standIn.id } }), /swaps a part this workbench does not know: "renamed-part"/);
+    expect(checkRecipe(json({ ...family, swaps }), 'The build', { unknownSwaps: 'refuse' }).ok).toBe(false);
+  });
+
+  it('drops and counts them for files, keeping the swaps that still work', () => {
+    const c = checkRecipe(json({ ...family, swaps }), 'The file', drop);
+    if (!c.ok) throw new Error(c.error);
+    expect(c.recipe.swaps).toEqual({ [swappable.id]: standIn.id });
+    expect(c.droppedSwaps).toBe(2);
+  });
+
+  it('drops a swap to a part of another group, which compose would ignore anyway', () => {
+    const c = checkRecipe(json({ ...family, swaps: { [swappable.id]: other.id } }), 'The file', drop);
+    if (!c.ok) throw new Error(c.error);
+    expect(c.recipe.swaps).toEqual({});
+    expect(c.droppedSwaps).toBe(1);
+  });
+
+  it('counts nothing when nothing was dropped', () => {
+    const c = checkRecipe(json({ ...family, swaps: { [swappable.id]: standIn.id } }), 'The file', drop);
+    if (!c.ok) throw new Error(c.error);
+    expect(c.recipe.swaps).toEqual({ [swappable.id]: standIn.id });
+    expect(c.droppedSwaps).toBeUndefined();
+  });
+
+  it('still refuses unknown vans and modules, and swaps that are not text', () => {
+    expect(checkRecipe(json({ ...family, van: 'no-such-van' }), 'The file', drop).ok).toBe(false);
+    expect(checkRecipe(json({ ...family, modules: { floor: 'no-such-module' } }), 'The file', drop).ok).toBe(false);
+    expect(checkRecipe(json({ ...family, swaps: { [swappable.id]: 3 } }), 'The file', drop).ok).toBe(false);
+    expect(checkRecipe(json({ ...family, swaps: [] }), 'The file', drop).ok).toBe(false);
+  });
+});

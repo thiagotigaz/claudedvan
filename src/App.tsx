@@ -4,6 +4,7 @@ import {
   addCopy, addGallery, addNew, addSample, addShared, editActive, isBuildsChange, isFirstVisit, readTabActive, removeForUndo, restoreRemoved,
   saveUnlessIntro, withTabActive, writeTabActive, type Removed,
 } from './builds/session';
+import { addFileBuilds } from './builds/file';
 import { activeBuild, loadBuilds, setActive, type BuildsResult, type BuildsStore } from './builds/store';
 import { undoWindow } from './builds/undo';
 import { compose } from './engine/compose';
@@ -195,6 +196,16 @@ export function App() {
     settle();
     if (apply(addNew(latest.current, vanId, RECIPES), "Couldn't add the build.")) track('build_created', { source: 'new' });
   };
+  // "Open a file": every build in it, or none; the file's first build opens. Says why when it can't.
+  const addFromFile = (recipes: Recipe[]): string | null => {
+    if (previewing) return "A shared build is open. Go back to your own builds first.";
+    const r = addFileBuilds(latest.current, recipes);
+    if (!r.ok) return r.error.message;
+    settle();
+    commit(r.store);
+    for (let i = 0; i < recipes.length; i++) track('build_created', { source: 'file' });
+    return null;
+  };
   // a delete counts (and is sent) only once its Undo has closed
   const [removed, setRemoved] = useState<Removed | null>(null);
   const [undoer] = useState(() => undoWindow<Removed>(() => track('build_deleted'), setRemoved));
@@ -356,7 +367,7 @@ export function App() {
           pickSample={pickSample}
           project={project}
           readOnly={previewing}
-          my={{ store, removed, saving, open: openBuild, duplicate: copyBuild, remove: deleteBuild, undo: undoDelete, create: newBuild }}
+          my={{ store, removed, saving, open: openBuild, duplicate: copyBuild, remove: deleteBuild, undo: undoDelete, create: newBuild, addFromFile }}
         />
       )}
       {page === 'explore' && <ExplorePage onOpen={openCard} viewing={fromCard} />}
