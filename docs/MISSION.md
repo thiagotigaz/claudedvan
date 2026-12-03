@@ -44,6 +44,7 @@ The contributor guide, with what each profile number means, where the body build
 - A van picker on Setup grouped by make, then wheelbase, then roof.
 - Every module adapts to the shell it is given; nothing assumes a Transit.
 - A gallery of sample builds for several vans.
-- Sign in with Google, save builds to an account, and explore other people's public builds
-  (spec: [`specs/accounts-and-explore.md`](specs/accounts-and-explore.md), ADR-0014). The app
-  keeps working with no account.
+- Several builds per browser, build files, and an Explore page of samples and a gallery of picked
+  builds; short links and accounts later, only if use asks for them (spec:
+  [`specs/saved-builds-and-explore.md`](specs/saved-builds-and-explore.md), ADR-0014). The app
+  keeps working with no server.
