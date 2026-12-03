@@ -11,6 +11,7 @@ import { recipeKey, whatIfs, type Summary } from '../components/whatIf';
 import { ahPerDay } from '../engine/energy';
 import { choicesFor, compose, sanitizeRecipe, valuesFor, withModule, type Project } from '../engine/compose';
 import { shareHash } from '../engine/share';
+import { galleryIssue } from '../gallery/submit';
 import { SLOTS, type ParamDef, type Recipe, type Value } from '../engine/types';
 import { refHost, usd } from '../model/format';
 import { RECIPES } from '../recipes';
@@ -327,6 +328,34 @@ export function SetupPage({ recipe, setRecipe, pickSample, project, my, readOnly
       setMsg('Select the link below and copy it.');
     }
   };
+  // "Submit to the gallery": a prefilled GitHub issue in a new tab. A link too long for the URL
+  // goes to the clipboard instead, started before the new tab opens and takes the focus.
+  const submitGallery = async () => {
+    if (readOnly) return;
+    const issue = galleryIssue(recipe, van.name);
+    track('gallery_submit_clicked', { van_id: recipe.van, link_in_body: issue.linkInBody ? 'yes' : 'no' });
+    let copied: Promise<void> | null = null;
+    if (!issue.linkInBody) {
+      try {
+        copied = navigator.clipboard.writeText(issue.link);
+      } catch {
+        copied = Promise.reject(new Error('no clipboard'));
+      }
+      copied.catch(() => undefined);
+    }
+    window.open(issue.url, '_blank', 'noopener');
+    if (!copied) {
+      setMsg('The issue opened on GitHub in a new tab. Check it and submit it there.');
+      return;
+    }
+    try {
+      await copied;
+      setMsg('Your share link is too long for the issue, so it is copied: paste it into the issue on GitHub.');
+    } catch {
+      setJson(issue.link);
+      setMsg('Your share link is too long for the issue: copy it from the box below and paste it into the issue on GitHub.');
+    }
+  };
   const importJson = () => {
     if (readOnly) return;
     try {
@@ -461,14 +490,16 @@ export function SetupPage({ recipe, setRecipe, pickSample, project, my, readOnly
       id: 'share',
       title: 'My builds, share and save',
       summary: `${plural(my.store.builds.length, 'build')} · ${recipe.contingency}% spare money`,
-      guide: 'Every build you start is kept here. Open one to work on it; every page shows the open one. Below, copy a link anyone can open, or copy the JSON and paste one to load it. A link leaves out your finished steps and any swapped parts.',
+      guide: 'Every build you start is kept here. Open one to work on it; every page shows the open one. Below, copy a link anyone can open, submit the build to the Explore gallery, or copy the JSON and paste one to load it. A link leaves out your finished steps and any swapped parts.',
       body: (
         <>
           <MyBuilds my={my} recipe={recipe} project={project} readOnly={readOnly} />
           <div className="sharebar">
             <button type="button" onClick={copyLink}>Copy share link</button>
+            <button type="button" onClick={submitGallery} disabled={readOnly} title={readOnly ? 'Use this build first, then submit it from your own builds.' : 'Opens a new GitHub issue with this build\'s share link.'}>Submit to the gallery</button>
             <button type="button" onClick={exportJson}>Copy as JSON</button>
             <button type="button" onClick={importJson} disabled={readOnly || !json.trim()}>Load pasted JSON</button>
+            <p className="sharenote">Submitting to the gallery needs a GitHub account, and the build becomes public under Apache-2.0.</p>
             <label className="inline">
               Spare money
               <input type="number" min={0} max={50} value={recipe.contingency} disabled={readOnly} onChange={(e) => setRecipe({ ...recipe, contingency: Number(e.target.value) || 0 })} />%

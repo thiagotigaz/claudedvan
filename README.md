@@ -48,7 +48,8 @@ bought writes `data/purchases.csv`, so it only works under `npm run dev`.
 - **Explore**: builds to start from, by van: the gallery the owner picked (`src/gallery/`), then the
   samples. Each card shows the van, price, seats and how many it sleeps; the family sample is "The
   owner's own build". Open a card to look at the build read-only on every page, then "Start from
-  this build" adds it to your builds. Link: `#explore`.
+  this build" adds it to your builds. Link: `#explore`. To get a build of yours on Explore, use
+  "Submit to the gallery" on Setup (see [Adding a gallery build](#adding-a-gallery-build)).
 - **Drawings**: dimensioned side, rear, top, corner and floor drawings of the lifting-bunk bed.
 - **Cut list**: every part with its size, and how the cuts pack onto boards.
 - **Budget**: the shopping list, priced from the catalog, grouped by phase or category.
@@ -108,6 +109,7 @@ records everything again.
 | `build_deleted` | A build is deleted in My builds and not undone (sent when the 10 s Undo closes) | |
 | `gallery_build_opened` | A card is opened on Explore | `build_id` (the gallery or sample id), `kind` (`gallery` or `sample`) |
 | `explore_filtered` | The van filter on Explore changes | `van_id` (`all` for all vans) |
+| `gallery_submit_clicked` | "Submit to the gallery" is pressed on Setup | `van_id`, `link_in_body` (`no` when the link was too long and went to the clipboard) |
 | `module_changed` | A part of the build is swapped on Setup | `slot`, `from_option`, `to_option` |
 | `setup_section_opened` | A Setup section opens | `section` |
 | `build_step_viewed` | You stop on a Build step for 1.5 s | `step_index`, `step_id`, `phase`, `method` (`arrow`, `key`, `picker`, `link` or `play`) |
@@ -195,6 +197,23 @@ Copy the closest file in `src/modules/`, give it a new `id` and the same `slot`,
   (every `data/catalog*.csv` is read; ids must be unique across files).
 
 The tests compose every module in every van and fail on any problem.
+
+### Adding a gallery build
+
+"Submit to the gallery" (Setup, "My builds, share and save") opens a new issue titled
+"Gallery: <build name>" with the build's share link, its van, an optional credit line and two
+boxes: Apache-2.0 consent and nothing private in the name. Building the URL is
+`src/gallery/submit.ts`. To add one (owner, or a task the owner starts):
+
+1. Check both boxes are ticked. The credit is a first name or handle, only if they wrote one; never an email.
+2. Get the recipe JSON: open the share link, then "Copy as JSON" on Setup (on the preview, or after
+   "Use this build"). Or decode it in code: `decodeShare('#share/…')` from `src/engine/share.ts`.
+3. Write `src/gallery/<id>.ts` exporting a `GalleryBuild`: `{ id, recipe, credit?, note?, added }`.
+   The id is lowercase letters, digits and dashes and not a sample's id; use it as `recipe.id` too.
+   Give the recipe a `blurb`, drop `done` and `swaps`, and set `added` to today (`YYYY-MM-DD`).
+4. List it in `GALLERY` in `src/gallery/index.ts`, newest first.
+5. `npm test`: `gallery.test.ts` checks it like a share link and composes it on its van.
+6. Open a PR; once merged, close the issue with a link to it.
 
 ## Tracking purchases
 
