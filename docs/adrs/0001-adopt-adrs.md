@@ -14,7 +14,7 @@ deliberate choice without knowing.
 
 Every decision that shapes the product, the build advice or the code goes in `docs/adrs/` in the
 same format mergecrew uses for itself: Context, Decision, Consequences, Alternatives considered.
-Open work goes in `docs/BACKLOG.md`. The owner's needs and preferences live in `docs/OWNER.md`.
+Open work goes in `docs/BACKLOG.md` (since ADR-0016: in GitHub issues). The owner's needs and preferences live in `docs/OWNER.md`.
 `CLAUDE.md` points agents at all three.
 
 ## Consequences
