@@ -13,6 +13,8 @@ export const BENCH_FOLD = defineModule({
   id: 'bench-fold',
   slot: 'seats',
   name: 'Folding bench, two belted seats',
+  // two in front and two on the bench, as its belted-seats check says
+  seats: 4,
   blurb: 'A two-seat bench with shoulder belts in its own frame, in place of the factory bench. The back folds down flat into a bed or a lounge, so the front of the van works by day and sleeps one more at night.',
   params: {
     anchors: {

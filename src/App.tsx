@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { setBuildsCount, track, trackPage } from './analytics';
-import { addSample, addShared, editActive, isBuildsChange, isFirstVisit, saveUnlessIntro } from './builds/session';
+import { addGallery, addSample, addShared, editActive, isBuildsChange, isFirstVisit, saveUnlessIntro } from './builds/session';
 import { activeBuild, loadBuilds, type BuildsResult, type BuildsStore } from './builds/store';
 import { compose } from './engine/compose';
 import { decodeShare, SHARE_PREFIX } from './engine/share';
@@ -9,6 +9,8 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import type { Recipe } from './engine/types';
 import { RECIPES } from './recipes';
 import { SetupPage } from './pages/SetupPage';
+import { ExplorePage } from './pages/ExplorePage';
+import type { CardKind, ExploreCard } from './gallery/explore';
 import { DrawingsPage } from './pages/DrawingsPage';
 import { CutListPage } from './pages/CutListPage';
 import { BudgetPage } from './pages/BudgetPage';
@@ -22,6 +24,7 @@ const BuildPage = lazy(() => import('./pages/BuildPage').then((m) => ({ default:
 const PAGES = [
   { id: 'build', label: 'Build' },
   { id: 'setup', label: 'Setup' },
+  { id: 'explore', label: 'Explore' },
   { id: 'drawings', label: 'Drawings' },
   { id: 'cutlist', label: 'Cut list' },
   { id: 'budget', label: 'Budget' },
@@ -124,12 +127,28 @@ export function App() {
     },
     [previewing, apply],
   );
-  // "Use this build" adds the shared build and opens it; the visitor's own builds stay
+  // A card opened on Explore is shown the same way, read-only. `opened` remembers which card, for
+  // as long as `shared` is still that card's build (a share link or "Back to my build" clears it).
+  const [opened, setOpened] = useState<{ recipe: Recipe; kind: CardKind; id: string } | null>(null);
+  const fromCard = opened && opened.recipe === shared ? opened : null;
+  const openCard = useCallback((card: ExploreCard) => {
+    setShared(card.recipe);
+    setOpened({ recipe: card.recipe, kind: card.kind, id: card.id });
+    // the hash names the page only, never the build
+    if (window.location.hash !== '#explore') window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#explore`);
+  }, []);
+  // "Use this build" adds the shared build and opens it; the visitor's own builds stay. For a card
+  // from Explore it reads "Start from this build", and the new build opens on Setup.
   const keepShared = () => {
     if (!shared) return;
-    if (!apply(addShared(latest.current, shared), "Couldn't add the build.")) return;
-    track('build_created', { source: 'share' });
+    const added = fromCard?.kind === 'gallery' ? addGallery(latest.current, shared, fromCard.id) : fromCard?.kind === 'sample' ? addSample(latest.current, shared) : addShared(latest.current, shared);
+    if (!apply(added, "Couldn't add the build.")) return;
+    track('build_created', { source: fromCard?.kind ?? 'share' });
     setShared(null);
+    if (fromCard) {
+      setIntro(false);
+      window.location.hash = '#setup';
+    }
   };
 
   useEffect(() => {
@@ -220,8 +239,8 @@ export function App() {
       </header>
       {shared && (
         <div className="sharebanner" role="status">
-          <span><strong>You are looking at a shared build</strong> <em>· {shared.name}</em></span>
-          <button type="button" onClick={keepShared} title="Adds it as a new build. Your build stays saved.">Use this build</button>
+          <span><strong>You are looking at {fromCard ? (fromCard.kind === 'gallery' ? 'a gallery build' : 'a sample build') : 'a shared build'}</strong> <em>· {shared.name}</em></span>
+          <button type="button" onClick={keepShared} title="Adds it as a new build. Your build stays saved.">{fromCard ? 'Start from this build' : 'Use this build'}</button>
           <button type="button" onClick={() => setShared(null)}>Back to my build</button>
         </div>
       )}
@@ -256,6 +275,7 @@ export function App() {
       )}
       {page === 'setup' && intro && !previewing && <SetupIntro recipe={recipe} setRecipe={edit} onDone={() => setIntro(false)} />}
       {page === 'setup' && !(intro && !previewing) && <SetupPage recipe={viewing} setRecipe={edit} pickSample={pickSample} project={project} readOnly={previewing} />}
+      {page === 'explore' && <ExplorePage onOpen={openCard} viewing={fromCard} />}
       {page === 'drawings' && <DrawingsPage project={project} />}
       {page === 'cutlist' && <CutListPage project={project} />}
       {page === 'budget' && <BudgetPage project={project} setRecipe={edit} readOnly={previewing} />}

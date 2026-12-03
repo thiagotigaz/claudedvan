@@ -48,6 +48,10 @@ describe('cleanUrl', () => {
     expect(cleanUrl('https://dev.claudedvan.com/?ga_debug=1&name=Our%20van#tools')).toBe('https://dev.claudedvan.com/#tools');
     expect(cleanUrl('https://claudedvan.com/?utm_source=hn')).toBe('https://claudedvan.com/');
   });
+  it('keeps the Explore page, and nothing after it', () => {
+    expect(cleanUrl('https://claudedvan.com/#explore')).toBe('https://claudedvan.com/#explore');
+    expect(cleanUrl('https://claudedvan.com/#explore/some-build')).toBe('https://claudedvan.com/#explore');
+  });
   it('reads the old 3d page as build', () => {
     expect(routeOf('#3d')).toEqual({ page: 'build' });
   });

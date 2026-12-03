@@ -387,6 +387,10 @@ export interface ModuleDef<D extends ParamDefs = ParamDefs> {
   params: D;
   /** slots that must be filled for this module to work */
   requires?: SlotId[];
+  /** belted seats in the van with this module in, the two front seats included (Explore cards show it) */
+  seats?: number;
+  /** people its beds sleep (Explore cards add these up) */
+  sleeps?: number;
   /** the flat dimensions this module decides (floor build-up, wall build-up, bed heights) */
   resolve?: (v: ValuesOf<D>) => Partial<Params>;
   build: (ctx: Ctx, v: ValuesOf<D>) => Contribution;

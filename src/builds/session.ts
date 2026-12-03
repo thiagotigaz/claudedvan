@@ -37,5 +37,9 @@ export const addSample = (store: BuildsStore, sample: Recipe, deps?: StoreDeps):
 /** "Use this build" on the shared-build banner: a new build, made active. Yours stays in the list (story B8). */
 export const addShared = (store: BuildsStore, shared: Recipe, deps?: StoreDeps): BuildsResult => addBuild(store, shared, { kind: 'share' }, deps);
 
+/** "Start from this build" on a gallery build opened from Explore: a new build, made active (story B10). */
+export const addGallery = (store: BuildsStore, recipe: Recipe, id: string, deps?: StoreDeps): BuildsResult =>
+  addBuild(store, structuredClone(recipe), { kind: 'gallery', id }, deps);
+
 /** A `storage` event from another tab that changed the saved builds. */
 export const isBuildsChange = (e: Pick<StorageEvent, 'key' | 'storageArea'>, storage: unknown): boolean => e.key === BUILDS_KEY && e.storageArea === storage;
