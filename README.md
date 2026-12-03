@@ -45,6 +45,10 @@ bought writes `data/purchases.csv`, so it only works under `npm run dev`.
 - **Setup**: a first-time visitor starts on a "Pick your van" step, then sees the full page. Pick a sample, a van, and a module per slot. Each option shows how the whole build's
   price changes with it. Open a module's options to change its dimensions. Copy the build as JSON, or
   paste one in to load it. Your build is saved in this browser.
+- **Explore**: builds to start from, by van: the gallery the owner picked (`src/gallery/`), then the
+  samples. Each card shows the van, price, seats and how many it sleeps; the family sample is "The
+  owner's own build". Open a card to look at the build read-only on every page, then "Start from
+  this build" adds it to your builds. Link: `#explore`.
 - **Drawings**: dimensioned side, rear, top, corner and floor drawings of the lifting-bunk bed.
 - **Cut list**: every part with its size, and how the cuts pack onto boards.
 - **Budget**: the shopping list, priced from the catalog, grouped by phase or category.
@@ -99,7 +103,9 @@ records everything again.
 |---|---|---|
 | `van_selected` | A van is picked | `van_id`, `make`, `source` (`picker` or `setup`) |
 | `sample_selected` | A sample build is picked | `sample_id` |
-| `build_created` | A build is added: a sample picked on Setup, or "Use this build" on a shared build | `source` (`sample` or `share`) |
+| `build_created` | A build is added: a sample picked on Setup, "Use this build" on a shared build, or "Start from this build" on a card from Explore | `source` (`sample`, `share` or `gallery`) |
+| `gallery_build_opened` | A card is opened on Explore | `build_id` (the gallery or sample id), `kind` (`gallery` or `sample`) |
+| `explore_filtered` | The van filter on Explore changes | `van_id` (`all` for all vans) |
 | `module_changed` | A part of the build is swapped on Setup | `slot`, `from_option`, `to_option` |
 | `setup_section_opened` | A Setup section opens | `section` |
 | `build_step_viewed` | You stop on a Build step for 1.5 s | `step_index`, `step_id`, `phase`, `method` (`arrow`, `key`, `picker`, `link` or `play`) |
@@ -123,10 +129,11 @@ src/engine/    types, compose (recipe to project), layout (top-down footprints),
 src/vans/      one file per van model: bare shell dimensions
 src/modules/   one file per module: options, geometry, steps, parts, shopping list
 src/recipes/   sample builds
+src/gallery/   builds the owner picked for Explore, one file each, checked and composed by gallery.test.ts
 src/model/     geometry of the bunk bed and the shell, used by the modules and the drawings
 src/scene/     3D components
 src/views/     2D drawing views
-src/pages/     Build, Setup, Drawings, Cut list, Budget, Sources
+src/pages/     Build, Setup, Explore, Drawings, Cut list, Budget, Sources
 data/          catalog*.csv (prices, shared, one file per area), purchases.csv (what this build has bought)
 ```
 

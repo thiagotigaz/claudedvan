@@ -21,6 +21,8 @@ export const BUNK_OVER_BED = defineModule({
   id: 'bunk-over-bed',
   slot: 'bed',
   name: 'Lower bed with a lifting bunk',
+  // two adults below, two kids on the bunk
+  sleeps: 4,
   blurb: 'Fixed bed across the van for two adults, a bunk above it for two kids that lifts out of the way on rope and pulleys. Four posts, three beams on wall ledgers, post feet bolted through the floor.',
   params: {
     rearGap: { value: 1.5, source: 'design', label: 'Rear door face to rear posts', step: 0.25 },

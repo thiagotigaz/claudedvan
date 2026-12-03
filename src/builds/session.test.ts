@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Recipe } from '../engine/types';
 import { RECIPES } from '../recipes';
-import { addSample, addShared, editActive, isBuildsChange, isFirstVisit, saveUnlessIntro } from './session';
+import { addGallery, addSample, addShared, editActive, isBuildsChange, isFirstVisit, saveUnlessIntro } from './session';
 import { BUILDS_KEY, MAX_BUILDS, RECIPE_KEY, activeBuild, addBuild, loadBuilds, type BuildsStore, type StoreDeps } from './store';
 
 /** An in-memory `localStorage`. */
@@ -146,6 +146,21 @@ describe('"Use this build" on a shared build', () => {
     const reloaded = loadBuilds(storage, first, deps);
     expect(reloaded.builds.map((b) => b.recipe.name)).toEqual(['A friend’s van', 'Our van']);
     expect(activeBuild(reloaded).recipe.name).toBe('A friend’s van');
+  });
+});
+
+describe('"Start from this build" on a gallery build', () => {
+  it('adds a copy, made active, marked as from the gallery with its id; yours stays', () => {
+    const deps = makeDeps();
+    const store = loadBuilds(fakeStorage({ [RECIPE_KEY]: JSON.stringify({ ...first, name: 'Our van' }) }), first, deps);
+    const picked: Recipe = { ...structuredClone(second), name: 'From the gallery' };
+
+    const next = ok(addGallery(store, picked, 'a-gallery-build', deps));
+    expect(next.builds).toHaveLength(2);
+    expect(activeBuild(next).recipe.name).toBe('From the gallery');
+    expect(activeBuild(next).recipe).not.toBe(picked);
+    expect(activeBuild(next).from).toEqual({ kind: 'gallery', id: 'a-gallery-build' });
+    expect(next.builds.some((b) => b.recipe.name === 'Our van')).toBe(true);
   });
 });
 

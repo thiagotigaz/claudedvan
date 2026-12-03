@@ -16,6 +16,7 @@ export const PLATFORM_BED = defineModule({
   id: 'platform-bed',
   slot: 'bed',
   name: 'Fixed platform bed for two',
+  sleeps: 2,
   blurb: 'A fixed bed for two adults, no bunk. Beams on 2x4 wall ledgers bolted to the pillars, a 3/4" plywood deck, nothing through the floor. Sleep across the van, or front to back where the van is too narrow.',
   params: {
     orientation: {

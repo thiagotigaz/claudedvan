@@ -25,3 +25,6 @@ shot cutlist cutlist 1400,1300
 shot budget budget 1400,1300
 shot sources sources 1400,1800
 shot setup setup 1400,2400
+shot explore explore 1400,1300
+# headless --screenshot lays a narrow window out wider than it is; DevTools emulates a real phone width
+SIZE=390x1600 node scripts/shot3d.mjs explore-phone=explore
