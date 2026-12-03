@@ -3,20 +3,18 @@
  * into the URL hash as url-safe base64 of UTF-8 JSON. Pure functions: no React and no DOM, so the
  * tests run in plain node.
  *
- * A link comes from anyone, so `decodeShare` checks everything and never throws.
+ * A link comes from anyone, so `decodeShare` checks everything (the build itself through
+ * `checkRecipe`, shared with build files and the gallery) and never throws.
  */
-import { moduleById } from '../modules';
-import { RECIPES } from '../recipes';
-import { VANS } from '../vans';
-import { sanitizeRecipe } from './compose';
-import { SLOTS, type Recipe, type SlotId, type Value } from './types';
+import type { Recipe } from './types';
+import { checkRecipe, type Checked } from './validate';
 
 export const SHARE_PREFIX = '#share/';
 const VERSION = 1;
 /** A real build packs to a few KB; anything past this is not one. */
 export const MAX_PAYLOAD = 16_000;
 
-export type Decoded = { ok: true; recipe: Recipe } | { ok: false; error: string };
+export type Decoded = Checked;
 
 function toBase64Url(text: string): string {
   const bytes = new TextEncoder().encode(text);
@@ -58,31 +56,9 @@ export function decodeShare(hash: string): Decoded {
   if (!isPlainObject(raw)) return fail('The link does not hold a build.');
   if (raw.v !== VERSION) return fail('The link was made by a different version of the workbench.');
 
-  if (typeof raw.name !== 'string') return fail('The link has no build name.');
-  if (typeof raw.van !== 'string' || !VANS.some((v) => v.id === raw.van)) return fail('The link names a van this workbench does not know.');
-
-  if (!isPlainObject(raw.modules)) return fail('The link has no modules.');
-  const slots = new Set<string>(SLOTS.map((s) => s.id));
-  for (const [slot, id] of Object.entries(raw.modules)) {
-    if (!slots.has(slot)) return fail(`The link has an unknown slot "${slot}".`);
-    if (typeof id !== 'string') return fail('The link has a module that is not an id.');
-    const def = moduleById(id);
-    if (!def) return fail(`The link names a module this workbench does not know: "${id}".`);
-    if (def.slot !== (slot as SlotId)) return fail(`The link puts "${id}" in the wrong slot.`);
-  }
-
-  if (!isPlainObject(raw.values)) return fail('The link has no values.');
-  for (const v of Object.values(raw.values) as unknown[]) {
-    const ok = (typeof v === 'number' && Number.isFinite(v)) || typeof v === 'string';
-    if (!ok) return fail('The link has a value that is not a number or text.');
-  }
-
-  if (typeof raw.contingency !== 'number' || !Number.isFinite(raw.contingency) || raw.contingency < 0) return fail('The link has an invalid spare money percentage.');
-
-  // sanitizeRecipe clamps what is left and fills the defaults; a shared build starts with nothing done
-  const recipe = sanitizeRecipe(
-    { name: raw.name, van: raw.van, modules: raw.modules, values: raw.values as Record<string, Value>, contingency: raw.contingency },
-    RECIPES[0],
-  );
-  return { ok: true, recipe: { ...recipe, id: 'shared' } };
+  // Only what a link carries is checked and kept: a shared build starts with its own id, nothing
+  // done and no swaps, whatever else someone typed into the payload.
+  const checked = checkRecipe({ name: raw.name, van: raw.van, modules: raw.modules, values: raw.values, contingency: raw.contingency }, 'The link');
+  if (!checked.ok) return checked;
+  return { ok: true, recipe: { ...checked.recipe, id: 'shared' } };
 }
