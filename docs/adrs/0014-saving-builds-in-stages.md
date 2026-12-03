@@ -56,10 +56,10 @@ gate (below) is met; the owner decides at each review date.
 
 ### Gates
 
-The owner sets the numbers before looking at the data. The ones below are proposals. The first
+Fixed on 2026-12-02, before any data arrived (spec §11). The first
 week after Hacker News is a spike, so the gates read the weeks after it.
 
-| Gate | Review on | Signal (GA4) | Proposed bar |
+| Gate | Review on | Signal (GA4) | Bar |
 |---|---|---|---|
 | Stage 2 | 2026-12-16, again 2026-12-30 | `share` and `shared_build_opened` with `valid=yes`, week of 2026-12-09 to 12-15 and later | 20 or more of each in a week, or the owner wants link previews anyway (for the blog, or for FV-18) |
 | Stage 3 | 4 weeks after stage 1 ships | Stage 1's events: `build_file_opened` (moving a build to another device), `builds` user property 2 or more, returning users among people with `build_created` | 10 or more `build_file_opened` a week, or 5 or more people asking for sync (HN, GitHub issues, email) |
@@ -90,9 +90,8 @@ If a gate isn't met, that stage stays a plan. Revisit at the next review, or dro
   name. It keeps the email only if Better Auth can't run without one. No Google tokens, IP
   addresses or user agents are stored. Fallback: Arctic for the OAuth exchange, plus our own
   sessions table.
-- **pnpm via corepack is a separate decision.** None of the stages needs it. Stage 2 adds a
-  `server/` package, which pnpm workspaces handle well, so the conversion should land before stage
-  2. It is its own task (S0) and the owner may do it at any time.
+- **pnpm 12 via corepack, converted right before stage 2** (task S0), not during stage 1. Stage 1
+  doesn't need it, and a lockfile swap while stage 1 branches are open would cause conflicts.
 - **Hosting (stages 2 and 3):** a systemd service on the VM, on `127.0.0.1` only. Caddy proxies
   `/api/*` and `/b/*` to it, so it is same-origin with the site (no CORS, a first-party cookie).
   There is a nightly `pg_dump`, kept off the VM. If the API is down, the static site works as it

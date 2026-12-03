@@ -314,17 +314,16 @@ Pages use cursors, not offsets. Someone else's private build is `404`, never `40
 
 ---
 
-## 11. Open questions for the owner
+## 11. Decisions
 
-1. **Gate numbers** (ADR-0014). Are 20 shares a week for stage 2, and 10 file opens a week or 5
-   asks for stage 3, the right bars? Set them before looking at GA4.
-2. **pnpm.** Convert now as its own PR (S0), or right before stage 2? Pin pnpm 12 (current, and
-   what your Mac runs) or 10?
-3. **Gallery credit.** Show a submitter's first name or handle on the card when they give one?
-4. **Gallery submissions through GitHub.** Is requiring a GitHub account fine for stage 1? The
-   alternative needs a server (stage 2).
-5. **Build limit.** Is 50 builds per browser fine?
-6. **Explore in the nav.** Should Explore be a top-level page, or a mode on Setup next to "Compare
-   builds"? The spec says a page, for a link people can share (`claudedvan.com/#explore`).
-7. **Your own build in the gallery.** Should the family build, ADR-0012, be the first gallery
-   entry, with your credit?
+The owner asked Claude to decide these on 2026-12-02.
+
+| # | Question | Decision | Why |
+|---|---|---|---|
+| 1 | Gate numbers | **Kept as proposed, and now fixed:** stage 2 at 20 `share` and 20 valid `shared_build_opened` in a week after the HN spike; stage 3 at 10 `build_file_opened` a week or 5 separate asks for sync. | Fixed before any data arrives, so they can't be bent to fit the numbers. 20 a week is about 3 a day: low enough for a hobby site to reach, high enough that it isn't one person testing. File opens are the only cross-device signal GA4 can see. |
+| 2 | pnpm | **Pinned to pnpm 12 (current), converted right before stage 2 (task S0), not now.** | Stage 1 has no server package, so pnpm brings nothing yet. Swapping the lockfile while mergecrew runs eight stage 1 branches would only cause conflicts. pnpm 12 is current and what the owner's Mac runs; 10 is two majors old. |
+| 3 | Gallery credit | **Yes, opt-in:** a first name or handle, only if the submitter writes one in the issue. Never an email. | Credit is why people submit. It's their choice, and they're already posting publicly on GitHub. |
+| 4 | GitHub account to submit | **Yes for stage 1.** | No server needed, and every submission comes with a review and a PR: moderation for free. The HN audience mostly has GitHub. If people want to submit without it, that's a stage 2 signal. |
+| 5 | 50 builds per browser | **Yes.** | 50 builds of 1 to 3 KB is at most about 150 KB, well under localStorage's roughly 5 MB, and still more than anyone planning one van needs. A cap also stops runaway loops filling storage. |
+| 6 | Explore: page or Setup mode | **Its own page, `#explore`, in the nav.** | It gets a link to post (`claudedvan.com/#explore`) and is found from the nav. Setup is already crowded; the owner asked on 2026-12-02 to reorganize it. |
+| 7 | The family build in the gallery | **No copy. The family sample's card gets the label "The owner's own build"** (no name). | It's already the first sample (`family-four-transit`, ADR-0012). A gallery copy would show twice and drift from the sample. The label gives it the same weight without a name in public. |
