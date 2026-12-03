@@ -227,11 +227,11 @@ Model it on `docs/vans/transit-148-hr.md`:
 - [ ] `npm run typecheck` passes (CI does not run it, so run it locally)
 - [ ] A module that cannot fit the van says so through `checks` rather than crashing
 - [ ] The van shows on the Sources page with its linked sources and estimate count
-- [ ] Follow-ups and open gaps are in the PR description, not in docs/BACKLOG.md
+- [ ] Follow-ups and open gaps are filed as GitHub issues labelled `follow-up` and linked from the PR
 - [ ] No changes to `src/engine/*`, other vans or modules
 
-On the backlog: `CLAUDE.md` says `mergecrew/*` branches never edit `docs/BACKLOG.md`. Human
-contributors should also leave it alone and say so in the PR; the owner keeps the backlog.
+Open work lives in GitHub issues (ADR-0016); `docs/BACKLOG.md` is retired. Don't write status into
+the docs: status changes on the issue.
 
 ## 7. Worked examples and pointers
 

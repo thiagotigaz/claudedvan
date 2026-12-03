@@ -33,7 +33,7 @@ family build, the step text, or anything they will see.
 
 - Short. Lead with the outcome. Numbers in tables.
 - Plain language in step text, measurements as inches with shop fractions (1 1/2").
-- They often send new requests mid-task; capture each one in BACKLOG.md if it can't be done now.
+- They often send new requests mid-task; capture each one as a GitHub issue if it can't be done now (ADR-0016).
 
 ## Where things are
 

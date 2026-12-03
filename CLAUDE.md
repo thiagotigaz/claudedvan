@@ -15,7 +15,7 @@ Local Vite + React + TypeScript app for a year-long Ford Transit camper build. S
 1. `docs/MISSION.md`: where the product is going.
 2. `docs/OWNER.md`: who it's for, what they asked for, how they like answers.
 3. `docs/adrs/`: every decision made so far and why. Don't contradict one without a new ADR.
-4. `docs/BACKLOG.md`: open work, most important first. Update it in the same PR as your change.
+4. GitHub issues: open work and its status (ADR-0016). `gh issue list --label agent-ready`; milestones group a plan's tasks.
 
 ## Mission
 
@@ -25,7 +25,8 @@ URL for every number, then the van profile.
 
 ## Rules
 
-- **mergecrew agents (branches `mergecrew/*`) never edit `docs/BACKLOG.md`.** The owner keeps it. Put follow-ups and open gaps in the commit message / PR description instead, and reviewers must not request backlog edits.
+- **Work and its status live in GitHub issues, not in Markdown (ADR-0016).** Before starting an issue, add the `in-progress` label and comment with your branch name; skip issues already `in-progress`. The PR says `Closes #N`. Never write status (done, in progress, checkboxes, "shipped") into specs, ADRs or other docs: that is what made parallel PRs conflict. A spec's or ADR's status line changes only in one PR after the last issue of its milestone or plan closes. Anything you find and don't do becomes a new issue labelled `follow-up`, linked from your PR. `docs/BACKLOG.md` is retired; don't edit it. Issues are public: no hostnames, IPs, key paths, personal details or secrets.
+- **New features are planned before they are built.** The plan is a docs-only spec PR. Once the owner approves it, each task becomes an issue. Ideas waiting for a plan are `needs-plan` issues.
 
 - **Inches everywhere.** Heights from the finished floor, depths forward from the rear door face, widths centered on the van (driver side is negative x).
 - **The app is a framework.** Vans in `src/vans/`, modules in `src/modules/`, sample builds in `src/recipes/`, the engine in `src/engine/`. See README "How it is built". The user will change the design often, and wants other campers to use it with their own van and parts.

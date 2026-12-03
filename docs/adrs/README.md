@@ -23,3 +23,4 @@ write the superseding ADR in the same PR, or ask the owner.
 | [0012](0012-owner-family-build.md) | The owner's own build: what is picked and why | Accepted, changes often |
 | [0013](0013-sound-deadening.md) | Sound deadener on the walls, floor and wheel wells | Accepted |
 | [0014](0014-saving-builds-in-stages.md) | Saving and sharing builds in stages: the browser first, a backend only when the numbers ask | Accepted |
+| [0016](0016-work-tracking-in-github-issues.md) | Open work and its status live in GitHub issues; docs change only when work is done | Accepted |
