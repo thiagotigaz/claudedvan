@@ -1,7 +1,8 @@
 // Screenshot WebGL pages through the Chrome DevTools protocol, waiting in real time for frames
 // to paint, and print any page errors. Usage: node scripts/shot3d.mjs name=hash [name=hash ...]
+// SEED=file.json fills localStorage before every page load: each key gets its value as JSON.
 import { spawn } from 'node:child_process';
-import { writeFileSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -9,6 +10,7 @@ const URL = process.env.URL ?? 'http://localhost:5173';
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PORT = Number(process.env.CDP_PORT ?? 9333);
 const [W, H] = (process.env.SIZE ?? '1600x1000').split('x').map(Number);
+const SEED = process.env.SEED ? JSON.parse(readFileSync(process.env.SEED, 'utf8')) : null;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const chrome = spawn(CHROME, [
@@ -41,6 +43,10 @@ try {
   await send('Runtime.enable');
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 700 });
+  if (SEED) {
+    const source = `try { if (location.origin === ${JSON.stringify(new globalThis.URL(URL).origin)}) for (const [k, v] of Object.entries(${JSON.stringify(SEED)})) localStorage.setItem(k, JSON.stringify(v)); } catch {}`;
+    await send('Page.addScriptToEvaluateOnNewDocument', { source });
+  }
 
   for (const arg of process.argv.slice(2)) {
     // name=hash, or name=hash!space to press the space bar (play) after the page loads

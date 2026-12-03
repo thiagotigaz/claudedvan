@@ -1,7 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { setBuildsCount, track, trackPage } from './analytics';
-import { addGallery, addSample, addShared, editActive, isBuildsChange, isFirstVisit, saveUnlessIntro } from './builds/session';
-import { activeBuild, loadBuilds, type BuildsResult, type BuildsStore } from './builds/store';
+import {
+  addCopy, addGallery, addNew, addSample, addShared, editActive, isBuildsChange, isFirstVisit, readTabActive, removeForUndo, restoreRemoved,
+  saveUnlessIntro, withTabActive, writeTabActive, type Removed,
+} from './builds/session';
+import { activeBuild, loadBuilds, setActive, type BuildsResult, type BuildsStore } from './builds/store';
+import { undoWindow } from './builds/undo';
 import { compose } from './engine/compose';
 import { decodeShare, SHARE_PREFIX } from './engine/share';
 import { SetupIntro } from './components/SetupIntro';
@@ -53,8 +57,17 @@ function local(): Storage | null {
   }
 }
 
-/** Your builds live in this browser until you copy them out from the Setup page. */
-const readBuilds = (): BuildsStore => loadBuilds(local() ?? { getItem: () => null }, RECIPES[0]);
+/** `sessionStorage`, which keeps the build this tab shows (#111), or null where it is blocked. */
+function session(): Storage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** Your builds live in this browser until you copy them out from the Setup page. This tab opens the build it showed last. */
+const readBuilds = (): BuildsStore => withTabActive(loadBuilds(local() ?? { getItem: () => null }, RECIPES[0]), readTabActive(session()));
 
 /** A share link in the address bar, read without touching anything. */
 function readShare(hash: string): { shared: Recipe | null; error: string | null } {
@@ -74,6 +87,18 @@ export function App() {
   });
   // the "Pick your van" step shows until the visitor picks a van, continues, or changes the build
   const [intro, setIntro] = useState(firstVisit);
+  // Nothing is the visitor's yet: a first visit (with or without a share link) before any edit,
+  // van pick or "Continue". A sample or shared build picked now replaces the untouched first
+  // sample instead of adding next to it (#110).
+  const fresh = useRef<boolean | null>(null);
+  if (fresh.current === null) {
+    const storage = local();
+    fresh.current = storage ? isFirstVisit('', storage) : false;
+  }
+  const settle = useCallback(() => {
+    setIntro(false);
+    fresh.current = false;
+  }, []);
   const [page, setPage] = useState<PageId>(() => fromHash(firstVisit));
   // the Build link returns to the step you were on
   const [buildHash, setBuildHash] = useState(() => (window.location.hash.startsWith('#build/') ? window.location.hash : '#build'));
@@ -113,19 +138,20 @@ export function App() {
   const edit = useCallback(
     (r: Recipe) => {
       if (previewing) return;
-      setIntro(false);
+      settle();
       apply(editActive(latest.current, r), "Couldn't save that change.");
     },
-    [previewing, apply],
+    [previewing, apply, settle],
   );
   // a sample picked on Setup becomes a new build; the current one stays in the list
   const pickSample = useCallback(
     (sample: Recipe) => {
       if (previewing) return;
-      setIntro(false);
-      if (apply(addSample(latest.current, sample), "Couldn't add the build.")) track('build_created', { source: 'sample' });
+      const replace = fresh.current === true;
+      settle();
+      if (apply(addSample(latest.current, sample, undefined, replace), "Couldn't add the build.")) track('build_created', { source: 'sample' });
     },
-    [previewing, apply],
+    [previewing, apply, settle],
   );
   // A card opened on Explore is shown the same way, read-only. `opened` remembers which card, for
   // as long as `shared` is still that card's build (a share link or "Back to my build" clears it).
@@ -141,17 +167,64 @@ export function App() {
   // from Explore it reads "Start from this build", and the new build opens on Setup.
   const keepShared = () => {
     if (!shared) return;
-    const added = fromCard?.kind === 'gallery' ? addGallery(latest.current, shared, fromCard.id) : fromCard?.kind === 'sample' ? addSample(latest.current, shared) : addShared(latest.current, shared);
+    const replace = fresh.current === true;
+    const added =
+      fromCard?.kind === 'gallery' ? addGallery(latest.current, shared, fromCard.id, undefined, replace)
+      : fromCard?.kind === 'sample' ? addSample(latest.current, shared, undefined, replace)
+      : addShared(latest.current, shared, undefined, replace);
     if (!apply(added, "Couldn't add the build.")) return;
+    settle();
     track('build_created', { source: fromCard?.kind ?? 'share' });
     setShared(null);
-    if (fromCard) {
-      setIntro(false);
-      window.location.hash = '#setup';
-    }
+    if (fromCard) window.location.hash = '#setup';
   };
 
+  // My builds on Setup: open, duplicate, delete with a 10 s Undo, and "New build"
+  const openBuild = (id: string) => {
+    if (previewing) return;
+    settle();
+    if (apply(setActive(latest.current, id), "Couldn't open the build.")) track('build_switched');
+  };
+  const copyBuild = (id: string) => {
+    if (previewing) return;
+    settle();
+    if (apply(addCopy(latest.current, id), "Couldn't copy the build.")) track('build_created', { source: 'copy' });
+  };
+  const newBuild = (vanId: string) => {
+    if (previewing) return;
+    settle();
+    if (apply(addNew(latest.current, vanId, RECIPES), "Couldn't add the build.")) track('build_created', { source: 'new' });
+  };
+  // a delete counts (and is sent) only once its Undo has closed
+  const [removed, setRemoved] = useState<Removed | null>(null);
+  const [undoer] = useState(() => undoWindow<Removed>(() => track('build_deleted'), setRemoved));
+  const deleteBuild = (id: string) => {
+    if (previewing) return;
+    const r = removeForUndo(latest.current, id);
+    if (!r.ok) {
+      setNotice(`Couldn't delete the build. ${r.error.message}`);
+      return;
+    }
+    settle();
+    commit(r.store);
+    undoer.start(r.removed);
+  };
+  const undoDelete = () => {
+    const back = undoer.undo();
+    if (back) commit(restoreRemoved(latest.current, back));
+  };
   useEffect(() => {
+    // leaving the page closes the window: the delete stands
+    const leave = () => undoer.flush();
+    window.addEventListener('pagehide', leave);
+    return () => window.removeEventListener('pagehide', leave);
+  }, [undoer]);
+
+  // false once a save fails: My builds then says this browser isn't saving
+  const [saving, setSaving] = useState(true);
+  useEffect(() => {
+    // this tab's build, so a reload of this tab opens it whatever other tabs open (#111)
+    writeTabActive(session(), store.active);
     if (fromOtherTab.current) {
       fromOtherTab.current = false;
       return;
@@ -159,17 +232,19 @@ export function App() {
     const storage = local();
     // during the intro nothing is saved (see saveUnlessIntro). Storage can be full or blocked; the
     // builds still work for this session.
-    if (storage) saveUnlessIntro(storage, store, intro);
+    const saved = storage ? saveUnlessIntro(storage, store, intro) : intro ? 'skipped' : 'failed';
+    if (saved !== 'skipped') setSaving(saved === 'saved');
   }, [store, intro]);
 
-  // Another tab changed the builds: show its list. If both tabs edit the same build, the last write
-  // wins; that is acceptable for now (spec §4).
+  // Another tab changed the builds: show its list, but keep showing this tab's build unless that
+  // tab deleted it (#111). If both tabs edit the same build, the last write wins; that is
+  // acceptable for now (spec §4).
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       const storage = local();
       if (!storage || !isBuildsChange(e, storage)) return;
       fromOtherTab.current = true;
-      commit(loadBuilds(storage, RECIPES[0]));
+      commit(withTabActive(loadBuilds(storage, RECIPES[0]), latest.current.active));
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -259,7 +334,7 @@ export function App() {
       <ErrorBoundary
         onReset={() => {
           setShared(null);
-          setIntro(false);
+          settle();
           // a new build from the first sample, so the one that broke is kept; if the list is full, replace it
           const r = addSample(latest.current, RECIPES[0]);
           if (r.ok) {
@@ -273,8 +348,17 @@ export function App() {
           <BuildPage recipe={viewing} setRecipe={edit} onHash={setBuildHash} readOnly={previewing} />
         </Suspense>
       )}
-      {page === 'setup' && intro && !previewing && <SetupIntro recipe={recipe} setRecipe={edit} onDone={() => setIntro(false)} />}
-      {page === 'setup' && !(intro && !previewing) && <SetupPage recipe={viewing} setRecipe={edit} pickSample={pickSample} project={project} readOnly={previewing} />}
+      {page === 'setup' && intro && !previewing && <SetupIntro recipe={recipe} setRecipe={edit} onDone={settle} />}
+      {page === 'setup' && !(intro && !previewing) && (
+        <SetupPage
+          recipe={viewing}
+          setRecipe={edit}
+          pickSample={pickSample}
+          project={project}
+          readOnly={previewing}
+          my={{ store, removed, saving, open: openBuild, duplicate: copyBuild, remove: deleteBuild, undo: undoDelete, create: newBuild }}
+        />
+      )}
       {page === 'explore' && <ExplorePage onOpen={openCard} viewing={fromCard} />}
       {page === 'drawings' && <DrawingsPage project={project} />}
       {page === 'cutlist' && <CutListPage project={project} />}

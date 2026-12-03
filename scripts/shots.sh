@@ -28,3 +28,6 @@ shot setup setup 1400,2400
 shot explore explore 1400,1300
 # headless --screenshot lays a narrow window out wider than it is; DevTools emulates a real phone width
 SIZE=390x1600 node scripts/shot3d.mjs explore-phone=explore
+# Setup with three saved builds and "My builds, share and save" open, at desktop and phone width
+SEED=scripts/shots-builds.json SIZE=1400x1600 node scripts/shot3d.mjs setup-builds=setup
+SEED=scripts/shots-builds.json SIZE=390x2000 node scripts/shot3d.mjs setup-builds-phone=setup

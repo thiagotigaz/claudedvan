@@ -32,3 +32,16 @@ export const numWord = (n: number, cap = false): string => {
   const w = WORDS[n] ?? String(n);
   return cap ? w[0].toUpperCase() + w.slice(1) : w;
 };
+
+/** When something last changed, short: "just now", "5 min ago", "3 h ago", "yesterday", "Dec 1", "Dec 1, 2025". */
+export function ago(iso: string, now: Date = new Date()): string {
+  const then = new Date(iso);
+  const min = Math.floor((now.getTime() - then.getTime()) / 60_000);
+  if (!Number.isFinite(min)) return '';
+  if (min < 1) return 'just now';
+  if (min < 60) return `${min} min ago`;
+  if (min < 24 * 60) return `${Math.floor(min / 60)} h ago`;
+  if (min < 48 * 60) return 'yesterday';
+  const sameYear = then.getFullYear() === now.getFullYear();
+  return then.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) });
+}
