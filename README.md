@@ -99,6 +99,7 @@ records everything again.
 |---|---|---|
 | `van_selected` | A van is picked | `van_id`, `make`, `source` (`picker` or `setup`) |
 | `sample_selected` | A sample build is picked | `sample_id` |
+| `build_created` | A build is added: a sample picked on Setup, or "Use this build" on a shared build | `source` (`sample` or `share`) |
 | `module_changed` | A part of the build is swapped on Setup | `slot`, `from_option`, `to_option` |
 | `setup_section_opened` | A Setup section opens | `section` |
 | `build_step_viewed` | You stop on a Build step for 1.5 s | `step_index`, `step_id`, `phase`, `method` (`arrow`, `key`, `picker`, `link` or `play`) |
@@ -113,7 +114,7 @@ records everything again.
 | `outbound_clicked` | Any other link off the site | `domain`, `page` |
 | `app_error` | A crash, a failed promise, a page that broke, or WebGL lost | `kind`, `message` (100 characters, links removed) |
 
-User properties: `viewport` (`phone` under 640 px, `tablet` under 1024 px, `desktop`) and `webgl` (`yes` or `no`).
+User properties: `viewport` (`phone` under 640 px, `tablet` under 1024 px, `desktop`), `webgl` (`yes` or `no`), and `builds`, how many builds this browser keeps (`1`, `2`, `3-5` or `6+`), set on load and when the count changes.
 
 ## How it is built
 

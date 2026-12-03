@@ -82,6 +82,17 @@ function onLinkClick(e: MouseEvent) {
   else track('outbound_clicked', { domain, page: where });
 }
 
+/** How many builds this browser keeps, in the buckets of the `builds` user property. */
+export function buildsBucket(n: number): '1' | '2' | '3-5' | '6+' {
+  return n <= 1 ? '1' : n === 2 ? '2' : n <= 5 ? '3-5' : '6+';
+}
+
+/** The `builds` user property: set on load and whenever the count changes. A no-op unless sending is on. */
+export function setBuildsCount(n: number) {
+  if (mode === 'off' || !gtag) return;
+  gtag('set', 'user_properties', { builds: buildsBucket(n) });
+}
+
 const errors = { n: 0 };
 /** An error worth knowing about: a crash, a failed promise, a page that broke, or the 3D view losing WebGL. */
 export function trackError(kind: string, message: string) {
