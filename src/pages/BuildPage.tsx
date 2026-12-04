@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Canvas, type ThreeEvent } from '@react-three/fiber';
+import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { compose } from '../engine/compose';
 import { describe } from '../engine/describe';
@@ -42,6 +42,50 @@ const readAloudSaved = () => {
   }
 };
 
+/** A touch screen at phone width: one finger scrolls the page, two fingers turn the 3D (spec 3.2).
+ *  Wider than this the 3D sits in a grid with its own scrolling panels, so one finger can turn it. */
+const TOUCH_PHONE = '(pointer: coarse) and (max-width: 900px)';
+
+// OrbitControls reads these on every touch. The first is its own default; the second leaves one finger
+// to the page (no action) and lets two fingers turn and zoom. Both are always passed, so a switch back
+// to the default can't be missed.
+const TOUCH_DEFAULT = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+const TOUCH_TWO_FINGERS = { ONE: null as unknown as THREE.TOUCH, TWO: THREE.TOUCH.DOLLY_ROTATE };
+
+const HINT_KEY = 'camper-workbench.turnHintSeen';
+const hintSaved = () => {
+  try {
+    return localStorage.getItem(HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+/** True while the media query matches. */
+function useMedia(query: string) {
+  const [on, setOn] = useState(() => typeof matchMedia === 'function' && matchMedia(query).matches);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia(query);
+    const update = () => setOn(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, [query]);
+  return on;
+}
+
+/** OrbitControls sets touch-action to none on what it attaches to, every time it attaches. This runs
+ *  after that (it waits for the controls to be the default) and sets what the page wants. */
+function CanvasTouchAction({ value }: { value: 'pan-y' | 'none' }) {
+  const controls = useThree((s) => s.controls) as unknown as { domElement?: HTMLElement | null } | null;
+  const canvas = useThree((s) => s.gl.domElement);
+  useEffect(() => {
+    for (const el of new Set([controls?.domElement, canvas])) if (el instanceof HTMLElement) el.style.touchAction = value;
+  }, [controls, canvas, value]);
+  return null;
+}
+
 export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { recipe: Recipe; setRecipe: (r: Recipe) => void; onHash: (h: string) => void; readOnly?: boolean }) {
   const swap = (asked: string, to: string) => setRecipe(swapItem(recipe, asked, to));
   // a shared build is only shown: no part swaps
@@ -75,11 +119,64 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
   const [appear, setAppear] = useState<{ t0: number; sub: number | null }>({ t0: 0, sub: null });
   const subs = step.how.map(howOf);
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
+  // phone: the 3D can open full screen; inline, two fingers turn it
+  const touch = useMedia(TOUCH_PHONE);
+  const [full, setFull] = useState(false);
+  const inline = touch && !full;
+  const stageEl = useRef<HTMLDivElement>(null);
+  const [hint, setHint] = useState(false);
+  const hintDone = useRef<boolean | null>(null);
+  if (hintDone.current === null) hintDone.current = hintSaved();
   const labelEls = useRef(new Map<string, HTMLElement>());
   const leaderEl = useRef<SVGPathElement>(null);
   const L = g.shell.length;
   const H = p.interiorHeight;
   const target = useMemo(() => V(0, 30, L / 2), [L]);
+
+  // the full-screen 3D is a phone thing: widen the window and it closes
+  useEffect(() => {
+    if (!touch) setFull(false);
+  }, [touch]);
+  // full screen: the page behind doesn't scroll
+  useEffect(() => {
+    if (!full) return;
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = before;
+    };
+  }, [full]);
+  // inline on a phone, one finger scrolls the page, and a second finger must not (browsers scroll
+  // with two fingers too, which would cancel the turn). Needs a listener that may call preventDefault.
+  useEffect(() => {
+    const el = stageEl.current;
+    if (!el || !inline) return;
+    const twoFingers = (e: TouchEvent) => {
+      if (e.touches.length > 1 && e.cancelable) e.preventDefault();
+    };
+    el.addEventListener('touchmove', twoFingers, { passive: false });
+    return () => el.removeEventListener('touchmove', twoFingers);
+  }, [inline]);
+  // "Two fingers to turn": shown for 3 s on the first touch of the 3D, once per browser
+  useEffect(() => {
+    if (!hint) return;
+    const timer = setTimeout(() => setHint(false), 3000);
+    return () => clearTimeout(timer);
+  }, [hint]);
+  const firstTouch = (e: { target: EventTarget }) => {
+    if (!inline || hintDone.current || (e.target instanceof Element && e.target.closest('button'))) return;
+    hintDone.current = true;
+    setHint(true);
+    try {
+      localStorage.setItem(HINT_KEY, '1');
+    } catch {
+      // storage can be unavailable; the ref keeps it to once for this visit
+    }
+  };
+  const toggleFull = () => {
+    setHint(false);
+    setFull(!full);
+  };
 
   // a recipe change can remove the current step
   useEffect(() => {
@@ -212,7 +309,10 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
         e.preventDefault();
         togglePlay();
       }
-      if (e.key === 'Escape') setSel(null);
+      if (e.key === 'Escape') {
+        setSel(null);
+        setFull(false);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -369,14 +469,20 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
             ))}
           </select>
         </div>
-        <div className="sheet model3d">
+        <div
+          ref={stageEl}
+          className={`sheet model3d${full ? ' full' : ''}`}
+          onPointerDown={(e) => e.pointerType === 'touch' && firstTouch(e)}
+          onTouchStart={(e) => e.touches.length > 1 && setHint(false)}
+        >
           <Canvas frameloop="demand" camera={{ position: VIEWS[view].pos(L), fov: 40, near: 1, far: 3000 }} gl={{ antialias: true, preserveDrawingBuffer: true }} onPointerMissed={() => setSel(null)}>
             <color attach="background" args={[get('--surface')]} />
             <hemisphereLight args={['#ffffff', '#8a8378', 1.6]} />
             <directionalLight position={[60, 140, 80]} intensity={1.3} />
             <directionalLight position={[-80, 60, -120]} intensity={0.5} />
             <directionalLight position={[0, -120, 0]} intensity={0.4} />
-            <OrbitControls ref={controls} makeDefault target={target} enableDamping={false} onStart={() => trackOnce(`orbit:${stepId}`, 'model_orbited', { step_id: stepId })} />
+            <OrbitControls ref={controls} makeDefault target={target} enableDamping={false} touches={inline ? TOUCH_TWO_FINGERS : TOUCH_DEFAULT} onStart={() => trackOnce(`orbit:${stepId}`, 'model_orbited', { step_id: stepId })} />
+            <CanvasTouchAction value={inline ? 'pan-y' : 'none'} />
             <CameraWatch half={g.shell.skinAt(0) + 4} roof={g.shell.roof + 4} onChange={setCam} />
 
             <ShellLines g={g} H={H} color={get('--ink')} />
@@ -417,6 +523,12 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
               </mesh>
             ))}
           </Canvas>
+          {touch && (
+            <button type="button" className="fullbtn" onClick={toggleFull} aria-label={full ? 'Close full screen' : 'Full screen 3D'}>
+              {full ? '✕' : '⤢'}
+            </button>
+          )}
+          {hint && <div className="turnhint">Two fingers to turn</div>}
           <div className="sheet-tools">
             {(Object.keys(VIEWS) as ViewKey[]).map((k) => (
               <button key={k} type="button" className={view === k ? 'active' : ''} onClick={() => goTo(k)}>

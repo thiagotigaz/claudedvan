@@ -289,6 +289,10 @@ tr.done td { opacity: 0.6; }
 .model3d canvas { display: block; }
 .model3d .sheet-tools button { font-weight: 500; font-size: 13px; }
 .model-info { position: absolute; left: 16px; top: 12px; max-width: min(460px, calc(100% - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 13px; pointer-events: none; box-shadow: 0 2px 10px rgb(0 0 0 / 0.08); }
+/* phone only (shown in the 900 px block below): open or close the 3D full screen, and the first-touch hint */
+.fullbtn, .turnhint { display: none; }
+.fullbtn { position: absolute; top: 8px; left: 8px; z-index: 3; width: 44px; height: 44px; padding: 0; place-items: center; font-size: 20px; line-height: 1; background: var(--surface); }
+.turnhint { position: absolute; left: 50%; top: 50%; z-index: 3; transform: translate(-50%, -50%); padding: 10px 16px; border-radius: 999px; background: rgb(0 0 0 / 0.75); color: #fff; font-size: 14px; white-space: nowrap; pointer-events: none; }
 .model-info .mono { color: var(--muted); font-size: 12px; }
 .model-info p { color: var(--muted); margin-top: 2px; }
 .holds li { display: grid; grid-template-columns: 14px 1fr; gap: 2px 8px; padding: 6px; border-radius: 6px; align-items: baseline; }
@@ -392,11 +396,26 @@ tr.done td { opacity: 0.6; }
   .stepselect { display: block; }
 }
 @media (max-width: 900px) {
-  .build { grid-template-columns: 1fr; grid-template-rows: 60vh auto; overflow-y: auto; }
+  /* Build: the page scrolls, not a box inside it, so the phone's address bar can hide */
+  .build { flex: none; min-height: auto; overflow: visible; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .app:has(.build) { height: auto; min-height: 100%; }
+  .stage .model3d { flex: none; height: 45vh; height: 45svh; min-height: 260px; }
+  .fullbtn { display: grid; }
+  .turnhint { display: block; }
+  .model3d .sheet-tools { left: 60px; flex-wrap: wrap; justify-content: flex-end; }
   .setuphead { grid-template-columns: 1fr; }
   .drawings { grid-template-columns: 1fr; grid-template-rows: 60vh auto; overflow-y: auto; }
   .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
   .stagebar p, .legend .hint { display: none; }
+}
+/* Build, touch screen at phone width: one finger scrolls the page over the 3D; two turn it. Full screen: one turns it. */
+@media (pointer: coarse) and (max-width: 900px) {
+  .model3d { touch-action: pan-y; }
+  .stage .model3d.full { touch-action: none; position: fixed; inset: 0; z-index: 100; height: 100vh; height: 100dvh; min-height: 0; }
+  .model3d.full .fullbtn { top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); }
+  .model3d.full .sheet-tools { top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); left: calc(60px + env(safe-area-inset-left)); }
+  .model3d.full .model-info { top: calc(60px + env(safe-area-inset-top)); }
+  .model3d.full .caption { bottom: calc(14px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 

@@ -57,6 +57,8 @@ confirm (MW-09).
 
 - The page itself scrolls (no inner scroll box), so the address bar hides as you scroll.
 - The 3D view is `45svh` tall (`svh` stays stable when the address bar moves), at least 260 px.
+- "Touch" here means a touch screen (`pointer: coarse`) at 900 px wide or less. Wider, the 3D sits
+  in a grid with its own scrolling panels, so one finger turns it (an iPad in landscape).
 - Touch on the 3D: **two fingers** turn and zoom it; **one finger** scrolls the page. A short
   hint shows over the 3D on first touch ("Two fingers to turn"). A **⤢** button opens the 3D full
   screen, where one finger turns it, and **✕** closes it.
