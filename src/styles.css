@@ -787,3 +787,23 @@ button.danger { border-color: var(--fail); color: var(--fail); }
 @media (max-width: 640px) {
   .toolrow { grid-template-columns: 44px minmax(0, 1fr); }
 }
+
+/* ---------- phone: Sources, Parts and Budget rows become cards (spec mobile-web), so nothing scrolls sideways ---------- */
+@media (max-width: 640px) {
+  .tablewrap.stack { overflow-x: visible; }
+  table.fixed { min-width: 0; table-layout: auto; }
+  table.fixed colgroup { display: none; }
+  /* headers stay for screen readers; each cell carries its own label instead */
+  table.fixed thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  table.fixed, table.fixed tbody, table.fixed tr, table.fixed td { display: block; }
+  table.fixed tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  table.fixed tr:last-child { border-bottom: 0; }
+  table.fixed td { border-bottom: 0; padding: 2px 12px; }
+  table.fixed td.num { text-align: left; white-space: normal; }
+  table.fixed td.name { font-weight: 700; }
+  table.fixed td.name .muted { font-weight: 400; }
+  table.fixed td[data-label]::before { content: attr(data-label) ': '; color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+  /* a cell with nothing to show (no store link, no purchase status) would be a bare label */
+  table.fixed td:empty, table.fixed td:has(> .storecell:empty) { display: none; }
+  table.fixed .swap { width: 100%; }
+}

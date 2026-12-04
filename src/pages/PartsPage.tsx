@@ -47,7 +47,7 @@ export function PartsPage({ project }: { project: Project }) {
         </label>
         <span className="muted small">{rows.length} shown</span>
       </div>
-      <div className="tablewrap">
+      <div className="tablewrap stack">
         <table className="fixed">
           <colgroup>
             <col style={{ width: '38%' }} />
@@ -71,7 +71,7 @@ export function PartsPage({ project }: { project: Project }) {
               const at = l ? project.stepIndex.get(l.step) : undefined;
               return (
                 <tr key={c.id} className={l ? '' : 'unused'}>
-                  <td>
+                  <td className="name">
                     <strong className="small">{c.name}</strong>
                     {c.spec && <div className="muted small">{c.spec}</div>}
                     {c.notes && <div className="muted small">{c.notes}</div>}
@@ -85,13 +85,13 @@ export function PartsPage({ project }: { project: Project }) {
                       </div>
                     )}
                   </td>
-                  <td className="small">{c.category}</td>
-                  <td className="num">
+                  <td className="small" data-label="Category">{c.category}</td>
+                  <td className="num" data-label="Price">
                     {usd(c.price)}
                     <div className="muted small">per {c.unit}</div>
                     <PriceStatus status={c.priceStatus} checked={c.checked} />
                   </td>
-                  <td className="small">
+                  <td className="small" data-label="In this build">
                     {l ? (
                       <>
                         <strong>{l.qty} {l.unit} · {usd(l.total)}</strong>
@@ -106,7 +106,7 @@ export function PartsPage({ project }: { project: Project }) {
                       <span className="muted">not used</span>
                     )}
                   </td>
-                  <td>
+                  <td data-label="Store">
                     <BuyButton item={c} compact />
                   </td>
                 </tr>

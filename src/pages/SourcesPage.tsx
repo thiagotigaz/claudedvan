@@ -30,7 +30,7 @@ export function SourcesPage() {
           {rows.length === 0 ? (
             <p className="muted small">No linked sources yet.</p>
           ) : (
-            <div className="tablewrap">
+            <div className="tablewrap stack">
               <table className="fixed">
                 <colgroup>
                   <col style={{ width: '38%' }} />
@@ -49,10 +49,10 @@ export function SourcesPage() {
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.key}>
-                      <td>{r.label}</td>
-                      <td className="num">{r.value}</td>
-                      <td><em className={`src ${r.source}`}>{r.source}</em></td>
-                      <td>
+                      <td className="name">{r.label}</td>
+                      <td className="num" data-label="Value (in)">{r.value}</td>
+                      <td data-label="Source kind"><em className={`src ${r.source}`}>{r.source}</em></td>
+                      <td data-label="Link">
                         <a className="srcref" href={r.ref} target="_blank" rel="noopener noreferrer" title={r.ref} aria-label={`Source for ${r.label}`}>
                           {refHost(r.ref)} ↗
                         </a>
