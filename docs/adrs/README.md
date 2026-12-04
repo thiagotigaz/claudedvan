@@ -30,3 +30,4 @@ write the superseding ADR in the same PR, or ask the owner.
 | [0021](0021-family-build-fixes.md) | A power cupboard under the bed, and water tanks held by what surrounds them | Accepted |
 | [0022](0022-print-binder.md) | The build binder is the browser's print of a print page; the 3D prints as pictures | Accepted |
 | [0024](0024-build-calendar.md) | The weekend calendar is worked out from the build every time; its settings ride on the recipe | Accepted |
+| [0026](0026-compare-builds.md) | Compare builds is a read-only view over composed builds; numbers come from modules; a comparison shares as a list of share links | Accepted |

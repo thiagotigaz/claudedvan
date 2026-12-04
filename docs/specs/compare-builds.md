@@ -1,6 +1,6 @@
 # Spec: compare builds side by side
 
-**Status:** Proposed — 2026-12-04. Decision record: [ADR-0026](../adrs/0026-compare-builds.md).
+**Status:** Approved by the owner — 2026-12-04. Decision record: [ADR-0026](../adrs/0026-compare-builds.md).
 Tasks: [compare-builds-tasks.md](compare-builds-tasks.md).
 
 **In short.** Setup's "Compare builds" already puts two builds next to each other. This plan makes
@@ -384,6 +384,8 @@ three builds or two, across vans, and do comparisons get shared.
 - Compare in the print binder (#167), if asked.
 
 ## 14. Open questions for the owner
+
+**Owner's answers, 2026-12-04:** all recommended.
 
 | # | Question | Recommended |
 |---|---|---|

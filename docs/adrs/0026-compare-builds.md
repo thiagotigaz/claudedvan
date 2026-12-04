@@ -1,6 +1,6 @@
 # ADR-0026: Compare builds is a read-only view over composed builds, numbers come from modules, and a comparison shares as a list of share links
 
-**Status:** Proposed — 2026-12-04. Builds on ADR-0002 (framework), ADR-0014 (saved builds),
+**Status:** Accepted — 2026-12-04. Builds on ADR-0002 (framework), ADR-0014 (saved builds),
 ADR-0015 (finishes travel with a build), ADR-0019 (phone budgets) and ADR-0020 (purchases).
 Spec: [`specs/compare-builds.md`](../specs/compare-builds.md). Tasks:
 [`specs/compare-builds-tasks.md`](../specs/compare-builds-tasks.md).
