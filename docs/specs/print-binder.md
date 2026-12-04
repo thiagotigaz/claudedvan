@@ -1,6 +1,6 @@
 # Print the binder: the build on paper
 
-**Status:** Proposed — 2026-12-03. Tasks: [`print-binder-tasks.md`](print-binder-tasks.md).
+**Status:** Approved by the owner — 2026-12-03. Tasks: [`print-binder-tasks.md`](print-binder-tasks.md).
 Decision: [ADR-0022](../adrs/0022-print-binder.md). Issue: #97.
 
 The owner wants the build on paper, for the garage wall and the store: the shopping list by
@@ -333,6 +333,8 @@ picture per instruction; editing on paper; an offline or installable app (#95); 
 PDF (ADR-0022).
 
 ## 7. Open questions for the owner
+
+**Owner's answers, 2026-12-03:** all recommended.
 
 | # | Question | Recommended |
 |---|---|---|

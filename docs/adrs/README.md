@@ -16,7 +16,7 @@ write the superseding ADR in the same PR, or ask the owner.
 | [0005](0005-bed-structure.md) | Bed on wall ledgers and beams; rear post feet through the floor on steel plates | Accepted |
 | [0006](0006-bunk-safety.md) | The rope only lifts the bunk; nothing printed carries a person | Accepted |
 | [0007](0007-wiring-and-water-routing.md) | One electrical bay, home runs, wires high, water low, cross under the floor | Accepted |
-| [0008](0008-catalog-and-trusted-stores.md) | Prices from shared catalog files; several options per part, best value first | Accepted |
+| [0008](0008-catalog-and-trusted-stores.md) | Prices from shared catalog files; several options per part, best value first | Accepted; where purchases live amended by 0020 |
 | [0009](0009-ready-made-water-tanks.md) | Ready-made water tanks over the wheel wells; front posts start at the bed | Accepted, being built |
 | [0010](0010-van-data-must-be-sourced.md) | Every van number has a source or stays an estimate | Accepted |
 | [0011](0011-hosting-and-voice.md) | Static site on claudedvan.com; voice-over recorded offline | Accepted |
@@ -24,3 +24,6 @@ write the superseding ADR in the same PR, or ask the owner.
 | [0013](0013-sound-deadening.md) | Sound deadener on the walls, floor and wheel wells | Accepted |
 | [0014](0014-saving-builds-in-stages.md) | Saving and sharing builds in stages: the browser first, a backend only when the numbers ask | Accepted |
 | [0016](0016-work-tracking-in-github-issues.md) | Open work and its status live in GitHub issues; docs change only when work is done | Accepted |
+| [0020](0020-purchase-tracker.md) | Purchases live in the browser, per build, in their own key; never in links or the gallery | Accepted |
+| [0021](0021-family-build-fixes.md) | A power cupboard under the bed, and water tanks held by what surrounds them | Accepted |
+| [0022](0022-print-binder.md) | The build binder is the browser's print of a print page; the 3D prints as pictures | Accepted |

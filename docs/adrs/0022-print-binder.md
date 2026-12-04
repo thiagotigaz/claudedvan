@@ -1,6 +1,6 @@
 # ADR-0022: The build binder is the browser's print of a print page; the 3D prints as pictures taken in the browser
 
-**Status:** Proposed — 2026-12-03. Plan: [`specs/print-binder.md`](../specs/print-binder.md).
+**Status:** Accepted — 2026-12-03. Plan: [`specs/print-binder.md`](../specs/print-binder.md).
 
 ## Context
 
