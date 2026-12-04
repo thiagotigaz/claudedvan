@@ -3,6 +3,7 @@ import { configDefaults, defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { csvFormat, csvParse } from 'd3-dsv';
+import { checkBudget } from './scripts/budget.mjs';
 
 const PURCHASES = 'data/purchases.csv';
 const COLUMNS = ['Id', 'Status', 'Actual USD', 'Notes'];
@@ -42,8 +43,30 @@ function purchases(): Plugin {
   };
 }
 
+/**
+ * Fails the client build when a gzip size is over the numbers in scripts/budget.json, or when
+ * three.js lands in the shell. The table is printed either way. The logic is scripts/budget.mjs.
+ */
+function sizeBudget(): Plugin {
+  let ssr = false;
+  return {
+    name: 'size-budget',
+    apply: 'build',
+    configResolved(config) {
+      ssr = !!config.build.ssr;
+    },
+    generateBundle(_, bundle) {
+      if (ssr) return;
+      const budgets = JSON.parse(readFileSync('scripts/budget.json', 'utf8')) as Record<string, number>;
+      const { table, violations } = checkBudget(bundle, budgets);
+      console.log('\n' + table);
+      if (violations.length) this.error(`Size budget exceeded:\n- ${violations.join('\n- ')}`);
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), purchases()],
+  plugins: [react(), purchases(), sizeBudget()],
   server: { port: 5173, open: false },
   // agents work in copies of the repo under .claude/worktrees; their tests are theirs
   test: { exclude: [...configDefaults.exclude, '.claude/**'] },
