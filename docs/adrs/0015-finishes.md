@@ -13,7 +13,8 @@ The owner asked to "paint cabinets and things like that" and to share a build "w
 colors, everything painted, all the items selected". On 2026-12-03, reviewing PR #47, the owner
 decided: links carry finishes and swapped parts, never progress; no Van page now; product finishes
 stay swaps; the first finishes are paint, stain and clear on cabinets and walls plus the van's
-colour; the owner's van colour comes from the owner, never a guess.
+colour; the owner's van colour comes from the owner, never a guess. Amended 2026-12-03: the owner
+has no van yet, so the family sample starts in Ford's standard Oxford White, as a sample choice.
 
 Today a part's colour comes only from its `kind` and follows dark mode. The only finish in the
 shopping list is one fixed `finish` lot that three modules ask for. A share link (v1) carries
@@ -42,8 +43,8 @@ Purchases (ADR-0020) are keyed by the plan line's `asked` id.
 4. **The exterior colour comes from the maker's list only.** Each model line has a paint list
    (name, code, model years, source URL). A colour without a code from a source isn't listed; the
    display hex is marked approximate unless a published swatch is cited. No free exterior colour.
-   Unset, the van's steel keeps today's grey. The family sample gets the owner's colour only once
-   the owner gives it.
+   Unset, the van's steel keeps today's grey. The family sample starts in Oxford White (YZ), Ford's
+   standard colour, until the owner has a van and gives its colour.
 5. **Finishes and swaps travel with the build; progress doesn't leave the browser except in
    files.** `sanitizeRecipe` keeps `finishes`; `checkRecipe` checks their shape and drops unknown
    entries with a count, like `droppedSwaps`. The builds store and build files keep their `v: 1`.

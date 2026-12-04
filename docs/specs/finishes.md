@@ -24,7 +24,7 @@ The owner's answers to the review of PR #47 (2026-12-03), written in as decision
 | 2 | No Van page now. It is parked in #179 (`needs-plan`). Real colours show in the Build page's 3D instead. |
 | 3 | Product finishes (vinyl plank floor, metal hardware, countertop wood) stay ordinary swaps. Finishes are coatings and colours. |
 | 4 | First finishes: paint, stain and clear on cabinets and walls, plus the van's exterior colour. |
-| 5 | The owner's van colour and model year aren't known yet. An `owner` task provides them; the family sample then starts in that colour. Never guess it. |
+| 5 | The owner has no van yet (2026-12-03). The family sample starts in Oxford White (YZ), Ford's standard Transit colour, as a sample choice, not a claim about the owner's van. When a van is bought, its colour replaces it. |
 | 6 | ADR-0015 covers finishes, paint and how they travel with a build. The Van page and an exterior model get a later ADR. |
 
 ## 1. Goals
@@ -239,15 +239,15 @@ Gray as new for 2021; the 2021 rows assume the 2021 list matched 2022's. Model y
 are not covered. Paint supplier pages mix in colours from other markets and models, so they are
 used only for a code whose name a Ford document gives, never as the list of colours offered.
 
-### 5.3 Other vans, and the owner's van
+### 5.3 Other vans, and the family sample
 
 - **Sprinter and ProMaster:** only paint supplier pages were found, which mix markets. Their lists
   stay empty until a maker's order guide is read (a `research` follow-up issue). With an empty list,
   Setup says "No maker colours for this van yet" and the steel keeps today's grey.
-- **The owner's van:** colour and model year aren't known. Task FS-02 (owner) provides them; FS-11
-  sets the family sample's `finishes.exterior` to that code. If the year is outside the table
-  (before 2020), FS-11 first reads that year's order guide and adds its rows with sources. Until
-  then the family sample has no exterior colour, and nothing in the app guesses one.
+- **The family sample:** the owner has no van yet (2026-12-03), so FS-11 sets the family sample's
+  `finishes.exterior` to `factory/YZ`, Oxford White, Ford's standard Transit colour. It is a sample
+  choice, and the recipe's note says so. When the owner buys a van, its colour replaces it. Nothing
+  in the app claims a colour for a van it doesn't know.
 
 ## 6. Shopping list, budget and steps
 
@@ -468,5 +468,5 @@ moves the step scene out of `BuildPage.tsx`, by the binder's step pictures:
 | # | Question | Recommended |
 |---|---|---|
 | 1 | Should a build record the van's model year, so the paint picker shows only that year's colours? | **Not now.** The picker shows each colour's years, which is enough to pick the right one. Revisit with the Van page (#179), which needs more about the body anyway. |
-| 2 | Which interior colours should the family sample start with? | **None until you pick them on Setup.** FS-11 sets only the van's paint (from FS-02). Picking interior colours is a recipe change you can make any time. |
+| 2 | Which interior colours should the family sample start with? | **None until you pick them on Setup.** FS-11 sets only the van's paint (Oxford White). Picking interior colours is a recipe change you can make any time. |
 | 3 | A switch on the Build page to turn real colours off? | **No.** Only painted and stained parts and the van's steel change; everything else keeps the kind colours that make steps readable. Add a switch only if a painted build turns out hard to read in the shots. |

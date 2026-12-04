@@ -34,7 +34,7 @@ whose dependencies are open is `blocked`; the PR that closes its last dependency
 | Id | Title | Piece | Depends on | Who |
 |---|---|---|---|---|
 | FS-01 | Ford Transit paint colours | 1 | — | mergecrew |
-| FS-02 | The owner's van colour and model year | 1 | — | owner |
+| FS-02 | Not needed: the owner has no van yet; FS-11 uses Oxford White | — | — | — |
 | FS-03 | Finish groups, materials and `Recipe.finishes` | 2 | — | mergecrew |
 | FS-04 | Modules tag their parts with finish groups | 2 | FS-03 | mergecrew |
 | FS-05 | Finish catalog rows and coverage numbers | 2 | FS-03 | mergecrew |
@@ -43,12 +43,12 @@ whose dependencies are open is `blocked`; the PR that closes its last dependency
 | FS-08 | Share link v2: finishes and swapped parts | 3 | FS-07 | mergecrew |
 | FS-09 | "Colours and finishes" on Setup | 4 | FS-06, FS-07, MW-03 (#129) | mergecrew |
 | FS-10 | Real colours in the Build page's 3D | 5 | FS-06, FS-07, PF-04 (#172), PF-05 (#173) | mergecrew |
-| FS-11 | The family sample in the owner's colour | 1 | FS-02, FS-07 | mergecrew |
+| FS-11 | The family sample in Oxford White | 1 | FS-07 | mergecrew |
 | FS-12 | Try it on a phone; GA4 dimensions | — | FS-08 to FS-11 on dev | owner |
 
-FS-01, FS-02 and FS-03 can start at once. FS-04 and FS-05 run in parallel after FS-03. FS-07 can
+FS-01 and FS-03 can start at once. FS-04 and FS-05 run in parallel after FS-03. FS-07 can
 run alongside FS-04 to FS-06. FS-09 and FS-10 both read `Project.finishes` and touch different
-pages. FS-11 can land any time after FS-02 and FS-07.
+pages. FS-11 can land any time after FS-07.
 
 ---
 
@@ -84,15 +84,10 @@ readable, with no sideways scroll at 390 px.
 
 ---
 
-### FS-02: The owner's van colour and model year (owner)
+### FS-02: Not needed
 
-Spec §5.3. **Depends on:** nothing. **Who:** owner. Can be done with #80 (reading the door-jamb
-label).
-
-**Do:** on the issue, comment with the van's model year and its colour: Ford's name and the paint
-code (on the driver door-jamb label, or the window sticker). Nothing else from the label: no VIN.
-
-**Done when:** the comment is on the issue and FS-11 moves from `blocked` to `agent-ready`.
+The owner has no van yet (2026-12-03), so there is no colour or model year to give. FS-11 uses
+Ford's standard Oxford White instead.
 
 ---
 
@@ -345,26 +340,23 @@ the Build 3D chunk stays within the plan's 2 KB.
 
 ---
 
-### FS-11: The family sample in the owner's colour
+### FS-11: The family sample in Oxford White
 
-Spec §5.3. **Depends on:** FS-02, FS-07. **Who:** mergecrew.
+Spec §5.3. **Depends on:** FS-07. **Who:** mergecrew.
 
-**May touch:** `src/recipes/index.ts` (the `family-four-transit` recipe), `docs/adrs/0012-owner-family-build.md`
-(the van row: colour and model year), `src/vans/paints/ford-transit.ts` and
-`docs/vans/transit-paints.md` (only if the year isn't covered).
+**May touch:** `src/recipes/index.ts` (the `family-four-transit` recipe) and
+`docs/adrs/0012-owner-family-build.md` (the van row: colour).
 
 **Do:**
 
-- Read the colour and year from FS-02's comment. If the colour and year are in the list, set
-  `finishes: { exterior: 'factory/<code>' }`. If the year is outside the list (before 2020), first
-  find that year's Ford order guide or brochure, add its rows with sources, then set it. If no
-  source gives the code, stop and say so on the issue; never guess.
-- ADR-0012's van row gets the model year and colour name, in the same PR as the recipe.
+- Set `finishes: { exterior: 'factory/YZ' }` on the family sample, Oxford White from FS-01's table.
+  If FS-01's table has no `YZ` row with a source, stop and say so on the issue; never guess a code.
+- The recipe's note and ADR-0012's van row say it is a sample colour: the owner has no van yet.
 - No interior colours (spec §14, question 2).
 
-**Tests:** the family sample resolves `exterior` to the owner's code with no dropped entries.
+**Tests:** the family sample resolves `exterior` to `factory/YZ` with no dropped entries.
 
-**Done when:** `npm test` passes, and the family build's Build shots show the steel in that colour.
+**Done when:** `npm test` passes, and the family build's Build shots show the steel in Oxford White.
 
 ---
 
