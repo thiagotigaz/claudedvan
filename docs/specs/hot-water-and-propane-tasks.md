@@ -48,11 +48,13 @@ owner has no van yet (2026-12-03).
 | HW-05 | Propane appliances use the locker; the camp stove gets the propane alarm | HW-04 | mergecrew |
 | HW-06 | Induction plate on the galley counter | HW-01 | mergecrew |
 | HW-07 | A propane sample build | HW-05 | mergecrew |
-| HW-08 | The family build: hot water, 2,000 W inverter, rear shower | HW-02, HW-03, HW-05, FB-06 (#67), FB-07 (#68), FB-10 (#90) | mergecrew |
+| HW-08 | The family build: hot water and inverter as the owner picks | HW-11, FB-06 (#67), FB-07 (#68), FB-10 (#90) | mergecrew |
 | HW-09 | Try it on a phone | HW-06, HW-07, HW-08 deployed | owner |
+| HW-10 | Family build: 120V or propane hot water, 2,000 or 3,000 W, side by side | HW-02, HW-05, FB-06 (#67) | mergecrew |
+| HW-11 | Pick the family build's hot water and inverter | HW-10 | owner |
 
 **Order.** HW-01, HW-03 and HW-04 start at once. HW-02 and HW-06 follow HW-01; HW-05 follows HW-04;
-HW-07 follows HW-05. HW-08 waits for the family build fixes it builds on. HW-01 and HW-08 edit
+HW-07 follows HW-05. HW-10 compares the family build's options once HW-02, HW-05 and FB-06 are in; the owner picks in HW-11; HW-08 then sets the pick. HW-01 and HW-08 edit
 `src/modules/power.ts` or the family recipe, which FB-06 and FB-07 also edit; HW-05 and HW-06 edit
 `src/modules/galley.ts`, which FB-10 also edits; HW-04 edits `src/scene/Scene.tsx`, which FB-01
 (#92), MW-04 (#130) and FS-10 (#190) also edit. Whichever lands second rebases; keep each edit to
@@ -294,30 +296,29 @@ Spec §6.7. **Depends on:** HW-05. **Who:** mergecrew.
 
 ---
 
-### HW-08: The family build: hot water, 2,000 W inverter, rear shower
+### HW-08: The family build: hot water and inverter as the owner picks
 
-Spec §6.8, §11. **Depends on:** HW-02, HW-03, HW-05, FB-06 (#67), FB-07 (#68), FB-10 (#90).
-**Who:** mergecrew.
+Spec §6.8, §11. **Depends on:** HW-11, FB-06 (#67), FB-07 (#68), FB-10 (#90). **Who:** mergecrew.
 
 **May touch:** `src/recipes/index.ts` (`family-four-transit` only),
 `docs/adrs/0012-owner-family-build.md`, `src/engine/compose.test.ts`.
 
 **Do:**
 
-- Follow the owner's answers to spec §11. With "all recommended": `hotwater: 'water-heater-120v'`
-  (`where: 'sink'`, `tanks: 1`), `lifepo4-12v.inverter: '2000'`, `pex-roughin.rinse: 'shower'`.
-- If `bay-fit` or the power cupboard's check fails with the 2,000 W inverter, stop: comment the
-  numbers on the issue and leave the recipe unchanged (spec §6.8).
-- Blurb and ADR-0012 (Galley, Power, a new Hot water row): hot water from the batteries, about
-  37 Ah a tank; about 2.7 days off the grid with the AC all night and a tank every day.
-- State the family total before and after in the PR, line by line (spec §6.8: about +$322 plus
-  the heater's circuit).
+- Read the owner's pick on HW-11's issue and set that variant from HW-10: `hotwater` (120V under
+  the sink, or propane on demand with the locker) and `lifepo4-12v.inverter` (`'2000'` or
+  `'3000'`). Keep the camp stove; its propane and CO alarm comes with HW-05. No rear shower.
+- If `bay-fit` or the power cupboard's check fails with the picked inverter, stop: comment the
+  numbers on the issue and leave the recipe unchanged.
+- Blurb and ADR-0012 (Galley, Power, a new Hot water row): where the hot water comes from, and the
+  days off the grid with the AC all night (the owner accepted about 2.7 days for the 120V tank).
+- State the family total before and after in the PR, line by line.
 
-**Tests:** the family build passes every check (`energy-days` may warn, as answered in question
-3); `inverter-size` is ok; the hot lines start at the heater and reach the sink and the rear shower.
+**Tests:** the family build passes every check (`energy-days` may warn); `inverter-size` is ok;
+the hot line starts at the heater and reaches the sink.
 
 **Done when:** `npm test` passes; Build shots of `hot-water`, the plumbing step and the galley at
-1400 px and 390 px show the heater under the sink and both hot lines.
+1400 px and 390 px show the heater and the hot line.
 
 ---
 
@@ -332,3 +333,34 @@ sample and walk its four propane steps. Swap the family build to the propane wat
 back.
 
 **Done when:** each problem found is a `bug` issue in the milestone with a screenshot.
+
+---
+
+### HW-10: Family build: 120V or propane hot water, 2,000 or 3,000 W, side by side
+
+Spec §6.8, §11. **Depends on:** HW-02, HW-05, FB-06 (#67). **Who:** mergecrew.
+
+**May touch:** a test or script that isn't shipped (for example `src/engine/hotwater-compare.test.ts`),
+and the spec if a number in it is wrong. No change to the family recipe.
+
+**Do:**
+
+- Compose the family build four ways: 120V tank under the sink or propane on demand through the
+  wall with the HW-04 locker, each with a 2,000 W and a 3,000 W inverter.
+- Post one table on this issue with the rows of spec §6.8: cost line by line against today,
+  weight, days off the grid, propane use a weekend, fit (`bay-fit`, the power cupboard), holes in
+  the body, steps and hours, checks that warn or fail, safety items. Numbers from the composed
+  builds, with their sources; a guess says so.
+- End with a short, plain recommendation and why, and move HW-11 to the owner.
+
+**Done when:** the table is on the issue and HW-11 has the `owner` label without `blocked`.
+
+---
+
+### HW-11: Pick the family build's hot water and inverter (owner)
+
+**Depends on:** HW-10. **Who:** owner.
+
+**Do:** read HW-10's table and comment one variant: 120V-2000, 120V-3000, LP-2000 or LP-3000.
+
+**Done when:** the pick is on the issue and HW-08 moves from `blocked` to `agent-ready`.

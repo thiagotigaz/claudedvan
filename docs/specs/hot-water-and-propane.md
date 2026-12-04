@@ -1,6 +1,6 @@
 # Spec: hot water and propane
 
-**Status:** Proposed — 2026-12-04. Issue #168. Decisions: [ADR-0025](../adrs/0025-hot-water-and-propane.md).
+**Status:** Approved by the owner — 2026-12-04. Issue #168. Decisions: [ADR-0025](../adrs/0025-hot-water-and-propane.md).
 Tasks: [hot-water-and-propane-tasks.md](hot-water-and-propane-tasks.md).
 
 **In short.** Hot water and propane become options any camper can swap, and the family build gets
@@ -292,26 +292,32 @@ VEVOR diesel heater. It must pass every check (`compose.test.ts` "passes every c
 `lp-*` checks are real, not just composed. It shows other campers how to swap to propane. No
 gallery entry (that is the owner's, README "Adding a gallery build").
 
-### 6.8 The family build (HW-08)
+### 6.8 The family build (HW-08, after HW-10 and HW-11)
 
-With the recommended answers (§11), in `src/recipes/index.ts` and ADR-0012 in the same PR:
+The owner wants hot water but hasn't chosen between 120V and propane, or between a 2,000 and a
+3,000 W inverter (§11). So the family build changes in three steps:
 
-| Change | Recipe value | Cost |
-|---|---|---|
-| 120V 2.5 gal water heater under the sink | `hotwater: 'water-heater-120v'`, `where: 'sink'` (or `auto`), `tanks: 1` | +$149.99 heater, +$30 bypass, +$15 relief line, +$55.96 expansion tank |
-| 2,000 W inverter | `lifepo4-12v.inverter: '2000'` | −$42.23 (Renogy 2,000 W $229.90 instead of Victron 12/1200 $272.13); 4.6 lb lighter |
-| Hot and cold shower at the rear doors | `pex-roughin.rinse: 'shower'` | +$50.80 |
-| Propane and CO alarm for the camp stove | automatic with `stove: portable` (HW-05) | +$62.96 |
-| **Total** | | **about +$322**, plus the heater's 120V circuit (wire priced by the electrical module) |
+1. **HW-10 compares** (mergecrew). It composes the family build four ways, in memory or as
+   throwaway recipes in a test, and posts one table on its issue:
 
-The galley's stove stays as FB-10 sets it. The camp stove's cylinders follow §7.2. The recipe's
-blurb and ADR-0012 say: hot water from the batteries, about 37 Ah a tank; with the AC all night and
-a tank every day, about 2.7 days off the grid (§4).
+   | Variant | Hot water | Inverter |
+   |---|---|---|
+   | 120V-2000 | `water-heater-120v` under the sink | 2,000 W |
+   | 120V-3000 | `water-heater-120v` under the sink | 3,000 W |
+   | LP-2000 | propane on demand through the wall, with the HW-04 locker | 2,000 W |
+   | LP-3000 | propane on demand through the wall, with the HW-04 locker | 3,000 W |
 
-If the 2,000 W inverter doesn't fit the power cupboard (FB-06, #67) next to two batteries (17.8 x
-8.6 x 4.0 against the Victron's 14.2 x 9.1 x 4.6), HW-08 stops and comments on its issue with the
-`bay-fit` numbers; the owner then picks between the inverter-charger mounted elsewhere and shore
-power only.
+   Rows: cost (line by line against today), weight, days off the grid (with the AC all night and
+   a hot tank or showers every day), propane use a weekend, where each part fits (`bay-fit` and
+   the power cupboard of FB-06), holes in the body, install steps and hours, the checks that warn
+   or fail, and the safety items each needs (locker, vents, alarm, leak test). Numbers come from
+   the composed builds, not by hand.
+2. **HW-11, the owner picks** one variant on the issue.
+3. **HW-08 sets it** in the recipe and ADR-0012, with the camp stove and its propane and CO alarm.
+   No rear shower for now (§11, question 4).
+
+If the picked inverter doesn't fit the power cupboard (FB-06, #67) next to two batteries, HW-08
+stops and comments the `bay-fit` numbers on its issue for the owner.
 
 ## 7. Propane install rules (sources and sections)
 
@@ -421,6 +427,18 @@ a component, so the risk is long text, not layout.
 | Prices from listings go stale | `Price Status` and `Checked` on every row (ADR-0008); #100 keeps them fresh |
 
 ## 11. Open questions for the owner
+
+**Owner's answers, 2026-12-04:**
+
+1. **Yes, hot water, but 120V or propane is still open.** HW-10 builds both versions of the
+   family build and compares them; the owner picks in HW-11.
+2. **A 2,000 or a 3,000 W inverter.** Also compared in HW-10 (fit in the power cupboard, cost,
+   idle draw, cable and fuse), picked in HW-11.
+3. **A:** 2.7 days off the grid is good.
+4. **Not sure yet.** The rear shower (HW-03) is built as an option for every build, but the
+   family build doesn't get it for now.
+5. **A:** the camp stove, with the propane and CO alarm.
+6. **A**, 7. **A** (self-built locker), 8. **A**.
 
 Answering "all recommended" is enough to start every task. Costs are the family build's change.
 

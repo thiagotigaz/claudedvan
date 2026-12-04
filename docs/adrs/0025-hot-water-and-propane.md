@@ -1,6 +1,6 @@
 # ADR-0025: Hot water and propane are swappable options; propane lives in one sealed, floor-vented locker
 
-**Status:** Proposed — 2026-12-04. Issue #168. Spec: [`specs/hot-water-and-propane.md`](../specs/hot-water-and-propane.md).
+**Status:** Accepted — 2026-12-04. Issue #168. Spec: [`specs/hot-water-and-propane.md`](../specs/hot-water-and-propane.md).
 Tasks: [`specs/hot-water-and-propane-tasks.md`](../specs/hot-water-and-propane-tasks.md). Builds on
 ADR-0002 (framework), ADR-0003 (phases), ADR-0007 (routing), ADR-0008 (catalog), ADR-0010 (sourced
 numbers) and ADR-0021 (power cupboard).
@@ -40,10 +40,12 @@ propane water heater, a diesel combi and a built-in propane cooktop, but:
    and one plain warning that a self-built van isn't certified and where it falls short (its
    locker opens inside the van). One propane and CO alarm per build, bought once, for any propane
    burned inside, the camp stove included.
-6. **The family build stays free of installed propane.** Its recommended hot water is a 120V tank
-   under the galley sink, heated from the batteries through a 2,000 W inverter, with a hot and cold
-   shower at the rear doors. The camp stove's 1 lb cylinders ride under NFPA 58's vehicle rules and
-   leave the van between trips. (Recommended; the owner's answers to spec §11 decide.)
+6. **The family build gets hot water; 120V or propane is the owner's pick after a comparison.**
+   The owner (2026-12-04) wants hot water and is choosing between a 120V tank under the sink and
+   propane on demand, and between a 2,000 and a 3,000 W inverter. HW-10 compares the four, the
+   owner picks (HW-11). Cooking stays the camp stove, with a propane and CO alarm; its 1 lb
+   cylinders ride under NFPA 58's vehicle rules and leave the van between trips. No rear shower
+   for now; it is an option for every build.
 
 ## Consequences
 
@@ -53,8 +55,9 @@ propane water heater, a diesel combi and a built-in propane cooktop, but:
   saved build changes total.
 - Builds whose 120V loads are bigger than their inverter see those loads leave the energy budget
   and a new `inverter-size` warning.
-- The family build: about +$322, a 2,000 W inverter instead of 1,200 VA, about 37 Ah per tank of
-  hot water, and about 2.7 days off the grid on a day with the AC all night and a hot tank.
+- The family build's cost and days off the grid depend on the owner's pick (HW-11). With the 120V
+  tank and 2,000 W: about +$271, about 37 Ah per tank, about 2.7 days off the grid with the AC all
+  night, which the owner accepted.
 - When this ADR is accepted, ADR-0007 gets a one-line pointer for the `lp` system, and ADR-0012
   changes with the family recipe (HW-08).
 
