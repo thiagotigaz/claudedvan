@@ -1,6 +1,6 @@
 # ADR-0023: Circuits are computed from the runs and judged against cited rules; safety rules attach to steps like the van maker's
 
-**Status:** Proposed — 2026-12-04. Plan: [`specs/wiring-and-safety.md`](../specs/wiring-and-safety.md).
+**Status:** Accepted — 2026-12-04. Plan: [`specs/wiring-and-safety.md`](../specs/wiring-and-safety.md).
 Tasks: [`specs/wiring-and-safety-tasks.md`](../specs/wiring-and-safety-tasks.md). Builds on ADR-0003
 (every part belongs to a step), ADR-0007 (home runs from one bay), ADR-0008 (catalog), ADR-0010
 (sourced numbers), ADR-0019 (size budget) and ADR-0021 (the power cupboard).

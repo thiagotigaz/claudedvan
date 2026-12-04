@@ -1,6 +1,6 @@
 # Spec: wiring diagram and safety checks
 
-**Status:** Proposed — 2026-12-04. Issues #98 and #99. Decisions:
+**Status:** Approved by the owner — 2026-12-04. Issues #98 and #99. Decisions:
 [ADR-0023](../adrs/0023-wiring-and-safety.md). Tasks: [wiring-and-safety-tasks.md](wiring-and-safety-tasks.md).
 
 **In short.** The engine already knows every wire: where it runs, how long it is and what it feeds.
@@ -640,6 +640,8 @@ fuse results are stated in WS-05's PR from real draws, not guessed here.
   owner answers.
 
 ## 16. Open questions for the owner
+
+**Owner's answers, 2026-12-04:** all recommended.
 
 | # | Question | Options | Recommended |
 |---|---|---|---|
