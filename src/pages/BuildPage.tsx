@@ -122,6 +122,8 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
   // phone: the 3D can open full screen; inline, two fingers turn it
   const touch = useMedia(TOUCH_PHONE);
   const [full, setFull] = useState(false);
+  // phone: the legend folds to one line
+  const [legendOpen, setLegendOpen] = useState(false);
   const inline = touch && !full;
   const stageEl = useRef<HTMLDivElement>(null);
   const [hint, setHint] = useState(false);
@@ -572,18 +574,23 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
             </div>
           )}
         </div>
-        <div className="legend">
-          <span><i className="sw now" /> this step</span>
-          <span><i className="sw lumber" /> lumber</span>
-          <span><i className="sw ply" /> plywood</span>
-          <span><i className="sw metal" /> steel, aluminum</span>
-          {systems.map((s) => (
-            <span key={s}><i className="sw line" style={{ background: `var(${SYSTEM_TOKEN[s]})` }} /> {SYSTEM_LABEL[s]}</span>
-          ))}
-          {project.anchorTypes.filter((a) => anchors.some((x) => x.type === a.type)).map((a) => (
-            <span key={a.type} title={a.note}><i className="dot" style={{ background: `var(${a.color})` }} /> {a.label}</span>
-          ))}
-          <span className="hint">← → steps · drag to turn · right-drag to pan · click a part</span>
+        <div className={`legend buildlegend${legendOpen ? ' open' : ''}`}>
+          <button type="button" className="legendtoggle" onClick={() => setLegendOpen(!legendOpen)} aria-expanded={legendOpen}>
+            Legend {legendOpen ? '▴' : '▾'}
+          </button>
+          <div className="legenditems">
+            <span><i className="sw now" /> this step</span>
+            <span><i className="sw lumber" /> lumber</span>
+            <span><i className="sw ply" /> plywood</span>
+            <span><i className="sw metal" /> steel, aluminum</span>
+            {systems.map((s) => (
+              <span key={s}><i className="sw line" style={{ background: `var(${SYSTEM_TOKEN[s]})` }} /> {SYSTEM_LABEL[s]}</span>
+            ))}
+            {project.anchorTypes.filter((a) => anchors.some((x) => x.type === a.type)).map((a) => (
+              <span key={a.type} title={a.note}><i className="dot" style={{ background: `var(${a.color})` }} /> {a.label}</span>
+            ))}
+            <span className="hint">← → steps · drag to turn · right-drag to pan · click a part</span>
+          </div>
         </div>
       </section>
 
@@ -626,7 +633,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
           <h2>Step {cur + 1} · {phase.name}</h2>
           <h3 className="steptitle">{step.title}</h3>
           <div className="donebar">
-            <button type="button" className={isDone ? 'active' : ''} onClick={toggleDone} aria-pressed={isDone} disabled={readOnly} title={readOnly ? 'Progress is only kept on your own build' : undefined}>
+            <button type="button" className={`donebtn${isDone ? ' active' : ''}`} onClick={toggleDone} aria-pressed={isDone} disabled={readOnly} title={readOnly ? 'Progress is only kept on your own build' : undefined}>
               {isDone ? '✓ Done on the van' : 'Mark done'}
             </button>
             <span className="muted small">{finished} of {steps.length} steps done</span>
@@ -735,6 +742,14 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
           )}
         </section>
       </aside>
+
+      <div className="stepnav" role="group" aria-label="Step navigation">
+        <button type="button" onClick={() => goStep(cur - 1, 'arrow')} disabled={cur === 0}>‹ Back</button>
+        <button type="button" className={`stepnav-done${isDone ? ' active' : ''}`} onClick={toggleDone} aria-pressed={isDone} disabled={readOnly} title={readOnly ? 'Progress is only kept on your own build' : undefined}>
+          {isDone ? '✓ Done on the van' : 'Mark done'}
+        </button>
+        <button type="button" onClick={() => goStep(cur + 1, 'arrow')} disabled={cur === steps.length - 1}>Next ›</button>
+      </div>
     </div>
   );
 }
