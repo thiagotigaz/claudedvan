@@ -45,4 +45,5 @@ URL for every number, then the van profile.
 - Family of four, four belted seats, all four sleep inside. High roof Transit 148.
 - The lift rope only moves the bunk. Occupied or parked, it rests on wood or steel. Nothing 3D printed is load-bearing.
 - The post feet bolt through the floor (rear) and the wheel tubs (front) with steel backing plates, and the holes are checked from underneath before drilling. The user asked for this on 2026-11-30.
+- The reference van is a T-250 High Roof **cargo** van, so the 2nd-row bench bolts through the floor with new holes and steel backing plates, checked from underneath first (the fuel tank is under it). The user decided this on 2026-12-03.
 - No PLA in the van; PETG, ASA or PA-CF.
