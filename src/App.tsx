@@ -39,6 +39,11 @@ const PAGES = [
 ] as const;
 type PageId = (typeof PAGES)[number]['id'];
 
+// On a phone the nine links become four tabs and a "More" sheet (order as in the spec, not PAGES order)
+const pageById = (id: PageId) => PAGES.find((p) => p.id === id)!;
+const PHONE_TABS = (['build', 'setup', 'explore', 'budget'] as const).map(pageById);
+const MORE = (['drawings', 'cutlist', 'tools', 'parts', 'sources'] as const).map(pageById);
+
 const fromHash = (intro = false): PageId => {
   const id = window.location.hash.replace('#', '').split('/')[0];
   if (id === '3d') return 'build';
@@ -286,8 +291,41 @@ export function App() {
     return () => clearTimeout(timer);
   }, [page, buildStep, title]);
 
+  // the More sheet (phone): closes on a pick, a tap outside, Escape and any hash change; focus goes in and comes back
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreBtn = useRef<HTMLButtonElement>(null);
+  const moreList = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (moreOpen) {
+      wasOpen.current = true;
+      (moreList.current?.querySelector<HTMLElement>('a.active') ?? moreList.current?.querySelector<HTMLElement>('a'))?.focus();
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          setMoreOpen(false);
+          return;
+        }
+        if (e.key !== 'Tab') return;
+        // keep Tab inside the sheet: it must not land on the page behind it
+        const rows = Array.from(moreList.current?.querySelectorAll<HTMLElement>('a') ?? []);
+        if (rows.length === 0) return;
+        const at = rows.indexOf(document.activeElement as HTMLElement);
+        const next = e.shiftKey ? (at <= 0 ? rows.length - 1 : at - 1) : at === -1 || at === rows.length - 1 ? 0 : at + 1;
+        e.preventDefault();
+        rows[next].focus();
+      };
+      document.addEventListener('keydown', onKey);
+      return () => document.removeEventListener('keydown', onKey);
+    }
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      moreBtn.current?.focus();
+    }
+  }, [moreOpen]);
+
   useEffect(() => {
     const onHash = () => {
+      setMoreOpen(false);
       if (window.location.hash.startsWith(SHARE_PREFIX)) {
         const r = readShare(window.location.hash);
         if (r.shared) setShared(r.shared);
@@ -311,13 +349,43 @@ export function App() {
           <strong>Camper Van Workbench</strong>
           <span>{viewing.name} · {project.van.name}</span>
         </div>
-        <nav>
+        <nav className="pagenav">
           {PAGES.map((p) => (
             <a key={p.id} href={p.id === 'build' ? buildHash : `#${p.id}`} className={page === p.id ? 'active' : ''}>
               {p.label}
             </a>
           ))}
         </nav>
+        <nav className="phonenav">
+          {PHONE_TABS.map((p) => (
+            <a key={p.id} href={p.id === 'build' ? buildHash : `#${p.id}`} className={page === p.id ? 'active' : ''}>
+              {p.label}
+            </a>
+          ))}
+          <button
+            ref={moreBtn}
+            type="button"
+            className={`morebtn${MORE.some((p) => p.id === page) ? ' active' : ''}`}
+            aria-expanded={moreOpen}
+            aria-haspopup="true"
+            aria-controls="more-sheet"
+            onClick={() => setMoreOpen((o) => !o)}
+          >
+            {MORE.some((p) => p.id === page) ? pageById(page).label : 'More'} ▾
+          </button>
+        </nav>
+        {moreOpen && (
+          <div className="moresheet" id="more-sheet">
+            <div className="morebackdrop" onClick={() => setMoreOpen(false)} />
+            <div className="morelist" ref={moreList} role="group" aria-label="More pages">
+              {MORE.map((p) => (
+                <a key={p.id} href={`#${p.id}`} className={page === p.id ? 'active' : ''} onClick={() => setMoreOpen(false)}>
+                  {p.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
         {(() => {
           const n = project.problems.length + project.checks.filter((c) => c.status === 'fail').length;
           return n > 0 ? <a className="whatif" href="#setup">{n} {n === 1 ? 'problem' : 'problems'}</a> : null;
