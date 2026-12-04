@@ -29,5 +29,7 @@ write the superseding ADR in the same PR, or ask the owner.
 | [0020](0020-purchase-tracker.md) | Purchases live in the browser, per build, in their own key; never in links or the gallery | Accepted |
 | [0021](0021-family-build-fixes.md) | A power cupboard under the bed, and water tanks held by what surrounds them | Accepted |
 | [0022](0022-print-binder.md) | The build binder is the browser's print of a print page; the 3D prints as pictures | Accepted |
+| [0023](0023-wiring-and-safety.md) | Circuits are computed from the runs and judged against cited rules; safety rules attach to steps like the van maker's | Accepted |
 | [0024](0024-build-calendar.md) | The weekend calendar is worked out from the build every time; its settings ride on the recipe | Accepted |
+| [0025](0025-hot-water-and-propane.md) | Hot water and propane are swappable options; propane lives in one sealed, floor-vented locker | Accepted |
 | [0026](0026-compare-builds.md) | Compare builds is a read-only view over composed builds; numbers come from modules; a comparison shares as a list of share links | Accepted |
