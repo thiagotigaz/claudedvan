@@ -1,6 +1,6 @@
 # Mobile web: every page works on a phone
 
-**Status:** Proposed — 2026-12-03. Tasks: [`mobile-web-tasks.md`](mobile-web-tasks.md).
+**Status:** Approved by the owner — 2026-12-03. Tasks: [`mobile-web-tasks.md`](mobile-web-tasks.md).
 
 The owner, on 2026-12-03: "Just make it web mobile working fine." This comes before the weight
 budget (#94), offline garage mode (#95) and stage 2. It is the plain website in a phone browser:

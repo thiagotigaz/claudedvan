@@ -37,13 +37,20 @@ Markdown files, for status, only when everything is fully complete.
 
   | Kind | Labels |
   |---|---|
-  | Plans | `saved-builds`, `finishes` |
+  | Plans | `saved-builds`, `finishes`, `mobile-web`, one per plan |
   | Stages | `stage-1`, `stage-2`, `stage-3` |
-  | Who or when | `owner`, `agent-ready`, `in-progress`, `gated` |
+  | Who or when | `owner`, `agent-ready`, `blocked`, `in-progress`, `gated` |
+  | Grouping | `epic` |
   | Kind of work | `research`, `needs-plan`, `follow-up`, `bug`, `enhancement` |
   | Areas | `van-data`, `catalog`, `build-design` |
 
   One milestone per plan stage.
+- **Each approved plan gets an epic issue** (label `epic`, amended 2026-12-03). It links the spec,
+  lists the order of work, and has every task as a sub-issue, so mergecrew can see the whole
+  plan from one place. The epic closes when its last task closes.
+- **`blocked` means it waits for another issue,** named in its "Depends on" line. A task with
+  unfinished dependencies gets `blocked`, not `agent-ready`. The PR that closes an issue also
+  moves each task that no longer waits on anything from `blocked` to `agent-ready`.
 - **Order of work** comes from milestones and labels, not from a ranked list. `agent-ready`
   issues in the open milestone come first. `owner` and `gated` issues wait for the owner.
 - **Planning stays in Markdown.** A new feature is planned in a docs-only spec PR. Once the owner
