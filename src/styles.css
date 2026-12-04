@@ -283,6 +283,24 @@ tr.done td { opacity: 0.6; }
 .board { display: flex; height: 30px; border: 1.25px solid var(--wood-line); border-radius: 3px; overflow: hidden; background: var(--bg); font: 12px var(--mono); }
 .board .cut { background: var(--wood); border-right: 1.25px solid var(--wood-line); display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; color: #2b1d07; }
 .board .off { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--muted); white-space: nowrap; overflow: hidden; }
+/* phone only (shown in the 640 px block below): short labels and a text list under each bar */
+.boardlist, .lbl-num { display: none; }
+@media (max-width: 640px) {
+  /* each piece and offcut is its own container, so its label can degrade by the width it really has:
+     full length, then the whole-inch number, then nothing, and never half a glyph */
+  .board .cut, .board .off { container-type: inline-size; }
+  .boardlist { display: block; margin-top: 4px; font: 12px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+  @container (max-width: 60px) {
+    .lbl-full { display: none; }
+    .lbl-num { display: inline; }
+  }
+  @container (max-width: 16px) {
+    .lbl-num { display: none; }
+  }
+  @container (max-width: 84px) {
+    .lbl-off { display: none; }
+  }
+}
 
 /* ---------- 3D page ---------- */
 .model3d { cursor: default; }
