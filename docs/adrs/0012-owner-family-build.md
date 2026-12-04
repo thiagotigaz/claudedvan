@@ -6,15 +6,15 @@
 ## Context
 
 The reference build is a camper for a family of four (two adults, two kids) on weekend trips,
-from a used Ford Transit passenger van, with a target of about $40,000 including the van. It
+from a used Ford Transit T-250 High Roof cargo van, with a target of about $40,000 including the van. It
 assumes a garage, a handy builder and a 3D printer. Everything in this file came from the owner.
 
 ## Decision
 
 | Part | Pick | Why |
 |---|---|---|
-| Van | Ford Transit 250 High Roof (profile today: 148" high roof) | Passenger van keeps the factory belted bench; high roof so all four sleep inside |
-| Seats | Factory 2nd-row bench stays | Four belted seats; kids ride there |
+| Van | Ford Transit T-250 High Roof cargo van (profile today: 148" high roof) | High roof so all four sleep inside. Amended 2026-12-03: the owner confirmed the T-250; Ford sells the passenger van only as a T-350, so this is a cargo van |
+| Seats | Folding 2nd-row bench bed with belts (`bench-fold`) | Four belted seats; kids ride there. A cargo van has no factory bench (amended 2026-12-03); whether it has Ford's seat anchors is #80 |
 | Sleeping | Fixed lower bed across the rear for two adults; lifting bunk above for two kids | Everyone inside; bunk lifts out of the way by day |
 | Bed structure | Ledgers on pillars, beams, posts; rear post feet through the floor on steel plates | ADR-0005 |
 | Front posts | Start at the bed frame | Ready-made water tanks fill the wheel wells (ADR-0009) |
