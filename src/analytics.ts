@@ -87,6 +87,11 @@ export function buildsBucket(n: number): '1' | '2' | '3-5' | '6+' {
   return n <= 1 ? '1' : n === 2 ? '2' : n <= 5 ? '3-5' : '6+';
 }
 
+/** The `viewport` user property: `phone` under 700 px, `tablet` from 700 to 1100 px (1100 included), `desktop` above. */
+export function viewportClass(width: number): 'phone' | 'tablet' | 'desktop' {
+  return width < 700 ? 'phone' : width <= 1100 ? 'tablet' : 'desktop';
+}
+
 /** The `builds` user property: set on load and whenever the count changes. A no-op unless sending is on. */
 export function setBuildsCount(n: number) {
   if (mode === 'off' || !gtag) return;
@@ -134,7 +139,7 @@ export function initAnalytics() {
     ...(mode === 'debug' ? { debug_mode: true } : {}),
   });
   const width = window.innerWidth;
-  gtag('set', 'user_properties', { viewport: width < 640 ? 'phone' : width < 1024 ? 'tablet' : 'desktop' });
+  gtag('set', 'user_properties', { viewport: viewportClass(width) });
 
   window.addEventListener('error', (e) => trackError('error', e.message || 'unknown'));
   window.addEventListener('unhandledrejection', (e) => trackError('promise', e.reason instanceof Error ? e.reason.message : String(e.reason)));

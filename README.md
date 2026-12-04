@@ -131,7 +131,11 @@ records everything again.
 | `outbound_clicked` | Any other link off the site | `domain`, `page` |
 | `app_error` | A crash, a failed promise, a page that broke, or WebGL lost | `kind`, `message` (100 characters, links removed) |
 
-User properties: `viewport` (`phone` under 640 px, `tablet` under 1024 px, `desktop`), `webgl` (`yes` or `no`), and `builds`, how many builds this browser keeps (`1`, `2`, `3-5` or `6+`), set on load and when the count changes.
+| User property | When | Values |
+|---|---|---|
+| `viewport` | On load | `phone` (under 700 px), `tablet` (700 to 1100 px, 1100 included), `desktop` (over 1100 px) |
+| `webgl` | On load | `yes` or `no` |
+| `builds` | On load and when the count changes | How many builds this browser keeps: `1`, `2`, `3-5` or `6+` |
 
 ## How it is built
 
