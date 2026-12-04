@@ -1,6 +1,6 @@
 # Spec: build tracker, purchases and real costs
 
-**Status:** Proposed — 2026-12-03. Issue #96. Decision record:
+**Status:** Approved by the owner — 2026-12-03. Issue #96. Decision record:
 [ADR-0020](../adrs/0020-purchase-tracker.md). Tasks: [purchase-tracker-tasks.md](purchase-tracker-tasks.md).
 
 **In short.** Every visitor can mark things bought on Budget, on a phone, in two or three taps:
@@ -375,6 +375,8 @@ user property from mobile web), and do they take the data out.
 | A name or note runs as a formula in a spreadsheet | Cells are escaped (§7.3) |
 
 ## 12. Open questions for the owner
+
+**Owner's answers, 2026-12-03:** all recommended.
 
 | # | Question | Recommended |
 |---|---|---|

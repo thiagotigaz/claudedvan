@@ -1,6 +1,6 @@
 # ADR-0020: Purchases live in the browser, per build, in their own key; never in links or the gallery
 
-**Status:** Proposed — 2026-12-03. Amends ADR-0008 (where purchases live). Extends ADR-0014
+**Status:** Accepted — 2026-12-03. Amends ADR-0008 (where purchases live). Extends ADR-0014
 stage 1 (what the browser keeps). Spec: [purchase-tracker.md](../specs/purchase-tracker.md).
 
 ## Context
