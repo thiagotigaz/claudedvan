@@ -1,6 +1,9 @@
 // Screenshot WebGL pages through the Chrome DevTools protocol, waiting in real time for frames
 // to paint, and print any page errors. Usage: node scripts/shot3d.mjs name=hash [name=hash ...]
 // SEED=file.json fills localStorage before every page load: each key gets its value as JSON.
+// At phone width (SIZE under 700 wide) it also reads document.documentElement.scrollWidth after load
+// and prints `OVERFLOW <name> <width>` when that is over the screen width, then exits non-zero once
+// every page is done. The screenshot is still written.
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -59,6 +62,14 @@ try {
     if (key === 'space') {
       for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32 });
       await sleep(Number(process.env.AFTER ?? 1500));
+    }
+    if (W < 700) {
+      // sideways scroll: the page is wider than the phone screen. Still take the shot, and fail at the end.
+      const { result } = await send('Runtime.evaluate', { expression: 'document.documentElement.scrollWidth', returnByValue: true });
+      if (result?.value > W) {
+        console.log(`OVERFLOW ${name} ${result.value}`);
+        process.exitCode = 1;
+      }
     }
     const { data } = await send('Page.captureScreenshot', { format: 'png' });
     writeFileSync(`.shots/${name}.png`, Buffer.from(data, 'base64'));

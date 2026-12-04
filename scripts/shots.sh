@@ -26,8 +26,15 @@ shot budget budget 1400,1300
 shot sources sources 1400,1800
 shot setup setup 1400,2400
 shot explore explore 1400,1300
-# headless --screenshot lays a narrow window out wider than it is; DevTools emulates a real phone width
-SIZE=390x1600 node scripts/shot3d.mjs explore-phone=explore
 # Setup with three saved builds and "My builds, share and save" open, at desktop and phone width
 SEED=scripts/shots-builds.json SIZE=1400x1600 node scripts/shot3d.mjs setup-builds=setup
 SEED=scripts/shots-builds.json SIZE=390x2000 node scripts/shot3d.mjs setup-builds-phone=setup
+# Every page at phone width. Headless --screenshot lays a narrow window out wider than it is; DevTools
+# emulates a real phone. shot3d.mjs prints OVERFLOW and exits non-zero for a page that scrolls sideways;
+# that is kept until the end so the shots above are still taken.
+status=0
+SIZE=390x844 node scripts/shot3d.mjs \
+  build-strip-phone=build/strip/aisle build-posts-phone=build/posts/aisle setup-phone=setup explore-phone=explore \
+  drawings-phone=drawings/side cutlist-phone=cutlist budget-phone=budget tools-phone=tools parts-phone=parts \
+  sources-phone=sources || status=1
+exit $status

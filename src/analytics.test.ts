@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildsBucket, cleanUrl, routeOf, sendMode } from './analytics';
+import { buildsBucket, cleanUrl, routeOf, sendMode, viewportClass } from './analytics';
 
 // analytics.ts keeps its state once turned on, so each test loads a fresh copy
 const load = async () => {
@@ -105,6 +105,23 @@ describe('track', () => {
     expect((events[0][2] as { note: string }).note).toHaveLength(100);
     expect(JSON.stringify(calls)).not.toContain('eyJ2');
     expect(scripts).toEqual(['https://www.googletagmanager.com/gtag/js?id=G-HJXCJ7GF1F']);
+  });
+});
+
+describe('the viewport user property', () => {
+  it('is phone under 700 px, tablet from 700 to 1100 px, and desktop above', () => {
+    expect([390, 699, 700, 1100, 1101, 1400].map(viewportClass)).toEqual(['phone', 'phone', 'tablet', 'tablet', 'desktop', 'desktop']);
+  });
+
+  it('is set on the live site from the window width', async () => {
+    vi.useFakeTimers();
+    vi.stubEnv('PROD', true);
+    const on = fakeBrowser('https://claudedvan.com/#setup');
+    const a = await load();
+    a.initAnalytics();
+    vi.runAllTimers();
+    const calls = on.win.dataLayer!.map((x) => [...x]);
+    expect(calls).toContainEqual(['set', 'user_properties', { viewport: 'phone' }]);
   });
 });
 
