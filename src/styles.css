@@ -124,6 +124,8 @@ h1, h2, h3, p { margin: 0; }
 .topbar nav a { padding: 6px 12px; border-radius: 6px; color: var(--muted); text-decoration: none; font-weight: 500; }
 .topbar nav a:hover { color: var(--ink); }
 .topbar nav a.active { background: var(--bg); color: var(--ink); }
+/* the phone tabs and the More sheet only show at phone width (see the media block below) */
+.topbar nav.phonenav, .moresheet { display: none; }
 .whatif { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--fail); font-size: 13px; font-weight: 600; }
 .sharebanner, .sharenotice { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); border-left: 4px solid var(--dim); font-size: 13px; }
 .sharebanner span, .sharenotice span { flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere; }
@@ -433,9 +435,29 @@ tr.unused td { opacity: 0.7; }
   .stepbar .stepname { display: none; }
   .stepselect { order: 1; height: 44px; }
   .stepbar > button:last-of-type { order: 2; }
-  .topbar { gap: 8px; }
-  .topbar nav { overflow-x: auto; max-width: 100%; }
-  .topbar nav a { white-space: nowrap; padding: 6px 9px; }
+  /* four tabs and a More button instead of nine links; nothing scrolls sideways */
+  .topbar { gap: 8px; position: relative; }
+  .brand { flex: 1 1 0; min-width: 0; }
+  .brand strong, .brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .whatif { order: 1; }
+  .topbar nav.pagenav { display: none; }
+  .topbar nav.phonenav { display: flex; order: 2; flex: 1 1 100%; min-width: 0; gap: 2px; }
+  .topbar nav.phonenav a, .topbar .morebtn {
+    flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 4px; display: flex; align-items: center; justify-content: center;
+    text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-weight: 500;
+  }
+  .topbar nav.phonenav a:hover { color: var(--ink); }
+  .topbar nav.phonenav a.active { background: var(--bg); color: var(--ink); }
+  .topbar .morebtn { flex-grow: 1.6; }
+  .topbar .morebtn:hover { color: var(--ink); }
+  .topbar .morebtn.active { background: var(--bg); color: var(--ink); }
+  .moresheet { display: block; }
+  .morebackdrop { position: fixed; inset: 0; z-index: 1000; background: transparent; }
+  .morelist { position: absolute; left: 0; right: 0; top: 100%; z-index: 1001; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 8px 18px rgb(0 0 0 / 0.18); }
+  .morelist a { display: flex; align-items: center; min-height: 48px; padding: 0 16px; color: var(--muted); text-decoration: none; font-weight: 500; border-top: 1px solid var(--line); }
+  .morelist a:hover { color: var(--ink); }
+  .morelist a.active { background: var(--bg); color: var(--ink); }
 }
 .donebar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .donebar button.active { background: var(--now); border-color: var(--now); color: var(--surface); }
