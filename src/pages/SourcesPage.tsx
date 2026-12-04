@@ -13,9 +13,13 @@ export function SourcesPage() {
     <main className="page">
       <h1>Sources</h1>
       <p className="lede">
-        Every van dimension that links to where it came from, one van at a time. Values are in inches, as stored in the van profile.
-        An estimate is a number nobody has measured on a real van yet, even if a builder's page is linked. To add a source, set the{' '}
-        <code>ref</code> on that parameter in <code>src/vans/&lt;van&gt;.ts</code>.
+        Every van dimension that links to where it came from, one van at a time. Values are in inches.
+        An estimate is a number nobody has measured on a real van yet, even if a builder's page is linked.
+        {import.meta.env.DEV && (
+          <>
+            {' '}To add a source, set the <code>ref</code> on that parameter in <code>src/vans/&lt;van&gt;.ts</code>.
+          </>
+        )}
       </p>
       <p className="small muted">Anonymous usage statistics via Google Analytics.</p>
       {SOURCES.map(({ van, rows, estimates, total }) => (
