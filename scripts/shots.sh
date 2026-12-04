@@ -35,6 +35,7 @@ SEED=scripts/shots-builds.json SIZE=390x2000 node scripts/shot3d.mjs setup-build
 status=0
 SIZE=390x844 node scripts/shot3d.mjs \
   build-strip-phone=build/strip/aisle build-posts-phone=build/posts/aisle setup-phone=setup explore-phone=explore \
-  drawings-phone=drawings/side cutlist-phone=cutlist budget-phone=budget tools-phone=tools parts-phone=parts \
+  drawings-phone=drawings/side drawings-rear-phone=drawings/rear drawings-plan-phone=drawings/plan \
+  drawings-corner-phone=drawings/corner drawings-floor-phone=drawings/floor cutlist-phone=cutlist budget-phone=budget tools-phone=tools parts-phone=parts \
   sources-phone=sources || status=1
 exit $status

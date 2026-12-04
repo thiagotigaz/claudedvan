@@ -787,3 +787,12 @@ button.danger { border-color: var(--fail); color: var(--fail); }
 @media (max-width: 640px) {
   .toolrow { grid-template-columns: 44px minmax(0, 1fr); }
 }
+
+/* Drawings on a phone: the drawing box is 60svh itself, one finger scrolls the page over it (two pinch and pan),
+   and the five view tabs wrap into rows instead of running off the side */
+@media (max-width: 700px) {
+  .drawings { grid-template-rows: max-content max-content; }
+  .drawings .stage .sheet { flex: none; height: 60vh; height: 60svh; min-height: 0; touch-action: pan-y; }
+  .drawings .tabs { flex: 1 1 auto; flex-wrap: wrap; }
+  .drawings .tabs button { flex: 1 1 calc(33.333% - 4px); min-width: 0; padding-left: 8px; padding-right: 8px; }
+}

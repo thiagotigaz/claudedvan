@@ -15,6 +15,15 @@ export function floorBounds(g: Geo): Box {
   return { x: -2.5, y: -(g.floor.top + 1.3), w: 2.5 + W + 3.1, h: g.floor.top + 1.3 + 1.1 };
 }
 
+/** Smallest text in this view, in inches, after ScaleCtx. Every `Text` here is the default 1.7 × K, so 1.5 × K is a safe floor. Keep it at or below the smallest `Text` size. */
+export const FLOOR_MIN_TEXT = 1.5 * K;
+
+/** Where the view opens on a phone: the middle of the drawing. SVG coordinates. */
+export function floorFocus(g: Geo): { x: number; y: number } {
+  const b = floorBounds(g);
+  return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+}
+
 /** Cut through the finished floor beside a wall, looking along the length of the van. */
 export function FloorView({ g, layers }: ViewProps) {
   const { p, floor } = g;
