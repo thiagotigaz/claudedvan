@@ -52,14 +52,22 @@ export function CutListPage({ project }: { project: Project }) {
               </h3>
               {boards.map((b, i) => {
                 const used = b.reduce((s, c) => s + c, 0);
+                const offcut = BOARD - used >= BOARD * 0.07 ? `${fmtIn(BOARD - used)} off` : '';
                 return (
-                  <div key={i} className="board" aria-label={`Board ${i + 1}: ${b.map(fmtIn).join(', ')}`}>
-                    {b.map((c, j) => (
-                      <span key={j} className="cut" style={{ width: `${(c / BOARD) * 100}%` }}>
-                        {fmtIn(c)}
-                      </span>
-                    ))}
-                    <span className="off">{BOARD - used >= BOARD * 0.07 ? `${fmtIn(BOARD - used)} off` : ''}</span>
+                  <div key={i}>
+                    <div className="board" aria-label={`Board ${i + 1}: ${b.map(fmtIn).join(', ')}`}>
+                      {b.map((c, j) => (
+                        <span key={j} className="cut" style={{ width: `${(c / BOARD) * 100}%` }} title={fmtIn(c)}>
+                          <span className="lbl-full">{fmtIn(c)}</span>
+                          <span className="lbl-num">{Math.round(c)}</span>
+                        </span>
+                      ))}
+                      <span className="off">{offcut && <span className="lbl-off">{offcut}</span>}</span>
+                    </div>
+                    <div className="boardlist" aria-hidden="true">
+                      {b.map(fmtIn).join(' · ')}
+                      {offcut ? ` · ${offcut}` : ''}
+                    </div>
                   </div>
                 );
               })}
