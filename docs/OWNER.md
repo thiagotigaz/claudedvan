@@ -7,6 +7,9 @@ family build, the step text, or anything they will see.
 
 - The reference build: a family of four, two adults and two kids. Weekend trips. Everyone sleeps inside.
 - A used **Ford Transit 250 High Roof** passenger van; target about $40,000 all in, van included.
+- **The van isn't bought yet** (owner, 2026-12-03). Until it is, van numbers come from Ford's
+  published documents (`spec`, with the URL) or stay `estimate`. No task asks the owner to measure
+  the van, read its labels or give its colour.
 - Assumes a garage, a handy builder and a 3D printer (parts in PETG, ASA or PA-CF; never PLA, never
   load-bearing).
 - The project will run for over a year, and the design will change many times.

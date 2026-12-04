@@ -10,7 +10,8 @@ The work for [family-build-fixes.md](family-build-fixes.md) and
 - **(a) Bugs an agent can fix now:** FB-01, FB-02. `agent-ready` as soon as the plan is approved.
 - **(b) Fixes that wait for one owner decision:** FB-06 to FB-10. `blocked` on FB-03 (the decisions)
   until the owner answers; then `agent-ready`.
-- **(c) Measurement and research on the real van or from the makers:** FB-04, FB-05.
+- **(c) Research in Ford's and the makers' published documents:** FB-04, FB-05. The owner has no
+  van yet, so nothing here is measured.
 
 **Rules for every task:**
 
@@ -32,7 +33,7 @@ The work for [family-build-fixes.md](family-build-fixes.md) and
 | FB-01 | Draw the van ahead of the build area in 3D | a | — | mergecrew | #92 |
 | FB-02 | Front bathroom on the passenger side stops at the door; bench USB on the bench; fixtures-in-furniture check | a | — | mergecrew | #91 |
 | FB-03 | Owner picks D1 to D6 | b | — | owner | — |
-| FB-04 | Measure the van for these fixes | c | — | owner | — |
+| FB-04 | Find these van dimensions in Ford's published drawings | c | — | mergecrew (research) | — |
 | FB-05 | Tank arch drawings from the makers; model the arch as a profile | c | FB-04 for the tub numbers | mergecrew (research), owner if a maker must be emailed | new issue (the arch half of #89) |
 | FB-06 | Power cupboard under the bed (D1) | b | FB-03 | mergecrew | #67 |
 | FB-07 | Battery count in the family build (D2) | b | FB-03, FB-06 | mergecrew | #68 |
@@ -92,21 +93,26 @@ Answer the table in spec §8 (D1 to D6), one line each, in a comment on this iss
 recommended" is enough. Then move FB-06 to FB-10 from `blocked` to `agent-ready`, and file the
 `needs-plan` issue for a water heater if D6 is A.
 
-## FB-04 Measure the van (owner)
+## FB-04 Find the van dimensions in Ford's drawings (research)
 
-Spec §7a. Measure on the real Transit, write the numbers in a comment, and an agent sets them as
-`measured` in `src/vans/transit-148-hr.ts` (or a new passenger-wagon profile if they differ from the
-cargo van) with `docs/vans/transit-148-hr.md` updated:
+Spec §7a. The owner has no van yet, so nothing is measured. Look for each value in Ford's published
+documents: the Body and Equipment Mounting Manual (BEMM), the body builder layout book and Ford's
+dimension sheets (`docs/vans/transit-148-hr.md` lists the ones already read). Read the drawings for
+the **passenger** van where they differ from the cargo van.
 
 - sliding door opening rear edge, from the inside face of the closed rear doors;
 - each wheel tub: start, length, height above the steel floor, how far it stands out from the
   pillar face; and the distance between the two tubs;
 - each pillar's center from the rear doors, on both walls;
-- from underneath, the fuel tank's outboard edge from the center line, and anything else near the
-  bench's driver end (photos);
-- once the bench is chosen (#83): its legs and folded length.
-- **Done when:** the values are in the profile as `measured`, and every sample still passes every
-  check (or the PR says which check changed and why).
+- the fuel tank's outboard edge from the center line.
+
+Each value found becomes `spec` with the document's URL (and page) in `ref`, in
+`src/vans/transit-148-hr.ts` (or a new passenger-wagon profile if they differ from the cargo van),
+with `docs/vans/transit-148-hr.md` updated. A value Ford doesn't publish stays `estimate`, and its
+note says it was looked for and where. The bench's legs and folded length stay with #83.
+
+- **Done when:** every value is either `spec` with a source or `estimate` with that note, and every
+  sample still passes every check (or the PR says which check changed and why).
 
 ## FB-05 Tank arch drawings (research)
 
@@ -119,7 +125,7 @@ Spec §4, the arch. File as its own issue when the plan is approved, so #89 can 
   profile from FB-04. Keep `estimate: true` until the drawing is read.
 - **Test:** `water.test.ts` covers an arch that is long enough at the floor but too short at the
   top.
-- **Done when:** `tank-fit-*` shows `ok` for a sourced arch over a measured tub, or `fail` with the
+- **Done when:** `tank-fit-*` shows `ok` for a sourced arch over the FB-04 tub, or `fail` with the
   inches that don't fit.
 
 ## FB-06 Power cupboard under the bed (#67, D1)

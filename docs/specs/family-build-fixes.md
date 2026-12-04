@@ -292,9 +292,12 @@ the heater (119" to 125") are drawn ahead of 111" too.
 
 **Recommended: A.** It is a drawing fix; check it with `npm run shots`.
 
-## 7a. What must be measured on the real van
+## 7a. Values to find in Ford's published drawings
 
-These values decide where the fixes land and are still guesses. Only the owner sets `measured`
+These values decide where the fixes land and are still guesses. The owner has no van yet
+(2026-12-03), so FB-04 looks for each one in Ford's published documents (the BEMM and the body
+builder layout book) and sets `spec` with the URL. A value Ford doesn't publish stays `estimate`
+with its note. Measuring waits until a van is bought (#81); only the owner sets `measured`
 (ADR-0010).
 
 | Value | Today | Used by |
