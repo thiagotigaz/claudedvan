@@ -1,6 +1,6 @@
 # Family build fixes: the open design problems, one decision each
 
-**Status:** Proposed — 2026-12-03. Tasks: [`family-build-fixes-tasks.md`](family-build-fixes-tasks.md).
+**Status:** Approved by the owner — 2026-12-03. Tasks: [`family-build-fixes-tasks.md`](family-build-fixes-tasks.md).
 Architecture: [ADR-0021](../adrs/0021-family-build-fixes.md) (Proposed).
 
 The owner's build (`family-four-transit`, [ADR-0012](../adrs/0012-owner-family-build.md)) composes
@@ -307,6 +307,8 @@ These values decide where the fixes land and are still guesses. Only the owner s
 | The real bench's legs and folded length | model guess; #83 | §3, §5 |
 
 ## 8. Decisions for the owner
+
+**Owner's answers, 2026-12-03:** all recommended.
 
 One line each. The recommended pick is first.
 
