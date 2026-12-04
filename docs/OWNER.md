@@ -6,7 +6,9 @@ family build, the step text, or anything they will see.
 ## The family and the van
 
 - The reference build: a family of four, two adults and two kids. Weekend trips. Everyone sleeps inside.
-- A used **Ford Transit 250 High Roof** passenger van; target about $40,000 all in, van included.
+- A used **Ford Transit T-250 High Roof** cargo van (owner, 2026-12-03); target about $40,000 all
+  in, van included. Ford sells the passenger van only as a T-350, so the 250 is a cargo van, and the
+  belted 2nd row is the folding bench bed (`bench-fold`), not a factory bench.
 - **The van isn't bought yet** (owner, 2026-12-03). Until it is, van numbers come from Ford's
   published documents (`spec`, with the URL) or stay `estimate`. No task asks the owner to measure
   the van, read its labels or give its colour.

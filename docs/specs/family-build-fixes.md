@@ -305,7 +305,7 @@ with its note. Measuring waits until a van is bought (#81); only the owner sets 
 | Sliding door opening, rear edge (`slideRear`) | 90", estimate | §3 zone position, §6 |
 | Wheel tub start, length, height (`wellStart`, `wellLength`, `wellTub`) | 27", 36", 12 5/8", estimate | §1 bay, §4 arch, §5 |
 | Pillar positions (`pillarFirst`, `pillarSpacing`) | 22", 24", estimate | §4 end cleats |
-| Between the wheel tubs on a **passenger** van | 54.8" is the cargo-van column; the layout book gives 53.7" for the wagon (`docs/vans/transit-148-hr.md`) | §1 bay width |
+| Between the wheel tubs | 54.8", *spec*: the cargo-van column, which is the owner's T-250 (the wagon's 53.7" doesn't apply) | §1 bay width |
 | The fuel tank's outboard edge, seen from underneath | Ford's zone, 20" driver | §3 |
 | The real bench's legs and folded length | model guess; #83 | §3, §5 |
 

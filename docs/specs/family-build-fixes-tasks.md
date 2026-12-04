@@ -97,8 +97,8 @@ recommended" is enough. Then move FB-06 to FB-10 from `blocked` to `agent-ready`
 
 Spec §7a. The owner has no van yet, so nothing is measured. Look for each value in Ford's published
 documents: the Body and Equipment Mounting Manual (BEMM), the body builder layout book and Ford's
-dimension sheets (`docs/vans/transit-148-hr.md` lists the ones already read). Read the drawings for
-the **passenger** van where they differ from the cargo van.
+dimension sheets (`docs/vans/transit-148-hr.md` lists the ones already read). Read the **cargo** van's
+drawings: the owner's reference van is a T-250 High Roof cargo van.
 
 - sliding door opening rear edge, from the inside face of the closed rear doors;
 - each wheel tub: start, length, height above the steel floor, how far it stands out from the
@@ -107,7 +107,7 @@ the **passenger** van where they differ from the cargo van.
 - the fuel tank's outboard edge from the center line.
 
 Each value found becomes `spec` with the document's URL (and page) in `ref`, in
-`src/vans/transit-148-hr.ts` (or a new passenger-wagon profile if they differ from the cargo van),
+`src/vans/transit-148-hr.ts`,
 with `docs/vans/transit-148-hr.md` updated. A value Ford doesn't publish stays `estimate`, and its
 note says it was looked for and where. The bench's legs and folded length stay with #83.
 

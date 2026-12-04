@@ -9,7 +9,7 @@ Research for ADR-0010 / `docs/MISSION.md` step 1. US market. Written 2026-12-01.
 |---|---|---|
 | Does Ford sell a Transit **250 passenger** van in the US? | **No, not in 2025.** Ford's passenger van (XL, XLT) is listed only as **T-350** and **T-350 HD**. The 250 is cargo van, chassis cab and cutaway. | Medium-high (S1, S2, S5, S6, S7 agree; Ford PDFs seen only as search excerpts) |
 | What does that mean for the owner? | ADR-0012 and OWNER.md say "250 High Roof passenger van". That exact van is not a 2025 Ford product. A passenger van with a high roof is a 350 (or 350 HD). Payload is **lower** than a 250 cargo van because of the seats. | Medium-high |
-| Which numbers should the profile use? | The numbers on **the owner's door-jamb label** once the van is bought. Until then, the Ford rows in the tables below, passenger or cargo as it turns out. | n/a |
+| Which numbers should the profile use? | **The owner's answer, 2026-12-03: a T-250 High Roof, so a cargo van.** Use Ford's cargo-van rows below. The owner has no van yet, so there is no door-jamb label to read (#80). | n/a |
 | What does a camper need from the factory list? | Nothing on the list is required for ADR-0012's 300 Ah bank with a 50 A alternator charger. Upfitter switches (67C) are nice to find on a used van. | Judgment (see Recommendation) |
 
 ## Scope and naming
