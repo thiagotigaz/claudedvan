@@ -302,11 +302,11 @@ a gallery build). **Owner, optional:** `.github/ISSUE_TEMPLATE/gallery.yml`.
 |---|---|---|
 | S0 | pnpm via corepack: `packageManager`, `pnpm-workspace.yaml`, lockfile, CI with `corepack enable` and `cache: pnpm`, scripts and docs. Pin pnpm 12. Done right before S2-01, not during stage 1 (spec §11, decision 2). | owner or non-mergecrew session (touches `.github/`, `scripts/deploy.sh`) |
 | S2-01 | `server/`: a Hono app, esbuild bundle, vitest, PGlite, the error shape, body limit, health route; `vite.config.ts` proxies `/api` and `/b` in dev, leaving `/api/purchase` to the existing plugin. No import from `src/`, except `SLOTS` generated into `server/src/slots.json` by a script. | mergecrew |
-| S2-02 | The `snapshots` table and migration; the POST, GET and DELETE routes; zod shape check; rate limit; tests (round trip, oversized, prototype keys, wrong token, unknown id, no IP stored). | mergecrew |
+| S2-02 | The `snapshots` table and migration; the POST, GET and DELETE routes; zod shape check; rate limit; tests (round trip, oversized, prototype keys, wrong token, unknown id, no IP stored). The shape keeps `swaps` and `finishes` and drops `done` (spec §9, ADR-0015); a test round-trips a recipe with both. | mergecrew |
 | S2-03 | Client: "Copy short link", the delete token kept with the saved build, "Delete short link", reading `/b/<id>`, unavailable message, `cleanUrl` for `/b/`, analytics. | mergecrew |
 | S2-04 | `GET /b/:id` serves `index.html` with the preview tags filled in. | mergecrew |
 | S2-05 | Production: Postgres database and role, systemd unit, Caddy `/api/*` and `/b/*`, the environment file, nightly `pg_dump` off the VM, `deploy.sh` builds and uploads the server and runs migrations. ADR-0011 gets marked amended. | owner |
-| S2-06 | Preview images, together with FV-18 (PR #47). | mergecrew + owner |
+| S2-06 | Preview images (#62). | mergecrew + owner |
 
 ## Stage 3: accounts
 

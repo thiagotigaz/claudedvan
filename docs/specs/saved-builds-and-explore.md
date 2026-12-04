@@ -26,7 +26,8 @@
 
 - No server, no login, no personal data.
 - No sync between devices; the file is the way across.
-- No change to share links: their format, limits and what they leave out stay the same.
+- No change to share links in stage 1. The finishes plan (ADR-0015) later moves them to version 2,
+  which adds finishes and swapped parts and still leaves out finished steps.
 - No change to Compare builds beyond listing your saved builds (§5).
 
 ## 3. User stories
@@ -38,7 +39,7 @@
 | B3 | builder | start from a sample | Picking a sample adds a new build "<sample name>" and switches to it. Your current build stays in the list. |
 | B4 | builder | switch builds | Picking a build in My builds makes it the one every page shows. A reload opens the same one. |
 | B5 | builder | duplicate, rename and delete | Duplicate adds "Copy of …". Rename edits the name in place (the Setup title already does this). Delete asks once. "Undo" shows for 10 s; after that the build is gone. The last build can't be deleted. |
-| B6 | builder | download a build | "Download" saves `<name>.claudedvan.json`, with the finished steps and swapped parts too (unlike a share link). "Download all" saves every build in one file. |
+| B6 | builder | download a build | "Download" saves `<name>.claudedvan.json`, with the finished steps and swapped parts too (a share link leaves out the finished steps). "Download all" saves every build in one file. |
 | B7 | builder | open a build file | "Open a file" takes a `.json` file of one build or of all builds, checks every build in it the same way share links are checked, and adds each one as a new build. A bad file says why and adds nothing. |
 | B8 | visitor with a share link | keep a shared build | "Use this build" adds it as a new build and switches to it. It no longer replaces yours, so the confirm step goes away. |
 | B9 | anyone | explore builds | `#explore` shows cards for the samples and the gallery, filtered by van (grouped like the van picker), with the van, price, seats and beds on each card. |
@@ -58,7 +59,7 @@ type BuildsStore = {
 };
 type SavedBuild = {
   id: string;                   // crypto.randomUUID()
-  recipe: Recipe;               // name, van, modules, values, swaps, done, contingency, finishes later (PR #47)
+  recipe: Recipe;               // name, van, modules, values, swaps, done, contingency, finishes (ADR-0015)
   createdAt: string;            // ISO 8601
   updatedAt: string;
   from?: { kind: 'sample' | 'gallery' | 'share' | 'file' | 'new' | 'copy'; id?: string }; // id only for samples and gallery builds
@@ -120,8 +121,8 @@ so a long gallery doesn't block the page.
 - **Open:** an `<input type="file" accept=".json,application/json">`, files up to 1 MB, at most
   50 builds per file. Every build goes through `checkRecipe` (§8) and `sanitizeRecipe`. A file
   from "Copy as JSON" (a bare recipe) is accepted too.
-- **Finished steps and swaps** are kept in files, unlike share links. That makes the file the
-  full backup.
+- **Finished steps** are kept in files, unlike share links. Swaps and finishes are kept in both
+  (share link v2, ADR-0015). That makes the file the full backup.
 
 ## 7. Gallery and Explore
 
@@ -138,8 +139,10 @@ so a long gallery doesn't block the page.
   - a checklist: "I'm happy for this build to be in the public repo under Apache-2.0" and
     "There's nothing private in the build name".
 
-  The share link carries no finished steps and no swaps, which is right for a public gallery. A
-  GitHub account is needed; the page says so.
+  The share link carries no finished steps, which is right for a public gallery. From share link
+  v2 (ADR-0015) it carries the swapped parts and finishes, so a gallery build keeps its store
+  picks and colours, and `src/gallery/<id>.ts` keeps them in its recipe. A GitHub account is
+  needed; the page says so.
 - **Adding one.** The owner, or a mergecrew task the owner starts, decodes the link, writes
   `src/gallery/<id>.ts`, and closes the issue with a link to the PR.
 - **Optional, owner only:** a GitHub issue form in `.github/ISSUE_TEMPLATE/gallery.yml`. mergecrew
@@ -158,6 +161,8 @@ so a long gallery doesn't block the page.
 - contingency is 0 to 100;
 - swaps name catalog items;
 - `done` is an array of short strings;
+- `finishes`, when present, is a map of short strings; unknown entries are dropped and counted,
+  never fatal (finishes spec §7.1);
 - no `__proto__`, `constructor` or `prototype` keys.
 
 `decodeShare` keeps its messages and `share.test.ts` passes unchanged. Build files and gallery
@@ -223,7 +228,9 @@ No IP address, user agent or cookie is stored. Rate limiting is in memory.
     `server/src/slots.json`;
   - values are numbers or strings of at most 200 characters, with at most 500 entries;
   - `name` is at most 80 characters, and `contingency` is 0 to 100;
-  - `done` and `swaps` are dropped, as in share links;
+  - `done` is dropped, as in share links;
+  - `swaps` and `finishes` are kept, as in share links v2 (ADR-0015): at most 300 and 200
+    entries, keys `^[a-z0-9-]{1,64}$`, values strings of at most 64 and 48 characters;
   - no prototype keys.
 - **The app** gets "Copy short link" next to "Copy share link". On first use it explains, in one
   line, that the build is stored on claudedvan.com. The `deleteToken` is kept with the saved build
@@ -231,8 +238,8 @@ No IP address, user agent or cookie is stored. Rate limiting is in memory.
 - **The app reads `/b/<id>`** on load (`location.pathname`), fetches the snapshot, shows it
   through the existing `shared` state, then replaces the URL with `/#setup`. If the API is down it
   says "That link needs claudedvan.com's server, which isn't answering. Try again later."
-- **Preview images** (FV-18 in PR #47) are a later PR. The client renders a PNG of the finished
-  van and posts it once with the snapshot (at most 300 KB, PNG or WebP only, dimensions checked).
+- **Preview images** (S2-06, #62) are a later PR. The client renders a PNG of the build's 3D and
+  posts it once with the snapshot (at most 300 KB, PNG or WebP only, dimensions checked).
   It is served at `/b/<id>.png`.
 - **Analytics:** `short_link_created`, `short_link_opened` (`valid`), `short_link_deleted`.
   `cleanUrl` maps `/b/<id>` to `/#setup`, so the id never reaches GA4.
