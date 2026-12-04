@@ -1,6 +1,6 @@
 # Spec: finishes and paint colours
 
-**Status:** Proposed — 2026-12-03. Issue #66. Decisions: [ADR-0015](../adrs/0015-finishes.md).
+**Status:** Approved by the owner — 2026-12-03. Issue #66. Decisions: [ADR-0015](../adrs/0015-finishes.md).
 Tasks: [finishes-tasks.md](finishes-tasks.md). Replaces the draft plan in PR #47.
 
 **In short.** Pick paint, stain or a clear coat for the cabinets, the bed frame, the counters, the
@@ -462,6 +462,8 @@ moves the step scene out of `BuildPage.tsx`, by the binder's step pictures:
 - Sprinter and ProMaster paint lists, from a maker's document.
 
 ## 14. Open questions for the owner
+
+**Owner's answers, 2026-12-03:** all recommended, including the defaults in this spec (walls and ceiling unfinished, cabinets clear-coated, no default van paint).
 
 | # | Question | Recommended |
 |---|---|---|

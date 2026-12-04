@@ -1,6 +1,6 @@
 # ADR-0015: Finishes are coatings and colours in the recipe, priced and scheduled, and they travel with the build
 
-**Status:** Proposed — 2026-12-03. Replaces the draft ADR-0015 in PR #47
+**Status:** Accepted — 2026-12-03. Replaces the draft ADR-0015 in PR #47
 (`0015-finishes-finished-van-and-share-v2.md`), which also covered a Van page and an exterior
 model; those wait for a later ADR (#179). Builds on ADR-0002 (framework), ADR-0003 (phases),
 ADR-0008 (catalog), ADR-0010 (sourced numbers), ADR-0014 (saved builds) and ADR-0020 (purchases).
