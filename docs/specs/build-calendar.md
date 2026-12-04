@@ -1,6 +1,6 @@
 # Spec: weekend build calendar
 
-**Status:** Proposed — 2026-12-04, waiting for the owner. Decision record:
+**Status:** Approved by the owner — 2026-12-04. Decision record:
 [ADR-0024](../adrs/0024-build-calendar.md). Tasks: [build-calendar-tasks.md](build-calendar-tasks.md).
 
 **In short.** A new Calendar page turns the build's steps and their hours into a plan, weekend by
@@ -430,6 +430,8 @@ These answer: does anyone open the calendar, at what pace do people plan, and do
 - Weekday evenings.
 
 ## 13. Open questions for the owner
+
+**Owner's answers, 2026-12-04:** all recommended.
 
 | # | Question | Options | Recommended |
 |---|---|---|---|

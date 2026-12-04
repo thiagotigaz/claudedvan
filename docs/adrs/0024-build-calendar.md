@@ -1,6 +1,6 @@
 # ADR-0024: The weekend calendar is worked out from the build every time; its settings ride on the recipe
 
-**Status:** Proposed — 2026-12-04. Plan: [`specs/build-calendar.md`](../specs/build-calendar.md).
+**Status:** Accepted — 2026-12-04. Plan: [`specs/build-calendar.md`](../specs/build-calendar.md).
 
 ## Context
 
