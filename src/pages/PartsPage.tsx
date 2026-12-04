@@ -27,8 +27,12 @@ export function PartsPage({ project }: { project: Project }) {
       <h1>Parts</h1>
       <p className="lede">
         Every item in the shared catalog, {CATALOG.length} so far, with its price and a link to buy it. Items this build uses show how many and
-        at which step. Items in the same group can be swapped on the Budget and Build pages. To add one, add a row to{' '}
-        <code>data/catalog.csv</code>.
+        at which step. Items in the same group can be swapped on the Budget and Build pages.
+        {import.meta.env.DEV && (
+          <>
+            {' '}To add one, add a row to <code>data/catalog.csv</code>.
+          </>
+        )}
       </p>
       <div className="filters">
         <input className="search" type="search" placeholder="Search: plywood, rivnut, wire…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search parts" />

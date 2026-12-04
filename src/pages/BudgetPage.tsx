@@ -34,9 +34,14 @@ export function BudgetPage({ project, setRecipe, readOnly = false }: { project: 
     <main className="page">
       <h1>Budget</h1>
       <p className="lede">
-        Everything this build needs, priced from <code>data/catalog.csv</code>, in the order you buy it. Quantities come from the
-        modules: board counts from the cut list, wire from the length of every run. What you bought lives in{' '}
-        <code>data/purchases.csv</code>. The Mark bought button does that for you while <code>npm run dev</code> runs.
+        Everything this build needs, priced, in the order you buy it. Quantities come from the modules: board counts from the cut
+        list, wire from the length of every run.
+        {import.meta.env.DEV && (
+          <>
+            {' '}Prices come from <code>data/catalog.csv</code>. What you bought lives in <code>data/purchases.csv</code>. The Mark
+            bought button does that for you while <code>npm run dev</code> runs.
+          </>
+        )}
       </p>
 
       <div className="filters">

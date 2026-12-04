@@ -722,3 +722,28 @@ button.danger { border-color: var(--fail); color: var(--fail); }
   .xcards { grid-template-columns: 1fr; }
 }
 /* ---------- end explore page ---------- */
+
+/* ---------- phone touch targets (spec 3.1): 16px fields so iOS does not zoom on focus, 44px taps ---------- */
+@media (max-width: 700px) {
+  /* !important: .swap, .cmp-pick select, .json, .purchase input and the rest each set their own smaller size */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not(.titleinput),
+  select,
+  textarea { font-size: 16px !important; }
+
+  button, .buy, .topbar nav a { min-height: 44px; }
+  .buy { display: inline-flex; align-items: center; }
+  .topbar nav a { display: inline-flex; align-items: center; }
+  .sheet-tools button { min-width: 44px; }
+  .fold-next button { min-height: 44px; }
+  .x { min-width: 44px; }
+
+  /* a checkbox or radio is tapped through its label, so the label is the 44px target */
+  .layers label, .filters .inline, .playbar .inline, .sharebar .inline { min-height: 44px; }
+  .filters .inline, .playbar .inline, .sharebar .inline { display: flex; align-items: center; }
+  .option { min-height: 44px; }
+  .toolrow { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .tool-have { width: 44px; height: 44px; }
+}
+@media (max-width: 640px) {
+  .toolrow { grid-template-columns: 44px minmax(0, 1fr); }
+}
