@@ -1,6 +1,6 @@
 # ADR-0019: A size budget in every build; the page before the 3D, the 3D before analytics
 
-**Status:** Proposed — 2026-12-03. Plan: [`specs/phone-performance.md`](../specs/phone-performance.md).
+**Status:** Accepted — 2026-12-03. Plan: [`specs/phone-performance.md`](../specs/phone-performance.md).
 
 ## Context
 

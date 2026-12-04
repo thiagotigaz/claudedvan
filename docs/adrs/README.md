@@ -24,6 +24,7 @@ write the superseding ADR in the same PR, or ask the owner.
 | [0013](0013-sound-deadening.md) | Sound deadener on the walls, floor and wheel wells | Accepted |
 | [0014](0014-saving-builds-in-stages.md) | Saving and sharing builds in stages: the browser first, a backend only when the numbers ask | Accepted |
 | [0016](0016-work-tracking-in-github-issues.md) | Open work and its status live in GitHub issues; docs change only when work is done | Accepted |
+| [0019](0019-phone-performance.md) | A size budget in every build; the page before the 3D, the 3D before analytics | Accepted |
 | [0020](0020-purchase-tracker.md) | Purchases live in the browser, per build, in their own key; never in links or the gallery | Accepted |
 | [0021](0021-family-build-fixes.md) | A power cupboard under the bed, and water tanks held by what surrounds them | Accepted |
 | [0022](0022-print-binder.md) | The build binder is the browser's print of a print page; the 3D prints as pictures | Accepted |

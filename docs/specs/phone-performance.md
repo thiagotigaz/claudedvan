@@ -1,6 +1,6 @@
 # Phone performance: fast on a phone, not only working
 
-**Status:** Proposed — 2026-12-03. Tasks: [`phone-performance-tasks.md`](phone-performance-tasks.md).
+**Status:** Approved by the owner — 2026-12-03. Tasks: [`phone-performance-tasks.md`](phone-performance-tasks.md).
 Decision: [ADR-0019](../adrs/0019-phone-performance.md).
 
 The owner's top priority is "the website works fine on a phone". The [mobile web plan](mobile-web.md)
@@ -285,6 +285,8 @@ Layout and touch (the mobile web plan), offline and installable app (#95), a CDN
 the 1.1 MB share card, which pages don't load).
 
 ## 9. Open questions for the owner
+
+**Owner's answers, 2026-12-03:** all recommended.
 
 | Question | Recommended |
 |---|---|
