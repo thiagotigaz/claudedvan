@@ -13,6 +13,14 @@ export function rearBounds(g: Geo): Box {
   return { x: -(half + LEFT), y: -(g.p.interiorHeight + 14), w: 2 * half + LEFT + RIGHT, h: g.p.interiorHeight + 14 + 20 };
 }
 
+/** Smallest text in this view, in inches: dimension and level text. Keep it in step with the smallest `Text` size. */
+export const REAR_MIN_TEXT = 1.5;
+
+/** Where the view opens on a phone: the middle of the van, halfway up. SVG coordinates. */
+export function rearFocus(g: Geo): { x: number; y: number } {
+  return { x: 0, y: -(g.p.interiorHeight / 2) };
+}
+
 /** Standing behind the van at the open rear doors, looking forward. Driver side on the left. */
 export function RearView({ g, t, layers }: ViewProps) {
   const { p, post, lower, drawers, slab, shelf, bunk, stretcher, well, lift } = g;

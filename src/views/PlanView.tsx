@@ -19,6 +19,14 @@ export function planBounds(g: Geo): Box {
   return { x: -(half + LEFT), y: -(D + 9), w: 2 * half + LEFT + RIGHT, h: D + 9 + below };
 }
 
+/** Smallest text in this view, in inches: dimension and level text. Keep it in step with the smallest `Text` size. */
+export const PLAN_MIN_TEXT = 1.5;
+
+/** Where the view opens on a phone: the middle of the bed zone, on the van's centre line. SVG coordinates. */
+export function planFocus(g: Geo): { x: number; y: number } {
+  return { x: 0, y: -((g.zone.d0 + g.zone.d1) / 2) };
+}
+
 /** Looking straight down with the roof off. Rear doors at the bottom, front of the van at the top. */
 export function PlanView({ g, layers }: ViewProps) {
   const { p, zone, post, lower, drawers, slab, partition, bunk, well, lift } = g;
