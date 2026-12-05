@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pageReady, setBuildsCount, track, trackPage } from './analytics';
 import {
   addCopy, addGallery, addNew, addSample, addShared, editActive, isBuildsChange, isFirstVisit, readTabActive, removeForUndo, restoreRemoved,
@@ -22,9 +22,8 @@ import { BudgetPage } from './pages/BudgetPage';
 import { PartsPage } from './pages/PartsPage';
 import { SourcesPage } from './pages/SourcesPage';
 import { ToolsPage } from './pages/ToolsPage';
-
-// three.js is most of the bundle: only the Build page loads it, so the other pages open fast
-const BuildPage = lazy(() => import('./pages/BuildPage').then((m) => ({ default: m.BuildPage })));
+// BuildPage has no three.js in it: the 3D is its own lazy chunk, which starts downloading when the Build page opens
+import { BuildPage, loadBuild3D } from './pages/BuildPage';
 
 const PAGES = [
   { id: 'build', label: 'Build' },
@@ -296,6 +295,11 @@ export function App() {
     if (page !== 'build') pageReady();
   }, [page]);
 
+  // start the 3D chunk now, so the download overlaps BuildPage's first render instead of waiting for it
+  useEffect(() => {
+    if (page === 'build') void loadBuild3D();
+  }, [page]);
+
   // the More sheet (phone): closes on a pick, a tap outside, Escape and any hash change; focus goes in and comes back
   const [moreOpen, setMoreOpen] = useState(false);
   const moreBtn = useRef<HTMLButtonElement>(null);
@@ -428,9 +432,7 @@ export function App() {
         }}
       >
       {page === 'build' && (
-        <Suspense fallback={<p className="pageloading muted">Loading the 3D view…</p>}>
-          <BuildPage recipe={viewing} setRecipe={edit} onHash={setBuildHash} readOnly={previewing} />
-        </Suspense>
+        <BuildPage recipe={viewing} setRecipe={edit} onHash={setBuildHash} readOnly={previewing} />
       )}
       {page === 'setup' && intro && !previewing && <SetupIntro recipe={recipe} setRecipe={edit} onDone={settle} />}
       {page === 'setup' && !(intro && !previewing) && (
