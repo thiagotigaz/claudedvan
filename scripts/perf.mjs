@@ -4,7 +4,7 @@
 //   npm run perf                         # load times: Build steps 4, 24 and 51, Setup, Budget; 4G and slow 4G
 //   npm run perf -- fps                  # a 4 s drag on the 3D at each of the three Build steps
 //   npm run perf -- next                 # → key to the next painted step title, five times per step
-//   npm run perf -- --gtag               # load a 163 KB-gzip stand-in for gtag.js at the `load` event
+//   npm run perf -- --gtag               # load a 163 KB-gzip stand-in for gtag.js, as analytics.ts loads it (page ready, idle, 8 s cap)
 //   npm run perf -- --runs 3             # repeat every measurement and print the median
 //
 // It serves dist/ with `vite preview` on a free port and drives headless Chrome (SwiftShader WebGL)
@@ -284,7 +284,11 @@ const pageScript = ({ gtag, frames }) => `(() => {
         const orig = proto[name];
         if (typeof orig !== 'function') continue;
         proto[name] = function () {
-          if (P.first3d === null) P.first3d = performance.now();
+          if (P.first3d === null) {
+            P.first3d = performance.now();
+            // the page is ready: the gtag stand-in (below, when asked for) may load now
+            try { if (window.__standinReady) window.__standinReady(); } catch (e) {}
+          }
           P.draws++;
           return orig.apply(this, arguments);
         };
@@ -305,15 +309,34 @@ const pageScript = ({ gtag, frames }) => `(() => {
     requestAnimationFrame(tick);
   }
 
-  // stand-in for gtag.js, loaded as src/analytics.ts loads it: a timeout of 0 after the load event
+  // stand-in for gtag.js, loaded as src/analytics.ts loads it: after the load event and once the page
+  // is ready (on Build the first draw call, above; on other pages at once), at idle with a 2 s timeout,
+  // and at the latest 8 s after the load event
   if (${gtag ? 'true' : 'false'}) {
+    const hash = window.location.hash;
+    let loaded = false;
+    let ready = hash.indexOf('#build') !== 0 && hash !== '#3d';
+    let started = false;
+    let cap = 0;
+    const inject = () => {
+      if (started) return;
+      started = true;
+      clearTimeout(cap);
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = '${STANDIN_URL}';
+      document.head.appendChild(s);
+    };
+    const schedule = () => {
+      if (!loaded || !ready || started) return;
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(inject, { timeout: 2000 });
+      else setTimeout(inject, 0);
+    };
+    window.__standinReady = () => { ready = true; schedule(); };
     window.addEventListener('load', () => {
-      setTimeout(() => {
-        const s = document.createElement('script');
-        s.async = true;
-        s.src = '${STANDIN_URL}';
-        document.head.appendChild(s);
-      }, 0);
+      loaded = true;
+      cap = setTimeout(inject, 8000);
+      schedule();
     }, { once: true });
   }
 

@@ -95,6 +95,7 @@ describe('track', () => {
     a.initAnalytics();
     a.track('shared_build_opened', { valid: 'yes', note: 'x'.repeat(300) });
     a.track('Bad Name');
+    a.pageReady();
     vi.runAllTimers();
     const calls = win.dataLayer!.map((x) => [...x]);
     expect(calls[0]).toEqual(['consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' }]);
@@ -119,6 +120,7 @@ describe('the viewport user property', () => {
     const on = fakeBrowser('https://claudedvan.com/#setup');
     const a = await load();
     a.initAnalytics();
+    a.pageReady();
     vi.runAllTimers();
     const calls = on.win.dataLayer!.map((x) => [...x]);
     expect(calls).toContainEqual(['set', 'user_properties', { viewport: 'phone' }]);
@@ -143,8 +145,100 @@ describe('the builds user property', () => {
     a = await load();
     a.initAnalytics();
     a.setBuildsCount(3);
+    a.pageReady();
     vi.runAllTimers();
     const calls = on.win.dataLayer!.map((x) => [...x]);
     expect(calls).toContainEqual(['set', 'user_properties', { builds: '3-5' }]);
+  });
+});
+
+describe('when gtag.js loads', () => {
+  const GTAG = 'https://www.googletagmanager.com/gtag/js?id=G-HJXCJ7GF1F';
+
+  /** The live site, with a requestIdleCallback that holds on to the callback until the test runs it. */
+  async function liveWithIdle() {
+    vi.useFakeTimers();
+    vi.stubEnv('PROD', true);
+    const b = fakeBrowser('https://claudedvan.com/#build');
+    const idle = vi.fn<(cb: () => void, opts?: { timeout: number }) => number>(() => 1);
+    (b.win as unknown as { requestIdleCallback: typeof idle }).requestIdleCallback = idle;
+    const a = await load();
+    a.initAnalytics();
+    return { ...b, idle, a };
+  }
+
+  it('waits for the page to be ready, then for an idle moment', async () => {
+    const { scripts, idle, a } = await liveWithIdle();
+    vi.advanceTimersByTime(5000);
+    expect(idle).not.toHaveBeenCalled();
+    expect(scripts).toEqual([]);
+    a.pageReady();
+    expect(scripts).toEqual([]);
+    expect(idle).toHaveBeenCalledTimes(1);
+    expect(idle.mock.calls[0][1]).toEqual({ timeout: 2000 });
+    idle.mock.calls[0][0]();
+    expect(scripts).toEqual([GTAG]);
+  });
+
+  it('loads at 8 s after load when the page never says it is ready', async () => {
+    const { scripts, idle } = await liveWithIdle();
+    vi.advanceTimersByTime(7900);
+    expect(scripts).toEqual([]);
+    vi.advanceTimersByTime(100);
+    expect(scripts).toEqual([GTAG]);
+    expect(idle).not.toHaveBeenCalled();
+  });
+
+  it('loads once, however many signals come', async () => {
+    const { scripts, idle, a } = await liveWithIdle();
+    a.pageReady();
+    a.pageReady();
+    expect(idle).toHaveBeenCalledTimes(1);
+    idle.mock.calls[0][0]();
+    idle.mock.calls[0][0]();
+    vi.runAllTimers();
+    expect(scripts).toEqual([GTAG]);
+  });
+
+  it('loads once when ready comes first and the 8 s timer after', async () => {
+    const { scripts, idle, a } = await liveWithIdle();
+    a.pageReady();
+    idle.mock.calls[0][0]();
+    vi.advanceTimersByTime(9000);
+    expect(scripts).toEqual([GTAG]);
+  });
+
+  it('uses a timeout of 0 where there is no requestIdleCallback', async () => {
+    vi.useFakeTimers();
+    vi.stubEnv('PROD', true);
+    const { scripts } = fakeBrowser('https://claudedvan.com/#setup');
+    const a = await load();
+    a.initAnalytics();
+    a.pageReady();
+    expect(scripts).toEqual([]);
+    vi.advanceTimersByTime(0);
+    expect(scripts).toEqual([GTAG]);
+  });
+
+  it('keeps events from before the load in the queue, and still sets webgl', async () => {
+    const { win, scripts, idle, a } = await liveWithIdle();
+    a.track('van_selected', { van_id: 'transit-148-hr' });
+    a.pageReady();
+    idle.mock.calls[0][0]();
+    const calls = win.dataLayer!.map((x) => [...x]);
+    expect(calls.filter((c) => c[0] === 'event')).toHaveLength(1);
+    expect(calls).toContainEqual(['set', 'user_properties', { webgl: 'no' }]);
+    expect(scripts).toEqual([GTAG]);
+  });
+
+  it('does nothing when sending is off', async () => {
+    vi.useFakeTimers();
+    const { win, scripts } = fakeBrowser('https://claudedvan.com/#setup');
+    const a = await load();
+    a.initAnalytics();
+    a.pageReady();
+    vi.runAllTimers();
+    expect(win.dataLayer).toBeUndefined();
+    expect(scripts).toEqual([]);
   });
 });

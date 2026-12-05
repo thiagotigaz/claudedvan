@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { setBuildsCount, track, trackPage } from './analytics';
+import { pageReady, setBuildsCount, track, trackPage } from './analytics';
 import {
   addCopy, addGallery, addNew, addSample, addShared, editActive, isBuildsChange, isFirstVisit, readTabActive, removeForUndo, restoreRemoved,
   saveUnlessIntro, withTabActive, writeTabActive, type Removed,
@@ -106,6 +106,12 @@ export function App() {
     fresh.current = false;
   }, []);
   const [page, setPage] = useState<PageId>(() => fromHash(firstVisit));
+  // Landing anywhere but Build, the page is ready as it loads; Build says so itself, at its first 3D frame.
+  // Analytics can't tell from the hash: an empty one is Build for a returning visitor and Setup on a first visit.
+  useEffect(() => {
+    if (page !== 'build') pageReady();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the landing page only
+  }, []);
   // the Build link returns to the step you were on
   const [buildHash, setBuildHash] = useState(() => (window.location.hash.startsWith('#build/') ? window.location.hash : '#build'));
   // Every saved build. `recipe` is the active one: every page shows it and edits change it.

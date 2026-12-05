@@ -60,8 +60,11 @@ load numbers below are cold first visits, the case a shared link opens.
 - Build and Setup: three runs each; they agreed within 0.03 s, so the tables show one. Other pages:
   one run.
 - `vite preview` and localhost never load Google Analytics. "With GA" adds a 163 KB-gzip script
-  loaded at the `load` event exactly as `analytics.ts` does, standing in for gtag.js (measured 163
-  KB gzip from Google). The live site always has it.
+  loaded as `analytics.ts` loads gtag.js, standing in for it (measured 163 KB gzip from Google):
+  after the `load` event and once the page is ready (on Build the first 3D draw call, on other pages
+  at once), at idle (`requestIdleCallback`, 2 s timeout), and at the latest 8 s after `load`. The
+  numbers before PF-03 had it at the `load` event, which put it on the network ahead of the 3D on
+  Build; the rule changed so the measurement follows the code. The live site always has it.
 
 **Frame rate.** Same browser, page loaded on a Build step, then a 4 s mouse drag on the 3D (an event
 every ~16 ms). Frames counted with `requestAnimationFrame`, draw calls per frame from the wrapped
