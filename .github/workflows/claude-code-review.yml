@@ -1,0 +1,143 @@
+name: Claude Code Review
+
+# Reviews every pull request with Claude Code, billed to the owner's Claude
+# plan (CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`), not to API tokens.
+#
+# Advisory for now: mergecrew does not read these reviews yet
+# (mergecrew/mergecrew#1108). But mergecrew only merges a PR when EVERY check
+# run on it has passed, so this job must never go red: the Claude step is
+# continue-on-error, and a failed review shows as a warning instead. While a
+# review runs, mergecrew waits for it (a few minutes per PR).
+# The summary keeps a fixed `Reviewed <sha7>` / `Verdict:` shape so mergecrew
+# can read it later.
+
+on:
+  pull_request:
+    # mergecrew opens drafts and marks them ready after its own reviewer, so
+    # both `opened` and `ready_for_review` fire; `synchronize` re-reviews
+    # every new push.
+    types: [opened, synchronize, ready_for_review, reopened]
+
+# A newer push supersedes a review of the previous commit.
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  claude-review:
+    # Fork PRs get no secrets, so there is nothing to review them with.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    # GitHub-hosted: a throwaway VM, like ci.yml.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      actions: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history so `git diff`/`git log` against the base work.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run Claude Code Review
+        id: claude-review
+        # Never block mergecrew's merge on a review that crashed, timed out or
+        # had no token: see the header.
+        continue-on-error: true
+        uses: anthropics/claude-code-action@aa8a7738e48bf30a40ee499ce818bef081c5ab5e # v1.0.257
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # A tracking comment appears before Claude starts, and re-pushes
+          # edit that one comment instead of stacking new ones.
+          track_progress: true
+          use_sticky_comment: true
+          # mergecrew opens these PRs through its GitHub App (mergecrew[bot]);
+          # the action skips bot actors unless they are named here.
+          allowed_bots: mergecrew
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+            HEAD SHA: ${{ github.event.pull_request.head.sha }}
+
+            Review this pull request. The working directory is the PR's HEAD
+            BRANCH, so use `gh pr diff` for the PR's own changes and
+            `git diff origin/main...HEAD` if you need them locally.
+
+            ALWAYS LEAVE A VISIBLE RESULT. A draft, docs-only or trivial PR
+            still gets a review of THIS commit; for a clean PR, a short
+            "nothing to flag" that says what you read is the right output.
+
+            HOW
+            1. Read the root CLAUDE.md first: it is this repo's authority on
+               rules. Read the issue the PR closes (`Closes #N`) for intent,
+               and docs/adrs/ when the diff touches a decision.
+            2. `gh pr view` and `gh pr diff`. Open each changed file and enough
+               of its callers and tests to be certain of what you flag.
+            3. If the diff is very large, say so, review the highest-risk files
+               first, and list the files you did not reach.
+
+            FLAG, HIGH SIGNAL ONLY
+            - Code that will not compile or parse, or whose result is wrong
+              whatever the input.
+            - Security problems in the changed code.
+            - Unambiguous CLAUDE.md violations where you can quote the rule.
+              Standing checks worth making when the diff touches them:
+                * a dimension hard-coded in a view or page instead of coming
+                  from a van profile or module option
+                * a van number marked `spec` or `measured` without a source
+                  URL in `ref`, or an invented number not marked `estimate`
+                * a price hard-coded instead of read from data/catalog*.csv
+                * raw negative y values in a view instead of src/draw/prims.tsx
+                * new geometry without a test, or compose.test.ts weakened
+                * status (done, shipped, checkboxes) written into specs, ADRs
+                  or other docs (ADR-0016), or edits to docs/BACKLOG.md
+                * a design constraint broken: four belted seats, the bunk
+                  resting on wood or steel when used, load-bearing 3D-printed
+                  parts, PLA, floor bolts without steel backing plates
+                * hostnames, IPs, key paths or secrets added to the repo
+            - A test that passes against behaviour the app does not have.
+
+            DO NOT FLAG: style or naming; pre-existing issues; anything tsc
+            or the tests catch; general advice about coverage; nitpicks.
+
+            VALIDATE BEFORE YOU FLAG. Re-read the code that would contradict
+            you. What you could not confirm goes under "Unverified", one line
+            each, never under issues.
+
+            OUTPUT
+            - Each line-specific issue: one inline comment via
+              `mcp__github_inline_comment__create_inline_comment` with
+              `confirmed: true`. Include a committable suggestion only when it
+              fixes the issue completely.
+            - Your summary goes in the tracking comment the action created for
+              this run: UPDATE it, do not add a new one. It MUST contain a line
+              that starts with `Reviewed ` followed by the first 7 characters
+              of HEAD SHA, then a line that is exactly
+              `Verdict: no issues found` or `Verdict: N issue(s)` with one
+              phrase each, then `Read:` (what you opened) and `Not done:`
+              (you do not run the tests or the build; CI does).
+            - Be brief. Do not restate the diff.
+          # An ALLOWLIST: read tools plus the PR commands the prompt needs.
+          # No Edit/Write: this job only reviews.
+          claude_args: >-
+            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh issue view:*),mcp__github_inline_comment__create_inline_comment"
+
+      # The action skips (exit 0, no execution file) when the PR edits this
+      # workflow, because the file must match the default branch. Make that
+      # visible instead of a green check that reviewed nothing.
+      - name: Note when the review did not run
+        if: ${{ !cancelled() && (steps.claude-review.outcome == 'failure' || steps.claude-review.outputs.execution_file == '') }}
+        run: |
+          echo "::warning::Claude Code review did not run: no execution file."
+          echo "::warning::Expected when this PR edits .github/workflows/claude-code-review.yml;"
+          echo "::warning::otherwise check the step above (missing CLAUDE_CODE_OAUTH_TOKEN, plan limit, timeout)."
+          echo "::warning::Either way this diff went unreviewed by Claude."
