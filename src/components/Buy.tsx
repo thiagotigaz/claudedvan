@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { alternatives, type CatalogItem } from '../engine/catalog';
 import type { PricedLine } from '../engine/compose';
 import { usd } from '../model/format';
+import { useMedia } from './useMedia';
 
 const STORES: Record<string, string> = {
   'homedepot.com': 'Home Depot',
@@ -60,15 +61,28 @@ export function PriceStatus({ status, checked }: { status: string; checked?: str
   return <span className="tag est" title="A guess, not checked against a store yet">price estimate</span>;
 }
 
+/** Phone width: the same breakpoint the table cards use in styles.css. */
+const PHONE = '(max-width: 640px)';
+
+/**
+ * The text of one swap option. Wide: "name · $price/unit". Phone: "$price · name", so the price
+ * stays visible when the name is cut off by a narrow select.
+ */
+export function swapLabel(a: { name: string; price: number; unit: string }, isDefault: boolean, priceFirst: boolean): string {
+  const tail = isDefault ? ' (default)' : '';
+  return priceFirst ? `${usd(a.price)} · ${a.name}${tail}` : `${a.name} · ${usd(a.price)}/${a.unit}${tail}`;
+}
+
 /** Pick another item from the same group. Prices are per unit, so you can compare. */
 export function SwapSelect({ line, onSwap }: { line: PricedLine; onSwap: (asked: string, to: string) => void }) {
+  const phone = useMedia(PHONE);
   const alts = alternatives(line.asked);
   if (alts.length < 2) return null;
   return (
     <select className="swap" value={line.item} onChange={(e) => onSwap(line.asked, e.target.value)} aria-label={`Alternatives to ${line.name}`}>
       {alts.map((a) => (
         <option key={a.id} value={a.id}>
-          {a.name} · {usd(a.price)}/{a.unit}{a.id === line.asked ? ' (default)' : ''}
+          {swapLabel(a, a.id === line.asked, phone)}
         </option>
       ))}
     </select>

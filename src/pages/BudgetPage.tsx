@@ -67,7 +67,7 @@ export function BudgetPage({ project, setRecipe, readOnly = false }: { project: 
           <h2>
             {name} <span className="subtotal">{usd(rows.reduce((s, r) => s + r.total, 0))}</span>
           </h2>
-          <div className="tablewrap">
+          <div className="tablewrap stack">
             <table className="fixed">
               <colgroup>
                 <col style={{ width: '32%' }} />
@@ -93,7 +93,7 @@ export function BudgetPage({ project, setRecipe, readOnly = false }: { project: 
                   const status = r.purchase?.status ?? 'planned';
                   return (
                     <tr key={r.item} className={status === 'bought' ? 'done' : ''}>
-                      <td>
+                      <td className="name">
                         <strong className="small">{r.name}</strong>
                         <div className="muted small">{r.for ?? r.catalog?.spec}</div>
                         <div className="tags">
@@ -102,17 +102,17 @@ export function BudgetPage({ project, setRecipe, readOnly = false }: { project: 
                         </div>
                         {!readOnly && <SwapSelect line={r} onSwap={(asked, to) => setRecipe(swapItem(project.recipe, asked, to))} />}
                       </td>
-                      <td className="num">{r.qty} {r.unit}</td>
-                      <td className="num">{usd(r.price)}</td>
-                      <td className="num">{usd(r.total)}</td>
-                      <td>
+                      <td className="num" data-label="Qty">{r.qty} {r.unit}</td>
+                      <td className="num" data-label="Each">{usd(r.price)}</td>
+                      <td className="num" data-label="Total">{usd(r.total)}</td>
+                      <td data-label="Store">
                         <div className="storecell">
                           <BuyButton item={r.catalog} compact />
                           {/* purchases are written by the dev server, so this only shows when running locally; a shared build never writes them */}
                           {import.meta.env.DEV && !readOnly ? <PurchaseControl line={r} /> : r.purchase?.status === 'bought' && <span className="tag bought">bought</span>}
                         </div>
                       </td>
-                      <td className="small">
+                      <td className="small" data-label="Needed at">
                         <a href={`#build/${r.step}`}>{(stepIndex.get(r.step) ?? 0) + 1}. {st?.title}</a>
                       </td>
                     </tr>
