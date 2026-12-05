@@ -1,8 +1,10 @@
 import { budget, energyChecks, LFP_USABLE, VOLTS } from '../engine/energy';
-import { boxes } from '../engine/geom';
-import { defineModule, type Anchor, type BayItem, type BomLine, type Check, type Ctx, type Fixture, type Load, type Solid } from '../engine/types';
+import { boxes, runFeet } from '../engine/geom';
+import { defineModule, type Anchor, type BayItem, type BomLine, type Check, type Ctx, type Fixture, type Load, type Run, type Solid } from '../engine/types';
 import { fmtIn, numWord } from '../model/format';
 import { bayOf } from './electrical';
+import { sideName } from './route';
+import { cupboardOf } from './underbed';
 
 /** 12V LiFePO4 batteries per size: length, width, height in inches and the BMS's continuous amps, for the default item of each size. */
 export const BATTERY: Record<string, { ah: number; size: [number, number, number]; bms: number; item: string }> = {
@@ -54,6 +56,8 @@ export interface BayBox {
   d0: number;
   d1: number;
   top: number;
+  /** -1 driver, 1 passenger: which side of the van the space is on, for words */
+  side?: number;
 }
 export interface Placed extends BayItem {
   x0: number;
@@ -164,26 +168,44 @@ export function packBay(bay: BayBox, batteries: BayItem[], items: BayItem[]): Pa
   return { placed, short, used: Math.max(0, ...placed.map((p) => p.d1 - bay.d0)) };
 }
 
-/** The bay-fit check, in plain words. */
-export function bayCheck(bay: BayBox, pack: Packing, what: string, hint: string): Check {
+/**
+ * The bay-fit check, in plain words. `kind` says what the space is: the wall bay behind the wheel
+ * well, or the cupboard under the bed that takes an aisle drawer's place.
+ */
+export function bayCheck(bay: BayBox, pack: Packing, what: string, hint: string, kind: 'bay' | 'cupboard' = 'bay'): Check {
   const { short } = pack;
+  const side = sideName(bay.side ?? -1);
+  const noun = kind === 'cupboard' ? 'cupboard' : 'bay';
   const L = bay.d1 - bay.d0;
   const W = bay.x1 - bay.x0;
   const fits = short.length === 0 && short.width === 0 && short.height === 0;
   const many = what.includes(' and ');
   const missing = [
-    short.length && `${fmtIn(short.length)} more length (needs ${fmtIn(L + short.length)}, the bay is ${fmtIn(L)})`,
-    short.width && `${fmtIn(short.width)} more width (the bay is ${fmtIn(W)} from the wall to the wheel well line)`,
-    short.height && `${fmtIn(short.height)} more height (the bay is ${fmtIn(bay.top)} tall under the bed)`,
+    short.length && `${fmtIn(short.length)} more length (needs ${fmtIn(L + short.length)}, the ${noun} is ${fmtIn(L)})`,
+    short.width && `${fmtIn(short.width)} more width (the ${noun} is ${fmtIn(W)} ${kind === 'cupboard' ? 'wide inside' : 'from the wall to the wheel well line'})`,
+    short.height && `${fmtIn(short.height)} more height (the ${noun} is ${fmtIn(bay.top)} tall under the bed)`,
   ].filter(Boolean);
   return {
     id: 'bay-fit',
-    label: 'Batteries and chargers fit the electrical bay',
+    label: kind === 'cupboard' ? 'Batteries and inverter fit the power cupboard' : 'Batteries and chargers fit the electrical bay',
     value: fits ? `${fmtIn(pack.used)} of ${fmtIn(L)}` : 'too big',
     status: fits ? 'ok' : 'warn',
     detail: fits
-      ? `${what} ${many ? 'fit' : 'fits'} the ${fmtIn(W)} x ${fmtIn(L)} x ${fmtIn(bay.top)} bay behind the driver-side wheel well.`
+      ? `${what} ${many ? 'fit' : 'fits'} the ${fmtIn(W)} x ${fmtIn(L)} x ${fmtIn(bay.top)} ${kind === 'cupboard' ? `power cupboard under the bed on the ${side} side` : `bay behind the ${side}-side wheel well`}.`
       : `${what} ${many ? 'need' : 'needs'} ${missing.join(', ')}. ${hint}`,
+  };
+}
+
+/** One bay-fit check for a build that has both a power cupboard and the wall bay: it fails if either does. */
+function bothFit(checks: Check[]): Check {
+  if (checks.length === 1) return checks[0];
+  const bad = checks.filter((c) => c.status !== 'ok');
+  return {
+    id: 'bay-fit',
+    label: 'Batteries, inverter and chargers fit the cupboard and the bay',
+    value: bad.length ? 'too big' : checks.map((c) => c.value).join(' and '),
+    status: bad.length ? 'warn' : 'ok',
+    detail: (bad.length ? bad : checks).map((c) => c.detail).join(' '),
   };
 }
 
@@ -240,10 +262,17 @@ export const LIFEPO4_12V = defineModule({
       choices: [{ id: 'no', label: 'No' }, { id: 'yes', label: 'Yes, with an inlet' }],
       note: 'With an inverter of 2,000 W or more, one inverter-charger does both and switches the outlets to shore power.',
     },
+    place: {
+      kind: 'choice', value: 'bay', label: 'Batteries and inverter go',
+      choices: [{ id: 'bay', label: 'In the electrical bay' }, { id: 'cupboard', label: 'In a cupboard under the bed' }],
+      note: 'The wall bay behind the wheel well is short when a water tank takes part of it. The cupboard takes the place of the aisle drawer on the bay side, with a vented door. The fuse block and the DC-DC charger stay in the bay, joined by a short fused 2/0 pair under the bed. It needs an under-bed module that offers the cupboard.',
+    },
     buy: BUY,
     sunHours: SUN,
     driveHours: DRIVE,
   },
+  // the under-bed module reads this, and it builds before this one does
+  resolve: (v) => ({ powerCupboard: v.place === 'cupboard' ? 1 : 0 }),
   build: (ctx, v) => {
     const bay = bayOf(ctx);
     const late = later(v);
@@ -269,9 +298,31 @@ export const LIFEPO4_12V = defineModule({
       ...(inverter ? [{ part: 'inverter', label: combined ? `Inverter-charger, ${invW.toLocaleString('en-US')} W` : `Inverter, ${invW.toLocaleString('en-US')} W`, item: inverter }] : []),
       ...(charger ? [{ part: 'charger', label: 'Shore charger, 30 A', item: charger }] : []),
     ];
+
+    // The cupboard is only used when an under-bed module really offers it, by building its door.
+    const wantCupboard = v.place === 'cupboard';
+    const door = ctx.solids.some((s) => s.part === 'cupboard-door');
+    const cup: BayBox | undefined = wantCupboard && door ? cupboardOf(ctx.g, bay.side) : undefined;
+    // In the cupboard: the batteries, the class T fuse, the switch, the shunt, both busbars and the inverter.
+    // The fuse block, the DC-DC charger and the shore charger stay in the bay, with a busbar of their own.
+    const CUP_PARTS = ['class-t', 'battery-switch', 'shunt', 'busbar', 'inverter'];
+    if (cup) kit.push({ part: 'busbar', label: 'Bay busbar, fed by the 2/0 pair from the cupboard', item: 'busbar' });
+    const inCupboard = (k: (typeof kit)[number]) => !!cup && CUP_PARTS.includes(k.part) && !k.label.startsWith('Bay ');
     const step = 'power-connect';
-    const own: BayItem[] = kit.map((k) => ({ part: k.part, label: k.label, step, later: late, size: SIZE[k.size ?? k.item] }));
+    const item = (k: (typeof kit)[number]): BayItem => ({ part: k.part, label: k.label, step, later: late, size: SIZE[k.size ?? k.item] });
+    const own: BayItem[] = kit.filter((k) => !inCupboard(k)).map(item);
+    const cupOwn: BayItem[] = kit.filter(inCupboard).map(item);
     const cells: BayItem[] = Array.from({ length: n }, () => ({ part: 'battery', label: `${batt.ah} Ah battery`, step, later: late, size: batt.size }));
+
+    // a short fused 2/0 pair from the cupboard busbars to the bay busbar: under the bed deck, never the floor
+    const feed: Run[] = [];
+    if (cup) {
+      const h = Math.min(cup.top, bay.top) - 1.5;
+      const [cx, cd] = [(cup.x0 + cup.x1) / 2, cup.d0 + 3];
+      const [bx, bd] = [bay.center[0], bay.d0 + 4];
+      feed.push({ id: 'run-cupboard', system: 'dc', label: 'Cupboard busbars to bay busbar, fused 2/0', from: 'Power cupboard', to: 'Electrical bay', step: 'wires', item: 'cable-2-0', pts: [[cx, h, cd], [bx, h, cd], [bx, h, bd]] });
+    }
+    const feedSets = feed.reduce((s, r) => s + Math.max(1, Math.ceil(runFeet(r) / 3)), 0);
 
     const bom: BomLine[] = [
       { item: batt.item, qty: n, step, later: late, for: `${n} x ${batt.ah} Ah, ${Math.round(batt.ah * n * VOLTS / 100) / 10} kWh` },
@@ -279,9 +330,9 @@ export const LIFEPO4_12V = defineModule({
         const of = kit.filter((k) => k.item === item);
         return { item, qty: of.length, step, later: late, for: of.map((k) => k.label.toLowerCase()).join(', ') };
       }),
-      { item: 'cable-2-0', qty: 1, step, later: late, for: 'battery, fuse, switch and busbars' },
+      { item: 'cable-2-0', qty: 1 + feedSets, step, later: late, for: cup ? `battery, fuse, switch and busbars, and ${feedSets} ${feedSets > 1 ? 'pairs' : 'pair'} for the run to the bay` : 'battery, fuse, switch and busbars' },
       { item: 'battery-strap', qty: n, step: 'power-mount', for: 'two straps per battery' },
-      ...(dcdcA ? [{ item: 'fuse-anl', qty: 1, step, later: late, for: 'DC-DC input, at the starter battery' }] : []),
+      ...(dcdcA || cup ? [{ item: 'fuse-anl', qty: (dcdcA ? 1 : 0) + (cup ? 1 : 0), step, later: late, for: [dcdcA && 'DC-DC input, at the starter battery', cup && 'the 2/0 pair, at the cupboard busbar'].filter(Boolean).join('; ') }] : []),
     ];
     const fixtures: Fixture[] = [];
     if (shore && !ctx.fixtures.some((f) => f.id === 'shore')) {
@@ -295,8 +346,12 @@ export const LIFEPO4_12V = defineModule({
       bom,
       fixtures,
       loads,
+      runs: feed,
       anchors: bayRivnuts(ctx, bay.top),
       checks: [
+        ...(wantCupboard && !cup
+          ? [{ id: 'power-cupboard', label: 'Batteries in a cupboard under the bed', value: 'in the bay', status: 'warn' as const, detail: ctx.has('underbed') ? 'The under-bed storage you picked has no aisle drawer to turn into a cupboard, so the batteries and inverter stay in the electrical bay. Pick the slab with two drawers, or the batteries as one row in the bay.' : 'There is no under-bed storage to put a cupboard in, so the batteries and inverter stay in the electrical bay.' }]
+          : []),
         ...(acOutlets.length && !invW
           ? [{ id: 'inverter-outlets', label: '120V outlets without an inverter', value: `${acOutlets.length} outlets`, status: 'warn' as const, detail: `${acOutlets.map((f) => f.label).join(', ')} only work on shore power${shore ? '' : ', and nothing brings shore power in'}. Pick an inverter, or leave them as spare wires.` }]
           : []),
@@ -308,16 +363,21 @@ export const LIFEPO4_12V = defineModule({
             })()]
           : []),
       ],
-      extend: [{ step: 'rivnuts', how: [{ text: `At the electrical bay, set two more M6 rivnuts in the pillar ${fmtIn(bay.riser)} from the rear doors: one low and one near the top, for the electronics board and the battery straps.`, show: ['bay', '@anchors:rivnut'] }] }],
+      extend: [
+        ...(cup ? [{ step: 'wires', how: [{ text: 'Lay one 2/0 pair, fused at the cupboard end, from the power cupboard to the electrical bay: through a grommeted hole in the carcass side, along under the bed deck between the beams, never under the floor. Leave both ends long, and label them. The lugs go on when the batteries are in.', show: ['run-cupboard'] }] }] : []),
+        { step: 'rivnuts', how: [{ text: `At the electrical bay, set two more M6 rivnuts in the pillar ${fmtIn(bay.riser)} from the rear doors: one low and one near the top, for the electronics board and the battery straps.`, show: ['bay', '@anchors:rivnut'] }] }],
       steps: [
         {
           id: 'power-mount', phase: 'furniture', order: 35, view: 'side', hours: 3, needs: ['wall-panels', 'floor-vinyl', 'wires'],
-          title: 'Battery tray and electronics board',
-          why: 'Batteries are heavy and must not move in a crash. They sit in a tray screwed to the floor plywood and strapped down. The chargers and fuses hang on a board on the wall.',
+          title: cup ? 'Battery tray, power cupboard board and electronics board' : 'Battery tray and electronics board',
+          why: cup
+            ? 'Batteries are heavy and must not move in a crash. They sit in a tray in the cupboard, screwed to the floor plywood and strapped to the cupboard frame. The batteries, fuse and inverter hang on a board inside the cupboard. The fuse block and the DC-DC charger hang on a board on the wall at the bay.'
+            : 'Batteries are heavy and must not move in a crash. They sit in a tray screwed to the floor plywood and strapped down. The chargers and fuses hang on a board on the wall.',
           how: [
-            { text: `Cut a 3/4" plywood tray as long as the battery row with a 1 1/2" lip all round. Screw it down into the floor plywood only, never through the steel floor.`, show: ['battery-tray'] },
+            { text: `Cut a 3/4" plywood tray as long as the battery row with a 1 1/2" lip all round. ${cup ? 'Set it in the cupboard and screw' : 'Screw'} it down into the floor plywood only, never through the steel floor.`, show: ['battery-tray'] },
+            ...(cup ? [{ text: `Screw a 1/2" plywood board, ${fmtIn(cup.d1 - cup.d0)} long and ${fmtIn(cup.top - 1)} tall, to the ${sideName(cup.side ?? -1)} side of the cupboard, through the carcass side into its frame. It carries the class T fuse, the switch, the shunt, the busbars and the inverter.`, show: ['cupboard-board'] }] : []),
             { text: `Screw a 1/2" plywood board, ${fmtIn(bay.d1 - bay.d0)} long and ${fmtIn(bay.top - 1)} tall, to the wall at the bay, bolted into the two rivnuts in the pillar.`, show: ['power-board'] },
-            { text: 'Cut slots in the tray for two cam-buckle straps per battery. Paint the board and tray before anything goes on them.', show: ['battery-tray'] },
+            { text: cup ? 'Cut slots in the tray for two cam-buckle straps per battery. Anchor each strap to the cupboard frame as well as to the tray, so the batteries stay put in a hard stop. Paint the boards and tray before anything goes on them.' : 'Cut slots in the tray for two cam-buckle straps per battery. Paint the board and tray before anything goes on them.', show: ['battery-tray'] },
           ],
           tools: ['track-saw', 'jigsaw', 'drill', 'socket-set'],
         },
@@ -326,10 +386,11 @@ export const LIFEPO4_12V = defineModule({
           title: late ? 'Batteries and chargers, later' : 'Fit the batteries and chargers, and connect them',
           why: late ? 'Bought later. The tray, the board and every wire are ready, so it is a day of work with nothing to open.' : 'Connected last, once every wire is in, labeled and tested for shorts.',
           how: [
-            { text: n > 1 ? `Set the ${numWord(n)} ${batt.ah} Ah batteries side by side in the tray, terminals toward the aisle, and strap them down. Wire them in parallel with equal-length cables.` : `Set the ${batt.ah} Ah battery in the tray, terminals toward the aisle, and strap it down.`, show: ['battery', 'battery-tray'] },
-            { text: 'Battery plus to the 300 A class T fuse, as close to the battery as it gets, then the battery switch, then the positive busbar. Battery minus to the shunt, then the negative busbar. 2/0 cable, every lug crimped and torqued.', show: ['class-t', 'battery-switch', 'busbar', 'shunt'] },
+            { text: n > 1 ? `Set the ${numWord(n)} ${batt.ah} Ah batteries side by side in the tray${cup ? ' in the cupboard' : ''}, terminals toward the ${cup ? 'door' : 'aisle'}, and strap them down. Wire them in parallel with equal-length cables.` : `Set the ${batt.ah} Ah battery in the tray${cup ? ' in the cupboard' : ''}, terminals toward the ${cup ? 'door' : 'aisle'}, and strap it down.`, show: ['battery', 'battery-tray'] },
+            { text: `Battery plus to the 300 A class T fuse, as close to the battery as it gets, then the battery switch, then the positive busbar${cup ? ' in the cupboard' : ''}. Battery minus to the shunt, then the negative busbar. 2/0 cable, every lug crimped and torqued.`, show: ['class-t', 'battery-switch', 'busbar', 'shunt'] },
+            ...(cup ? [{ text: 'Crimp and torque the lugs on the 2/0 pair laid earlier: the fuse at the cupboard busbar, the other end on the small busbar on the bay board. The fuse block, the DC-DC charger and everything else in the bay feed from that busbar.', show: ['run-cupboard', 'busbar', 'cupboard-board', 'power-board'] }] : []),
             ...(dcdcA ? [{ text: `Mount the ${dcdcA} A DC-DC charger. Its input is the 2 AWG pair from the starter battery, with a fuse at the starter end; its output goes to the busbars.`, show: ['dcdc', 'run-main', 'starter'] }] : []),
-            ...(inverter ? [{ text: `Mount the ${invW.toLocaleString('en-US')} W ${combined ? 'inverter-charger' : 'inverter'} on the board with its own fuse on the positive busbar. Its 120V output feeds the outlet runs${combined ? ', and the shore inlet feeds its input' : ''}.`, show: ['inverter', ...(combined ? ['shore'] : [])] }] : []),
+            ...(inverter ? [{ text: `Mount the ${invW.toLocaleString('en-US')} W ${combined ? 'inverter-charger' : 'inverter'} on the ${cup ? 'cupboard ' : ''}board with its own fuse on the positive busbar. Its 120V output feeds the outlet runs${combined ? ', and the shore inlet feeds its input' : ''}.`, show: ['inverter', ...(combined ? ['shore'] : [])] }] : []),
             ...(charger ? [{ text: 'Mount the shore charger. Its 120V lead comes from the shore inlet, its output goes to the busbars.', show: ['charger', 'shore'] }] : []),
             { text: 'Feed the fuse block from the positive busbar. Land every labeled 12V tail on its own fuse, sized for the wire: 15 A on 14 AWG, 30 A on 10 AWG.', show: ['fuse-block', '@runs:dc'] },
           ],
@@ -338,7 +399,8 @@ export const LIFEPO4_12V = defineModule({
         },
       ],
       info: {
-        battery: { name: `${batt.ah} Ah LiFePO4 battery`, note: `${n} in the bay, strapped in the tray.`, items: [batt.item] },
+        battery: { name: `${batt.ah} Ah LiFePO4 battery`, note: `${n} in the ${cup ? 'power cupboard' : 'bay'}, strapped in the tray.`, items: [batt.item] },
+        ...(cup ? { 'cupboard-board': { name: 'Power cupboard board', note: '1/2" plywood screwed to the cupboard side, into the carcass frame.' } } : {}),
         'battery-tray': { name: 'Battery tray', note: '3/4" plywood with a lip, screwed to the floor plywood.', items: ['battery-strap'] },
         'power-board': { name: 'Electronics board', note: '1/2" plywood bolted to the bay pillar.' },
         'class-t': { name: 'Class T fuse', note: 'Right at the battery plus terminal.', items: ['class-t'] },
@@ -351,13 +413,22 @@ export const LIFEPO4_12V = defineModule({
         ...(charger ? { charger: { name: 'Shore charger', items: [charger] } } : {}),
       },
       settle: (all) => {
-        const pack = packBay(bay, cells, [...own, ...all.bay]);
-        const solids = bayBoxes(pack, bay, late);
+        // with a cupboard the batteries and the inverter are packed there, and the wall bay keeps the rest
+        const pack = packBay(bay, cup ? [] : cells, [...own, ...all.bay]);
+        const cupPack = cup ? packBay(cup, cells, cupOwn) : undefined;
+        const solids = [...bayBoxes(pack, bay, late), ...(cup && cupPack ? bayBoxes(cupPack, cup, late, 'cupboard-board') : [])];
         const b = budget({ loads: all.loads, charges: all.charges, usableAh, sunHours: v.sunHours, driveHours: v.driveHours, alternatorAmps: dcdcA });
+        const hint = `Pick fewer or smaller batteries${inverter ? ' or a smaller inverter' : ''}, or plan a second spot under the bed for the chargers and keep the cables short.`;
+        const fits = cup && cupPack
+          ? bothFit([
+              bayCheck(cup, cupPack, `${what} and ${cupPack.placed.length - n} other parts`, hint, 'cupboard'),
+              bayCheck(bay, pack, pack.placed.length > 1 ? 'The fuse block, chargers and other parts' : 'The fuse block', 'Take the DC-DC charger or the shore charger out, or plan a spot for them elsewhere under the bed.'),
+            ])
+          : bayCheck(bay, pack, `${what} and ${pack.placed.length - n} other parts`, hint);
         return {
           solids,
           checks: [
-            bayCheck(bay, pack, `${what} and ${pack.placed.length - n} other parts`, `Pick fewer or smaller batteries${inverter ? ' or a smaller inverter' : ''}, or plan a second spot under the bed for the chargers and keep the cables short.`),
+            fits,
             ...energyChecks(b, all.loads, { battery: `${n > 1 ? `${n} x ${batt.ah} Ah` : `One ${batt.ah} Ah battery`} of LiFePO4, at ${Math.round(LFP_USABLE * 100)}%,`, sunHours: v.sunHours, driveHours: v.driveHours, alternator: `${dcdcA} A DC-DC` }),
           ],
         };
@@ -367,11 +438,11 @@ export const LIFEPO4_12V = defineModule({
 });
 
 /** The tray, the board and every packed box, as solids. Bought-later boxes are drawn as reserved space. */
-function bayBoxes(pack: Packing, bay: BayBox, late: boolean): Solid[] {
+function bayBoxes(pack: Packing, bay: BayBox, late: boolean, board = 'power-board'): Solid[] {
   const b = boxes('power-mount');
   const cells = pack.placed.filter((p) => p.part === 'battery');
   const end = Math.max(bay.d1, ...pack.placed.map((p) => p.d1));
-  b.add('power-board', 'ply', bay.x0, bay.x0 + BOARD, 1, Math.max(bay.top, ...pack.placed.map((p) => p.h1)), bay.d0, end);
+  b.add(board, 'ply', bay.x0, bay.x0 + BOARD, 1, Math.max(bay.top, ...pack.placed.map((p) => p.h1)), bay.d0, end);
   if (cells.length) b.add('battery-tray', 'ply', bay.x0 + BOARD, Math.max(...cells.map((c) => c.x1)) + 0.75, 0, TRAY, cells[0].d0 - 0.75, cells[cells.length - 1].d1 + 0.75);
   const out = [...b.out];
   for (const p of pack.placed) out.push({ part: p.part, kind: late || p.later ? 'future' : 'metal', step: p.step, x0: p.x0, x1: p.x1, h0: p.h0, h1: p.h1, d0: p.d0, d1: p.d1 });

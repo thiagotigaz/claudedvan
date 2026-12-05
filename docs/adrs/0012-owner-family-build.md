@@ -26,6 +26,7 @@ assumes a garage, a handy builder and a 3D printer. Everything in this file came
 | Air conditioning | 12V rooftop unit (Velit 2000R default) | Cools on battery anywhere |
 | Heat | VEVOR 2 kW diesel air heater under the bench, own small tank | Owner picked VEVOR; cheapest heater that works |
 | Power | 300 Ah lithium, 50 A alternator charger, 1,000 W inverter | Sized for the AC; one battery doesn't give a full night of AC (open question, BACKLOG) |
+| Where the batteries go | In a vented cupboard under the bed that takes the place of the driver-side aisle drawer; the fuse block and DC-DC charger stay in the wall bay, joined by a short fused 2/0 pair | The water tanks leave the wall bay too short for the batteries (ADR-0021, `lifepo4-12v.place`). Amended 2026-12-05 |
 | Solar | Three 100 W panels around the fan and AC | What fits on the roof |
 | Media | 24" 12V TV that drops from the ceiling in front of both beds, behind the 2nd-row seats; four speakers and a subwoofer | Owner's request, wires pulled now |
 | Fan | MaxxFan Deluxe, cut before the ceiling | Runs in the rain |
