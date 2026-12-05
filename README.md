@@ -30,6 +30,7 @@ npm test         # engine and geometry tests
 npm run typecheck
 npm run build    # production build into dist/
 npm run shots    # screenshot every page into .shots/ (dev server must be running)
+npm run perf     # load times and frame rate on an emulated phone (run npm run build first)
 npm run deploy   # test, build and publish to https://claudedvan.com
 ```
 
