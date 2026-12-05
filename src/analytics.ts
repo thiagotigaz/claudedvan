@@ -1,7 +1,7 @@
 /**
  * Google Analytics 4, and nothing else. Only claudedvan.com sends; dev.claudedvan.com sends with
  * ?ga_debug=1 (to GA4 DebugView); localhost, `npm run dev` and the tests send nothing. gtag.js
- * loads from Google after the page has painted, and if it is blocked the site works the same.
+ * loads from Google once the page is ready, and if it is blocked the site works the same.
  *
  * A share link carries the whole build in the URL hash, so every page view and event goes out with
  * a page_location cut down to the page and the step (see `cleanUrl`). Values are ids, counts and
@@ -18,6 +18,10 @@ type Gtag = (...args: unknown[]) => void;
 let mode: 'off' | 'on' | 'debug' = 'off';
 let gtag: Gtag | null = null;
 let page = '';
+let ready = false;
+let loaded = false;
+let started = false;
+let kick: (() => void) | null = null;
 const sent = new Set<string>();
 
 /** Whether this page sends: only the live site, or the dev site when asked. */
@@ -117,7 +121,13 @@ function hasWebgl() {
   }
 }
 
-/** Turn sending on where it belongs, and load gtag.js once the page has painted. */
+/** The page is ready (Build drew its first 3D frame, or the 3D failed, or this is not the Build page): gtag.js may load. */
+export function pageReady() {
+  ready = true;
+  kick?.();
+}
+
+/** Turn sending on where it belongs, and load gtag.js once the page is ready. */
 export function initAnalytics() {
   if (typeof window === 'undefined' || gtag) return;
   mode = sendMode(window.location.hostname, window.location.search, import.meta.env.PROD);
@@ -144,18 +154,44 @@ export function initAnalytics() {
   window.addEventListener('error', (e) => trackError('error', e.message || 'unknown'));
   window.addEventListener('unhandledrejection', (e) => trackError('promise', e.reason instanceof Error ? e.reason.message : String(e.reason)));
   // the event does not bubble, but a capturing listener on the window still sees it
-  window.addEventListener('webglcontextlost', () => trackError('webgl', 'context lost'), true);
+  window.addEventListener(
+    'webglcontextlost',
+    () => {
+      trackError('webgl', 'context lost');
+      pageReady();
+    },
+    true,
+  );
   document.addEventListener('click', onLinkClick, true);
   document.addEventListener('auxclick', onLinkClick, true);
 
-  const load = () =>
-    setTimeout(() => {
-      gtag?.('set', 'user_properties', { webgl: hasWebgl() });
-      const s = document.createElement('script');
-      s.async = true;
-      s.src = `https://www.googletagmanager.com/gtag/js?id=${ID}`;
-      document.head.appendChild(s);
-    }, 0);
-  if (document.readyState === 'complete') load();
-  else window.addEventListener('load', load, { once: true });
+  // gtag.js loads once the window has loaded and the page says it is ready (and the browser is idle),
+  // or 8 s after the load at the latest
+  let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  let capTimer: ReturnType<typeof setTimeout> | undefined;
+  let scheduled = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    clearTimeout(idleTimer);
+    clearTimeout(capTimer);
+    gtag?.('set', 'user_properties', { webgl: hasWebgl() });
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${ID}`;
+    document.head.appendChild(s);
+  };
+  kick = () => {
+    if (started || scheduled || !loaded || !ready) return;
+    scheduled = true;
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(start, { timeout: 2000 });
+    else idleTimer = setTimeout(start, 0);
+  };
+  const onLoad = () => {
+    loaded = true;
+    capTimer = setTimeout(start, 8000);
+    kick?.();
+  };
+  if (document.readyState === 'complete') onLoad();
+  else window.addEventListener('load', onLoad, { once: true });
 }

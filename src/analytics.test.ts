@@ -108,6 +108,74 @@ describe('track', () => {
   });
 });
 
+describe('when gtag.js loads', () => {
+  const GTAG = 'https://www.googletagmanager.com/gtag/js?id=G-HJXCJ7GF1F';
+  const setup = async () => {
+    vi.useFakeTimers();
+    vi.stubEnv('PROD', true);
+    const b = fakeBrowser('https://claudedvan.com/#build');
+    const a = await load();
+    a.initAnalytics();
+    return { ...b, a };
+  };
+
+  it('waits for the page to be ready, then for the browser to be idle', async () => {
+    const { win, scripts, a } = await setup();
+    let idle: (() => void) | undefined;
+    const ric = vi.fn((cb: () => void) => {
+      idle = cb;
+      return 1;
+    });
+    (win as unknown as { requestIdleCallback: unknown }).requestIdleCallback = ric;
+    vi.advanceTimersByTime(7000);
+    expect(scripts).toEqual([]);
+    expect(ric).not.toHaveBeenCalled();
+    a.pageReady();
+    expect(ric).toHaveBeenCalledWith(expect.any(Function), { timeout: 2000 });
+    expect(scripts).toEqual([]);
+    idle!();
+    expect(scripts).toEqual([GTAG]);
+  });
+
+  it('loads on the next tick when the browser has no requestIdleCallback', async () => {
+    const { scripts, a } = await setup();
+    a.pageReady();
+    expect(scripts).toEqual([]);
+    vi.advanceTimersByTime(0);
+    expect(scripts).toEqual([GTAG]);
+  });
+
+  it('loads 8 s after the load at the latest, and sets the webgl property', async () => {
+    const { win, scripts } = await setup();
+    vi.advanceTimersByTime(7999);
+    expect(scripts).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(scripts).toEqual([GTAG]);
+    const calls = win.dataLayer!.map((x) => [...x]);
+    expect(calls).toContainEqual(['set', 'user_properties', { webgl: 'no' }]);
+  });
+
+  it('loads once, however often the page says it is ready', async () => {
+    const { scripts, a } = await setup();
+    a.pageReady();
+    a.pageReady();
+    vi.advanceTimersByTime(8000);
+    vi.runAllTimers();
+    a.pageReady();
+    vi.runAllTimers();
+    expect(scripts).toHaveLength(1);
+  });
+
+  it('keeps the events sent before the load in the data layer', async () => {
+    const { win, scripts, a } = await setup();
+    a.track('van_selected', { van_id: 'transit-148-hr' });
+    expect(scripts).toEqual([]);
+    const events = win.dataLayer!.map((x) => [...x]).filter((c) => c[0] === 'event');
+    expect(events).toHaveLength(1);
+    expect(events[0][1]).toBe('van_selected');
+  });
+});
+
 describe('the viewport user property', () => {
   it('is phone under 700 px, tablet from 700 to 1100 px, and desktop above', () => {
     expect([390, 699, 700, 1100, 1101, 1400].map(viewportClass)).toEqual(['phone', 'phone', 'tablet', 'tablet', 'desktop', 'desktop']);

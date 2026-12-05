@@ -11,7 +11,7 @@ import { LineRow } from '../components/Buy';
 import { say, stopSpeaking } from '../components/speak';
 import { track, trackOnce } from '../analytics';
 import { toolById } from '../tools';
-import { Box, CameraWatch, FixtureMesh, KIND_TOKEN, LabelProjector, RunMesh, ShellLines, StillEdges, SurfaceMesh, SYSTEM_LABEL, SYSTEM_TOKEN, useTokens, V, type Handlers } from '../scene/Scene';
+import { Box, CameraWatch, FirstFrame, FixtureMesh, KIND_TOKEN, LabelProjector, RunMesh, ShellLines, StillEdges, SurfaceMesh, SYSTEM_LABEL, SYSTEM_TOKEN, useTokens, V, type Handlers } from '../scene/Scene';
 import type { StillItem } from '../scene/stillEdges';
 
 const VIEWS: Record<ViewKey, { label: string; pos: (L: number) => [number, number, number] }> = {
@@ -487,6 +487,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
             <directionalLight position={[0, -120, 0]} intensity={0.4} />
             <OrbitControls ref={controls} makeDefault target={target} enableDamping={false} touches={inline ? TOUCH_TWO_FINGERS : TOUCH_DEFAULT} onStart={() => trackOnce(`orbit:${stepId}`, 'model_orbited', { step_id: stepId })} />
             <CanvasTouchAction value={inline ? 'pan-y' : 'none'} />
+            <FirstFrame />
             <CameraWatch half={g.shell.skinAt(0) + 4} roof={g.shell.roof + 4} onChange={setCam} />
 
             <ShellLines g={g} H={H} color={get('--ink')} />

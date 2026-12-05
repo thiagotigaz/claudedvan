@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { setBuildsCount, track, trackPage } from './analytics';
+import { pageReady, setBuildsCount, track, trackPage } from './analytics';
 import {
   addCopy, addGallery, addNew, addSample, addShared, editActive, isBuildsChange, isFirstVisit, readTabActive, removeForUndo, restoreRemoved,
   saveUnlessIntro, withTabActive, writeTabActive, type Removed,
@@ -290,6 +290,11 @@ export function App() {
     }, page === lastPage.current ? 1500 : 300);
     return () => clearTimeout(timer);
   }, [page, buildStep, title]);
+
+  // every page but Build is ready as soon as it shows; Build says so at its first 3D frame
+  useEffect(() => {
+    if (page !== 'build') pageReady();
+  }, [page]);
 
   // the More sheet (phone): closes on a pick, a tap outside, Escape and any hash change; focus goes in and comes back
   const [moreOpen, setMoreOpen] = useState(false);

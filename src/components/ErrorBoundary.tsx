@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from 'react';
-import { trackError } from '../analytics';
+import { pageReady, trackError } from '../analytics';
 
 /** If a page throws, show what happened and a way out, instead of a blank screen. */
 export class ErrorBoundary extends Component<{ children: ReactNode; onReset: () => void }, { error: Error | null }> {
@@ -9,6 +9,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode; onReset: () 
   }
   componentDidCatch(error: Error) {
     trackError('react', error.message);
+    pageReady();
   }
   render() {
     if (!this.state.error) return this.props.children;

@@ -112,7 +112,7 @@ records everything again.
 `src/analytics.ts` sends anonymous usage statistics to Google Analytics 4. It is the only file that talks to `gtag`; everything else calls `track(event, params)`.
 
 - **Where:** only https://claudedvan.com. https://dev.claudedvan.com sends only with `?ga_debug=1`, to GA4 DebugView. Localhost, `npm run dev` and the tests send nothing.
-- **How:** gtag.js loads from Google after the page has painted; if it is blocked, nothing changes. No Google signals and no ad personalization, and ad storage is denied.
+- **How:** gtag.js loads from Google after the page is ready; if it is blocked, nothing changes. No Google signals and no ad personalization, and ad storage is denied.
 - **What:** page views (sent by the app on each page and each Build step you stop on), and the events below. Values are ids, counts and short strings, never free text or your build. A share link carries the whole build in its hash, so every hit goes out with a `page_location` cut down to the page and the step (`https://claudedvan.com/#build/layout`).
 
 | Event | When | Params |

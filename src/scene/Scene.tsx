@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
 import * as THREE from 'three';
+import { pageReady } from '../analytics';
 import type { Geo } from '../model/derive';
 import { groupStillEdges, type StillItem } from './stillEdges';
 import type { Fixture, Pt, Run, RunSystem, Solid, SolidKind, Surface } from '../engine/types';
@@ -235,6 +236,17 @@ export function LabelProjector({ items, els, leaders }: { items: { key: string; 
       if (t.top - (t.y - t.h) > LEADER_AT) d += `M${t.x} ${t.y}V${t.top}M${t.x - 2} ${t.y}a2 2 0 1 0 4 0a2 2 0 1 0 -4 0`;
     }
     leaders?.current?.setAttribute('d', d);
+  });
+  return null;
+}
+
+/** Tells analytics the 3D drew its first frame, so gtag.js can start loading. */
+export function FirstFrame() {
+  const done = useRef(false);
+  useFrame(() => {
+    if (done.current) return;
+    done.current = true;
+    pageReady();
   });
   return null;
 }
