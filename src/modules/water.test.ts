@@ -57,6 +57,26 @@ describe('ready-made tanks over the wheel wells', () => {
     expect(t.outer.d0).toBeGreaterThan(p.g.well.d1);
   });
 
+  it('boxes each tank in, and no longer claims a strap load', () => {
+    expect(check(withTanks(), 'tank-restraint')?.status).toBe('ok');
+    expect(check(withTanks(), 'tank-straps')).toBeUndefined();
+  });
+
+  it('buys cleat lumber and rivnuts, and no coil strap for the NW Conversions tank', () => {
+    expect(TANK_MODELS['nwc-24'].strapsIncluded).toBe(2);
+    expect(p.bom.some((l) => l.item === 'tank-strap')).toBe(false);
+    expect(p.parts.some((r) => r.item === 'tank-strap')).toBe(false);
+    expect(p.parts.some((r) => r.id === 'tank-cleat' && r.item === 'lumber-2x4')).toBe(true);
+    expect(p.bom.some((l) => l.item === 'rivnut-m8' && l.step === 'rivnuts')).toBe(true);
+  });
+
+  it('adds an inboard cleat where no carcass side stands against a tank, and fails with no stop above', () => {
+    const bare = { ...withModule(withModule(withTanks(), 'bed', undefined), 'underbed', undefined) };
+    const q = compose(bare);
+    expect(q.parts.filter((r) => r.id === 'tank-cleat' && r.name.startsWith('Tank inboard cleat')).length).toBe(2);
+    expect(q.checks.find((c) => c.id === 'tank-restraint')?.status).toBe('fail');
+  });
+
   it('balances the two sides when both tanks match', () => {
     expect(check(withTanks(), 'tank-balance')?.status).toBe('ok');
     expect(check(withTanks({ 'wheel-well-tanks.passenger': 'none' }), 'tank-balance')?.status).toBe('warn');
