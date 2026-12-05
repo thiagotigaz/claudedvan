@@ -14,6 +14,14 @@ export function sideBounds(g: Geo): Box {
   return { x: -LEFT, y: -(g.p.interiorHeight + 6), w: LEFT + D + RIGHT, h: g.p.interiorHeight + 6 + 16 };
 }
 
+/** Smallest text in this view, in inches: the stove label. Keep it in step with the smallest `Text` size. */
+export const SIDE_MIN_TEXT = 1.3;
+
+/** Where the view opens on a phone: the middle of the bed zone, halfway up. SVG coordinates. */
+export function sideFocus(g: Geo): { x: number; y: number } {
+  return { x: (g.zone.d0 + g.zone.d1) / 2, y: -(g.p.interiorHeight / 2) };
+}
+
 /** Standing inside the van, facing the driver-side wall. Rear doors on the left, front of the van to the right. */
 export function SideView({ g, t, layers }: ViewProps) {
   const { p, zone, post, lower, drawers, slab, shelf, partition, bunk, stretcher, well, lift } = g;

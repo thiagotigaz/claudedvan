@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Project } from '../engine/compose';
 import { Sheet } from '../draw/Sheet';
 import { HoverCtx } from '../draw/prims';
-import { SideView, sideBounds } from '../views/SideView';
-import { RearView, rearBounds } from '../views/RearView';
-import { PlanView, planBounds } from '../views/PlanView';
-import { CornerView, cornerBounds } from '../views/CornerView';
-import { FloorView, floorBounds } from '../views/FloorView';
+import { SideView, sideBounds, sideFocus, SIDE_MIN_TEXT } from '../views/SideView';
+import { RearView, rearBounds, rearFocus, REAR_MIN_TEXT } from '../views/RearView';
+import { PlanView, planBounds, planFocus, PLAN_MIN_TEXT } from '../views/PlanView';
+import { CornerView, cornerBounds, cornerFocus, CORNER_MIN_TEXT } from '../views/CornerView';
+import { FloorView, floorBounds, floorFocus, FLOOR_MIN_TEXT } from '../views/FloorView';
 import { DEFAULT_LAYERS, type Layers } from '../views/types';
 
 const VIEWS = {
@@ -15,30 +15,40 @@ const VIEWS = {
     caption: 'Standing inside, facing the driver-side wall. Rear doors on the left, front of the van to the right.',
     View: SideView,
     bounds: sideBounds,
+    minText: SIDE_MIN_TEXT,
+    focus: sideFocus,
   },
   rear: {
     label: 'Rear',
     caption: 'Standing at the open rear doors, looking forward. Driver side on the left.',
     View: RearView,
     bounds: rearBounds,
+    minText: REAR_MIN_TEXT,
+    focus: rearFocus,
   },
   plan: {
     label: 'Top',
     caption: 'Looking straight down with the roof off. Rear doors at the bottom.',
     View: PlanView,
     bounds: planBounds,
+    minText: PLAN_MIN_TEXT,
+    focus: planFocus,
   },
   corner: {
     label: 'Corner detail',
     caption: 'Rear driver-side corner from above, cut at bunk height. How the post, angle and glide pad guide the bunk. The other three corners mirror it.',
     View: CornerView,
     bounds: cornerBounds,
+    minText: CORNER_MIN_TEXT,
+    focus: cornerFocus,
   },
   floor: {
     label: 'Floor',
     caption: 'Cut through the floor next to a wall, looking along the van. Every layer is glued to the next so nothing can rub. Orange dots are glue.',
     View: FloorView,
     bounds: floorBounds,
+    minText: FLOOR_MIN_TEXT,
+    focus: floorFocus,
   },
 } as const;
 type ViewId = keyof typeof VIEWS;
@@ -106,7 +116,7 @@ export function DrawingsPage({ project }: { project: Project }) {
             </div>
             <p>{view.caption}{!slab && ' Under-bed storage is not drawn for this recipe.'}</p>
           </div>
-          <Sheet key={viewId} bounds={bounds}>
+          <Sheet key={viewId} bounds={bounds} minText={view.minText} focus={view.focus(g)}>
             <view.View g={g} t={t} layers={shownLayers} />
           </Sheet>
           <div className="legend">

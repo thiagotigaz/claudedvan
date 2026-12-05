@@ -30,11 +30,21 @@ npm test         # engine and geometry tests
 npm run typecheck
 npm run build    # production build into dist/
 npm run shots    # screenshot every page into .shots/ (dev server must be running)
+npm run perf     # load times and frame rate on an emulated phone (run npm run build first)
 npm run deploy   # test, build and publish to https://claudedvan.com
 ```
 
 The live site is a static build: each visitor's build lives in their own browser. Marking items
 bought writes `data/purchases.csv`, so it only works under `npm run dev`.
+
+## Size budget
+
+`npm run build` checks the gzip size (level 9, each chunk on its own) of four things and prints a
+table either way: the shell (the entry chunk and its static imports), build-3d (the 3D scene and
+what only it loads), every other lazy chunk (15 KB each), and the CSS. It also fails if any
+three.js module (`three`, `@react-three/*`, `three-stdlib`) is in the shell. If a line is over,
+the build fails and names it. The numbers are in `scripts/budget.json` and the logic is in
+`scripts/budget.mjs`. Lowering is fine, raising needs the owner.
 
 ## Pages
 

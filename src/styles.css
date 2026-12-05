@@ -283,6 +283,24 @@ tr.done td { opacity: 0.6; }
 .board { display: flex; height: 30px; border: 1.25px solid var(--wood-line); border-radius: 3px; overflow: hidden; background: var(--bg); font: 12px var(--mono); }
 .board .cut { background: var(--wood); border-right: 1.25px solid var(--wood-line); display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; color: #2b1d07; }
 .board .off { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--muted); white-space: nowrap; overflow: hidden; }
+/* phone only (shown in the 640 px block below): short labels and a text list under each bar */
+.boardlist, .lbl-num { display: none; }
+@media (max-width: 640px) {
+  /* each piece and offcut is its own container, so its label can degrade by the width it really has:
+     full length, then the whole-inch number, then nothing, and never half a glyph */
+  .board .cut, .board .off { container-type: inline-size; }
+  .boardlist { display: block; margin-top: 4px; font: 12px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+  @container (max-width: 60px) {
+    .lbl-full { display: none; }
+    .lbl-num { display: inline; }
+  }
+  @container (max-width: 16px) {
+    .lbl-num { display: none; }
+  }
+  @container (max-width: 84px) {
+    .lbl-off { display: none; }
+  }
+}
 
 /* ---------- 3D page ---------- */
 .model3d { cursor: default; }
@@ -806,4 +824,13 @@ button.danger { border-color: var(--fail); color: var(--fail); }
   /* a cell with nothing to show (no store link, no purchase status) would be a bare label */
   table.fixed td:empty, table.fixed td:has(> .storecell:empty) { display: none; }
   table.fixed .swap { width: 100%; }
+}
+
+/* Drawings on a phone: the drawing box is 60svh itself, one finger scrolls the page over it (two pinch and pan),
+   and the five view tabs wrap into rows instead of running off the side */
+@media (max-width: 700px) {
+  .drawings { grid-template-rows: max-content max-content; }
+  .drawings .stage .sheet { flex: none; height: 60vh; height: 60svh; min-height: 0; touch-action: pan-y; }
+  .drawings .tabs { flex: 1 1 auto; flex-wrap: wrap; }
+  .drawings .tabs button { flex: 1 1 calc(33.333% - 4px); min-width: 0; padding-left: 8px; padding-right: 8px; }
 }

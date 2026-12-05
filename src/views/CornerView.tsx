@@ -13,6 +13,14 @@ export function cornerBounds(g: Geo): Box {
   return { x: x0, y: -(g.zone.d0 + 8.5), w: x1 - x0, h: g.zone.d0 + 8.5 + 3 };
 }
 
+/** Smallest text in this view, in inches, after ScaleCtx: dimension text. Keep it in step with the smallest `Text` size. */
+export const CORNER_MIN_TEXT = 1.5 * K;
+
+/** Where the view opens on a phone: the post and guide angle at the rear corner. SVG coordinates. */
+export function cornerFocus(g: Geo): { x: number; y: number } {
+  return { x: -g.post.inner, y: -(g.zone.d0 + 3) };
+}
+
 /**
  * Close-up of the rear driver-side corner, cut horizontally at bunk height and seen from above.
  * The other three corners are mirror images.
