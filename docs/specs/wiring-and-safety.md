@@ -389,7 +389,7 @@ Group `safety`. Existing checks keep their ids.
 | `battery-secured` (new) | Batteries strapped in a tray fixed to the floor, with air around them, and fused at the positive post | a battery bank | ok when the tray, straps and main fuse are in the build; warn otherwise | M-LFP1, M-LFP2, A-BATT, N-551 (551.30(C)) |
 | `no-drill-floor` (existing, moves group) | Floor holes clear of the fuel tank, or drilled with Ford's care | holes | as today | F-BEMM p. 148 |
 | `floor-holes-sealed` (new) | Every hole through the floor is sealed and, for bolts, has a steel plate underneath | holes | ok when every hole's step buys sealant and plates; warn otherwise | N-EXH 6.6.3.2, F-BEMM p. 162 |
-| `tank-straps` (existing, moves group) | Water tanks held for a hard stop | tanks | as today | as today |
+| `tank-restraint` (replaces `tank-straps`, moves group) | Water tanks held for a hard stop | tanks | as today | as today |
 
 ### 7.4 Safety rules on steps
 
@@ -438,7 +438,7 @@ they are about comfort, not danger.
 
 | Group | Check ids |
 |---|---|
-| `safety` | `belted-seats`, `bench-crash`, `co-*`, `lp-co-alarm`, `propane-locker`, `heater-exhaust`, `no-drill-floor`, `tank-straps` |
+| `safety` | `belted-seats`, `bench-crash`, `co-*`, `lp-co-alarm`, `propane-locker`, `heater-exhaust`, `no-drill-floor`, `tank-restraint` |
 | `electrical` | `inverter-current`, `inverter-outlets`, `solar-controller`, `solar-battery`, `station-solar`, `station-ac`, `heater-amps`, `sound-source`, `bay-fit` |
 
 ### 8.3 Setup and Drawings
