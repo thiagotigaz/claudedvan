@@ -3,6 +3,7 @@ import type { PricedLine, Project } from '../engine/compose';
 import { PHASES, swapItem, type Recipe } from '../engine/types';
 import { usd } from '../model/format';
 import { BuyButton, PriceStatus, PurchaseControl, SwapSelect } from '../components/Buy';
+import { useCatalogDetails } from '../components/useCatalogDetails';
 
 type Group = 'step' | 'category';
 
@@ -14,6 +15,7 @@ type Group = 'step' | 'category';
 export function BudgetPage({ project, setRecipe, readOnly = false }: { project: Project; setRecipe: (r: Recipe) => void; readOnly?: boolean }) {
   const [group, setGroup] = useState<Group>('step');
   const [later, setLater] = useState(false);
+  const details = useCatalogDetails();
   const { bom, steps, stepIndex, totals } = project;
   const shown = bom.filter((l) => !!l.later === later);
 
@@ -95,7 +97,7 @@ export function BudgetPage({ project, setRecipe, readOnly = false }: { project: 
                     <tr key={r.item} className={status === 'bought' ? 'done' : ''}>
                       <td className="name">
                         <strong className="small">{r.name}</strong>
-                        <div className="muted small">{r.for ?? r.catalog?.spec}</div>
+                        <div className="muted small">{r.for ?? details?.[r.item]?.spec}</div>
                         <div className="tags">
                           {r.catalog && <PriceStatus status={r.catalog.priceStatus} checked={r.catalog.checked} />}
                           {r.item !== r.asked && <span className="tag">swapped</span>}
