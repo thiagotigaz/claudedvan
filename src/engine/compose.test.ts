@@ -37,6 +37,18 @@ describe('every module in every van', () => {
     }
   }
 
+  for (const van of VANS) {
+    it(`the power cupboard composes in ${van.id}, with its 2/0 run laid before the walls close`, () => {
+      const p = compose({ ...family, values: { ...family.values, 'lifepo4-12v.place': 'cupboard' }, van: van.id });
+      expect(p.problems).toEqual([]);
+      expect(p.checks.filter((c) => c.status === 'fail')).toEqual([]);
+      expect(p.solids.some((s) => s.part === 'cupboard-door')).toBe(true);
+      const run = p.runs.find((r) => r.id === 'run-cupboard');
+      expect(run).toBeDefined();
+      expect(p.stepIndex.get(run!.step)!).toBeLessThan(p.stepIndex.get('wall-panels')!);
+    });
+  }
+
   it('an empty optional slot still composes', () => {
     for (const slot of SLOTS.filter((s) => !s.required)) {
       const r = withModule(family, slot.id, undefined);

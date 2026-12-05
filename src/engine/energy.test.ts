@@ -138,6 +138,72 @@ describe('the electrical bay', () => {
     expect(small.status).toBe('ok');
   });
 
+  describe('the power cupboard under the bed', () => {
+    const cupboard = (values: Recipe['values'] = {}, modules: Recipe['modules'] = {}) => powered({ 'lifepo4-12v.place': 'cupboard', ...values }, modules);
+    const inBay = (values: Recipe['values'] = {}, modules: Recipe['modules'] = {}) => powered({ 'lifepo4-12v.place': 'bay', ...values }, modules);
+
+    it('fits one and two 300 Ah batteries in the family build', () => {
+      for (const count of [1, 2]) {
+        const c = check(cupboard({ 'lifepo4-12v.size': '300', 'lifepo4-12v.count': count }), 'bay-fit');
+        expect(c.status).toBe('ok');
+        expect(c.detail).toMatch(/power cupboard under the bed on the driver side/);
+        expect(c.detail).toMatch(/wheel well/);
+      }
+    });
+
+    it('takes the aisle drawer on the bay side and turns it into a vented door', () => {
+      const p = compose(cupboard());
+      expect(p.solids.filter((s) => s.part === 'drawer')).toHaveLength(1);
+      expect(p.solids.filter((s) => s.part === 'drawer-front')).toHaveLength(1);
+      expect(p.solids.filter((s) => s.part === 'cupboard-door')).toHaveLength(1);
+      expect(p.solids.filter((s) => s.part === 'cupboard-vent').length).toBeGreaterThan(0);
+      const batteries = p.solids.filter((s) => s.part === 'battery');
+      expect(batteries.length).toBeGreaterThan(0);
+      const door = p.solids.find((s) => s.part === 'cupboard-door')!;
+      for (const s of batteries) expect(s.d1).toBeLessThanOrEqual(door.d0 + 1e-9);
+    });
+
+    it('keeps the fuse block in the bay and runs one 2/0 pair between them', () => {
+      const p = compose(cupboard());
+      expect(p.runs.filter((r) => r.id === 'run-cupboard')).toHaveLength(1);
+      const sets = (r: ReturnType<typeof compose>) => r.bom.find((l) => l.item === 'cable-2-0')?.qty ?? 0;
+      expect(sets(p)).toBeGreaterThan(sets(compose(inBay())));
+    });
+
+    it('saves one drawer slide set against the bay build', () => {
+      const slides = (r: ReturnType<typeof compose>) => r.bom.find((l) => l.item === 'slides-22')?.qty ?? 0;
+      expect(slides(compose(cupboard()))).toBe(slides(compose(inBay())) - 1);
+    });
+
+    it('leaves the default bay behaviour alone', () => {
+      const p = compose(inBay());
+      expect(p.runs.find((r) => r.id === 'run-cupboard')).toBeUndefined();
+      expect(p.solids.filter((s) => s.part === 'drawer')).toHaveLength(2);
+      expect(p.solids.some((s) => s.part === 'cupboard-door')).toBe(false);
+      expect(check(inBay({ 'lifepo4-12v.count': 4 }), 'bay-fit').status).toBe('warn');
+    });
+
+    it('names the real side of the bay in the check', () => {
+      const detail = (side: number) => check(inBay({ 'lifepo4-12v.size': '100', 'lifepo4-12v.count': 1, 'lifepo4-12v.dcdc': '0', 'lifepo4-12v.inverter': '0', 'electrical-star.side': side > 0 ? 'passenger' : 'driver' }), 'bay-fit').detail;
+      expect(detail(-1)).toMatch(/behind the driver-side wheel well/);
+      expect(detail(1)).toMatch(/behind the passenger-side wheel well/);
+    });
+
+    it('falls back to the bay, with a warning, when the under-bed module has no cupboard', () => {
+      const p = compose(cupboard({}, { underbed: 'open-garage' }));
+      const fallback = p.checks.find((c) => c.id === 'power-cupboard')!;
+      expect(fallback.status).toBe('warn');
+      expect(p.solids.some((s) => s.part === 'cupboard-door')).toBe(false);
+      expect(p.runs.find((r) => r.id === 'run-cupboard')).toBeUndefined();
+      expect(p.checks.find((c) => c.id === 'bay-fit')).toBeDefined();
+    });
+
+    it('falls back to the bay when there is no under-bed module at all', () => {
+      const p = compose(cupboard({}, { underbed: undefined }));
+      expect(p.checks.find((c) => c.id === 'power-cupboard')?.detail).toMatch(/no under-bed storage/i);
+    });
+  });
+
   it('packs the solar charge controller with the battery bank', () => {
     const p = compose(powered());
     expect(p.solids.filter((s) => s.part === 'mppt')).toHaveLength(1);

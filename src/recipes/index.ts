@@ -38,6 +38,8 @@ export const RECIPES: Recipe[] = [
       'toilet-cabinet.length': 21,
       'lifepo4-12v.dcdc': '50',
       'lifepo4-12v.inverter': '1000',
+      // the water tanks leave the wall bay too short for the batteries, so they stand in a vented cupboard in place of one aisle drawer (ADR-0021)
+      'lifepo4-12v.place': 'cupboard',
       'solar-rigid.count': 3,
     },
     contingency: 12,
