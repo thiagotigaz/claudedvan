@@ -6,7 +6,7 @@ import { vanById } from '../vans';
 import { CATALOG, PURCHASES, item, type CatalogItem, type Purchase } from './catalog';
 import { packBoards, runFeet } from './geom';
 import { doorCheck } from './layout';
-import { applyManual } from './manual';
+import { applyManual, placeZones } from './manual';
 import {
   PHASES, SLOTS,
   type Anchor, type AnchorType, type BayItem, type BomLine, type Charge, type Check, type Contribution, type Ctx, type Fixture, type FloorHole, type Load, type ModuleDef, type ParamDefs,
@@ -161,7 +161,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   // what later modules see as taking up space: not layout marks, and not things a later step
   // covers up (floor deadener under the foam), which are flat on the steel
   const inTheWay: Solid[] = [];
-  const ctx: Ctx = { p, g, t: opts.t ?? 0, open: opts.open ?? false, has, fixtures, solids: inTheWay };
+  const ctx: Ctx = { p, g, t: opts.t ?? 0, open: opts.open ?? false, has, fixtures, solids: inTheWay, noDrill: placeZones(van.manual, p).map((z) => z.at) };
 
   // ---- collect every module's contribution ----
   const steps: Step[] = [];

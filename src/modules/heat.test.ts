@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { compose, withModule } from '../engine/compose';
 import type { Recipe } from '../engine/types';
 import { RECIPES, recipeById } from '../recipes';
-import { overlaps } from './heat';
+import { placeZones } from '../engine/manual';
+import { heaterSpot, overlaps } from './heat';
 
 const family = RECIPES[0];
 const couple = recipeById('couple-transit')!;
@@ -47,6 +48,49 @@ describe('the diesel heater', () => {
   it('flags a floor spot that lands on furniture', () => {
     // the toilet cabinet stands against the passenger wall just ahead of the bed
     expect(check(heater({ 'diesel-heater.where': 'floor', 'diesel-heater.side': 'passenger', 'diesel-heater.at': 60 }), 'heater-room').status).toBe('fail');
+  });
+
+  it('lies along the van under the bench, its holes clear of the fuel tank zone and the bench legs', () => {
+    const p = compose(family);
+    expect(check(family, 'heater-room').status).toBe('ok');
+    expect(check(family, 'heater-exhaust').status).toBe('ok');
+    expect(check(family, 'no-drill-floor').status).toBe('ok');
+
+    const body = p.solids.find((s) => s.part === 'heater')!;
+    expect(body.d1 - body.d0).toBeGreaterThan(body.x1 - body.x0);
+    for (const leg of p.solids.filter((s) => s.part === 'bench-frame')) expect(overlaps(leg, body)).toBe(false);
+
+    // the three holes stand on one line along the van, more than 1" outside every zone
+    const holes = p.holes.filter((h) => h.id.startsWith('heater-hole-'));
+    expect(holes).toHaveLength(3);
+    expect(new Set(holes.map((h) => h.x)).size).toBe(1);
+    const [tank] = placeZones(p.van.manual, p.p);
+    expect(holes[0].x).toBeLessThan(tank.at.x0 - 1);
+    // the exhaust still leaves on the driver side
+    expect(holes[0].x).toBeLessThan(0);
+  });
+
+  describe('heaterSpot', () => {
+    const bench = { x0: -33.75, x1: 8.25, d0: 113, d1: 131 };
+    const legs = [{ x0: -31.75, x1: -30.75, d0: 114, d1: 130 }, { x0: 5.25, x1: 6.25, d0: 114, d1: 130 }];
+
+    it('takes the driver end, clear of the leg, when nothing is in the way', () => {
+      const s = heaterSpot(bench, legs, [])!;
+      expect(s.cd).toBe(122);
+      // the 5.5" body keeps at least 1" from the leg at 30.75" driver
+      expect(s.cx - 2.75).toBeGreaterThanOrEqual(-30.75 + 1);
+      expect(s.cx).toBeLessThan(0);
+    });
+
+    it('moves in until the holes are 1" clear of a zone', () => {
+      const zone = { x0: -40, x1: -25, d0: 100, d1: 140 };
+      const s = heaterSpot(bench, legs, [zone])!;
+      expect(s.cx).toBeGreaterThan(zone.x1 + 1);
+    });
+
+    it('gives up when a zone covers the whole bench, so the heater stays put and warns', () => {
+      expect(heaterSpot(bench, legs, [{ x0: -50, x1: 20, d0: 90, d1: 150 }])).toBeUndefined();
+    });
   });
 });
 
