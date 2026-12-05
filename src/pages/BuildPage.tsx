@@ -11,7 +11,8 @@ import { LineRow } from '../components/Buy';
 import { say, stopSpeaking } from '../components/speak';
 import { track, trackOnce } from '../analytics';
 import { toolById } from '../tools';
-import { Box, CameraWatch, FixtureMesh, KIND_TOKEN, LabelProjector, RunMesh, ShellLines, SurfaceMesh, SYSTEM_LABEL, SYSTEM_TOKEN, useTokens, V, type Handlers } from '../scene/Scene';
+import { Box, CameraWatch, FixtureMesh, KIND_TOKEN, LabelProjector, RunMesh, ShellLines, StillEdges, SurfaceMesh, SYSTEM_LABEL, SYSTEM_TOKEN, useTokens, V, type Handlers } from '../scene/Scene';
+import type { StillItem } from '../scene/stillEdges';
 
 const VIEWS: Record<ViewKey, { label: string; pos: (L: number) => [number, number, number] }> = {
   aisle: { label: 'Aisle', pos: (L) => [125, 105, -(L / 2 + 165)] },
@@ -365,6 +366,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
   // things that drop in: everything new in this step, or what the current instruction points at
   const appearFor = (id: string, step: string, kind: 'part' | 'run' | 'fixture', extra?: string) =>
     appear.t0 && step === stepId && (appear.sub === null || spot(id, kind, extra)) ? appear.t0 : undefined;
+  const stillItems: StillItem[] = [];
   const anchorColor = new Map(project.anchorTypes.map((a) => [a.type, a.color]));
 
   const selected = sel ? describe(project, sel) : null;
@@ -490,20 +492,28 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
             <ShellLines g={g} H={H} color={get('--ink')} />
             {shown.map((s, i) => {
               const isNow = now(s.step);
+              const lit = hot(s.part) || spot(s.part, 'part');
               const future = s.kind === 'future';
+              const appearing = appearFor(s.part, s.step, 'part');
+              const opacity = future ? (spot(s.part, 'part') ? 0.45 : 0.22) : s.kind === 'steel' && s.part !== 'floor-steel' ? 0.5 : 1;
+              // boxes with nothing going on share their outlines in StillEdges
+              const still = !isNow && !lit && appearing === undefined;
+              if (still) stillItems.push({ s, color: s.move ? get('--move') : get('--wood-line'), opacity: opacity < 1 ? Math.min(1, opacity * 2.5) : 1 });
               return (
                 <Box
                   key={i}
                   s={s}
-                  color={hot(s.part) || spot(s.part, 'part') ? get('--hot-fill') : get(KIND_TOKEN[s.kind])}
-                  edge={hot(s.part) || spot(s.part, 'part') ? get('--hot') : isNow ? get('--now') : s.move ? get('--move') : get('--wood-line')}
-                  width={hot(s.part) || spot(s.part, 'part') ? 2.5 : isNow ? 2 : 1}
-                  opacity={future ? (spot(s.part, 'part') ? 0.45 : 0.22) : s.kind === 'steel' && s.part !== 'floor-steel' ? 0.5 : 1}
+                  color={lit ? get('--hot-fill') : get(KIND_TOKEN[s.kind])}
+                  edge={lit ? get('--hot') : isNow ? get('--now') : s.move ? get('--move') : get('--wood-line')}
+                  width={lit ? 2.5 : isNow ? 2 : 1}
+                  opacity={opacity}
                   h={handlers}
-                  appear={appearFor(s.part, s.step, 'part')}
+                  appear={appearing}
+                  edges={!still}
                 />
               );
             })}
+            <StillEdges items={stillItems} />
             {surfaces.map((s, i) => {
               const base = SURFACE_OPACITY[s.kind];
               const opacity = s.kind === 'panel' ? (now(s.step) || !seeThrough ? 0.9 : 0.14) : now(s.step) ? Math.min(1, base * 1.6) : base;
