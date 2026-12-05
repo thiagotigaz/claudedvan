@@ -228,9 +228,10 @@ that is about 1.5 s, on slow 4G about 5 s.
 
 The CSVs don't change (CLAUDE.md: keep the columns). A small plugin in `vite.config.ts` gives two
 virtual modules from `data/catalog*.csv`: the catalog without Spec and Notes (what `compose`, prices,
-store links and the Budget page need), and an id → {spec, notes} map. Parts and Tools import the map
-with a dynamic `import()` and show spec and notes once it arrives (a moment, on the same visit);
-search on Parts includes them once loaded.
+store links and the Budget page's prices need), and an id → {spec, notes} map. Parts, Tools and
+Budget import the map with a dynamic `import()` and show spec and notes once it arrives (a moment,
+on the same visit); Budget shows the spec as a fallback line under lines that have no "for" text.
+Search on Parts includes them once loaded.
 
 ### 5.5 Rare pages lazy (PF-07)
 

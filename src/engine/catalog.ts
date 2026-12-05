@@ -1,4 +1,5 @@
 import { csvParse } from 'd3-dsv';
+import catalog from 'virtual:catalog';
 import purchasesCsv from '../../data/purchases.csv?raw';
 
 /** One thing you can buy. Shared by every build. */
@@ -8,7 +9,6 @@ export interface CatalogItem {
   /** items with the same group can stand in for each other */
   group: string;
   name: string;
-  spec: string;
   unit: string;
   /** board length in inches, for lumber the cut list packs */
   length?: number;
@@ -17,7 +17,6 @@ export interface CatalogItem {
   /** when the price was last checked against a store */
   checked: string;
   link: string;
-  notes: string;
 }
 
 /** What this build has bought so far. */
@@ -27,27 +26,11 @@ export interface Purchase {
   notes: string;
 }
 
-/** Every data/catalog*.csv: catalog.csv first, then the others by name. Ids are unique across files. */
-const catalogFiles = import.meta.glob<string>('../../data/catalog*.csv', { query: '?raw', import: 'default', eager: true });
-const catalogCsv = Object.keys(catalogFiles)
-  .sort((a, b) => Number(!a.endsWith('/catalog.csv')) - Number(!b.endsWith('/catalog.csv')) || a.localeCompare(b))
-  .map((f) => csvParse(catalogFiles[f]))
-  .flat();
+/** The long text of each item, by id. It is its own chunk (`virtual:catalog-details`), loaded by the pages that show it. */
+export type CatalogDetails = Record<string, { spec: string; notes: string }>;
 
-export const CATALOG: CatalogItem[] = catalogCsv.map((r) => ({
-  id: r['Id'] ?? '',
-  category: r['Category'] ?? '',
-  group: r['Group'] ?? '',
-  name: r['Item'] ?? '',
-  spec: r['Spec'] ?? '',
-  unit: r['Unit'] ?? '',
-  length: r['Length In'] ? Number(r['Length In']) : undefined,
-  price: Number(r['Unit Price USD']) || 0,
-  priceStatus: r['Price Status'] ?? '',
-  checked: r['Checked'] ?? '',
-  link: r['Link'] ?? '',
-  notes: r['Notes'] ?? '',
-}));
+/** Every data/catalog*.csv: catalog.csv first, then the others by name. Ids are unique across files. Made by the `catalog` plugin in vite.config.ts. */
+export const CATALOG: CatalogItem[] = catalog;
 
 const byId = new Map(CATALOG.map((c) => [c.id, c]));
 export const item = (id: string): CatalogItem | undefined => byId.get(id);

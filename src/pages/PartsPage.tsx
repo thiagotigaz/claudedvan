@@ -3,6 +3,7 @@ import { alternatives, CATALOG } from '../engine/catalog';
 import type { Project } from '../engine/compose';
 import { usd } from '../model/format';
 import { BuyButton, PriceStatus } from '../components/Buy';
+import { useCatalogDetails } from '../components/useCatalogDetails';
 
 /**
  * Every item the tool knows, whether this build uses it or not, with a link to the store.
@@ -12,6 +13,7 @@ export function PartsPage({ project }: { project: Project }) {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('all');
   const [mine, setMine] = useState(false);
+  const details = useCatalogDetails();
   const used = useMemo(() => new Map(project.bom.map((l) => [l.item, l])), [project]);
   const cats = useMemo(() => [...new Set(CATALOG.map((c) => c.category))], []);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -19,7 +21,7 @@ export function PartsPage({ project }: { project: Project }) {
     (c) =>
       (cat === 'all' || c.category === cat) &&
       (!mine || used.has(c.id)) &&
-      words.every((w) => `${c.name} ${c.spec} ${c.notes} ${c.category}`.toLowerCase().includes(w)),
+      words.every((w) => `${c.name} ${details?.[c.id]?.spec ?? ''} ${details?.[c.id]?.notes ?? ''} ${c.category}`.toLowerCase().includes(w)),
   );
 
   return (
@@ -68,13 +70,14 @@ export function PartsPage({ project }: { project: Project }) {
           <tbody>
             {rows.map((c) => {
               const l = used.get(c.id);
+              const d = details?.[c.id];
               const at = l ? project.stepIndex.get(l.step) : undefined;
               return (
                 <tr key={c.id} className={l ? '' : 'unused'}>
                   <td className="name">
                     <strong className="small">{c.name}</strong>
-                    {c.spec && <div className="muted small">{c.spec}</div>}
-                    {c.notes && <div className="muted small">{c.notes}</div>}
+                    {d?.spec && <div className="muted small">{d.spec}</div>}
+                    {d?.notes && <div className="muted small">{d.notes}</div>}
                     {alternatives(c.id).length > 1 && (
                       <div className="small alts">
                         Swaps with:{' '}
