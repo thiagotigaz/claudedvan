@@ -3,9 +3,13 @@ name: Claude Code Review
 # Reviews every pull request with Claude Code, billed to the owner's Claude
 # plan (CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`), not to API tokens.
 #
-# Advisory for now: mergecrew merges its own PRs once `ci` passes and does
-# not read these reviews yet (mergecrew/mergecrew#1108). The summary keeps a
-# fixed `Reviewed <sha7>` / `Verdict:` shape so mergecrew can read it later.
+# Advisory for now: mergecrew does not read these reviews yet
+# (mergecrew/mergecrew#1108). But mergecrew only merges a PR when EVERY check
+# run on it has passed, so this job must never go red: the Claude step is
+# continue-on-error, and a failed review shows as a warning instead. While a
+# review runs, mergecrew waits for it (a few minutes per PR).
+# The summary keeps a fixed `Reviewed <sha7>` / `Verdict:` shape so mergecrew
+# can read it later.
 
 on:
   pull_request:
@@ -46,6 +50,9 @@ jobs:
 
       - name: Run Claude Code Review
         id: claude-review
+        # Never block mergecrew's merge on a review that crashed, timed out or
+        # had no token: see the header.
+        continue-on-error: true
         uses: anthropics/claude-code-action@aa8a7738e48bf30a40ee499ce818bef081c5ab5e # v1.0.257
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -128,8 +135,9 @@ jobs:
       # workflow, because the file must match the default branch. Make that
       # visible instead of a green check that reviewed nothing.
       - name: Note when the review did not run
-        if: ${{ !cancelled() && steps.claude-review.outputs.execution_file == '' }}
+        if: ${{ !cancelled() && (steps.claude-review.outcome == 'failure' || steps.claude-review.outputs.execution_file == '') }}
         run: |
           echo "::warning::Claude Code review did not run: no execution file."
-          echo "::warning::Expected when this PR edits .github/workflows/claude-code-review.yml."
+          echo "::warning::Expected when this PR edits .github/workflows/claude-code-review.yml;"
+          echo "::warning::otherwise check the step above (missing CLAUDE_CODE_OAUTH_TOKEN, plan limit, timeout)."
           echo "::warning::Either way this diff went unreviewed by Claude."
