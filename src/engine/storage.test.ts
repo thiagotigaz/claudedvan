@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { compose, withModule } from './compose';
 import { RECIPES } from '../recipes';
 import { GALLEY_BUILD } from '../modules/galley';
+import { overlaps } from '../modules/water';
 import type { Ctx, Recipe, Solid } from './types';
 import { fmtIn } from '../model/format';
 
 const family = RECIPES[0];
 // without wheel-well tanks, so the galley is the one that holds the fresh tank
-const galley = (id: string, values: Recipe['values'] = {}): Recipe => ({ ...withModule(withModule(family, 'water', undefined), 'galley', id), values: { ...family.values, ...values } });
+// and with the plain 42" counter: the family's 56" counter over the tank needs the tank the water module places
+const galley = (id: string, values: Recipe['values'] = {}): Recipe => ({ ...withModule(withModule(family, 'water', undefined), 'galley', id), values: { ...family.values, 'galley-build.length': 42, 'galley-build.overTank': 'no', ...values } });
+// the family build as it is, with the water module's tanks
+const withTanks = (values: Recipe['values'] = {}): Recipe => ({ ...family, values: { ...family.values, ...values } });
 const check = (r: Recipe, id: string) => compose(r).checks.find((c) => c.id === id);
 const GALLEY_FIXTURES = ['fridge', 'pump', 'sink-cold', 'sink-hot', 'tank', 'usb-galley', 'ac-galley'];
 
@@ -37,6 +41,53 @@ describe('galley side', () => {
     const long = check(galley('galley-build', { 'galley-build.length': 70 }), 'galley-clear');
     expect(long?.status).toBe('fail');
     expect(long?.detail).toMatch(/post|bed|ledger/);
+  });
+
+  describe('the cupboard over the driver tank', () => {
+    it('lets the family build start the 56" counter over the tank without a clearance failure', () => {
+      expect(family.values['galley-build.length']).toBe(56);
+      expect(family.values['galley-build.overTank']).toBe('yes');
+      const p = compose(withTanks());
+      expect(p.problems).toEqual([]);
+      expect(p.checks.find((c) => c.id === 'galley-clear')?.status).not.toBe('fail');
+      expect(p.checks.find((c) => c.id === 'galley-tank-cupboard')?.status).toBe('ok');
+      expect(p.checks.filter((c) => c.status === 'fail')).toEqual([]);
+    });
+
+    it('still fails or warns about the tank when the option is off', () => {
+      const p = compose(withTanks({ 'galley-build.overTank': 'no' }));
+      expect(p.checks.find((c) => c.id === 'galley-clear')?.status).not.toBe('ok');
+      expect(p.checks.find((c) => c.id === 'galley-tank-cupboard')).toBeUndefined();
+      expect(check(galley('galley-build', { 'galley-build.length': 70 }), 'galley-clear')?.status).toBe('fail');
+    });
+
+    it('keeps the shelf above the tank and its strap, and nothing rests on the tank', () => {
+      const p = compose(withTanks());
+      const tank = p.solids.filter((s) => s.part === 'tank-driver' || s.part === 'tank-pad' || s.part === 'tank-strap');
+      expect(tank.length).toBeGreaterThan(0);
+      const galleySolids = p.solids.filter((s) => s.module === 'galley-build');
+      for (const t of tank) for (const g of galleySolids) expect(overlaps(t, g), `${t.part} vs ${g.part}`).toBe(false);
+      const top = galleySolids.find((s) => s.part === 'countertop')!;
+      // the cupboard's shelf is the one that starts at the rear end of the counter
+      const shelf = galleySolids.find((s) => s.part === 'galley-shelf' && Math.abs(s.d0 - top.d0) < 1e-6)!;
+      expect(shelf).toBeDefined();
+      const strapTop = Math.max(...tank.filter((t) => t.part === 'tank-strap').map((t) => t.h1));
+      expect(shelf.h0 - strapTop).toBeGreaterThanOrEqual(0.4);
+      expect(galleySolids.some((s) => s.part === 'galley-door' && s.d1 <= shelf.d1 + 1e-9 && s.d1 > shelf.d1 - 0.5)).toBe(true);
+      // the bays start after the cupboard
+      const fridge = galleySolids.filter((s) => s.part === 'fridge-unit');
+      for (const f of fridge) expect(f.d0).toBeGreaterThan(shelf.d1);
+    });
+
+    it('gives the sink and the stove at least 12" between them when a stove is chosen', () => {
+      const c = compose(withTanks({ 'galley-build.stove': 'portable' })).checks.find((x) => x.id === 'galley-stove');
+      expect(c?.status).toBe('ok');
+    });
+
+    it('warns, and builds the plain counter, when there is no tank on that side', () => {
+      const c = check(galley('galley-build', { 'galley-build.overTank': 'yes' }), 'galley-tank-cupboard');
+      expect(c?.status).toBe('warn');
+    });
   });
 
   it('the built galley composes with every choice and passes its checks by default', () => {
