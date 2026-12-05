@@ -1,7 +1,7 @@
 /**
  * Google Analytics 4, and nothing else. Only claudedvan.com sends; dev.claudedvan.com sends with
  * ?ga_debug=1 (to GA4 DebugView); localhost, `npm run dev` and the tests send nothing. gtag.js
- * loads from Google after the page has painted, and if it is blocked the site works the same.
+ * loads from Google after the page is ready, and if it is blocked the site works the same.
  *
  * A share link carries the whole build in the URL hash, so every page view and event goes out with
  * a page_location cut down to the page and the step (see `cleanUrl`). Values are ids, counts and
@@ -117,7 +117,42 @@ function hasWebgl() {
   }
 }
 
-/** Turn sending on where it belongs, and load gtag.js once the page has painted. */
+/** gtag.js loads at the latest this long after the load event, whether or not the page said it is ready. */
+const READY_CAP_MS = 8000;
+let loaded = false;
+let ready = false;
+let started = false;
+let capTimer: ReturnType<typeof setTimeout> | undefined;
+
+function inject() {
+  if (started) return;
+  started = true;
+  clearTimeout(capTimer);
+  gtag?.('set', 'user_properties', { webgl: hasWebgl() });
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${ID}`;
+  document.head.appendChild(s);
+}
+
+/** Load gtag.js when the page is ready, the load event has fired, and the browser is idle. */
+function schedule() {
+  if (!loaded || !ready || started) return;
+  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(inject, { timeout: 2000 });
+  else setTimeout(inject, 0);
+}
+
+/**
+ * The page has what the visitor came for: the first 3D frame on Build, or (when the 3D fails) the
+ * error screen, or the page itself on every other page. gtag.js waits for this, so it never competes
+ * with the 3D for the phone's network and main thread. Harmless to call early, twice, or when sending is off.
+ */
+export function pageReady() {
+  ready = true;
+  schedule();
+}
+
+/** Turn sending on where it belongs, and load gtag.js once the page is ready. */
 export function initAnalytics() {
   if (typeof window === 'undefined' || gtag) return;
   mode = sendMode(window.location.hostname, window.location.search, import.meta.env.PROD);
@@ -148,14 +183,11 @@ export function initAnalytics() {
   document.addEventListener('click', onLinkClick, true);
   document.addEventListener('auxclick', onLinkClick, true);
 
-  const load = () =>
-    setTimeout(() => {
-      gtag?.('set', 'user_properties', { webgl: hasWebgl() });
-      const s = document.createElement('script');
-      s.async = true;
-      s.src = `https://www.googletagmanager.com/gtag/js?id=${ID}`;
-      document.head.appendChild(s);
-    }, 0);
-  if (document.readyState === 'complete') load();
-  else window.addEventListener('load', load, { once: true });
+  const onLoad = () => {
+    loaded = true;
+    capTimer = setTimeout(inject, READY_CAP_MS);
+    schedule();
+  };
+  if (document.readyState === 'complete') onLoad();
+  else window.addEventListener('load', onLoad, { once: true });
 }

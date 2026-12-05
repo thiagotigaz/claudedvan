@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber';
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { compose } from '../engine/compose';
 import { describe } from '../engine/describe';
@@ -9,7 +9,7 @@ import { fmtIn, usd } from '../model/format';
 import { LayoutTable } from './LayoutTable';
 import { LineRow } from '../components/Buy';
 import { say, stopSpeaking } from '../components/speak';
-import { track, trackOnce } from '../analytics';
+import { pageReady, track, trackOnce } from '../analytics';
 import { toolById } from '../tools';
 import { Box, CameraWatch, FixtureMesh, KIND_TOKEN, LabelProjector, RunMesh, ShellLines, SurfaceMesh, SYSTEM_LABEL, SYSTEM_TOKEN, useTokens, V, type Handlers } from '../scene/Scene';
 
@@ -83,6 +83,17 @@ function CanvasTouchAction({ value }: { value: 'pan-y' | 'none' }) {
   useEffect(() => {
     for (const el of new Set([controls?.domElement, canvas])) if (el instanceof HTMLElement) el.style.touchAction = value;
   }, [controls, canvas, value]);
+  return null;
+}
+
+/** Tells analytics the page is ready on the first 3D frame, so gtag.js does not compete with the 3D for the network. */
+function FirstFrame() {
+  const done = useRef(false);
+  useFrame(() => {
+    if (done.current) return;
+    done.current = true;
+    pageReady();
+  });
   return null;
 }
 
@@ -485,6 +496,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
             <directionalLight position={[0, -120, 0]} intensity={0.4} />
             <OrbitControls ref={controls} makeDefault target={target} enableDamping={false} touches={inline ? TOUCH_TWO_FINGERS : TOUCH_DEFAULT} onStart={() => trackOnce(`orbit:${stepId}`, 'model_orbited', { step_id: stepId })} />
             <CanvasTouchAction value={inline ? 'pan-y' : 'none'} />
+            <FirstFrame />
             <CameraWatch half={g.shell.skinAt(0) + 4} roof={g.shell.roof + 4} onChange={setCam} />
 
             <ShellLines g={g} H={H} color={get('--ink')} />
