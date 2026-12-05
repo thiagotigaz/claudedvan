@@ -3,6 +3,7 @@ import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
 import * as THREE from 'three';
 import type { Geo } from '../model/derive';
+import { groupStillEdges, type StillItem } from './stillEdges';
 import type { Fixture, Pt, Run, RunSystem, Solid, SolidKind, Surface } from '../engine/types';
 
 /** Three.js coordinates: x across (passenger +), y up, z toward the rear doors. So z = -d. */
@@ -59,7 +60,7 @@ function useAppear(t0: number | undefined, ms: number, apply: (e: number) => voi
 /** How far a part drops from when it appears. */
 const DROP = 30;
 
-export function Box({ s, color, edge, width, opacity, h, appear }: { s: Solid; color: string; edge: string; width: number; opacity: number; h: Handlers; appear?: number }) {
+export function Box({ s, color, edge, width, opacity, h, appear, edges = true }: { s: Solid; color: string; edge: string; width: number; opacity: number; h: Handlers; appear?: number; edges?: boolean }) {
   const c = V((s.x0 + s.x1) / 2, (s.h0 + s.h1) / 2, (s.d0 + s.d1) / 2);
   const see = opacity < 1;
   const ref = useRef<THREE.Mesh>(null);
@@ -70,8 +71,44 @@ export function Box({ s, color, edge, width, opacity, h, appear }: { s: Solid; c
     <mesh ref={ref} position={c} onPointerOver={h.over(s.part)} onPointerOut={h.out} onClick={h.click(s.part)}>
       <boxGeometry args={[s.x1 - s.x0, s.h1 - s.h0, s.d1 - s.d0]} />
       <meshStandardMaterial color={color} roughness={0.85} transparent={see} opacity={opacity} depthWrite={!see} />
-      <Edges color={edge} lineWidth={width} transparent={see} opacity={see ? Math.min(1, opacity * 2.5) : 1} />
+      {edges && <Edges color={edge} lineWidth={width} transparent={see} opacity={see ? Math.min(1, opacity * 2.5) : 1} />}
     </mesh>
+  );
+}
+
+/**
+ * Outlines of boxes that are standing still, merged into one LineSegments per colour and opacity,
+ * so they cost a few draw calls instead of one each. Not pickable: the box meshes take the pointer.
+ */
+export function StillEdges({ items }: { items: StillItem[] }) {
+  // `items` is a new array every render; rebuild only when what it draws changes
+  const sig = items.map((i) => `${i.color}|${i.opacity}|${i.s.x0},${i.s.x1},${i.s.h0},${i.s.h1},${i.s.d0},${i.s.d1}`).join(';');
+  const lines = useMemo(() => {
+    void sig;
+    return groupStillEdges(items).map((g) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(g.positions, 3));
+      const mat = new THREE.LineBasicMaterial({ color: g.color, transparent: g.opacity < 1, opacity: g.opacity });
+      const obj = new THREE.LineSegments(geo, mat);
+      obj.raycast = () => null;
+      return obj;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sig]);
+  useEffect(
+    () => () =>
+      lines.forEach((l) => {
+        l.geometry.dispose();
+        (l.material as THREE.Material).dispose();
+      }),
+    [lines],
+  );
+  return (
+    <group>
+      {lines.map((obj, i) => (
+        <primitive key={i} object={obj} />
+      ))}
+    </group>
   );
 }
 
