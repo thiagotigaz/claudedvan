@@ -354,6 +354,8 @@ export interface Ctx {
   fixtures: Fixture[];
   /** boxes added by modules earlier in the slot order, to find free space (the galley, the fan) */
   solids: Solid[];
+  /** the van maker's no-drill floor zones in build coordinates (d from the rear doors), so a module can keep its holes out of them */
+  noDrill?: { x0: number; x1: number; d0: number; d1: number }[];
 }
 
 export const SLOTS = [

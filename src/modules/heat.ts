@@ -227,6 +227,39 @@ const HEATER = { len: 15.5, w: 5.5, h: 6.5 };
 /** Muffler length, and the exhaust run before it turns to its exit. */
 const MUFFLER = 10;
 
+interface Rect {
+  x0: number;
+  x1: number;
+  d0: number;
+  d1: number;
+}
+
+/** How far each hole stays from a no-drill zone, inches. */
+const ZONE_CLEAR = 1;
+
+/** How far the body stays from a bench leg, inches. */
+const LEG_CLEAR = 1;
+
+/**
+ * Where a heater turned along the van fits under the bench: the first center across the van, taken
+ * from the bench's driver end and moving inboard through its driver half, where the body is clear of
+ * the bench legs and all three holes are at least 1" clear of every no-drill zone. The driver end is
+ * the farthest from the fuel tank zone and from the sliding door. `undefined` when nothing fits.
+ */
+export function heaterSpot(bench: Rect, legs: Rect[], zones: Rect[]): { cx: number; cd: number } | undefined {
+  const cd = (bench.d0 + bench.d1) / 2;
+  const from = bench.x0 + HEATER.w / 2;
+  const to = (bench.x0 + bench.x1) / 2;
+  const holeDs = [cd - 0.3 * HEATER.len, cd, cd + 0.3 * HEATER.len];
+  for (let cx = from; cx <= to + 1e-9; cx += 0.25) {
+    const body = { x0: cx - HEATER.w / 2, x1: cx + HEATER.w / 2, d0: cd - HEATER.len / 2, d1: cd + HEATER.len / 2 };
+    if (legs.some((l) => body.x0 < l.x1 + LEG_CLEAR && l.x0 - LEG_CLEAR < body.x1 && body.d0 < l.d1 && l.d0 < body.d1)) continue;
+    const clear = holeDs.every((d) => zones.every((z) => cx < z.x0 - ZONE_CLEAR || cx > z.x1 + ZONE_CLEAR || d < z.d0 - ZONE_CLEAR || d > z.d1 + ZONE_CLEAR));
+    if (clear) return { cx, cd };
+  }
+  return undefined;
+}
+
 /**
  * A 2 kW diesel air heater: the van-life standard. It burns outside air in a sealed chamber,
  * blows warm cabin air through a duct, and exhausts under the van. Four holes in the floor,
@@ -286,12 +319,23 @@ export const DIESEL_HEATER = defineModule({
       place = `against the ${v.side} wall, ${fmtIn(v.at)} from the rear doors`;
     } else {
       const seat = v.where === 'seat' || !bench;
-      // under the bench: its driver half, away from the sliding door side
-      const cx = seat ? half - 16 : bench.x0 + (bench.x1 - bench.x0) * 0.3;
-      const cd = seat ? L + v.seatAhead : (bench.d0 + bench.d1) / 2;
-      const h0 = steel + (seat ? 1 : 0.25);
-      body = { x0: cx - HEATER.len / 2, x1: cx + HEATER.len / 2, h0, h1: h0 + HEATER.h, d0: cd - HEATER.w / 2, d1: cd + HEATER.w / 2 };
-      place = seat ? 'in the passenger seat base' : 'under the 2nd-row bench';
+      // under the bench: turned along the van at its driver end, moved inboard only as far as it takes
+      // to clear the maker's no-drill zones and the bench legs; if nothing fits, across and warned
+      const legs = ctx.solids.filter((s) => s.part === 'bench-frame');
+      const spot = seat ? undefined : heaterSpot(bench, legs, ctx.noDrill ?? []);
+      if (spot) {
+        const h0 = steel + 0.25;
+        body = { x0: spot.cx - HEATER.w / 2, x1: spot.cx + HEATER.w / 2, h0, h1: h0 + HEATER.h, d0: spot.cd - HEATER.len / 2, d1: spot.cd + HEATER.len / 2 };
+        along = true;
+        place = 'under the 2nd-row bench, along the van at its driver end';
+      } else {
+        // under the bench: its driver half, away from the sliding door side
+        const cx = seat ? half - 16 : bench.x0 + (bench.x1 - bench.x0) * 0.3;
+        const cd = seat ? L + v.seatAhead : (bench.d0 + bench.d1) / 2;
+        const h0 = steel + (seat ? 1 : 0.25);
+        body = { x0: cx - HEATER.len / 2, x1: cx + HEATER.len / 2, h0, h1: h0 + HEATER.h, d0: cd - HEATER.w / 2, d1: cd + HEATER.w / 2 };
+        place = seat ? 'in the passenger seat base' : 'under the 2nd-row bench';
+      }
     }
     const cx = (body.x0 + body.x1) / 2;
     const cd = (body.d0 + body.d1) / 2;
@@ -401,6 +445,7 @@ export const DIESEL_HEATER = defineModule({
           why: 'The heater takes its combustion air from under the van and sends its exhaust back there. Every hole is checked from below before it is opened, and the exhaust path is planned while you can see both sides.',
           how: [
             { text: `Set the heater's mounting plate or paper template ${place} and mark its holes: exhaust and combustion air, about 1" each, the fuel line, about 3/8", and the mounting studs.${v.where !== 'floor' ? ' Cut the factory floor mat back to the steel first.' : ''}`, show: ['mark-heater'] },
+            ...(v.where === 'bench' ? [{ text: "Before drilling, set the real bench on the floor and check its legs: the heater body must clear them, and the bench must still fold and latch over it. Move the marks if the bench's legs are somewhere other than drawn.", show: ['mark-heater', 'bench-frame'] }] : []),
             { text: 'Drill a 1/8" pilot at each mark from inside. Push a wire through and find it from underneath.', show: ['mark-heater'] },
             { text: CHECK_UNDER, show: ['mark-heater'] },
             { text: `Plan the exhaust before opening anything: down through the floor, ${fmtIn(MUFFLER)} of muffler, then ${exitText}. Never under the sliding door, an opening window or the rear doors, and at least 2" from fuel lines, brake lines and anything plastic. The air intake points the other way.`, show: ['mark-heater'] },

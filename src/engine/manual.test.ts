@@ -25,14 +25,20 @@ describe("Ford's BEMM in the build", () => {
     expect(text(family, 'layout')).toMatch(/fuel tank zone/i);
   });
 
+  it('the family build keeps its heater holes out of the tank zone', () => {
+    expect(check(family, 'no-drill-floor')?.status).toBe('ok');
+  });
+
   it('warns about heater holes over the tank, and adds the care to the step that drills them', () => {
-    const c = check(family, 'no-drill-floor');
+    // a heater on the floor against the driver wall, with its holes in the fuel filler zone
+    const r = { ...family, values: { ...family.values, 'diesel-heater.where': 'floor', 'diesel-heater.side': 'driver', 'diesel-heater.at': 135 } };
+    const c = check(r, 'no-drill-floor');
     expect(c?.status).toBe('warn');
     expect(c?.detail).toMatch(/Diesel heater holes/);
-    expect(text(family, 'heater-holes')).toMatch(/drill stop/);
+    expect(text(r, 'heater-holes')).toMatch(/drill stop/);
     // the post feet are at the rear doors, far behind the tank
     expect(c?.detail).not.toMatch(/Post foot/);
-    expect(text(family, 'post-holes')).not.toMatch(/drill stop and a drill shield/);
+    expect(text(r, 'post-holes')).not.toMatch(/drill stop and a drill shield/);
   });
 
   it('passes when nothing is drilled over the tank', () => {
