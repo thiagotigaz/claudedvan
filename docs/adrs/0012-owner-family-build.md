@@ -20,7 +20,7 @@ assumes a garage, a handy builder and a 3D printer. Everything in this file came
 | Front posts | Start at the bed frame | Ready-made water tanks fill the wheel wells (ADR-0009) |
 | Water | Two NW Conversions 24 gal ready-made tanks over the wheel wells, fresh, 48 gal | Owner's choice; ready-made only (ADR-0009). 16" tall, so they fit under the bed ledgers |
 | Under the bed | Kitchen slab at the rear doors plus drawers | Cook outside at the rear. The owner said they don't like the drawers: alternatives (open garage, drawer bank) exist and may replace it |
-| Galley | Built counter on the driver side, 42" long, starting past the driver tank: sink, upright fridge, no stove | Owner asked for a configurable galley. The family cooks outside on the rear slab with the camp stove, and an upright fridge leaves a real sink cabinet in a 42" counter |
+| Galley | Built counter on the driver side, 56" long, from the bed's front posts to the bench: a cupboard over the driver tank at the rear (shelf 1/2" above the tank, nothing resting on it), then the upright fridge and the sink, with the camp stove on the counter over the cupboard | Owner asked for a configurable galley, and the 42" counter that stopped short of the tank was cramped (FB-10). The cupboard lets the counter start over the tank; the same camp stove that cooks outside on the slab is used on the counter, 12"+ from the sink. No hot water module (D6) |
 | Storage | Overhead cabinets on both walls | Owner asked for cabinets and storage options |
 | Bathroom | Toilet cabinet with a cassette toilet and a curtain, passenger side | Smallest bathroom that works for a family; wet bath kept as an option |
 | Air conditioning | 12V rooftop unit (Velit 2000R default) | Cools on battery anywhere |

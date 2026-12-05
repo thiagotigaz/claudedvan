@@ -18,7 +18,7 @@
             "storage": "overhead-cabinets", "climate": "roof-ac-12v", "heat": "diesel-heater", "media": "ceiling-tv",
             "power": "lifepo4-12v", "solar": "solar-rigid", "electrical": "electrical-star", "audio": "sound-dsp", "plumbing": "pex-roughin"
           },
-          "values": { "galley-build.length": 42, "galley-build.stove": "none", "galley-build.fridge": "upright", "toilet-cabinet.length": 21 },
+          "values": { "galley-build.length": 56, "galley-build.overTank": "yes", "galley-build.stove": "portable", "galley-build.fridge": "upright", "toilet-cabinet.length": 21 },
           "contingency": 12
         }
       },

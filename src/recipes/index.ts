@@ -29,10 +29,11 @@ export const RECIPES: Recipe[] = [
     },
     values: {
       'sound-dsp.height': 60,
-      // clear of the water tanks, which run past the wheel wells at both ends
-      'galley-build.length': 42,
-      // the family cooks outside on the slab with the camp stove, so the counter keeps its room for the sink
-      'galley-build.stove': 'none',
+      // 56" from the bed's front posts to the bench: the rear of the counter is a cupboard over the driver-side tank
+      'galley-build.length': 56,
+      'galley-build.overTank': 'yes',
+      // the camp stove that cooks outside on the slab also works on the counter, at the rear end over the cupboard, 12"+ from the sink
+      'galley-build.stove': 'portable',
       // an upright fridge is narrower along the counter than a chest, leaving a real sink cabinet
       'galley-build.fridge': 'upright',
       'toilet-cabinet.length': 21,
