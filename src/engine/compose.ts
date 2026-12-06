@@ -5,12 +5,13 @@ import { BASE } from '../modules/base';
 import { vanById } from '../vans';
 import { CATALOG, PURCHASES, item, type CatalogItem, type Purchase } from './catalog';
 import { packBoards, runFeet } from './geom';
+import { circuits, type OneLine } from '../electrical/circuits';
 import { doorCheck, fixtureClear } from './layout';
 import { applyManual, placeZones } from './manual';
 import {
   PHASES, SLOTS,
   type Anchor, type AnchorType, type BayItem, type BomLine, type Charge, type Check, type Contribution, type Ctx, type Fixture, type FloorHole, type Load, type ModuleDef, type ParamDefs,
-  type PartInfo, type PartRow, type PhaseId, type Recipe, type Run, type SlotId, type Solid, type Step, type Surface, type Value,
+  type PartInfo, type PartRow, type PhaseId, type PowerPart, type Recipe, type Run, type SlotId, type Solid, type Step, type Surface, type Value,
 } from './types';
 
 /** Values a module or van runs with: its defaults, overridden by the recipe. */
@@ -100,6 +101,9 @@ export interface Project {
   checks: Check[];
   /** what draws power every day, and what charges the battery */
   loads: Load[];
+  /** the power system's parts with their ratings, and the one-line diagram's circuits made from them (wiring-and-safety §5.3) */
+  power: PowerPart[];
+  circuits: OneLine;
   charges: Charge[];
   problems: string[];
   totals: { now: number; later: number; contingency: number; byStep: Map<string, number>; byModule: Map<string, number> };
@@ -179,6 +183,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   const loads: Load[] = [];
   const charges: Charge[] = [];
   const bay: BayItem[] = [];
+  const power: PowerPart[] = [];
   const settles: NonNullable<Contribution['settle']>[] = [];
   for (const [i, m] of [{ def: BASE, values: {} }, ...modules].entries()) {
     const c = m.def.build(ctx, m.values as never);
@@ -201,6 +206,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
     loads.push(...(c.loads ?? []));
     charges.push(...(c.charges ?? []));
     bay.push(...(c.bay ?? []));
+    power.push(...(c.power ?? []));
     if (c.settle) settles.push(c.settle);
   }
   // ---- checks that need the whole build: the energy budget, what fits in the bay ----
@@ -209,6 +215,9 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
     solids.push(...(c.solids ?? []));
     checks.push(...(c.checks ?? []));
   }
+
+  // ---- the one-line diagram's circuits: wire, amps, fuse and voltage drop per branch (wiring-and-safety §5.3) ----
+  const oneLine = circuits({ runs, fixtures, power, van, loads });
 
   // ---- nothing in the sliding door opening, whichever module put it there ----
   checks.push(doorCheck(g, fixtures, solids));
@@ -300,7 +309,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   }
 
   return {
-    recipe, van, modules, p, g, steps, stepIndex, solids, surfaces, runs, fixtures, anchors, holes, anchorTypes, bom, parts, info, checks, loads, charges, problems,
+    recipe, van, modules, p, g, steps, stepIndex, solids, surfaces, runs, fixtures, anchors, holes, anchorTypes, bom, parts, info, checks, loads, power, circuits: oneLine, charges, problems,
     totals: { now, later, contingency: Math.round((now * recipe.contingency) / 100), byStep, byModule },
   };
 }

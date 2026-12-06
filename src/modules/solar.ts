@@ -241,6 +241,11 @@ function solar(ctx: Ctx, o: SolarOpts): Contribution {
     fixtures: [{ id: 'solar-in', label: 'Solar panels, 10 AWG PV pair', note: 'From the roof gland to the charge controller in the bay.', system: 'dc', cable: 'wire-pv-10', draw: { amps: Math.round(strings * o.spec.isc * 100) / 100, source: 'spec', ref: `${o.spec.item} row of the catalog, Isc ${o.spec.isc} A: ${PANEL_SHEET[o.spec.item] ?? 'its catalog link'}`, note: `Short-circuit current of ${numWord(strings)} parallel ${strings > 1 ? 'strings' : 'string'}; the controller takes more than this.`, drop: 3 }, step: 'layout', x: gx, h: H, d: gd }],
     charges: watts ? [{ id: 'solar', label: `${watts} W of panels`, kind: 'solar', watts }] : [],
     bay: bayItems,
+    // the PV breaker (60 A Blue Sea, or the 63 A DIN breaker above 48 V) and the controller with its output fuse, for circuits()
+    power: [
+      ...(n ? [{ kind: 'pv-breaker' as const, id: 'pv-breaker', label: volts > BREAKER_V ? 'PV breaker, 63 A DC' : 'PV breaker, 60 A', item: volts > BREAKER_V ? 'pv-breaker-renogy' : 'pv-breaker', amps: volts > BREAKER_V ? 63 : 60, fuse: volts > BREAKER_V ? 63 : 60, wire: 'wire-pv-10' }] : []),
+      ...(!station && n ? [{ kind: 'solar-controller' as const, id: 'mppt', label: mppt.name, item: mppt.item, watts, fuse: mppt.fuse }] : []),
+    ],
     bom,
     checks,
     extend: [{ step: 'layout', how: [{ text: `Mark the solar gland on the ceiling, ${fmtIn(gd)} from the rear doors on the driver side, between two roof bows.`, show: ['solar-gland'], view: 'top' }] }],

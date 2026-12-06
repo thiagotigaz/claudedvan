@@ -1,6 +1,6 @@
 import { budget, energyChecks, inverterLoads, LFP_USABLE, VOLTS } from '../engine/energy';
 import { boxes } from '../engine/geom';
-import { defineModule, type Anchor, type BayItem, type BomLine, type Check, type Ctx, type Fixture, type Load, type Pt, type Run, type Solid } from '../engine/types';
+import { defineModule, type Anchor, type BayItem, type BomLine, type Check, type Ctx, type Fixture, type Load, type PowerPart, type Pt, type Run, type Solid } from '../engine/types';
 import { fmtIn, numWord } from '../model/format';
 import { bayOf } from './electrical';
 
@@ -367,8 +367,23 @@ export const LIFEPO4_12V = defineModule({
     const acOutlets = ctx.fixtures.filter((f) => f.system === 'ac' && f.id !== 'shore');
     const what = n > 1 ? `${n} x ${batt.ah} Ah batteries` : `The ${batt.ah} Ah battery`;
 
+    // the parts and their ratings, for circuits() (wiring-and-safety §5.3). The class T fuse is 300 A, from the kit above;
+    // the DC-DC input fuse follows the catalog row of fuse-anl: 60 A up to a 30 A charger, 80 A for 50 A.
+    const parts: PowerPart[] = [
+      { kind: 'battery', id: 'battery', label: `${n} x ${batt.ah} Ah battery`, item: batt.item, ah: batt.ah * n, bmsAmps: batt.bms * n },
+      { kind: 'main-fuse', id: 'class-t', label: 'Class T fuse, 300 A', item: 'class-t', amps: 300, fuse: 300 },
+      { kind: 'switch', id: 'battery-switch', label: 'Battery switch', item: 'battery-switch' },
+      { kind: 'shunt', id: 'shunt', label: 'Battery monitor shunt', item: 'smartshunt' },
+      ...kit.filter((k) => k.part === 'busbar').map((k, i): PowerPart => ({ kind: 'busbar', id: `busbar-${i + 1}`, label: k.label, item: k.item })),
+      { kind: 'fuse-block', id: 'fuse-block', label: 'Fuse block for the 12V circuits', item: 'fuse-block' },
+      ...(dcdcA ? [{ kind: 'dcdc' as const, id: 'dcdc', label: `DC-DC charger, ${dcdcA} A`, item: `dcdc-${dcdcA}`, amps: dcdcA, fuse: dcdcA >= 50 ? 80 : 60, wire: 'wire-2awg' }] : []),
+      ...(inverter ? [{ kind: combined ? ('inverter-charger' as const) : ('inverter' as const), id: 'inverter', label: combined ? `Inverter-charger, ${invW.toLocaleString('en-US')} W` : `Inverter, ${invW.toLocaleString('en-US')} W`, item: inverter, watts: RATED[inverter] ?? invW }] : []),
+      ...(charger ? [{ kind: 'shore-charger' as const, id: 'charger', label: 'Shore charger, 30 A', item: charger, amps: 30 }] : []),
+    ];
+
     return {
       bom,
+      power: parts,
       fixtures,
       loads,
       anchors: [...bayRivnuts(ctx, bay.top), ...(cup ? cupboardAnchors(cup) : [])],
@@ -526,6 +541,12 @@ export const POWER_STATION = defineModule({
         { item: 'battery-strap', qty: 2, step },
       ],
       charges: [{ id: 'drive', label: alt ? 'Alternator charger' : '12V socket', kind: 'alternator', watts: driveW }],
+      // the station stands in the battery's place; its 12V port feeds the fuse block at about 10 A (see the steps below)
+      power: [
+        { kind: 'station', id: 'station', label: st.name, item: st.item, watts: st.acW, ah: Math.round((st.wh * 0.85) / VOLTS), amps: 10 },
+        ...(wired ? [{ kind: 'fuse-block' as const, id: 'fuse-block', label: 'Fuse block for the 12V circuits', item: 'fuse-block' }] : []),
+        ...(alt ? [{ kind: 'dcdc' as const, id: 'alt-charger', label: 'Alternator charger, 800 W', item: 'station-alt-charger', watts: 800, wire: 'wire-2awg' }] : []),
+      ],
       steps: [
         {
           id: step, phase: 'finish', order: 30, view: 'side', hours: alt ? 4 : 1, needs: ['wires'],
