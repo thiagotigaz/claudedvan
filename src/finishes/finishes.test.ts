@@ -1,5 +1,9 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { csvParse } from 'd3-dsv';
 import { describe, expect, it } from 'vitest';
+import { CATALOG } from '../engine/catalog';
 import { compose, choicesFor, withModule } from '../engine/compose';
+import { hostOf, preferredStore } from '../engine/stores';
 import { FINISH_GROUPS, SLOTS, type FinishGroupId } from '../engine/types';
 import { RECIPES } from '../recipes';
 import { VANS } from '../vans';
@@ -12,6 +16,7 @@ import {
   parseFinish,
   resolveFinish,
 } from './index';
+import { FINISH_COVERAGE, type FinishCoverage } from './coverage';
 
 const groupIds: string[] = FINISH_GROUPS.map((g) => g.id);
 
@@ -196,4 +201,66 @@ describe('no part id is a finish group id', () => {
       }
     });
   }
+});
+
+describe('finish catalog and coverage', () => {
+  const finishRows = csvParse(readFileSync('data/catalog-finish.csv', 'utf8'));
+  const entries = Object.entries(FINISH_COVERAGE) as [string, FinishCoverage][];
+
+  it('has the header and rows of the finish catalog', () => {
+    expect(finishRows.columns).toEqual(['Id', 'Category', 'Group', 'Item', 'Spec', 'Unit', 'Length In', 'Unit Price USD', 'Price Status', 'Checked', 'Link', 'Notes']);
+    expect(finishRows.length).toBeGreaterThanOrEqual(11);
+    for (const r of finishRows) expect(r['Category'], r['Id']).toBe('Finish');
+  });
+
+  it('every finish row has a price, a status, a date and a link on a preferred store', () => {
+    for (const r of finishRows) {
+      const id = r['Id'];
+      expect(Number(r['Unit Price USD']), id).toBeGreaterThan(0);
+      expect(['verified', 'listing', 'estimate'], id).toContain(r['Price Status']);
+      expect(r['Checked'], id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(r['Link']?.startsWith('https://'), id).toBe(true);
+      expect(preferredStore(r['Link'] ?? ''), `${id} links to ${hostOf(r['Link'] ?? '')}`).toBe(true);
+    }
+  });
+
+  it('ids are unique across every catalog file', () => {
+    const ids = readdirSync('data')
+      .filter((f) => /^catalog.*\.csv$/.test(f))
+      .flatMap((f) => csvParse(readFileSync(`data/${f}`, 'utf8')))
+      .map((r) => r['Id']);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('a spec coverage names its source, and an estimate says it is a guess', () => {
+    for (const [id, c] of entries) {
+      for (const [key, n] of Object.entries({ coverage: c.coverage, coats: c.coats, waste: c.waste })) {
+        if (n.source === 'spec') expect(n.ref?.startsWith('https://'), `${id} ${key}`).toBe(true);
+        if (n.source === 'estimate') expect(n.note, `${id} ${key}`).toBeTruthy();
+        expect(n.label, `${id} ${key}`).toBeTruthy();
+        expect(n.value, `${id} ${key}`).toBeGreaterThan(0);
+      }
+      expect(c.coverage.source, id).not.toBe('design');
+      expect(c.coats.source, id).toBe('design');
+      expect(c.waste.source, id).toBe('design');
+    }
+  });
+
+  it('every group named in coverage has at least two options', () => {
+    const groups = new Set([...entries.map(([, c]) => c.group), 'finish-clear']);
+    for (const g of groups) expect(CATALOG.filter((c) => c.group === g).length, g).toBeGreaterThanOrEqual(2);
+  });
+
+  it('every group in the finish catalog is named in coverage', () => {
+    const named = new Set(entries.map(([, c]) => c.group));
+    for (const r of finishRows) expect(named, r['Id']).toContain(r['Group']);
+  });
+
+  it('the default item of each coverage entry is the first row of its group', () => {
+    for (const [id, c] of entries) {
+      const inGroup = CATALOG.filter((x) => x.group === c.group);
+      expect(inGroup[0]?.id, id).toBe(c.item);
+      expect(inGroup.map((x) => x.id), id).toContain(c.item);
+    }
+  });
 });

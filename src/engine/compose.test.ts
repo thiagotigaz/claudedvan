@@ -243,16 +243,18 @@ describe('what every powered fixture draws (WS-03)', () => {
       noFunctions(p.steps, `${r.name} steps`);
       out[r.name] = hash(JSON.stringify({ bom: p.bom, steps: p.steps, checks: p.checks }));
     }
-    // recorded before any module set a draw; a change here means a draw leaked into the build
+    // recorded before any module set a draw; a change here means a draw leaked into the build.
+    // Re-recorded when the `finish` catalog row was renamed and put in the finish-clear group (FS-05):
+    // the bom carries the catalog name and group, and nothing else changed.
     expect(out).toEqual({
-      'Bare bones weekender, Transit 148': 'fbcf8c87',
-      'Couple with a wet bath, power on the passenger side': 'd719623c',
-      'Couple, ProMaster 159': 'ff7bec70',
-      'Couple, Sprinter 144': 'f484d4ab',
-      'Couple, Transit 148': '48edcc5b',
-      'Family of four, ProMaster 159': 'b01fe2d3',
-      'Family of four, Transit 148': '24af5bdd',
-      'Family of four, bathroom by the bench': 'a1386d47',
+      'Bare bones weekender, Transit 148': '8d788c3a',
+      'Couple with a wet bath, power on the passenger side': 'ed6a68bd',
+      'Couple, ProMaster 159': '1f8f6243',
+      'Couple, Sprinter 144': '8cc671e8',
+      'Couple, Transit 148': '5da9936e',
+      'Family of four, ProMaster 159': '2a3cec9e',
+      'Family of four, Transit 148': '49bdcac4',
+      'Family of four, bathroom by the bench': '398373f0',
     });
   });
 });
