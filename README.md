@@ -201,6 +201,11 @@ Transits use Ford's BEMM (`src/vans/fordTransitManual.ts`, notes in `docs/vans/t
 them, so wiring always comes before the panels. `compose` sorts the steps and reports any step that
 needs something later.
 
+**Check groups** are fixed too (`CHECK_GROUPS` in `src/engine/types.ts`): `safety`, `electrical` and
+`fit`. A check may carry a `group`; one with none counts as `fit`. It may also carry `sources`, the
+rules it is measured against (`Cite`: a name, a section and a link). Nothing reads either yet, so
+the lists look the same.
+
 **Recipe**: a van id, a module id per slot, changed values keyed `<module>.<option>`, and a
 contingency percent.
 

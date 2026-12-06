@@ -178,6 +178,7 @@ export function bayCheck(bay: BayBox, pack: Packing, what: string, hint: string,
   ].filter(Boolean);
   return {
     id: 'bay-fit',
+    group: 'electrical',
     label: 'Batteries and chargers fit the electrical bay',
     value: fits ? `${fmtIn(pack.used)} of ${fmtIn(L)}` : 'too big',
     status: fits ? 'ok' : 'warn',
@@ -357,13 +358,13 @@ export const LIFEPO4_12V = defineModule({
           ? [{ id: 'power-cupboard', label: 'Power cupboard under the bed', value: 'in the bay', status: 'warn' as const, detail: 'There is no driver-side aisle drawer space under the bed to turn into a cupboard (it needs the drawer unit with an aisle row), so the batteries and inverter go in the wall bay instead.' }]
           : []),
         ...(acOutlets.length && !invW
-          ? [{ id: 'inverter-outlets', label: '120V outlets without an inverter', value: `${acOutlets.length} outlets`, status: 'warn' as const, detail: `${acOutlets.map((f) => f.label).join(', ')} only work on shore power${shore ? '' : ', and nothing brings shore power in'}. Pick an inverter, or leave them as spare wires.` }]
+          ? [{ id: 'inverter-outlets', group: 'electrical' as const, label: '120V outlets without an inverter', value: `${acOutlets.length} outlets`, status: 'warn' as const, detail: `${acOutlets.map((f) => f.label).join(', ')} only work on shore power${shore ? '' : ', and nothing brings shore power in'}. Pick an inverter, or leave them as spare wires.` }]
           : []),
         ...(inverter
           ? [(() => {
               const amps = Math.round(invW / (12 * 0.9));
               const bms = batt.bms * n;
-              return { id: 'inverter-current', label: 'Battery current for the inverter', value: `${amps} of ${bms} A`, status: (bms >= amps ? 'ok' : 'warn') as 'ok' | 'warn', detail: `At full power the inverter pulls about ${amps} A at 12 V. ${n > 1 ? `${n} x ${batt.ah} Ah give` : `One ${batt.ah} Ah battery gives`} ${bms} A before the BMS cuts out. Use 2/0 cable and keep it under 6 ft.` };
+              return { id: 'inverter-current', group: 'electrical' as const, label: 'Battery current for the inverter', value: `${amps} of ${bms} A`, status: (bms >= amps ? 'ok' : 'warn') as 'ok' | 'warn', detail: `At full power the inverter pulls about ${amps} A at 12 V. ${n > 1 ? `${n} x ${batt.ah} Ah give` : `One ${batt.ah} Ah battery gives`} ${bms} A before the BMS cuts out. Use 2/0 cable and keep it under 6 ft.` };
             })()]
           : []),
       ],
@@ -529,8 +530,8 @@ export const POWER_STATION = defineModule({
           bayCheck(bay, pack, `The ${st.name}`, 'It is portable: strap it down under the bed or behind the bench instead, and run its 12V lead to the fuse block.', bayPlace(ctx)),
           ...energyChecks(b, all.loads, { battery: `The ${st.name}, at 85% after conversion losses,`, sunHours: v.sunHours, driveHours: v.driveHours, alternator: `${driveW} W` }),
         ];
-        if (solarW) checks.push({ id: 'station-solar', label: 'Solar the station can take', value: `${solarW} of ${st.solarMax} W`, status: solarW <= st.solarMax ? 'ok' : 'warn', detail: `Its built-in charge controller takes up to ${st.solarMax} W. Wire the panels to match its input voltage.` });
-        if (ac) checks.push({ id: 'station-ac', label: 'Air conditioner on a power station', value: 'not enough', status: 'warn', detail: `A 12V air conditioner draws about ${Math.round(ac.watts / VOLTS)} A through a 4 AWG cable. A power station's 12V port gives about 10 A. Pick the lithium battery bank instead.` });
+        if (solarW) checks.push({ id: 'station-solar', group: 'electrical', label: 'Solar the station can take', value: `${solarW} of ${st.solarMax} W`, status: solarW <= st.solarMax ? 'ok' : 'warn', detail: `Its built-in charge controller takes up to ${st.solarMax} W. Wire the panels to match its input voltage.` });
+        if (ac) checks.push({ id: 'station-ac', group: 'electrical', label: 'Air conditioner on a power station', value: 'not enough', status: 'warn', detail: `A 12V air conditioner draws about ${Math.round(ac.watts / VOLTS)} A through a 4 AWG cable. A power station's 12V port gives about 10 A. Pick the lithium battery bank instead.` });
         return { solids, checks };
       },
     };

@@ -1,5 +1,5 @@
 import { boxes } from '../engine/geom';
-import { defineModule, type BomLine, type Check, type Ctx, type Fixture, type How, type PartInfo } from '../engine/types';
+import { CITES, defineModule, type BomLine, type Check, type Ctx, type Fixture, type How, type PartInfo } from '../engine/types';
 import { fmtIn } from '../model/format';
 import { bayOf } from './electrical';
 
@@ -170,6 +170,8 @@ export function coAlarm(ctx: Ctx, step: string, what: string) {
   const bom: BomLine[] = had ? [] : [{ item: 'co-alarm', qty: 1, step, for: `sleeping area, for the ${what}` }];
   const check: Check = {
     id: `co-${step}`,
+    group: 'safety',
+    sources: [CITES['N-CO'], CITES['M-CO']],
     label: 'Carbon monoxide alarm',
     value: had ? 'already in the build' : 'in the shopping list',
     status: 'ok',
@@ -397,7 +399,7 @@ export const DIESEL_HEATER = defineModule({
     // anything already standing where a floor heater would go
     const hits = v.where === 'seat' ? [] : [...new Set(obstacles(ctx).filter((o) => o.part !== 'bench' && overlaps(o, body)).map((o) => o.part))];
     const checks: Check[] = [
-      exhaustCheck(ctx, 'heater-exhaust', 'Heater', ex, ed),
+      { ...exhaustCheck(ctx, 'heater-exhaust', 'Heater', ex, ed), group: 'safety', sources: [CITES['N-EXH'], CITES['M-HEAT']] },
       co.check,
       fuelCheck(v, false),
       {
@@ -407,7 +409,7 @@ export const DIESEL_HEATER = defineModule({
           : `${fmtIn(HEATER.len)} x ${fmtIn(HEATER.w)} x ${fmtIn(HEATER.h)}, plus about 4" at the warm-air end for the duct.${v.where === 'bench' ? ' Check the bench still folds and latches over it.' : ''}`,
       },
       {
-        id: 'heater-amps', label: 'Heater power', value: '1 to 3 A running', status: 'ok',
+        id: 'heater-amps', group: 'electrical', label: 'Heater power', value: '1 to 3 A running', status: 'ok',
         detail: 'Draws about 8 to 10 A for a minute or two while the glow plug lights it, then 1 to 3 A. Plan about 25 Ah for a cold night. Never stop it by cutting the power: it needs its cool-down run.',
       },
     ];

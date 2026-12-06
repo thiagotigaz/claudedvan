@@ -274,7 +274,7 @@ export const SOUND_SYSTEM = defineModule({
       loads: [{ id: 'audio', label: 'Sound system', watts: marine ? 55 : 45, hoursPerDay: 3, step: 'sound' }],
       checks: [
         {
-          id: 'sound-source', label: 'Music with the engine off', value: marine ? 'yes' : 'key on only', status: marine ? 'ok' : 'warn',
+          id: 'sound-source', group: 'electrical', label: 'Music with the engine off', value: marine ? 'yes' : 'key on only', status: marine ? 'ok' : 'warn',
           detail: marine
             ? 'The head unit and amplifier run on the house battery; the amplifier\'s remote wire turns it off with the head unit.'
             : 'The van\'s radio needs the key on, and Ford\'s battery saver cuts it after a while. For music in camp, pick the marine head unit.',

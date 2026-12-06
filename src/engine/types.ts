@@ -103,6 +103,53 @@ export const PHASES = [
 ] as const;
 export type PhaseId = (typeof PHASES)[number]['id'];
 
+/** A rule, standard or maker's manual that a check or an instruction rests on. */
+export interface Cite {
+  /** "NFPA 1192", "ABYC E-11", "Ford BEMM 12/2020", "MTI 35-741 manual" */
+  name: string;
+  /** "6.1.2", "p. 148" */
+  section?: string;
+  url: string;
+}
+
+/** What a check is about, in the order the lists show them. A check with no group counts as `fit`. */
+export const CHECK_GROUPS = [
+  { id: 'safety', name: 'Safety' },
+  { id: 'electrical', name: 'Electrical' },
+  { id: 'fit', name: 'Fit and comfort' },
+] as const;
+export type CheckGroupId = (typeof CHECK_GROUPS)[number]['id'];
+
+const NFPA_URL = 'https://docinfofiles.nfpa.org/files/AboutTheCodes/1192/1192_A2025_REC_AAA_PIResponses.pdf';
+const ecfr = (n: number) => `https://www.ecfr.gov/current/title-49/subtitle-B/chapter-V/part-571/subpart-B/section-571.${n}`;
+const NFPA = 'NFPA 1192 (2021)';
+
+/** The sources the checks name, by the ids of docs/specs/wiring-and-safety.md §4.2. */
+export const CITES = {
+  'N-CO': { name: NFPA, section: '6.1.2', url: NFPA_URL },
+  'N-LP': { name: NFPA, section: '6.1.3.1', url: NFPA_URL },
+  'N-LPC': { name: NFPA, section: '5.2.5.1, 5.2.5.3, 5.2.6.2, 5.2.7.1, 5.2.9', url: NFPA_URL },
+  'N-EXH': { name: NFPA, section: '6.6.2.4, 6.6.3.2', url: NFPA_URL },
+  'F-207': { name: 'FMVSS 207', section: 'S4.2', url: ecfr(207) },
+  'F-208': { name: 'FMVSS 208', section: 'S4.2.3', url: ecfr(208) },
+  'F-209': { name: 'FMVSS 209', section: 'S1', url: ecfr(209) },
+  'F-210': { name: 'FMVSS 210', section: 'S4.2.2', url: ecfr(210) },
+  'F-225': { name: 'FMVSS 225', section: 'S2', url: ecfr(225) },
+  'M-CO': {
+    name: 'Atwood (Kidde) 900-0143-LPM manual', section: 'install',
+    url: 'https://forestriverinc.com/files/Component-Manuals/Safety/Atwood%20-%20Carbon%20Monoxide%20Alarm%20Model%20900-0143-LPM,%20900-0140-LPM%20User%20Guide.pdf',
+  },
+  'M-LP': {
+    name: 'MTI Safe-T-Alert 35-741/742 manual', section: 'install',
+    url: "https://forestriverinc.com/files/Component-Manuals/Safety/Safe%20T%20Alert%20-%20LPCO%20Alarm%20Model%2035-741,%2035-742%20User's%20Manual.pdf",
+  },
+  'M-HEAT': {
+    name: 'Webasto Air Top 2000 STC installation manual', section: '2.4.1, 2.5.1, 4',
+    url: 'https://cdn.shopify.com/s/files/1/0713/6359/2382/files/webasto-airtop-2000-stc-installation-manual.pdf',
+  },
+  'F-BEMM': { name: 'Ford BEMM 12/2020', section: 'p. 148', url: 'https://www.fordpro.com/en-us/upfit/publications/' },
+} satisfies Record<string, Cite>;
+
 export type ViewKey = 'aisle' | 'rear' | 'side' | 'top' | 'under';
 
 /**
@@ -114,6 +161,8 @@ export interface HowStep {
   text: string;
   show?: string[];
   view?: ViewKey;
+  /** The rules this instruction rests on. */
+  cite?: Cite[];
 }
 export type How = string | HowStep;
 export const howOf = (h: How): HowStep => (typeof h === 'string' ? { text: h } : h);
@@ -258,6 +307,10 @@ export interface Check {
   value: string;
   status: Status;
   detail: string;
+  /** What the check is about; no group counts as `fit`. */
+  group?: CheckGroupId;
+  /** The rules the check is measured against. */
+  sources?: Cite[];
 }
 
 export interface PartRow {
