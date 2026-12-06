@@ -7,6 +7,10 @@ import {
 import { addFileBuilds } from './builds/file';
 import { activeBuild, loadBuilds, setActive, type BuildsResult, type BuildsStore } from './builds/store';
 import { undoWindow } from './builds/undo';
+import {
+  isPurchasesChange, keepAfterDelete, loadPurchases, purchasesFor, savePurchases, setBuildPurchases,
+  type Purchase, type PurchasesStore,
+} from './purchases/store';
 import { compose } from './engine/compose';
 import { decodeShare, SHARE_PREFIX } from './engine/share';
 import { SetupIntro } from './components/SetupIntro';
@@ -82,6 +86,9 @@ function session(): Storage | null {
 
 /** Your builds live in this browser until you copy them out from the Setup page. This tab opens the build it showed last. */
 const readBuilds = (): BuildsStore => withTabActive(loadBuilds(local() ?? { getItem: () => null }, RECIPES[0]), readTabActive(session()));
+
+/** What was bought for each build, in a key of its own. Reading writes nothing (but a broken key is copied once to a .bak key). */
+const readPurchases = () => loadPurchases(local() ?? { getItem: () => null, setItem: () => {} });
 
 /** A share link in the address bar, read without touching anything. */
 function readShare(hash: string): { shared: Recipe | null; error: string | null } {
@@ -219,9 +226,48 @@ export function App() {
     for (let i = 0; i < recipes.length; i++) track('build_created', { source: 'file' });
     return null;
   };
-  // a delete counts (and is sent) only once its Undo has closed
+  // Purchases, by build id. They are written in the handlers below, never in an effect, so a load
+  // (the first one, or another tab's change) never writes. The ref keeps the latest store for
+  // `undoWindow`, whose callback is made once.
+  const [loadedPurchases] = useState(readPurchases);
+  const [purchasesStore, setPurchasesStore] = useState<PurchasesStore>(loadedPurchases.store);
+  const latestPurchases = useRef(purchasesStore);
+  // a store from a newer version is shown but never written
+  const purchasesReadOnly = useRef(loadedPurchases.readOnly === true);
+  // false once a purchases save fails: My builds then says this browser isn't saving
+  const [purchasesSaving, setPurchasesSaving] = useState(true);
+  const commitPurchases = useCallback((next: PurchasesStore) => {
+    if (next === latestPurchases.current) return;
+    latestPurchases.current = next;
+    setPurchasesStore(next);
+    const storage = local();
+    setPurchasesSaving(storage ? savePurchases(storage, next, purchasesReadOnly.current) : false);
+  }, []);
+  // a delete counts (and is sent) only once its Undo has closed; only then do its purchases go too
   const [removed, setRemoved] = useState<Removed | null>(null);
-  const [undoer] = useState(() => undoWindow<Removed>(() => track('build_deleted'), setRemoved));
+  const [undoer] = useState(() =>
+    undoWindow<Removed>((r) => {
+      track('build_deleted');
+      commitPurchases(keepAfterDelete(latestPurchases.current, r.build.id));
+    }, setRemoved),
+  );
+  // The active build's purchases: none while a shared or Explore build is only being previewed.
+  const purchases = purchasesFor(purchasesStore, activeBuild(store).id, previewing);
+  const setPurchases = useCallback(
+    (list: Purchase[]) => {
+      if (previewing) return;
+      const r = setBuildPurchases(latestPurchases.current, activeBuild(latest.current).id, list);
+      if (!r.ok) {
+        setNotice(r.error.message);
+        return;
+      }
+      commitPurchases(r.store);
+    },
+    [previewing, commitPurchases],
+  );
+  // the Budget page takes these in the next task (PT-04); until then they are only kept here
+  const tracker = useMemo(() => ({ purchases, setPurchases }), [purchases, setPurchases]);
+  void tracker;
   const deleteBuild = (id: string) => {
     if (previewing) return;
     const r = removeForUndo(latest.current, id);
@@ -262,11 +308,20 @@ export function App() {
 
   // Another tab changed the builds: show its list, but keep showing this tab's build unless that
   // tab deleted it (#111). If both tabs edit the same build, the last write wins; that is
-  // acceptable for now (spec §4).
+  // acceptable for now (spec §4). Purchases are the same: the last write wins. Another tab's
+  // purchases are loaded and shown, and never written back.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       const storage = local();
-      if (!storage || !isBuildsChange(e, storage)) return;
+      if (!storage) return;
+      if (isPurchasesChange(e, storage)) {
+        const loaded = loadPurchases(storage);
+        purchasesReadOnly.current = loaded.readOnly === true;
+        latestPurchases.current = loaded.store;
+        setPurchasesStore(loaded.store);
+        return;
+      }
+      if (!isBuildsChange(e, storage)) return;
       fromOtherTab.current = true;
       commit(withTabActive(loadBuilds(storage, RECIPES[0]), latest.current.active));
     };
@@ -467,7 +522,7 @@ export function App() {
           pickSample={pickSample}
           project={project}
           readOnly={previewing}
-          my={{ store, removed, saving, open: openBuild, duplicate: copyBuild, remove: deleteBuild, undo: undoDelete, create: newBuild, addFromFile }}
+          my={{ store, removed, saving: saving && purchasesSaving, open: openBuild, duplicate: copyBuild, remove: deleteBuild, undo: undoDelete, create: newBuild, addFromFile }}
         />
       )}
       {page === 'explore' && <ExplorePage onOpen={openCard} viewing={fromCard} />}
