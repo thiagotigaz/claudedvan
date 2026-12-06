@@ -217,7 +217,7 @@ contingency percent.
 
 ### Add a van
 
-Copy `src/vans/transit-148-hr.ts`, change the numbers and sources, and set `make`, `wheelbase` and `roof` so it lands in the right group of the Setup van picker; `src/vans/index.ts` finds it automatically. For the research steps, what each number means, where to find body builder guides, and the PR checklist, see [`docs/vans/README.md`](docs/vans/README.md).
+Copy `src/vans/transit-148-hr.ts`, change the numbers and sources, and set `make`, `wheelbase` and `roof` so it lands in the right group of the Setup van picker; `src/vans/index.ts` finds it automatically. For the research steps, what each number means, where to find body builder guides, and the PR checklist, see [`docs/vans/README.md`](docs/vans/README.md). A Transit profile sets `paints: FORD_TRANSIT_PAINTS` (from `src/vans/paints/`, listed in [`docs/vans/transit-paints.md`](docs/vans/transit-paints.md)); a van with no maker's paint list leaves `paints` out.
 
 ### Add a module
 

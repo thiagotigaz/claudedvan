@@ -34,6 +34,21 @@ export type ParamDefs = Record<string, ParamDef>;
 export type ValuesOf<D extends ParamDefs> = { [K in keyof D]: D[K] extends ChoiceDef ? string : number };
 export type Value = number | string;
 
+/** One colour the van maker offered, with the code the maker uses for it. */
+export interface Paint {
+  /** the maker's paint code, e.g. Ford's two-character code */
+  code: string;
+  name: string;
+  /** US model years it was offered on this van */
+  years: [from: number, to: number];
+  /** where the name and code were read */
+  ref: string;
+  /** display colour: our approximation unless hexRef cites a published swatch */
+  hex: string;
+  hexSource: 'estimate' | 'swatch';
+  hexRef?: string;
+}
+
 /** A van model: the bare shell, before anything is built into it. */
 export interface VanProfile {
   id: string;
@@ -48,6 +63,8 @@ export interface VanProfile {
   params: VanDefs;
   /** what the maker's upfit manual says, applied to the build: rules added to steps, floor zones not to drill */
   manual?: VanManual;
+  /** the maker's exterior paint list; left out when no maker document has been read for this van */
+  paints?: Paint[];
 }
 
 /** A rule from the van maker's upfit manual, added to a step whenever the build has that step. */

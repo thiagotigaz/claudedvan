@@ -63,6 +63,43 @@ export function SourcesPage() {
               </table>
             </div>
           )}
+          {van.paints && van.paints.length > 0 && (
+            <>
+              <h3>Paint colours</h3>
+              <div className="tablewrap stack">
+                <table className="fixed">
+                  <colgroup>
+                    <col style={{ width: '38%' }} />
+                    <col style={{ width: '12%' }} />
+                    <col style={{ width: '16%' }} />
+                    <col style={{ width: '34%' }} />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>Colour</th>
+                      <th>Code</th>
+                      <th>Years</th>
+                      <th>Source</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {van.paints.map((p) => (
+                      <tr key={p.code}>
+                        <td className="name">{p.name}</td>
+                        <td data-label="Code">{p.code}</td>
+                        <td data-label="Years">{p.years[0]}–{p.years[1]}</td>
+                        <td data-label="Source">
+                          <a className="srcref" href={p.ref} target="_blank" rel="noopener noreferrer" title={p.ref} aria-label={`Source for ${p.name}`}>
+                            {refHost(p.ref)} ↗
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </section>
       ))}
     </main>
