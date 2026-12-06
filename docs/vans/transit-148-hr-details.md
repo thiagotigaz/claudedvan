@@ -83,7 +83,8 @@ What the excerpts say about hole **sizes**, which disagree:
 ## 2. Wall pillar positions from the rear door frame
 
 **No source found.** No post or document found gives the distance from the rear door frame (or
-the rear door face) to the first wall pillar, or between wall pillars.
+the rear door face) to the first wall pillar, or between wall pillars. The BEMM (12/2020) gives no
+pillar positions, and the layout book p. 19 table has none (FB-04, `docs/vans/transit-148-hr.md`).
 
 - **Origin the repo uses:** `src/engine/types.ts` says depth `d` runs forward from the **inside
   face of the closed rear doors**. In `src/model/derive.ts`, `pillars` starts with one pillar at
