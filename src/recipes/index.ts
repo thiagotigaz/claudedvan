@@ -37,6 +37,7 @@ export const RECIPES: Recipe[] = [
       'galley-build.fridge': 'upright',
       'toilet-cabinet.length': 21,
       'lifepo4-12v.dcdc': '50',
+      'lifepo4-12v.place': 'cupboard',
       'lifepo4-12v.inverter': '1000',
       'solar-rigid.count': 3,
     },

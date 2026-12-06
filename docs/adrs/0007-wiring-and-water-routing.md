@@ -8,6 +8,9 @@
   to its fixture: easy to find, fuse and change. Wires leave the bay inside a hollow pillar, so
   no screw into the bed or a panel can reach them, then run in a chase high on the wall
   (40" by default) and cross to the other wall over the ceiling, never under the floor.
+  Amended by ADR-0021: still one wall bay for the fuse block and the chargers, plus an optional
+  power cupboard under the bed that holds the batteries and the inverter; a fused 2/0 pair joins
+  the two under the bed deck, never under the floor.
 - Water runs low on the tank's side, rises over the wheel well only where it must, and crosses
   the van only in a rib valley under the floor, laid in the floor phase before the foam.
 - Modules ask for power or water by publishing fixtures (`system`, `cable`); the electrical and

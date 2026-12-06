@@ -138,6 +138,36 @@ describe('the electrical bay', () => {
     expect(small.status).toBe('ok');
   });
 
+  it('fits one or two 300 Ah batteries and the inverter in the power cupboard under the bed', () => {
+    for (const count of [1, 2]) {
+      const r = powered({ 'lifepo4-12v.place': 'cupboard', 'lifepo4-12v.size': '300', 'lifepo4-12v.count': count, 'lifepo4-12v.inverter': '1000' });
+      const out = compose(r);
+      const fit = out.checks.find((c) => c.id === 'bay-fit')!;
+      expect(fit.status, fit.detail).toBe('ok');
+      expect(fit.detail).toMatch(/cupboard under the bed/);
+      expect(out.checks.some((c) => c.id === 'power-cupboard')).toBe(false);
+      // the batteries and the inverter stand inside the cupboard, the fuse block stays on the wall bay
+      const cup = out.solids.find((s) => s.part === 'power-cupboard')!;
+      const inside = (s: { x0: number; x1: number; d0: number; d1: number }) => s.x0 >= cup.x0 - 1e-6 && s.x1 <= cup.x1 + 1e-6 && s.d0 >= cup.d0 - 1e-6 && s.d1 <= cup.d1 + 1e-6;
+      expect(out.solids.filter((s) => s.part === 'battery')).toHaveLength(count);
+      for (const s of out.solids.filter((x) => ['battery', 'inverter', 'class-t'].includes(x.part))) expect(inside(s), s.part).toBe(true);
+      expect(inside(out.solids.find((s) => s.part === 'fuse-block')!)).toBe(false);
+      expect(out.runs.some((x) => x.id === 'run-cupboard' && x.pts.every((q) => q[1] > 0))).toBe(true);
+    }
+  });
+
+  it('keeps the batteries in the bay by default, with the same warning as before', () => {
+    const big = compose(powered({ 'lifepo4-12v.place': 'bay', 'lifepo4-12v.count': 4 }));
+    const fit = big.checks.find((c) => c.id === 'bay-fit')!;
+    expect(fit.status).toBe('warn');
+    expect(fit.detail).toMatch(/more length/);
+    const small = check(powered({ 'lifepo4-12v.place': 'bay', 'lifepo4-12v.size': '100', 'lifepo4-12v.count': 1, 'lifepo4-12v.dcdc': '0', 'lifepo4-12v.inverter': '0' }, { solar: undefined, audio: undefined }), 'bay-fit');
+    expect(small.status).toBe('ok');
+    expect(small.detail).toMatch(/behind the driver-side wheel well/);
+    expect(big.solids.some((s) => s.part === 'power-cupboard')).toBe(false);
+    expect(big.runs.some((x) => x.id === 'run-cupboard')).toBe(false);
+  });
+
   it('packs the solar charge controller with the battery bank', () => {
     const p = compose(powered());
     expect(p.solids.filter((s) => s.part === 'mppt')).toHaveLength(1);
