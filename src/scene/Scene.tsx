@@ -242,7 +242,7 @@ export function CameraWatch({ half, roof, onChange }: { half: number; roof: numb
 }
 
 /** Outline of the van body: the wall profile at the rear doors and where the build stops. */
-export function ShellLines({ g, H, color }: { g: Geo; H: number; color: string }) {
+export function ShellLines({ g, H, color, end }: { g: Geo; H: number; color: string; end: number }) {
   const L = g.shell.length;
   const lines = useMemo(() => {
     const profile = (d: number) => {
@@ -253,14 +253,29 @@ export function ShellLines({ g, H, color }: { g: Geo; H: number; color: string }
       pts.push(V(g.halfAt(0), 0, d), V(-g.halfAt(0), 0, d));
       return pts;
     };
-    const along = [0, H].flatMap((h) => [-1, 1].map((s) => [V(s * g.halfAt(h), h, 0), V(s * g.halfAt(h), h, L)]));
+    const along = (from: number, to: number) => [0, H].flatMap((h) => [-1, 1].map((s) => [V(s * g.halfAt(h), h, from), V(s * g.halfAt(h), h, to)]));
+    const line = (pts: THREE.Vector3[], mat: THREE.Material) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat);
+      l.computeLineDistances();
+      return l;
+    };
     const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.4 });
-    return [profile(0), profile(L), ...along].map((pts) => new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat));
-  }, [g, H, L, color]);
-  useEffect(() => () => lines.forEach((l) => l.geometry.dispose()), [lines]);
+    // where a box overhangs the shell (the roof rack, the bench), the outline carries on, fainter and dashed
+    const dash = new THREE.LineDashedMaterial({ color, transparent: true, opacity: 0.25, dashSize: 4, gapSize: 3 });
+    const all = [profile(0), profile(L), ...along(0, L)].map((pts) => line(pts, mat));
+    if (end > L) all.push(...[profile(end), ...along(L, end)].map((pts) => line(pts, dash)));
+    return { all, mats: [mat, dash] };
+  }, [g, H, L, end, color]);
+  useEffect(
+    () => () => {
+      lines.all.forEach((l) => l.geometry.dispose());
+      lines.mats.forEach((m) => m.dispose());
+    },
+    [lines],
+  );
   return (
     <group>
-      {lines.map((obj, i) => (
+      {lines.all.map((obj, i) => (
         <primitive key={i} object={obj} />
       ))}
     </group>

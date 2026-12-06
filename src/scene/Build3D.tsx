@@ -63,6 +63,8 @@ export interface Build3DProps {
   setCam: (v: { side: -1 | 0 | 1; above: boolean }) => void;
   g: Geo;
   H: number;
+  /** how far the shell outline reaches along the van: the shell length, or further under a rack or bench that overhangs it */
+  end: number;
   onPointerMissed: () => void;
   handlers: Handlers;
   shown: Solid[];
@@ -82,7 +84,7 @@ export interface Build3DProps {
 }
 
 export function Build3D({
-  camPos, get, controls, inline, stepId, stepIndex, setCam, g, H, onPointerMissed, handlers, shown, surfaces, runs, fixtures, anchors,
+  camPos, get, controls, inline, stepId, stepIndex, setCam, g, H, end, onPointerMissed, handlers, shown, surfaces, runs, fixtures, anchors,
   now, hot, spot, appearFor, seeThrough, anchorColor, labels, labelEls, leaderEl,
 }: Build3DProps) {
   const stepRef = useRef(stepIndex);
@@ -111,7 +113,7 @@ export function Build3D({
       <FieldTimings stepIndex={stepRef} />
       <CameraWatch half={g.shell.skinAt(0) + 4} roof={g.shell.roof + 4} onChange={setCam} />
 
-      <ShellLines g={g} H={H} color={get('--ink')} />
+      <ShellLines g={g} H={H} end={end} color={get('--ink')} />
       {shown.map((s, i) => {
         const isNow = now(s.step);
         const lit = hot(s.part) || spot(s.part, 'part');
