@@ -300,7 +300,7 @@ export const GALLEY_BUILD = defineModule({
 
     // ---- carcass ----
     b.at('galley-carcass');
-    b.as({});
+    b.as({ finish: 'cabinet-boxes' });
     const panels: [number, number][] = [];
     const panel = (w: number, l: number) => panels.push([w, l]);
     // over the tank the rear end panel stops at the shelf, and a full-height panel closes the cupboard in front
@@ -314,7 +314,9 @@ export const GALLEY_BUILD = defineModule({
       b.add('galley-carcass', 'ply', X(0), X(carcD), cupShelf + PLY_T, topBottom, d0, d0 + PLY_T);
       panel(carcD, topBottom - cupShelf - PLY_T);
       // the tank stands on its own pad: the shelf rides on the wall cleat and on an inboard panel on the floor
+      b.as({});
       b.add('galley-cleat', 'lumber', X(0), X(1.5), cupShelf - CUP_CLEAT, cupShelf, cup.d0, cup.d1);
+      b.as({ finish: 'cabinet-boxes' });
       b.add('galley-carcass', 'ply', X(carcD - PLY_T), X(carcD), 0, cupShelf, cup.d0, cup.d0 + tankSpan);
       panel(cupShelf, tankSpan);
       b.add('galley-shelf', 'ply', X(0), X(carcD), cupShelf, cupShelf + PLY_T, cup.d0, cup.d1);
@@ -352,6 +354,7 @@ export const GALLEY_BUILD = defineModule({
         const k = w > 20 ? 2 : 1;
         doors += k;
         b.at('galley-fronts');
+        b.as({ finish: 'cabinet-fronts' });
         for (let j = 0; j < k; j++) {
           const q0 = bay.d0 + (j * w) / k;
           b.add('galley-door', 'ply', X(frontX), X(frontX + PLY_T), floorTop + 0.125, railBottom - 0.125, q0 + 0.0625, q0 + w / k - 0.0625);
@@ -360,6 +363,7 @@ export const GALLEY_BUILD = defineModule({
         if (!bay.sink && !(ownTank && bay === tankBay)) {
           shelves++;
           b.at('galley-carcass');
+          b.as({ finish: 'cabinet-boxes' });
           const sh = (floorTop + railBottom) / 2;
           b.add('galley-shelf', 'ply', X(0), X(carcD - 1), sh, sh + PLY_T, bay.d0, bay.d1);
           panel(carcD - 1, w);
@@ -370,6 +374,7 @@ export const GALLEY_BUILD = defineModule({
     const cupDoor = cup ? 1 : 0;
     if (cup) {
       b.at('galley-fronts');
+      b.as({ finish: 'cabinet-fronts' });
       b.add('galley-door', 'ply', X(frontX), X(frontX + PLY_T), 0.125, railBottom - 0.125, cup.d0 + 0.0625, cup.d1 - 0.0625);
       panel(cup.d1 - cup.d0, railBottom);
     }
@@ -379,7 +384,9 @@ export const GALLEY_BUILD = defineModule({
       const boxW = w - 2 * SLIDE_T.bb;
       const boxH = r.h1 - r.h0 - 1.5;
       const pulled = open && r.i === drawerRows.filter((q) => q.bay === r.bay).length - 1 ? boxLen * 0.75 : 0;
+      b.as({});
       b.add('galley-drawer', 'drawer', X(frontX - boxLen + pulled), X(frontX + pulled), r.h0 + 0.75, r.h0 + 0.75 + boxH, r.bay.d0 + SLIDE_T.bb, r.bay.d1 - SLIDE_T.bb);
+      b.as({ finish: 'cabinet-fronts' });
       b.add('galley-front', 'ply', X(frontX + pulled), X(frontX + PLY_T + pulled), r.h0 + 0.0625, r.h1 - 0.0625, r.bay.d0 + 0.0625, r.bay.d1 - 0.0625);
       panel(w, r.h1 - r.h0);
       ply12.push([boxLen, boxH], [boxLen, boxH], [boxW, boxH], [boxW, boxH], [boxW, boxLen]);
@@ -387,7 +394,9 @@ export const GALLEY_BUILD = defineModule({
 
     // ---- countertop, sink, stove ----
     b.at('galley-top');
+    b.as({ finish: 'counters' });
     b.add('countertop', 'lumber', X(0), X(v.depth), topBottom, v.height, d0, d1);
+    b.as({});
     const sinkX = X(v.depth / 2);
     const sinkRim = { d0: sinkD - SINK.l / 2, d1: sinkD + SINK.l / 2 };
     if (hasSink) {

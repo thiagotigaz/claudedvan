@@ -75,6 +75,7 @@ export const BUNK_OVER_BED = defineModule({
 
     // ---- ledgers ----
     b.at('ledgers');
+    b.as({ finish: 'bed-frame' });
     for (const s of SIDES) b.add('ledger', 'lumber', s * lower.ledger.x0, s * lower.ledger.x1, lower.ledger.bottom, lower.ledger.top, lower.ledger.d0, lower.ledger.d1);
 
     // ---- posts, feet and the plates under the van ----
@@ -82,7 +83,9 @@ export const BUNK_OVER_BED = defineModule({
     const fa = STOCK.footAngle;
     for (const f of feet) {
       const pp = f.rear ? post.rear : post.front;
+      b.as({ finish: 'bed-frame' });
       b.add(f.rear ? 'post-rear' : 'post-front', 'lumber', f.s * post.outer, f.s * post.inner, pp.base, post.top, pp.d0, pp.d1);
+      b.as({});
       b.add('post-foot', 'metal', f.leg.x0, f.leg.x1, f.base, f.base + fa.t, f.leg.d0, f.leg.d1);
       b.add('post-foot', 'metal', f.s * post.inner, f.s * (post.inner - fa.t), f.base, f.base + fa.leg, f.leg.d0, f.leg.d1);
       b.add('plate', 'plate', f.plate.x0, f.plate.x1, f.plate.bottom, f.plate.top, f.plate.d0, f.plate.d1);
@@ -90,20 +93,24 @@ export const BUNK_OVER_BED = defineModule({
 
     // ---- beams and deck ----
     b.at('beams');
+    b.as({ finish: 'bed-frame' });
     for (const bm of lower.beams) b.add('bed-beam', 'lumber', -lower.beamLen / 2, lower.beamLen / 2, lower.beamBottom, lower.beamTop, bm.d0, bm.d1);
     b.at('deck');
+    b.as({ finish: 'bed-frame' });
     for (const dp of lower.deckPieces) b.add('bed-deck', 'ply', -lower.half, lower.half, lower.beamTop, lower.deckTop, dp.d0, dp.d1);
 
     // ---- bunk rests and guides ----
     b.at('bunk-rests');
     const a = STOCK.angle;
     for (const s of SIDES) {
+      b.as({});
       for (const [rear, pp] of [[true, post.rear], [false, post.front]] as const) {
         const edge = rear ? pp.d0 : pp.d1;
         const dir = rear ? 1 : -1;
         b.add('guide', 'metal', s * post.inner, s * (post.inner - a.t), stretcher.top, post.top, edge, edge + dir * a.leg);
         b.add('guide', 'metal', s * post.inner, s * (post.inner - a.leg), stretcher.top, post.top, edge, edge + dir * a.t);
       }
+      b.as({ finish: 'bed-frame' });
       b.add('stretcher', 'lumber', s * stretcher.x0, s * stretcher.x1, stretcher.bottom, stretcher.top, zone.d0, zone.d1);
     }
 
@@ -111,6 +118,7 @@ export const BUNK_OVER_BED = defineModule({
     b.at('bunk');
     const bp = bunk.pos(t);
     const r = STOCK.rail.t;
+    b.as({ finish: 'bed-frame' });
     b.add('bunk-frame', 'lumber', -bunk.half, bunk.half, bp.frameBottom, bp.frameTop, bunk.d0, bunk.d0 + r, true);
     b.add('bunk-frame', 'lumber', -bunk.half, bunk.half, bp.frameBottom, bp.frameTop, bunk.d1 - r, bunk.d1, true);
     for (const x of [-bunk.half, -r / 2, bunk.half - r]) b.add('bunk-frame', 'lumber', x, x + r, bp.frameBottom, bp.frameTop, bunk.d0 + r, bunk.d1 - r, true);
