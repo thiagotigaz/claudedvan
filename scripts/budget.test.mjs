@@ -105,6 +105,20 @@ describe('checkBudget', () => {
     expect(r.violations[0]).toMatch(/^lazy ToolsPage is /);
   });
 
+  it('lets one lazy chunk have its own budget line, and keeps the default for the rest', () => {
+    const bundle = list(
+      chunk('index.js', { isEntry: true, dynamicImports: ['data.js', 'tools.js'] }),
+      chunk('data.js', { code: noise(20), name: 'virtual_catalog-details' }),
+      chunk('tools.js', { code: noise(20), name: 'ToolsPage' }),
+    );
+    const r = checkBudget(bundle, { ...BIG, 'lazy virtual_catalog-details': 40 });
+    expect(row(r, 'lazy virtual_catalog-details')).toMatchObject({ budget: 40, ok: true });
+    expect(row(r, 'lazy ToolsPage')).toMatchObject({ budget: 15, ok: false });
+    const general = checkBudget(bundle, { ...BIG, lazy: 30, 'lazy virtual_catalog-details': 10 });
+    expect(row(general, 'lazy virtual_catalog-details')).toMatchObject({ budget: 10, ok: false });
+    expect(row(general, 'lazy ToolsPage')).toMatchObject({ budget: 30, ok: true });
+  });
+
   it('sums css assets into one line, from strings or bytes', () => {
     const bundle = list(
       chunk('index.js', { isEntry: true }),

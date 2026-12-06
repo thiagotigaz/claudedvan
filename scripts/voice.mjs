@@ -9,7 +9,11 @@
 // Needs ELEVENLABS_API_KEY in .env. Optional: ELEVENLABS_VOICE_ID, ELEVENLABS_MODEL.
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { runnerImport } from 'vite';
+import { loadConfigFromFile, runnerImport as viteRunnerImport } from 'vite';
+
+// runnerImport ignores vite.config.ts, but the catalog comes from its virtual:catalog plugin.
+const { config: viteConfig } = (await loadConfigFromFile({ command: 'serve', mode: 'development' }, 'vite.config.ts')) ?? { config: {} };
+const runnerImport = (id, opts) => viteRunnerImport(id, { ...opts, plugins: viteConfig.plugins });
 
 const API = 'https://api.elevenlabs.io/v1';
 const OUT = 'public/voice';

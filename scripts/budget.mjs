@@ -4,7 +4,10 @@ import { gzipSync } from 'node:zlib';
 
 /** Modules that must never end up in the shell (the code every page downloads). */
 const SHELL_FORBIDDEN = ['node_modules/three/', '@react-three/', 'three-stdlib'];
-/** Budget in KB for each lazy chunk that is not build-3d, when budgets.lazy is not set. */
+/**
+ * Budget in KB for each lazy chunk that is not build-3d, when budgets.lazy is not set.
+ * A line named exactly like the table row (for example "lazy virtual_catalog-details") overrides it for that chunk.
+ */
 const DEFAULT_LAZY_KB = 15;
 const SCENE_MODULE = 'src/scene/Scene.tsx';
 
@@ -83,7 +86,8 @@ export function checkBudget(bundle, budgets) {
 
   for (const n of chunks) {
     if (shell.has(n) || build3d.has(n)) continue;
-    addRow(`lazy ${bundle[n].name ?? n}`, sizeOf([n]), budgets['lazy'] ?? DEFAULT_LAZY_KB);
+    const name = `lazy ${bundle[n].name ?? n}`;
+    addRow(name, sizeOf([n]), budgets[name] ?? budgets['lazy'] ?? DEFAULT_LAZY_KB);
   }
 
   const css = Object.keys(bundle).filter((n) => bundle[n].type === 'asset' && n.endsWith('.css'));
