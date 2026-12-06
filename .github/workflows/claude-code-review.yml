@@ -33,6 +33,10 @@ jobs:
     # GitHub-hosted: a throwaway VM, like ci.yml.
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Until the plan token is set, skip quietly instead of posting an
+      # error comment on every PR.
+      HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
     permissions:
       contents: read
       pull-requests: read
@@ -41,7 +45,12 @@ jobs:
       id-token: write
 
     steps:
+      - name: Note when the plan token is not set
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::CLAUDE_CODE_OAUTH_TOKEN is not set; skipping the Claude review."
+
       - name: Checkout repository
+        if: env.HAS_TOKEN == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full history so `git diff`/`git log` against the base work.
@@ -50,6 +59,7 @@ jobs:
 
       - name: Run Claude Code Review
         id: claude-review
+        if: env.HAS_TOKEN == 'true'
         # Never block mergecrew's merge on a review that crashed, timed out or
         # had no token: see the header.
         continue-on-error: true
@@ -135,7 +145,7 @@ jobs:
       # workflow, because the file must match the default branch. Make that
       # visible instead of a green check that reviewed nothing.
       - name: Note when the review did not run
-        if: ${{ !cancelled() && (steps.claude-review.outcome == 'failure' || steps.claude-review.outputs.execution_file == '') }}
+        if: ${{ !cancelled() && env.HAS_TOKEN == 'true' && (steps.claude-review.outcome == 'failure' || steps.claude-review.outputs.execution_file == '') }}
         run: |
           echo "::warning::Claude Code review did not run: no execution file."
           echo "::warning::Expected when this PR edits .github/workflows/claude-code-review.yml;"
