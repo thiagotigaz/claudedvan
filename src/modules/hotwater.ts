@@ -1,5 +1,5 @@
 import { boxes } from '../engine/geom';
-import { defineModule, type Check, type Contribution, type Ctx, type Fixture } from '../engine/types';
+import { CITES, defineModule, type Check, type Contribution, type Ctx, type Fixture } from '../engine/types';
 import { fmtIn } from '../model/format';
 import { exhaustCheck, fallback, findSpot, KEEP_NOTE, places, type Box3, type Region } from './heat';
 
@@ -203,10 +203,10 @@ export const WATER_HEATER_PROPANE = defineModule({
       fitCheck(at, dims, ', between two pillars, on a side wall,'),
       exhaustCheck(ctx, 'wh-exhaust', 'Water heater', side * half, cd),
       {
-        id: 'propane-locker', label: 'Propane cylinder', value: 'not drawn yet', status: 'warn',
+        id: 'propane-locker', group: 'safety', sources: [CITES['N-LPC']], label: 'Propane cylinder', value: 'not drawn yet', status: 'warn',
         detail: 'The 10 lb cylinder needs a sealed locker that vents through the floor, opened from outside or with its lid gasketed, or an underslung tank. Plan it with the galley, before the floor goes down.',
       },
-      { id: 'lp-co-alarm', label: 'Propane and CO alarm', value: 'in the shopping list', status: 'ok', detail: 'Hardwired 12V, low on the wall by the bed. It only works with the house battery on.' },
+      { id: 'lp-co-alarm', group: 'safety', sources: [CITES['N-LP'], CITES['M-LP']], label: 'Propane and CO alarm', value: 'in the shopping list', status: 'ok', detail: 'Hardwired 12V, low on the wall by the bed. It only works with the house battery on.' },
       { id: 'wh-freeze', label: 'Freezing', value: 'drain it', status: 'warn', detail: 'A tankless heater holds water in its coil and splits if it freezes. Drain it whenever the van sits below freezing.' },
     ];
     return {

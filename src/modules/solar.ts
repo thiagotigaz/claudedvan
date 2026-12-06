@@ -203,13 +203,14 @@ function solar(ctx: Ctx, o: SolarOpts): Contribution {
   if (!station && n) {
     checks.push({
       id: 'solar-controller',
+      group: 'electrical',
       label: 'Solar charge controller',
       value: mppt.name.replace('Victron SmartSolar ', ''),
       status: watts <= mppt.maxW && volts <= mppt.maxV ? 'ok' : 'warn',
       detail: `${watts} W at 12V, ${n > 1 ? `panels ${series > 1 ? `in ${numWord(strings)} strings of ${numWord(series)}` : 'in parallel'}` : 'one panel'}, up to ${Math.round(volts)} V on a cold morning. The ${mppt.name} takes ${mppt.maxW} W and ${mppt.maxV} V.${watts > mppt.maxW ? ' Too much for one controller: split the panels over two.' : ''}`,
     });
   }
-  if (!power) checks.push({ id: 'solar-battery', label: 'Battery for the solar', value: 'none picked', status: 'warn', detail: 'Panels charge a battery. Pick one under Batteries and charging, or the controller has nothing to charge.' });
+  if (!power) checks.push({ id: 'solar-battery', group: 'electrical', label: 'Battery for the solar', value: 'none picked', status: 'warn', detail: 'Panels charge a battery. Pick one under Batteries and charging, or the controller has nothing to charge.' });
 
   const roofStep: HowStep[] = o.flex
     ? []

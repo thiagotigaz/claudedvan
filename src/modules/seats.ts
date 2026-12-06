@@ -1,5 +1,5 @@
 import { boxes } from '../engine/geom';
-import { defineModule, type FloorHole } from '../engine/types';
+import { CITES, defineModule, type FloorHole } from '../engine/types';
 import { fmtIn } from '../model/format';
 
 /** Two-seat bench, inches: width across the van, seat height, seat depth, back height above the floor. */
@@ -56,9 +56,13 @@ export const BENCH_FOLD = defineModule({
       fixtures: [usb],
       holes,
       checks: [
-        { id: 'belted-seats', label: 'Belted seats', value: '4', status: 'ok', detail: 'Two in front and two on the bench, each with a shoulder belt in the bench frame.' },
         {
-          id: 'bench-crash', label: 'Bench crash test', value: 'ask the maker', status: 'warn',
+          id: 'belted-seats', group: 'safety', sources: [CITES['F-207'], CITES['F-208'], CITES['F-209'], CITES['F-210']],
+          label: 'Belted seats', value: '4', status: 'ok', detail: 'Two in front and two on the bench, each with a shoulder belt in the bench frame.',
+        },
+        {
+          id: 'bench-crash', group: 'safety', sources: [CITES['F-207'], CITES['F-209'], CITES['F-210'], CITES['F-225']],
+          label: 'Bench crash test', value: 'ask the maker', status: 'warn',
           detail: 'The listing names no crash test. Before buying, ask for its test documents for the seat, the belts and their anchors (FMVSS 207, 209 and 210 in the US), and check car seats fit: a belt that locks, or LATCH anchors.',
         },
       ],

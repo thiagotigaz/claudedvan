@@ -310,7 +310,7 @@ export const WHEEL_WELL_TANKS = defineModule({
       stopValues.push(`${t.side}: ${[stops.outboard && 'wall', underbed ? 'carcass' : 'inboard cleat', stops.above && 'ledger', stops.ends && 'end cleats'].filter(Boolean).join(', ')}`);
     }
     checks.push({
-      id: 'tank-restraint', label: 'Tank restraint', value: stopValues.join('; '), status: restraint,
+      id: 'tank-restraint', group: 'safety', label: 'Tank restraint', value: stopValues.join('; '), status: restraint,
       detail: `${stopLines.join('. ')}. The straps only keep the tank seated; they make no load claim, and nothing here is held by floor plywood alone.`,
     });
 

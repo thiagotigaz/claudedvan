@@ -1,7 +1,7 @@
 import type { Geo } from '../model/derive';
 import { fmtIn } from '../model/format';
 import type { Params } from '../model/params';
-import type { Check, FloorHole, HowStep, NoDrillZone, PartInfo, Solid, Step, VanManual } from './types';
+import { CITES, type Check, type FloorHole, type HowStep, type NoDrillZone, type PartInfo, type Solid, type Step, type VanManual } from './types';
 
 /** A no-drill zone in build coordinates: d forward from the rear doors. */
 export interface PlacedZone extends NoDrillZone {
@@ -61,6 +61,8 @@ export function applyManual(manual: VanManual | undefined, p: Params, g: Geo, st
   const names = (xs: typeof hits) => [...new Set(xs.map((x) => `${x.h.label} (${fmtIn(x.h.d)} from the doors, ${across(x.h.x)})`))].join('; ');
   out.checks.push({
     id: 'no-drill-floor',
+    group: 'safety',
+    sources: [CITES['F-BEMM']],
     label: 'Floor holes clear of the fuel tank',
     value: hits.length ? `${new Set(hits.map((x) => x.h.label)).size} over it` : holes.length ? 'clear' : 'no holes',
     status: hits.length ? 'warn' : 'ok',
