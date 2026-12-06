@@ -96,6 +96,8 @@ export interface VanManual {
   name: string;
   /** where the maker publishes it */
   ref: string;
+  /** the maker's connection point for upfitters' charging and power feeds (Ford's CCP2); a van without one charges from the starter battery */
+  upfit?: { id: string; label: string; amps: number; page: string; where: string };
   rules: ManualRule[];
   noDrill: NoDrillZone[];
   /** what to do at a hole in a no-drill zone, added to the step that drills it */
@@ -413,6 +415,31 @@ export interface BayItem {
   later?: boolean;
 }
 
+export type PowerKind =
+  | 'battery' | 'main-fuse' | 'switch' | 'shunt' | 'busbar' | 'fuse-block' | 'dcdc' | 'inverter' | 'inverter-charger'
+  | 'shore-charger' | 'solar-controller' | 'pv-breaker' | 'station' | 'feeder' | 'transfer';
+
+/** A part of the power system with its ratings, for `circuits()` (wiring-and-safety §5.3, §5.4). Draws no solid, step or line. */
+export interface PowerPart {
+  kind: PowerKind;
+  id: string;
+  label: string;
+  /** catalog item it is bought as */
+  item?: string;
+  /** rating in amps: a fuse block's or charger's, the current a feeder carries */
+  amps?: number;
+  watts?: number;
+  /** battery bank capacity, amp-hours, all batteries together */
+  ah?: number;
+  /** battery bank BMS continuous amps, all batteries together */
+  bmsAmps?: number;
+  /** the fuse or breaker the maker or the module puts on it, amps */
+  fuse?: number;
+  /** catalog item of its wire, and the one-way length in feet, when the module knows them */
+  wire?: string;
+  ft?: number;
+}
+
 /** Everything every module added, for a module that can only judge the whole build. */
 export interface Whole {
   loads: Load[];
@@ -444,6 +471,8 @@ export interface Contribution {
   charges?: Charge[];
   /** boxes for the electrical bay, placed by the power system */
   bay?: BayItem[];
+  /** the power system's parts and their ratings, for the circuits (wiring-and-safety §5.3) */
+  power?: PowerPart[];
   /** runs once every module has contributed, for checks that need the whole build (the energy budget, what fits the bay) */
   settle?: (all: Whole) => Pick<Contribution, 'checks' | 'solids'>;
 }

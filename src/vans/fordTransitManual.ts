@@ -8,6 +8,9 @@ import type { VanManual } from '../engine/types';
 export const FORD_TRANSIT_BEMM: VanManual = {
   name: 'Ford BEMM 12/2020',
   ref: 'https://www.fordpro.com/en-us/upfit/publications/',
+  // Ford's CCP2 (Customer Connection Point 2): the connection the maker provides for upfitter charging and power.
+  // The spec's F-CCP row gives pp. 73, 78-79 and 130-131; the 175 A and §5.3 cite pp. 130-131.
+  upfit: { id: 'CCP2', label: 'Ford CCP2', amps: 175, page: 'pp. 130–131', where: "on the driver's seat pedestal" },
   drillCare:
     'Ford: look underneath before drilling, use a drill stop and a drill shield, never point a screw or bolt down toward the tank or its lines, and finish with acorn nuts.',
   // Figure E185647C, standard 25.1 gal tank: from 40" ahead of the B pillar center line (K 32" + J 8") to

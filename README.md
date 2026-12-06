@@ -242,6 +242,11 @@ Copy the closest file in `src/modules/`, give it a new `id` and the same `slot`,
   sets `draw` with `amps` (peak current, not the daily average in `loads`), `source` (`spec` or
   `estimate`), `ref` (the manual or spec sheet page, required for a `spec` draw), `fuse` where the
   maker names one, and `drop` (10 for lights, 3 for everything else). A test fails without it.
+- the power system's ratings go in `power` parts (`PowerPart` in `src/engine/types.ts`), published by
+  the power, solar and climate modules. `compose` hands them, the runs and the fixtures to
+  `circuits()` (`src/electrical/circuits.ts`), which returns `Project.circuits`: per branch the wire,
+  the run's length, amps, fuse (the maker's or sized) and voltage drop, plus the battery and
+  charging sources. A van's `manual.upfit` (Ford's CCP2) is where the charging pair starts.
 
 The tests compose every module in every van and fail on any problem.
 

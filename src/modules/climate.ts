@@ -49,6 +49,8 @@ export const ROOF_AC_12V = defineModule({
       solids: b.out,
       fixtures: [{ id: 'ac-power', label: 'Air conditioner power', note: 'Pair of 4 AWG, fused at the battery.', system: 'main', cable: 'cable-4awg', draw: { amps: v.amps, source: 'estimate', note: 'The average draw you set above; listings give 20 to 60 A, so the peak may be higher.', drop: 3 }, step: 'layout', x: 0, h: H, d: at }],
       loads: [{ id: 'ac', label: 'Air conditioner', watts: v.amps * VOLTS, hoursPerDay: v.hours, step: 'ac-finish' }],
+      // the 4 AWG pair's fuse is the 80 A `ac-fuse` in the bill of materials, at the battery
+      power: [{ kind: 'feeder', id: 'ac-fuse', label: 'Air conditioner fuse, 80 A', item: 'ac-fuse', amps: v.amps, fuse: 80, wire: 'cable-4awg' }],
       checks: [
         { id: 'ac-gap', label: 'Air conditioner hole between roof bows', value: gap ? `${fmtIn(gap[1] - gap[0])} gap` : 'no gap', status: gap ? 'ok' : 'fail', detail: `Needs a gap at least ${fmtIn(HOLE + 2)} wide that the fan does not use.` },
         // with a battery bank picked, the energy budget checks this with the real numbers
