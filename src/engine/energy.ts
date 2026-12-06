@@ -52,6 +52,37 @@ export function biggest(loads: Load[], n = 4): string {
     .join(', ');
 }
 
+const watts = (n: number) => `${n.toLocaleString('en-US')} W`;
+
+/**
+ * Splits off the loads that run through the inverter (they carry `acW`) and cannot run on this one:
+ * no inverter, or one rated below their draw. Loads without `acW` always run. Gives the loads the
+ * battery really serves, and an `inverter-size` check when there is any 120V load at all.
+ * `ratedW` is the inverter's continuous watts, `undefined` for none. `choices` are what the builder
+ * could pick instead, each with its continuous watts and a phrase to name it ("a 2,000 W inverter"),
+ * to name the smallest that works.
+ */
+export function inverterLoads(loads: Load[], ratedW: number | undefined, choices: { label: string; ratedW: number }[]): { runs: Load[]; checks: Check[] } {
+  const ac = loads.filter((l) => l.acW);
+  if (!ac.length) return { runs: loads, checks: [] };
+  const left = ac.filter((l) => !ratedW || l.acW! > ratedW);
+  const runs = loads.filter((l) => !left.includes(l));
+  const sorted = [...choices].sort((a, b) => a.ratedW - b.ratedW);
+  const status = left.length ? ('warn' as const) : ('ok' as const);
+  const detail = left.length
+    ? `${left
+        .map((l) => {
+          const fits = sorted.find((c) => c.ratedW >= l.acW!);
+          return `The ${l.label.toLowerCase()} draws ${watts(l.acW!)} at 120V, so it needs ${fits ? fits.label : 'more than any choice here gives'}`;
+        })
+        .join('. ')}. ${ratedW ? `This one gives ${watts(ratedW)}` : 'There is no inverter'}, so ${left.length > 1 ? 'they are' : 'it is'} left out of the daily energy above (${r0(left.reduce((s, l) => s + ahPerDay(l), 0))} Ah a day).`
+    : `The ${ac.map((l) => l.label.toLowerCase()).join(' and the ')} can run on the ${watts(ratedW!)} of 120V output, and ${ac.length > 1 ? 'are' : 'is'} counted in the daily energy.`;
+  return {
+    runs,
+    checks: [{ id: 'inverter-size', label: 'Inverter for the 120V loads', value: ratedW ? `${watts(Math.max(...ac.map((l) => l.acW!)))} on ${watts(ratedW)}` : 'no inverter', status, detail }],
+  };
+}
+
 /** Daily use against the battery, days off the grid, and hours of air conditioning when there is one. */
 export function energyChecks(b: Budget, loads: Load[], o: { battery: string; sunHours: number; driveHours: number; alternator: string }): Check[] {
   const checks: Check[] = [];

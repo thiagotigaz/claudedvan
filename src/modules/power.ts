@@ -1,4 +1,4 @@
-import { budget, energyChecks, LFP_USABLE, VOLTS } from '../engine/energy';
+import { budget, energyChecks, inverterLoads, LFP_USABLE, VOLTS } from '../engine/energy';
 import { boxes } from '../engine/geom';
 import { defineModule, type Anchor, type BayItem, type BomLine, type Check, type Ctx, type Fixture, type Load, type Pt, type Run, type Solid } from '../engine/types';
 import { fmtIn, numWord } from '../model/format';
@@ -37,10 +37,30 @@ export const SIZE: Record<string, [number, number, number]> = {
 /** Idle draw of each inverter while it is switched on, watts. The Renogy 3,000 W is a guess. */
 const IDLE: Record<string, number> = { 'inverter-1000': 7, 'inverter-2000': 20, 'inverter-3000': 25, 'invcharger-2000': 11, 'invcharger-3000': 13 };
 
-/** Portable power stations: watt-hours, solar input limit in watts, outside size (length, width, height). */
-export const STATION: Record<string, { wh: number; solarMax: number; size: [number, number, number]; item: string; name: string }> = {
-  '1': { wh: 1024, solarMax: 500, size: [15.7, 8.3, 11.1], item: 'station-1kwh', name: 'EcoFlow DELTA 2' },
-  '2': { wh: 2048, solarMax: 1000, size: [19.6, 9.5, 12.0], item: 'station-2kwh', name: 'EcoFlow DELTA 2 Max' },
+/** What each inverter carries continuously at 25 C, watts at 120V. Same keys as IDLE. */
+const RATED: Record<string, number> = {
+  // Victron Phoenix 12/1200: 1200 VA, 1000 W continuous at 25 C (Victron Phoenix VE.Direct manual; catalog row inverter-1000)
+  'inverter-1000': 1000,
+  // Renogy 2000 W, catalog row inverter-2000
+  'inverter-2000': 2000,
+  // Renogy 3000 W, catalog row inverter-3000
+  'inverter-3000': 3000,
+  // Victron MultiPlus 12/2000: 1600 W continuous at 25 C (Victron datasheet, spec section 6.1)
+  'invcharger-2000': 1600,
+  // Victron MultiPlus-II 12/3000/120: 3000 VA, 2400 W continuous at 25 C (Victron MultiPlus-II 120V technical specifications)
+  'invcharger-3000': 2400,
+};
+
+/** The inverter sizes a builder can pick, in watts as named in the choice. */
+const INVERTER_SIZES = [1000, 2000, 3000];
+const watts = (n: number) => `${n.toLocaleString('en-US')} W`;
+
+/** Portable power stations: watt-hours, solar input limit in watts, AC output in watts, outside size (length, width, height). */
+export const STATION: Record<string, { wh: number; solarMax: number; acW: number; size: [number, number, number]; item: string; name: string }> = {
+  // AC 1800W in catalog row station-1kwh
+  '1': { wh: 1024, solarMax: 500, acW: 1800, size: [15.7, 8.3, 11.1], item: 'station-1kwh', name: 'EcoFlow DELTA 2' },
+  // AC 2400W in catalog row station-2kwh
+  '2': { wh: 2048, solarMax: 1000, acW: 2400, size: [19.6, 9.5, 12.0], item: 'station-2kwh', name: 'EcoFlow DELTA 2 Max' },
 };
 
 /** Thickness of the plywood board the chargers hang on, and of the battery tray floor. */
@@ -419,7 +439,10 @@ export const LIFEPO4_12V = defineModule({
         const pack = packBay(bay, cup ? [] : cells, [...own, ...all.bay]);
         const cupPack = cup ? packBay(cup, cells, cupOwn) : undefined;
         const solids = [...bayBoxes(pack, bay, late), ...(cup && cupPack ? bayBoxes(cupPack, cup, late) : [])];
-        const b = budget({ loads: all.loads, charges: all.charges, usableAh, sunHours: v.sunHours, driveHours: v.driveHours, alternatorAmps: dcdcA });
+        // loads that go through the inverter count only when this one can carry them
+        const sizes = INVERTER_SIZES.map((w) => ({ label: `a ${watts(w)} inverter`, ratedW: RATED[shore && w >= 2000 ? `invcharger-${w}` : `inverter-${w}`] }));
+        const { runs, checks: invChecks } = inverterLoads(all.loads, inverter ? RATED[inverter] : undefined, sizes);
+        const b = budget({ loads: runs, charges: all.charges, usableAh, sunHours: v.sunHours, driveHours: v.driveHours, alternatorAmps: dcdcA });
         const hint = `Pick fewer or smaller batteries${inverter ? ' or a smaller inverter' : ''}, or plan a second spot under the bed for the chargers and keep the cables short.`;
         const fit: Check = cup && cupPack
           ? (() => {
@@ -437,7 +460,8 @@ export const LIFEPO4_12V = defineModule({
           solids,
           checks: [
             fit,
-            ...energyChecks(b, all.loads, { battery: `${n > 1 ? `${n} x ${batt.ah} Ah` : `One ${batt.ah} Ah battery`} of LiFePO4, at ${Math.round(LFP_USABLE * 100)}%,`, sunHours: v.sunHours, driveHours: v.driveHours, alternator: `${dcdcA} A DC-DC` }),
+            ...energyChecks(b, runs, { battery: `${n > 1 ? `${n} x ${batt.ah} Ah` : `One ${batt.ah} Ah battery`} of LiFePO4, at ${Math.round(LFP_USABLE * 100)}%,`, sunHours: v.sunHours, driveHours: v.driveHours, alternator: `${dcdcA} A DC-DC` }),
+            ...invChecks,
           ],
         };
       },
@@ -523,12 +547,15 @@ export const POWER_STATION = defineModule({
       settle: (all) => {
         const pack = packBay(bay, [unit], [...own, ...all.bay]);
         const solids = pack.placed.map((p): Solid => ({ part: p.part, kind: late || p.later ? 'future' : 'metal', step: p.step, x0: p.x0, x1: p.x1, h0: p.h0, h1: p.h1, d0: p.d0, d1: p.d1 }));
-        const b = budget({ loads: all.loads, charges: all.charges, usableAh, sunHours: v.sunHours, driveHours: v.driveHours, alternatorAmps: 0 });
+        // the station's own AC outlets carry 120V loads up to its rating; the choices are the two stations
+        const { runs, checks: invChecks } = inverterLoads(all.loads, st.acW, Object.values(STATION).map((s) => ({ label: `the ${s.name}, ${watts(s.acW)} of AC`, ratedW: s.acW })));
+        const b = budget({ loads: runs, charges: all.charges, usableAh, sunHours: v.sunHours, driveHours: v.driveHours, alternatorAmps: 0 });
         const solarW = all.charges.filter((c) => c.kind === 'solar').reduce((s, c) => s + c.watts, 0);
         const ac = all.loads.find((l) => l.id === 'ac');
         const checks: Check[] = [
           bayCheck(bay, pack, `The ${st.name}`, 'It is portable: strap it down under the bed or behind the bench instead, and run its 12V lead to the fuse block.', bayPlace(ctx)),
-          ...energyChecks(b, all.loads, { battery: `The ${st.name}, at 85% after conversion losses,`, sunHours: v.sunHours, driveHours: v.driveHours, alternator: `${driveW} W` }),
+          ...energyChecks(b, runs, { battery: `The ${st.name}, at 85% after conversion losses,`, sunHours: v.sunHours, driveHours: v.driveHours, alternator: `${driveW} W` }),
+          ...invChecks,
         ];
         if (solarW) checks.push({ id: 'station-solar', group: 'electrical', label: 'Solar the station can take', value: `${solarW} of ${st.solarMax} W`, status: solarW <= st.solarMax ? 'ok' : 'warn', detail: `Its built-in charge controller takes up to ${st.solarMax} W. Wire the panels to match its input voltage.` });
         if (ac) checks.push({ id: 'station-ac', group: 'electrical', label: 'Air conditioner on a power station', value: 'not enough', status: 'warn', detail: `A 12V air conditioner draws about ${Math.round(ac.watts / VOLTS)} A through a 4 AWG cable. A power station's 12V port gives about 10 A. Pick the lithium battery bank instead.` });
