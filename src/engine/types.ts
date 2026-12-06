@@ -120,6 +120,18 @@ export const CHECK_GROUPS = [
 ] as const;
 export type CheckGroupId = (typeof CHECK_GROUPS)[number]['id'];
 
+/** Families of parts that usually get the same finish. Modules tag their parts with one of these ids. */
+export const FINISH_GROUPS = [
+  { id: 'walls', name: 'Walls' },
+  { id: 'ceiling', name: 'Ceiling' },
+  { id: 'cabinet-boxes', name: 'Cabinet boxes' },
+  { id: 'cabinet-fronts', name: 'Doors and drawer fronts' },
+  { id: 'counters', name: 'Counters' },
+  { id: 'bed-frame', name: 'Bed frame' },
+  { id: 'exterior', name: 'Van paint' },
+] as const;
+export type FinishGroupId = (typeof FINISH_GROUPS)[number]['id'];
+
 const NFPA_URL = 'https://docinfofiles.nfpa.org/files/AboutTheCodes/1192/1192_A2025_REC_AAA_PIResponses.pdf';
 const ecfr = (n: number) => `https://www.ecfr.gov/current/title-49/subtitle-B/chapter-V/part-571/subpart-B/section-571.${n}`;
 const NFPA = 'NFPA 1192 (2021)';
@@ -208,6 +220,8 @@ export interface Solid {
   layer?: 'wall' | 'ceiling';
   /** hidden from this step on, because something covers it */
   until?: string;
+  /** the finish group this part belongs to */
+  finish?: FinishGroupId;
   /** filled in by compose: the module that added it */
   module?: string;
 }
@@ -223,6 +237,8 @@ export interface Surface {
   d0: number;
   d1: number;
   offset: number;
+  /** the finish group this part belongs to */
+  finish?: FinishGroupId;
 }
 
 export type RunSystem = 'dc' | 'main' | 'ac' | 'spk' | 'cold' | 'hot' | 'fill';
@@ -485,6 +501,12 @@ export interface Recipe {
   contingency: number;
   /** catalog items swapped for an alternative in the same group: { modules' item id: chosen item id } */
   swaps?: Record<string, string>;
+  /**
+   * Keyed by a finish group id or a part id (a part id wins over its group). Values:
+   * `paint/#2f4f4f`, `paint/navy`, `stain/walnut`, `clear`, `natural`, `factory/YZ`.
+   * A key left out uses the group's default.
+   */
+  finishes?: Record<string, string>;
   /** steps finished on the real van */
   done?: string[];
 }
