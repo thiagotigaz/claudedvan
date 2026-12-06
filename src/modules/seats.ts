@@ -46,8 +46,14 @@ export const BENCH_FOLD = defineModule({
       : [];
     const showBolts = drill ? ['bench-frame'] : [];
 
+    // the bench USB, for the kids while driving: on the driver wall beside the seat, a belted arm's
+    // reach above the cushion. The galley modules only publish one when there is no seats module.
+    const usbH = BENCH.seat + 8;
+    const usb = { id: 'usb-bench', label: 'USB, bench', note: 'For the kids while driving.', system: 'dc' as const, cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: -(g.halfAt(usbH) - 0.25), h: usbH, d: (d0 + d1) / 2 };
+
     return {
       solids: b.out,
+      fixtures: [usb],
       holes,
       checks: [
         { id: 'belted-seats', label: 'Belted seats', value: '4', status: 'ok', detail: 'Two in front and two on the bench, each with a shoulder belt in the bench frame.' },

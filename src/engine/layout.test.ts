@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { compose, type Project } from './compose';
-import { layout } from './layout';
+import { fixtureClear, layout } from './layout';
+import { VANS } from '../vans';
 import { RECIPES, recipeById } from '../recipes';
 import { PEX_ROUGHIN } from '../modules/plumbing';
 import type { Ctx, Fixture, Recipe, Run } from './types';
@@ -142,10 +143,44 @@ describe('bathroom placement', () => {
     for (const id of ['bath-slider', 'bath-aisle', 'bath-room', 'slider-clear']) expect(check(p, id).status, id).toBe('ok');
   });
 
-  it('at the front on the passenger side, it blocks the sliding door', () => {
+  it('at the front on the passenger side, it stops behind the sliding door', () => {
     const p = compose(withValues(family, { 'toilet-cabinet.position': 'front' }));
-    expect(check(p, 'bath-slider').status).toBe('fail');
-    expect(check(p, 'slider-clear').status).toBe('fail');
+    expect(check(p, 'bath-slider').status).toBe('ok');
+    expect(check(p, 'slider-clear').status).toBe('ok');
+    const bath = p.solids.find((s) => s.part === 'toilet-cabinet')!;
+    expect(bath.x1).toBeGreaterThan(0);
+    expect(bath.d1).toBeCloseTo(p.g.shell.slider.d0 - 0.5);
+  });
+
+  it('at the front on the passenger side, it clears the sliding door in every Transit van', () => {
+    const transits = VANS.filter((v) => v.id.startsWith('transit-'));
+    expect(transits.length).toBeGreaterThan(0);
+    for (const van of transits) {
+      const p = compose({ ...withValues(family, { 'toilet-cabinet.side': 'passenger', 'toilet-cabinet.position': 'front' }), van: van.id });
+      for (const id of ['bath-slider', 'slider-clear']) expect(check(p, id).status, `${van.id} ${id}`).toBe('ok');
+    }
+  });
+
+  it('the bench USB sits beside the bench, not above the toilet cabinet', () => {
+    const p = compose(recipeById('family-bath-front-transit')!);
+    expect(check(p, 'fixture-clear').status).toBe('ok');
+    const usb = p.fixtures.find((f) => f.id === 'usb-bench')!;
+    const bench = p.solids.filter((s) => s.part === 'bench');
+    expect(usb.module).toBe('bench-fold');
+    expect(usb.d).toBeGreaterThan(Math.min(...bench.map((s) => s.d0)));
+    expect(usb.d).toBeLessThan(Math.max(...bench.map((s) => s.d1)));
+    expect(usb.d).toBeGreaterThan(p.g.shell.length);
+    expect(p.fixtures.filter((f) => f.id === 'usb-bench')).toHaveLength(1);
+  });
+
+  it('a socket inside a cabinet fails the fixture check', () => {
+    const p = compose(recipeById('family-bath-front-transit')!);
+    const cab = p.solids.find((s) => s.part === 'toilet-cabinet')!;
+    const socket: Fixture = { id: 'x', label: 'Test socket', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: (cab.x0 + cab.x1) / 2, h: (cab.h0 + cab.h1) / 2, d: (cab.d0 + cab.d1) / 2, module: 'galley-later' };
+    const c = fixtureClear([socket], p.solids);
+    expect(c.status).toBe('fail');
+    expect(c.detail).toMatch(/Test socket/);
+    expect(fixtureClear([{ ...socket, module: cab.module }], p.solids).status).toBe('ok');
   });
 
   it('on the driver side ahead of the bed, it lands on the galley', () => {

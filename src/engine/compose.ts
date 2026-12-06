@@ -5,7 +5,7 @@ import { BASE } from '../modules/base';
 import { vanById } from '../vans';
 import { CATALOG, PURCHASES, item, type CatalogItem, type Purchase } from './catalog';
 import { packBoards, runFeet } from './geom';
-import { doorCheck } from './layout';
+import { doorCheck, fixtureClear } from './layout';
 import { applyManual, placeZones } from './manual';
 import {
   PHASES, SLOTS,
@@ -190,7 +190,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
     inTheWay.push(...mine.filter((s) => s.kind !== 'mark' && s.kind !== 'deadener'));
     surfaces.push(...(c.surfaces ?? []));
     runs.push(...(c.runs ?? []).map((r) => ({ ...r, ft: runFeet(r) })));
-    fixtures.push(...(c.fixtures ?? []));
+    fixtures.push(...(c.fixtures ?? []).map((f) => ({ ...f, module: m.def.id })));
     anchors.push(...(c.anchors ?? []));
     holes.push(...(c.holes ?? []));
     anchorTypes.push(...(c.anchorTypes ?? []));
@@ -212,6 +212,8 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
 
   // ---- nothing in the sliding door opening, whichever module put it there ----
   checks.push(doorCheck(g, fixtures, solids));
+  // ---- no wall fixture inside or right over another module's furniture ----
+  checks.push(fixtureClear(fixtures, solids));
 
   // ---- what the van maker's manual says: rules on steps, floor zones over the fuel tank ----
   const manual = applyManual(van.manual, p, g, steps, holes);

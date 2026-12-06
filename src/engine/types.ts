@@ -208,6 +208,8 @@ export interface Fixture {
   x: number;
   h: number;
   d: number;
+  /** filled in by compose: the module that published it */
+  module?: string;
 }
 
 /** A hole through the van's floor steel, checked against the maker's no-drill zones. */
