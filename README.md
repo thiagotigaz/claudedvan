@@ -131,6 +131,8 @@ records everything again.
 | `setup_section_opened` | A Setup section opens | `section` |
 | `build_step_viewed` | You stop on a Build step for 1.5 s | `step_index`, `step_id`, `phase`, `method` (`arrow`, `key`, `picker`, `link` or `play`) |
 | `model_orbited` | First drag of the 3D view on a step | `step_id` |
+| `page_timing` | Once per page load, when gtag.js loads | `page`, `fcp_ms`, `lcp_ms`, `content_ms` (Build), `first_3d_ms` (Build), `js_kb`, `net`. Values are whole numbers; a value the browser doesn't report is left out |
+| `orbit_fps` | Once per visit, after the first 2 s of turning the 3D view | `fps`, `draws`, `step_index` |
 | `part_clicked` | A part, wire or pipe is clicked in 3D | `part_id`, `step_id` |
 | `voice_played`, `voice_paused` | Play or pause with Read aloud on | `step_id` |
 | `slider_used` | The bunk slider moves, once per step | `step_id` |

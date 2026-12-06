@@ -1,10 +1,10 @@
-import { useEffect, useMemo, type ComponentRef, type RefObject } from 'react';
-import { Canvas, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, type ComponentRef, type MutableRefObject, type RefObject } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { Anchor, Fixture, Run, Solid, Surface } from '../engine/types';
 import type { Geo } from '../model/derive';
-import { trackOnce } from '../analytics';
+import { markTiming, orbitEnd, orbitFrame, orbitStart, trackOnce } from '../analytics';
 import { Box, CameraWatch, FirstFrame, FixtureMesh, LabelProjector, RunMesh, ShellLines, StillEdges, SurfaceMesh, V, type Handlers } from './Scene';
 import type { StillItem } from './stillEdges';
 import { KIND_TOKEN, SYSTEM_TOKEN } from './tokens';
@@ -41,6 +41,16 @@ function CanvasTouchAction({ value }: { value: 'pan-y' | 'none' }) {
   return null;
 }
 
+/** Field timings from inside the canvas: the first frame, and the frames drawn while the model is turned
+ *  (the window itself lives in analytics.ts). */
+function FieldTimings({ stepIndex }: { stepIndex: MutableRefObject<number> }) {
+  useFrame(({ gl }) => {
+    markTiming('first_3d');
+    orbitFrame(gl.info.render.calls, stepIndex.current);
+  });
+  return null;
+}
+
 export interface Build3DProps {
   /** where the camera starts: read when the canvas mounts, so a view picked while this loaded still applies */
   camPos: [number, number, number];
@@ -48,6 +58,8 @@ export interface Build3DProps {
   controls: RefObject<Controls | null>;
   inline: boolean;
   stepId: string;
+  /** 1-based, like `build_step_viewed`'s step_index */
+  stepIndex: number;
   setCam: (v: { side: -1 | 0 | 1; above: boolean }) => void;
   g: Geo;
   H: number;
@@ -70,9 +82,17 @@ export interface Build3DProps {
 }
 
 export function Build3D({
-  camPos, get, controls, inline, stepId, setCam, g, H, onPointerMissed, handlers, shown, surfaces, runs, fixtures, anchors,
+  camPos, get, controls, inline, stepId, stepIndex, setCam, g, H, onPointerMissed, handlers, shown, surfaces, runs, fixtures, anchors,
   now, hot, spot, appearFor, seeThrough, anchorColor, labels, labelEls, leaderEl,
 }: Build3DProps) {
+  const stepRef = useRef(stepIndex);
+  useEffect(() => {
+    stepRef.current = stepIndex;
+  }, [stepIndex]);
+  const onOrbitStart = () => {
+    trackOnce(`orbit:${stepId}`, 'model_orbited', { step_id: stepId });
+    orbitStart();
+  };
   const L = g.shell.length;
   const target = useMemo(() => V(0, 30, L / 2), [L]);
   const items = useMemo(() => labels.map((l) => ({ key: l.key, at: V(l.at.x, l.at.h, l.at.d) })), [labels]);
@@ -85,9 +105,10 @@ export function Build3D({
       <directionalLight position={[60, 140, 80]} intensity={1.3} />
       <directionalLight position={[-80, 60, -120]} intensity={0.5} />
       <directionalLight position={[0, -120, 0]} intensity={0.4} />
-      <OrbitControls ref={controls} makeDefault target={target} enableDamping={false} touches={inline ? TOUCH_TWO_FINGERS : TOUCH_DEFAULT} onStart={() => trackOnce(`orbit:${stepId}`, 'model_orbited', { step_id: stepId })} />
+      <OrbitControls ref={controls} makeDefault target={target} enableDamping={false} touches={inline ? TOUCH_TWO_FINGERS : TOUCH_DEFAULT} onStart={onOrbitStart} onEnd={orbitEnd} />
       <CanvasTouchAction value={inline ? 'pan-y' : 'none'} />
       <FirstFrame />
+      <FieldTimings stepIndex={stepRef} />
       <CameraWatch half={g.shell.skinAt(0) + 4} roof={g.shell.roof + 4} onChange={setCam} />
 
       <ShellLines g={g} H={H} color={get('--ink')} />
