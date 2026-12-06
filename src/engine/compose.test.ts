@@ -39,6 +39,13 @@ describe('the family build battery bank (D2)', () => {
     expect(status('energy-days')).toBe('ok');
   });
 
+  it('has no 120V load, so its energy numbers stand and it has no inverter check', () => {
+    const checks = compose(family).checks;
+    expect(checks.find((c) => c.id === 'energy-day')?.value).toBe('312 of 540 Ah');
+    expect(checks.find((c) => c.id === 'energy-days')?.value).toBe('3.4 days');
+    expect(checks.some((c) => c.id === 'inverter-size')).toBe(false);
+  });
+
   it('still fits the cupboard', () => {
     expect(status('bay-fit')).not.toBe('fail');
   });

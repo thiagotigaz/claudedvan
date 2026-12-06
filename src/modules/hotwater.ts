@@ -64,9 +64,12 @@ export const WATER_HEATER_120V = defineModule({
   id: 'water-heater-120v',
   slot: 'hotwater',
   name: '120V mini tank, 2.5 gal',
-  blurb: 'Bosch Tronic 3000 T, about $150. Plugs into a 120V outlet: hot water on shore power, or off the battery through a 2,000 W inverter at about 40 Ah a tankful. Nothing burns, nothing to vent.',
+  blurb: 'Bosch Tronic 3000 T, about $150. Plugs into a 120V outlet: hot water on shore power, or off the battery through a 2,000 W inverter at about 37 Ah a tankful. Nothing burns, nothing to vent.',
   requires: ['electrical', 'plumbing'],
-  params: { where: WHERE },
+  params: {
+    where: WHERE,
+    tanks: { value: 1, min: 0.5, max: 3, step: 0.5, source: 'design' as const, label: 'Tanks heated a day' },
+  },
   build: (ctx, v) => {
     const done = taken(ctx);
     if (done) return done;
@@ -98,13 +101,9 @@ export const WATER_HEATER_120V = defineModule({
       solids: b.out,
       fixtures,
       holes: [{ id: 'wh-relief', label: 'Water heater relief line', step: 'wh-relief-hole', x: rx, d: box.d1 + 0.85 }],
-      checks: [
-        fitCheck(at, dims),
-        {
-          id: 'wh-power', label: 'Power to heat water', value: '1,440 W at 120V', status: 'warn',
-          detail: 'Heats only on shore power or through an inverter of at least 2,000 W. One tankful from cold costs about 40 Ah of a 12V battery and takes about 20 minutes. Size both when the electrical system goes in.',
-        },
-      ],
+      checks: [fitCheck(at, dims)],
+      // 1,440 W for about 20 minutes a tank (Bosch Tronic 3000 T manual); 0.9 is the inverter's efficiency, so the battery gives 1,600 W
+      loads: [{ id: 'wh-heat', label: 'Water heater', watts: 1440 / 0.9, hoursPerDay: v.tanks * 0.3, acW: 1440, step: 'hot-water' }],
       bom: [
         { item: 'bosch-es25', qty: 1, step: 'hot-water', later: true },
         { item: 'wh-bypass', qty: 1, step: 'hot-water', later: true },

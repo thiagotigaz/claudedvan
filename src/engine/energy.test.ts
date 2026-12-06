@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compose, withModule } from './compose';
-import { ahPerDay, budget, energyChecks, solarAhPerDay, VOLTS } from './energy';
+import { ahPerDay, budget, energyChecks, inverterLoads, solarAhPerDay, VOLTS } from './energy';
 import type { Load, Recipe } from './types';
 import { RECIPES } from '../recipes';
 import { packBay, type BayBox } from '../modules/power';
@@ -93,6 +93,86 @@ describe('the battery bank in a build', () => {
     expect(p.bom.some((l) => l.item === 'invcharger-2000')).toBe(true);
     expect(p.bom.some((l) => l.item === 'charger-30' || l.item === 'inverter-2000')).toBe(false);
     expect(p.fixtures.filter((f) => f.id === 'shore')).toHaveLength(1);
+  });
+});
+
+describe('loads that go through the inverter', () => {
+  const heater: Load = { id: 'wh-heat', label: 'Water heater', watts: 1440 / 0.9, hoursPerDay: 0.3, acW: 1440 };
+  const dc = load(30, 5, 'fan');
+  const sizes = [{ label: 'a 3,000 W inverter', ratedW: 3000 }, { label: 'a 1,000 W inverter', ratedW: 1000 }, { label: 'a 2,000 W inverter', ratedW: 2000 }];
+
+  it('says nothing when no load needs the inverter', () => {
+    const r = inverterLoads([dc], 1000, sizes);
+    expect(r.runs).toEqual([dc]);
+    expect(r.checks).toEqual([]);
+  });
+
+  it('leaves out a load the inverter cannot carry and names the smallest choice that can', () => {
+    const r = inverterLoads([dc, heater], 1000, sizes);
+    expect(r.runs).toEqual([dc]);
+    expect(r.checks).toHaveLength(1);
+    expect(r.checks[0]).toMatchObject({ id: 'inverter-size', label: 'Inverter for the 120V loads', status: 'warn' });
+    expect(r.checks[0].group).toBeUndefined();
+    expect(r.checks[0].detail).toMatch(/water heater.*1,440 W.*a 2,000 W inverter/);
+  });
+
+  it('keeps a load the inverter can carry', () => {
+    const r = inverterLoads([dc, heater], 2000, sizes);
+    expect(r.runs).toEqual([dc, heater]);
+    expect(r.checks[0].status).toBe('ok');
+  });
+
+  it('leaves the load out with no inverter', () => {
+    const r = inverterLoads([heater], undefined, sizes);
+    expect(r.runs).toEqual([]);
+    expect(r.checks[0]).toMatchObject({ status: 'warn', value: 'no inverter' });
+  });
+
+  it('says so when no choice is big enough', () => {
+    const r = inverterLoads([{ ...heater, acW: 3500 }], 1000, sizes);
+    expect(r.checks[0].detail).toMatch(/more than any choice/);
+  });
+});
+
+describe('the 120V water heater on the battery bank', () => {
+  const heated = (inverter: string, extra: Recipe['values'] = {}) => powered({ 'lifepo4-12v.inverter': inverter, ...extra }, { hotwater: 'water-heater-120v' });
+  const ah = (r: Recipe) => parseFloat(check(r, 'energy-day').value);
+  const base = ah(powered({ 'lifepo4-12v.inverter': '2000' }));
+
+  it('leaves the heater out of the day on a 1,000 W inverter', () => {
+    const r = heated('1000');
+    expect(check(r, 'energy-day').value).toBe(check(powered({ 'lifepo4-12v.inverter': '1000' }), 'energy-day').value);
+    expect(compose(r).loads.some((l) => l.id === 'wh-heat')).toBe(true);
+    const c = check(r, 'inverter-size');
+    expect(c.status).toBe('warn');
+    expect(c.detail).toMatch(/2,000 W/);
+  });
+
+  it('counts the heater on a 2,000 W inverter, about 37 Ah for a tank', () => {
+    const r = heated('2000');
+    expect(Math.abs(ah(r) - base - 37.5)).toBeLessThanOrEqual(1);
+    expect(check(r, 'inverter-size').status).toBe('ok');
+  });
+
+  it('counts more for more tanks', () => {
+    expect(Math.abs(ah(heated('2000', { 'water-heater-120v.tanks': 2 })) - base - 75)).toBeLessThanOrEqual(1);
+  });
+
+  it('warns with no inverter', () => {
+    expect(check(heated('0'), 'inverter-size').status).toBe('warn');
+  });
+
+  it('a shared inverter-charger of 2,000 W (1,600 W) still carries the 1,440 W heater', () => {
+    expect(check(heated('2000', { 'lifepo4-12v.shore': 'yes' }), 'inverter-size').status).toBe('ok');
+  });
+
+  it('no longer carries the fixed wh-power warning', () => {
+    expect(compose(heated('2000')).checks.some((c) => c.id === 'wh-power')).toBe(false);
+  });
+
+  it('a power station carries it on its own AC outlet', () => {
+    const r = powered({ 'power-station.size': '2' }, { power: 'power-station', hotwater: 'water-heater-120v' });
+    expect(check(r, 'inverter-size').status).toBe('ok');
   });
 });
 

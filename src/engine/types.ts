@@ -372,6 +372,8 @@ export interface Load {
   /** average draw while it runs, watts at the battery */
   watts: number;
   hoursPerDay: number;
+  /** watts at 120V while it runs, through the inverter; a load with this runs only when the inverter can carry it */
+  acW?: number;
   /** step that installs it */
   step?: string;
 }
