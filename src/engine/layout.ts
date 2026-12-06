@@ -131,3 +131,36 @@ export function doorCheck(g: Geo, fixtures: Fixture[], solids: Solid[]): Check {
       : `Nothing on the passenger wall or floor between ${fmtIn(door.d0)} and ${fmtIn(door.d1)} from the rear doors. Measure the door on your van.`,
   };
 }
+
+/**
+ * A check that no wall fixture (a 12V or 120V socket) sits inside another module's furniture, or
+ * directly over it within 12": a socket inside a curtain or over a toilet lid cannot be used.
+ * A module's own fixtures are fine in its own boxes (the fridge socket in the galley).
+ */
+export function fixtureClear(fixtures: Fixture[], solids: Solid[]): Check {
+  const REACH = 12;
+  // Furniture: boxes you can't put a hand into. Thin sheets (floor build-up, decks, ledgers, counter
+  // tops), sleeping surfaces, wall layers, marks, deadener and the base module's reservations don't count.
+  const FURNITURE = new Set<Solid['kind']>(['future', 'ply', 'lumber', 'drawer', 'metal']);
+  const furniture = solids.filter(
+    (s) => FURNITURE.has(s.kind) && !s.layer && s.module !== 'base' && s.x1 - s.x0 >= 6 && s.h1 - s.h0 >= 6 && s.d1 - s.d0 >= 6,
+  );
+  const wired = fixtures.filter((f) => f.system === 'dc' || (f.system === 'ac' && f.fitting));
+  const hits: string[] = [];
+  for (const f of wired) {
+    // only the boxes standing where the fixture is count: inside one, or up to 12" over its top
+    const over = furniture.filter(
+      (s) => s.module !== f.module && f.x >= s.x0 && f.x <= s.x1 && f.d >= s.d0 && f.d <= s.d1 && f.h >= s.h0 && f.h <= s.h1 + REACH,
+    );
+    if (over.length) hits.push(`${f.label} (${f.h <= over[0].h1 ? 'inside' : 'over'} the ${[...new Set(over.map((s) => s.part))].join(', ')})`);
+  }
+  return {
+    id: 'fixture-clear',
+    label: 'Sockets clear of furniture',
+    value: hits.length ? `${hits.length} in the way` : 'clear',
+    status: hits.length ? 'fail' : 'ok',
+    detail: hits.length
+      ? `A socket sits inside or right over furniture from another module: ${hits.join('; ')}. Move one of them.`
+      : 'No socket or outlet is inside, or within 12\" above, another module\'s furniture.',
+  };
+}
