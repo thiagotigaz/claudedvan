@@ -14,6 +14,7 @@ import { toolById } from '../tools';
 import type { Controls, TagPoint } from '../scene/Build3D';
 import type { Handlers } from '../scene/Scene';
 import { SYSTEM_LABEL, SYSTEM_TOKEN, useTokens } from '../scene/tokens';
+import { shellEnd } from '../scene/shellEnd';
 
 /** The 3D chunk (three.js, the canvas and the scene). `App` starts this download as soon as the Build
  *  page opens, so it overlaps the first render; the step text does not wait for it. */
@@ -468,6 +469,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
               setCam={setCam}
               g={g}
               H={H}
+              end={shellEnd(g.shell.length, project.solids)}
               onPointerMissed={() => setSel(null)}
               handlers={handlers}
               shown={shown}
