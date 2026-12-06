@@ -39,6 +39,8 @@ export const RECIPES: Recipe[] = [
       'lifepo4-12v.dcdc': '50',
       'lifepo4-12v.place': 'cupboard',
       'lifepo4-12v.inverter': '1000',
+      // two 300 Ah batteries: one gives only 6.6 of 8 h of AC (spec family-build-fixes §2, D2 = A)
+      'lifepo4-12v.count': 2,
       'solar-rigid.count': 3,
     },
     contingency: 12,

@@ -25,6 +25,29 @@ describe('sample recipes', () => {
   }
 });
 
+describe('the family build battery bank (D2)', () => {
+  const status = (id: string) => compose(family).checks.find((c) => c.id === id)?.status;
+
+  it('carries two batteries', () => {
+    expect(family.values['lifepo4-12v.count']).toBe(2);
+  });
+
+  it('runs the AC all night and covers the day', () => {
+    expect(status('ac-battery')).toBe('ok');
+    expect(status('energy-day')).toBe('ok');
+    expect(status('energy-days')).toBe('ok');
+  });
+
+  it('still fits the cupboard', () => {
+    expect(status('bay-fit')).not.toBe('fail');
+  });
+
+  it('costs one more battery than a single-battery build', () => {
+    const one = compose({ ...family, values: { ...family.values, 'lifepo4-12v.count': 1 } });
+    expect(compose(family).totals.now).toBeGreaterThan(one.totals.now + 700);
+  });
+});
+
 describe('every module in every van', () => {
   for (const van of VANS) {
     for (const slot of SLOTS) {

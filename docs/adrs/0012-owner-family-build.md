@@ -25,7 +25,7 @@ assumes a garage, a handy builder and a 3D printer. Everything in this file came
 | Bathroom | Toilet cabinet with a cassette toilet and a curtain, passenger side | Smallest bathroom that works for a family; wet bath kept as an option |
 | Air conditioning | 12V rooftop unit (Velit 2000R default) | Cools on battery anywhere |
 | Heat | VEVOR 2 kW diesel air heater under the bench, own small tank | Owner picked VEVOR; cheapest heater that works |
-| Power | 300 Ah lithium, 50 A alternator charger, 1,000 W inverter | Sized for the AC; one battery doesn't give a full night of AC (open question, BACKLOG) |
+| Power | Two 300 Ah lithium batteries in the under-bed cupboard (ADR-0021), 50 A alternator charger, 1,000 W inverter | Sized for the AC: two batteries give 540 Ah usable against about 312 Ah a day, so the AC runs all night (spec family-build-fixes §2, D2 = A) |
 | Solar | Three 100 W panels around the fan and AC | What fits on the roof |
 | Media | 24" 12V TV that drops from the ceiling in front of both beds, behind the 2nd-row seats; four speakers and a subwoofer | Owner's request, wires pulled now |
 | Fan | MaxxFan Deluxe, cut before the ceiling | Runs in the rain |
