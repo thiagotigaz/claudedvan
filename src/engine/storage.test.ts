@@ -7,7 +7,7 @@ import { fmtIn } from '../model/format';
 
 const family = RECIPES[0];
 // without wheel-well tanks, so the galley is the one that holds the fresh tank
-const galley = (id: string, values: Recipe['values'] = {}): Recipe => ({ ...withModule(withModule(family, 'water', undefined), 'galley', id), values: { ...family.values, ...values } });
+const galley = (id: string, values: Recipe['values'] = {}): Recipe => ({ ...withModule(withModule(family, 'water', undefined), 'galley', id), values: { ...family.values, 'galley-build.start': 'after', 'galley-build.length': 42, 'galley-build.stove': 'none', ...values } });
 const check = (r: Recipe, id: string) => compose(r).checks.find((c) => c.id === id);
 const GALLEY_FIXTURES = ['fridge', 'pump', 'sink-cold', 'sink-hot', 'tank', 'usb-galley', 'ac-galley'];
 
@@ -59,6 +59,75 @@ describe('galley side', () => {
       expect(s.h1, s.part).toBeLessThanOrEqual(top.h0 + 1e-9);
     }
     expect(p.bom.some((l) => l.item.startsWith('slides-bb-'))).toBe(true);
+  });
+
+  describe('over the driver tank', () => {
+    const over = (values: Recipe['values'] = {}): Recipe => ({ ...family, values: { ...family.values, 'galley-build.start': 'over', ...values } });
+
+    it('the family build starts the counter over the tank and passes the galley checks', () => {
+      expect(family.values['galley-build.start']).toBe('over');
+      const p = compose(family);
+      expect(p.problems).toEqual([]);
+      for (const id of ['galley-clear', 'galley-aisle', 'galley-tank-cupboard', 'galley-slider']) expect(check(family, id)?.status, `${id}: ${check(family, id)?.detail}`).toBe('ok');
+      if (family.values['galley-build.stove'] !== 'none') expect(check(family, 'galley-stove')?.status).toBe('ok');
+      expect(p.checks.filter((c) => c.status === 'fail')).toEqual([]);
+      // the counter reaches the bed (within a few inches of the wall ledgers' front end) and the tank is inside the cupboard
+      const top = p.solids.find((s) => s.part === 'countertop')!;
+      const ledger = p.solids.filter((s) => s.part === 'ledger' && s.x0 < 0);
+      expect(ledger.length).toBeGreaterThan(0);
+      const bedEnd = Math.max(...ledger.map((s) => s.d1));
+      expect(top.d0).toBeGreaterThanOrEqual(bedEnd - 1e-9);
+      expect(top.d0 - bedEnd).toBeLessThan(2);
+      const tank = p.solids.filter((s) => s.part === 'tank-driver' && s.d1 > top.d0 && s.h1 > 0.05);
+      const shelf = p.solids.find((s) => s.part === 'galley-shelf' && s.d0 === top.d0)!;
+      expect(tank.length).toBeGreaterThan(0);
+      for (const t of tank) expect(shelf.h0).toBeGreaterThanOrEqual(t.h1 + 0.5 - 1e-9);
+    });
+
+    it('draws no galley panel through the tank', () => {
+      const p = compose(family);
+      const tank = p.solids.filter((s) => s.part === 'tank-driver');
+      const mine = p.solids.filter((s) => s.part.startsWith('galley-') && s.kind !== 'mark');
+      const hit = (a: Solid, b: Solid) => a.x0 < b.x1 - 1e-6 && a.x1 > b.x0 + 1e-6 && a.h0 < b.h1 - 1e-6 && a.h1 > b.h0 + 1e-6 && a.d0 < b.d1 - 1e-6 && a.d1 > b.d0 + 1e-6;
+      for (const m of mine) for (const t of tank) expect(hit(m, t), `${m.part} hits the tank`).toBe(false);
+    });
+
+    it('lists the cupboard door, cleat and shelf in the cut list', () => {
+      const p = compose(family);
+      expect(p.parts.some((r) => r.name.startsWith('Tank cupboard: wall cleat'))).toBe(true);
+      expect(p.parts.some((r) => r.name.startsWith('Tank cupboard: door'))).toBe(true);
+    });
+
+    it('composes in every van, with or without a tank under the counter', () => {
+      for (const water of ['wheel-well-tanks', undefined]) {
+        const r = withModule(over(), 'water', water);
+        const p = compose(r);
+        expect(p.problems, String(water)).toEqual([]);
+        const c = check(r, 'galley-tank-cupboard');
+        expect(c?.status, String(water)).toBe(water ? 'ok' : 'warn');
+      }
+    });
+
+    it('still fails for anything else in the footprint', () => {
+      const long = check(over({ 'galley-build.length': 70 }), 'galley-clear');
+      expect(long?.status).toBe('fail');
+      expect(long?.detail).toMatch(/post|bed|ledger/);
+      expect(long?.detail).not.toMatch(/tank-driver/);
+    });
+
+    it('fails when the tank is taller than the shelf allows', () => {
+      const tall = over({ 'wheel-well-tanks.driverModel': 'torva-33' });
+      const c = check(tall, 'galley-clear');
+      expect(c?.status).toBe('fail');
+      expect(c?.detail).toMatch(/tank-driver/);
+      expect(c?.detail).toMatch(/tall/);
+      expect(check(tall, 'galley-tank-cupboard')?.status).toBe('fail');
+    });
+
+    it('does not ignore the tank when the counter starts after it', () => {
+      const r = over({ 'galley-build.start': 'after' });
+      expect(check(r, 'galley-clear')?.status).toBe('fail');
+    });
   });
 
   it('leaves the tank to a water module that already placed one', () => {
