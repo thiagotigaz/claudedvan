@@ -228,7 +228,11 @@ Copy the closest file in `src/modules/`, give it a new `id` and the same `slot`,
   `floor-vinyl`, `wells`, `rivnuts`, `insulate`, `wires`, `rough-check`, `furring`, `wall-panels`,
   `ceiling-panels`,
 - put any new item in `data/catalog.csv`, or in a new `data/catalog-<area>.csv` with the same header
-  (every `data/catalog*.csv` is read; ids must be unique across files).
+  (every `data/catalog*.csv` is read; ids must be unique across files),
+- a powered fixture says what it draws: any fixture with a `cable` and a `dc`, `ac` or `main` system
+  sets `draw` with `amps` (peak current, not the daily average in `loads`), `source` (`spec` or
+  `estimate`), `ref` (the manual or spec sheet page, required for a `spec` draw), `fuse` where the
+  maker names one, and `drop` (10 for lights, 3 for everything else). A test fails without it.
 
 The tests compose every module in every van and fail on any problem.
 

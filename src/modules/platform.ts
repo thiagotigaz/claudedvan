@@ -84,14 +84,14 @@ export const PLATFORM_BED = defineModule({
     const head = zone.d1 - 10;
     const fixtures: Fixture[] = across
       ? [
-          { id: 'usb-bed', label: 'USB, bed', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: side(-1, usbH), h: usbH, d: center(zone) },
-          { id: 'light-bed-rear', label: 'Reading light, bed, rear', system: 'dc', cable: 'wire-14-2', step: 'layout', x: side(-1, lightH), h: lightH, d: zone.d0 + lower.depth / 4 },
-          { id: 'light-bed-front', label: 'Reading light, bed, front', system: 'dc', cable: 'wire-14-2', step: 'layout', x: side(-1, lightH), h: lightH, d: zone.d1 - lower.depth / 4 },
+          { id: 'usb-bed', label: 'USB, bed', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', draw: { amps: 3, source: 'estimate', note: 'A dual fast-charge USB socket at about 36 W; the catalog row gives no input current.', drop: 3 }, step: 'layout', x: side(-1, usbH), h: usbH, d: center(zone) },
+          { id: 'light-bed-rear', label: 'Reading light, bed, rear', system: 'dc', cable: 'wire-14-2', draw: { amps: 0.5, source: 'estimate', note: 'An LED reading light of a few watts; 0.5 A leaves room.', drop: 10 }, step: 'layout', x: side(-1, lightH), h: lightH, d: zone.d0 + lower.depth / 4 },
+          { id: 'light-bed-front', label: 'Reading light, bed, front', system: 'dc', cable: 'wire-14-2', draw: { amps: 0.5, source: 'estimate', note: 'An LED reading light of a few watts; 0.5 A leaves room.', drop: 10 }, step: 'layout', x: side(-1, lightH), h: lightH, d: zone.d1 - lower.depth / 4 },
         ]
       : [
-          { id: 'usb-bed', label: 'USB, bed', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: side(-1, usbH), h: usbH, d: head - 6 },
-          { id: 'light-bed-driver', label: 'Reading light, bed, driver side', system: 'dc', cable: 'wire-14-2', step: 'layout', x: side(-1, lightH), h: lightH, d: head },
-          { id: 'light-bed-passenger', label: 'Reading light, bed, passenger side', system: 'dc', cable: 'wire-14-2', step: 'layout', x: side(1, lightH), h: lightH, d: head },
+          { id: 'usb-bed', label: 'USB, bed', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', draw: { amps: 3, source: 'estimate', note: 'A dual fast-charge USB socket at about 36 W; the catalog row gives no input current.', drop: 3 }, step: 'layout', x: side(-1, usbH), h: usbH, d: head - 6 },
+          { id: 'light-bed-driver', label: 'Reading light, bed, driver side', system: 'dc', cable: 'wire-14-2', draw: { amps: 0.5, source: 'estimate', note: 'An LED reading light of a few watts; 0.5 A leaves room.', drop: 10 }, step: 'layout', x: side(-1, lightH), h: lightH, d: head },
+          { id: 'light-bed-passenger', label: 'Reading light, bed, passenger side', system: 'dc', cable: 'wire-14-2', draw: { amps: 0.5, source: 'estimate', note: 'An LED reading light of a few watts; 0.5 A leaves room.', drop: 10 }, step: 'layout', x: side(1, lightH), h: lightH, d: head },
         ];
 
     // ---- what to buy ----

@@ -223,7 +223,7 @@ export const WHEEL_WELL_TANKS = defineModule({
       if (id === 'tank') {
         fixtures.push({ id: 'tank-fill', label: 'Tank fill inlet', note: 'High on the outboard side of the fresh tank, near its front end. The fill hose from the port in the body comes down the wall to it. The vent goes beside it.', system: 'fill', step: 'layout', x: s * t.xo, h: t.top - 1.5, d: end - 3 });
       }
-      fixtures.push({ id: `${id}-level`, label: `${id.startsWith('grey') ? 'Grey' : 'Fresh'} tank level sensor${id.endsWith('-2') ? ', second tank' : ''}`, note: `${name}: a ${fmtIn(SENSOR)} strip stuck on the front end.`, system: 'dc', cable: 'wire-14-2', step: 'layout', x: s * (t.xo - 1.5), h: Math.max(TANK_PAD + SENSOR / 2, t.top - SENSOR / 2), d: end });
+      fixtures.push({ id: `${id}-level`, label: `${id.startsWith('grey') ? 'Grey' : 'Fresh'} tank level sensor${id.endsWith('-2') ? ', second tank' : ''}`, note: `${name}: a ${fmtIn(SENSOR)} strip stuck on the front end.`, system: 'dc', cable: 'wire-14-2', draw: { amps: 0.05, source: 'estimate', note: 'A stick-on level strip and its readout draw a few milliamps; no model is named in the catalog.', drop: 3 }, step: 'layout', x: s * (t.xo - 1.5), h: Math.max(TANK_PAD + SENSOR / 2, t.top - SENSOR / 2), d: end });
     }
 
     // ---- checks ----

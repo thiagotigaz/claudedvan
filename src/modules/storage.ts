@@ -143,7 +143,7 @@ export const OVERHEAD_CABINETS = defineModule({
       const longest = free.reduce<Run | undefined>((a, r) => (!a || r.d1 - r.d0 > a.d1 - a.d0 ? r : a), undefined);
       if (longest) {
         const h = bottom + 2;
-        fixtures.push({ id: `light-cab-${sideName(s)}`, label: `Light under the cabinets, ${sideName(s)} side`, note: 'An LED strip under the front edge.', system: 'dc', cable: 'wire-14-2', step: 'layout', x: s * (g.halfAt(h) - 0.25), h, d: (longest.d0 + longest.d1) / 2 });
+        fixtures.push({ id: `light-cab-${sideName(s)}`, label: `Light under the cabinets, ${sideName(s)} side`, note: 'An LED strip under the front edge.', system: 'dc', cable: 'wire-14-2', draw: { amps: 1, source: 'estimate', note: 'A few feet of 12V LED strip, about 12 W; no strip is named in the catalog.', drop: 10 }, step: 'layout', x: s * (g.halfAt(h) - 0.25), h, d: (longest.d0 + longest.d1) / 2 });
       }
     }
 

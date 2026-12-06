@@ -16,6 +16,14 @@ export const FLEX: Record<string, { w: number; long: number; short: number; thic
   '100': { w: 100, long: 43.0, short: 22.9, thick: 0.1, voc: 24.4, isc: 5.16, item: 'flex-100' },
   '200': { w: 200, long: 63.2, short: 29.4, thick: 0.1, voc: 23.9, isc: 10.74, item: 'flex-200' },
 };
+/** The page each panel's Isc comes from: the link on its catalog row. */
+const PANEL_SHEET: Record<string, string> = {
+  'panel-100': 'https://www.campingworld.com/renogy-100w-monocrystalline-solar-panel-159710.html',
+  'panel-200': 'https://www.campingworld.com/renogy-200-watt-12-volt-monocrystalline-solar-panel-159712.html',
+  'panel-400': 'https://offgridstores.com/products/rich-solar-mega-400-watt-solar-panel',
+  'flex-100': 'https://www.renogy.com/products/100-watt-12-volt-flexible-monocrystalline-solar-panel',
+  'flex-200': 'https://www.amazon.com/dp/B0BF4VHWJP',
+};
 /** Charge controllers, smallest first: most panel watts each takes at 12V, the highest panel volts, and its size along, tall, out from the wall. */
 export const MPPT = [
   { item: 'mppt-30', name: 'Victron SmartSolar 100/30', maxW: 440, maxV: 100, fuse: 40, size: [7.32, 5.12, 2.76] as [number, number, number] },
@@ -230,7 +238,7 @@ function solar(ctx: Ctx, o: SolarOpts): Contribution {
     solids,
     anchors,
     anchorTypes: o.flex ? [] : [{ type: 'roof-mount', label: 'Roof point', note: 'Factory M8 x 1.25 threaded point under a rubber plug. A rack foot bolts here on butyl.', color: '--a-foot' }],
-    fixtures: [{ id: 'solar-in', label: 'Solar panels, 10 AWG PV pair', note: 'From the roof gland to the charge controller in the bay.', system: 'dc', cable: 'wire-pv-10', step: 'layout', x: gx, h: H, d: gd }],
+    fixtures: [{ id: 'solar-in', label: 'Solar panels, 10 AWG PV pair', note: 'From the roof gland to the charge controller in the bay.', system: 'dc', cable: 'wire-pv-10', draw: { amps: Math.round(strings * o.spec.isc * 100) / 100, source: 'spec', ref: `${o.spec.item} row of the catalog, Isc ${o.spec.isc} A: ${PANEL_SHEET[o.spec.item] ?? 'its catalog link'}`, note: `Short-circuit current of ${numWord(strings)} parallel ${strings > 1 ? 'strings' : 'string'}; the controller takes more than this.`, drop: 3 }, step: 'layout', x: gx, h: H, d: gd }],
     charges: watts ? [{ id: 'solar', label: `${watts} W of panels`, kind: 'solar', watts }] : [],
     bay: bayItems,
     bom,

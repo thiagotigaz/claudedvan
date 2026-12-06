@@ -204,7 +204,7 @@ export const SPEAKERS = defineModule({
     const { g } = ctx;
     const { spots, solids, runs, sub, subSide, subAt, ft } = speakerPlan(ctx, v.height, v.sub === 'yes');
     const power: Fixture[] = v.sub === 'yes'
-      ? [{ id: 'sub-power', label: 'Subwoofer 12V power', note: 'Fused at the bay. A remote-on wire can share the speaker cable.', system: 'dc', cable: 'wire-10-2', step: 'layout', x: subSide * (g.halfAt(sub.h - 2) - 0.25), h: sub.h - 2, d: subAt.d + 2 }]
+      ? [{ id: 'sub-power', label: 'Subwoofer 12V power', note: 'Fused at the bay. A remote-on wire can share the speaker cable.', system: 'dc', cable: 'wire-10-2', draw: { amps: 10, source: 'estimate', note: 'A compact powered 8in subwoofer at full volume; the catalog row names no model and gives no current.', drop: 3 }, step: 'layout', x: subSide * (g.halfAt(sub.h - 2) - 0.25), h: sub.h - 2, d: subAt.d + 2 }]
       : [];
     return {
       solids,
@@ -262,7 +262,7 @@ export const SOUND_SYSTEM = defineModule({
     const { spots, solids, runs, ft } = speakerPlan(ctx, v.height, true);
     const marine = v.source === 'marine';
     const head: Fixture = marine
-      ? { id: 'head-unit', label: 'Head unit', note: 'Fused 12V, ground and the remote-on wire from the bay, plus the line-out cable to the amplifier.', system: 'dc', cable: 'wire-14-2', step: 'layout', x: -(g.halfAt(v.headHeight) - 0.25), h: v.headHeight, d: L - 18 }
+      ? { id: 'head-unit', label: 'Head unit', note: 'Fused 12V, ground and the remote-on wire from the bay, plus the line-out cable to the amplifier.', system: 'dc', cable: 'wire-14-2', draw: { amps: 5, source: 'estimate', note: 'A marine stereo with its built-in amplifier at volume; the catalog row gives no current.', drop: 3 }, step: 'layout', x: -(g.halfAt(v.headHeight) - 0.25), h: v.headHeight, d: L - 18 }
       : { id: 'head-unit', label: 'Van radio speaker wires', note: 'Tapped behind the driver seat; they feed the amplifier\'s speaker-level inputs.', system: 'spk', cable: 'wire-speaker', step: 'layout', x: -(ctx.p.widthLow / 2 - 4), h: 6, d: L + 4 };
     const signal: Run = { id: 'run-head-signal', system: 'spk', label: marine ? 'Line out, head unit to amplifier' : 'Van radio to amplifier', from: 'Electrical bay', to: head.label, step: 'speaker-wire', item: marine ? 'rca-cable' : 'wire-speaker', pts: wire(ctx, ctx.p.wireChase + 4, head) };
     const sigFt = runFeet(signal);

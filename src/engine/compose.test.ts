@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { compose, choicesFor, sanitizeRecipe, withModule } from './compose';
 import { PHASES, SLOTS } from './types';
+import type { Fixture } from './types';
 import { RECIPES, recipeById } from '../recipes';
 import { VANS } from '../vans';
 import { CATALOG, item } from './catalog';
@@ -156,6 +157,76 @@ describe('geometry', () => {
   it('counts lumber from the cut list', () => {
     const twoBy = p.bom.find((l) => l.item === 'lumber-2x4');
     expect(twoBy?.qty).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe('what every powered fixture draws (WS-03)', () => {
+  const powered = (f: Fixture) => !!f.cable && (f.system === 'dc' || f.system === 'ac' || f.system === 'main');
+
+  it('every fixture with a cable and dc, ac or main power says what it draws', () => {
+    let seen = 0;
+    for (const r of RECIPES) {
+      for (const van of VANS) {
+        for (const slot of SLOTS) {
+          for (const m of choicesFor(slot.id)) {
+            const p = compose({ ...withModule(r, slot.id, m.id), van: van.id });
+            for (const f of p.fixtures.filter(powered)) {
+              const at = `${f.id} (${f.module}) with ${m.id} in ${van.id}, ${r.name}`;
+              seen++;
+              expect(f.draw, at).toBeDefined();
+              const d = f.draw!;
+              expect(d.amps, at).toBeGreaterThan(0);
+              expect(Number.isFinite(d.amps), at).toBe(true);
+              expect([3, 10], at).toContain(d.drop);
+              expect(['spec', 'estimate'], at).toContain(d.source);
+              if (d.source === 'spec') expect(d.ref?.trim(), at).toBeTruthy();
+              if (d.fuse !== undefined) expect(d.fuse, at).toBeGreaterThan(0);
+            }
+          }
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(100);
+  }, 120000);
+
+  it('gives only lights a 10% drop', () => {
+    for (const r of RECIPES) {
+      const p = compose(r);
+      for (const f of p.fixtures.filter(powered)) {
+        expect(f.draw?.drop === 10, f.id).toBe(/^light-/.test(f.id));
+      }
+    }
+  });
+
+  // The draws are data on the fixtures: the shopping list, the steps and the checks do not read them.
+  const hash = (s: string) => {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+    return h.toString(16);
+  };
+  const noFunctions = (x: unknown, path: string): void => {
+    expect(typeof x, path).not.toBe('function');
+    if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) noFunctions(v, `${path}.${k}`);
+  };
+
+  it('leaves the bom, the steps and the checks of every sample as they were', () => {
+    const out: Record<string, string> = {};
+    for (const r of RECIPES) {
+      const p = compose(r);
+      noFunctions(p.steps, `${r.name} steps`);
+      out[r.name] = hash(JSON.stringify({ bom: p.bom, steps: p.steps, checks: p.checks }));
+    }
+    // recorded before any module set a draw; a change here means a draw leaked into the build
+    expect(out).toEqual({
+      'Bare bones weekender, Transit 148': 'fbcf8c87',
+      'Couple with a wet bath, power on the passenger side': 'd719623c',
+      'Couple, ProMaster 159': 'ff7bec70',
+      'Couple, Sprinter 144': 'f484d4ab',
+      'Couple, Transit 148': '48edcc5b',
+      'Family of four, ProMaster 159': 'b01fe2d3',
+      'Family of four, Transit 148': '77a23212',
+      'Family of four, bathroom by the bench': 'a1386d47',
+    });
   });
 });
 

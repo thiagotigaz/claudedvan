@@ -390,9 +390,9 @@ export const DIESEL_HEATER = defineModule({
     const co = coAlarm(ctx, 'heater-test', 'diesel heater');
     const power: Fixture =
       v.where === 'floor'
-        ? { id: 'heater-power', label: 'Diesel heater 12V', note: 'Fuse 15 A at the bay.', system: 'dc', cable: 'wire-10-2', step: 'layout', x: side * (g.halfAt(10) - 0.25), h: 10, d: cd }
+        ? { id: 'heater-power', label: 'Diesel heater 12V', note: 'Fuse 15 A at the bay.', system: 'dc', cable: 'wire-10-2', draw: { amps: 10, source: 'estimate', note: 'Diesel air heaters pull their peak while the glow plug starts; the catalog row gives no current and no maker fuse, so no fuse is set here.', drop: 3 }, step: 'layout', x: side * (g.halfAt(10) - 0.25), h: 10, d: cd }
         : {
-            id: 'heater-power', label: 'Diesel heater 12V', system: 'dc', cable: 'wire-10-2', step: 'layout', x: -(g.halfAt(6) - 0.25), h: 6, d: L - 2,
+            id: 'heater-power', label: 'Diesel heater 12V', system: 'dc', cable: 'wire-10-2', draw: { amps: 10, source: 'estimate', note: 'Diesel air heaters pull their peak while the glow plug starts; the catalog row gives no current and no maker fuse, so no fuse is set here.', drop: 3 }, step: 'layout', x: -(g.halfAt(6) - 0.25), h: 6, d: L - 2,
             note: `Fuse 15 A at the bay. From this tail the heater's own harness runs under the bench${v.where === 'seat' ? ' and the floor trim to the passenger seat base' : ''}.`,
           };
 
@@ -568,7 +568,7 @@ export const DIESEL_COMBI = defineModule({
     const fixtures: Fixture[] = [
       { id: 'water-heater', label: 'Water heater, hot out', note: 'Every hot line starts here.', system: 'hot', step: 'layout', x: cx + 2, h: top, d: cd + 2 },
       { id: 'water-heater-cold', label: 'Water heater, cold in', system: 'cold', step: 'layout', x: cx - 2, h: top, d: cd + 2 },
-      { id: 'heater-power', label: 'Combi heater 12V', note: 'Fuse 15 A at the bay.', system: 'dc', cable: 'wire-10-2', step: 'layout', x: side * (g.halfAt(top + 3) - 0.25), h: top + 3, d: cd },
+      { id: 'heater-power', label: 'Combi heater 12V', note: 'Fuse 15 A at the bay.', system: 'dc', cable: 'wire-10-2', draw: { amps: 10, source: 'estimate', note: 'A combi heater pulls its peak while the glow plug starts; the catalog row gives no current and no maker fuse, so no fuse is set here.', drop: 3 }, step: 'layout', x: side * (g.halfAt(top + 3) - 0.25), h: top + 3, d: cd },
     ];
     const dims = `${fmtIn(COMBI.l)} x ${fmtIn(COMBI.w)} x ${fmtIn(COMBI.h)}`;
     const checks: Check[] = [

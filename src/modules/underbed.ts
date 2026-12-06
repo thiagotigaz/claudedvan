@@ -74,8 +74,8 @@ export const SLAB_DRAWERS = defineModule({
       anchors,
       anchorTypes: [{ type: 'carcass', label: 'Carcass to floor', note: 'Angle brackets into the floor plywood, sides screwed to the wheel well boxes.', color: '--a-carcass' }],
       fixtures: [
-        { id: 'ac-rear', label: '120V outlet, rear doors', note: 'For cooking outside. Live once an inverter is in.', system: 'ac', cable: 'wire-12-3', fitting: 'ac-outlet', step: 'layout', x: rearWall(1), h: sockH, d: 3 },
-        { id: 'dc-rear', label: '12V socket, rear doors', system: 'dc', cable: 'wire-10-2', fitting: 'socket-12v', step: 'layout', x: rearWall(1), h: sockH, d: 8 },
+        { id: 'ac-rear', label: '120V outlet, rear doors', note: 'For cooking outside. Live once an inverter is in.', system: 'ac', cable: 'wire-12-3', fitting: 'ac-outlet', draw: { amps: 20, source: 'spec', ref: 'Valterra DG20TVP 20 A receptacle: https://pplmotorhomes.com/parts/electrical-plumbing-lp-gas/rv-electrical-systems-and-accessories/switches-receptacles/speed-box-dcor-receptacle-wcover-20a-white_55-2598', note: 'A spare outlet, judged at its socket rating.', drop: 3 }, step: 'layout', x: rearWall(1), h: sockH, d: 3 },
+        { id: 'dc-rear', label: '12V socket, rear doors', system: 'dc', cable: 'wire-10-2', fitting: 'socket-12v', draw: { amps: 15, source: 'estimate', note: 'A spare 12V socket; the catalog row gives no rating, so 15 A is the usual size for one.', drop: 3 }, step: 'layout', x: rearWall(1), h: sockH, d: 8 },
       ],
       parts,
       checks: [
