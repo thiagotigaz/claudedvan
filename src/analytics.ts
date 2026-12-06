@@ -5,7 +5,8 @@
  *
  * A share link carries the whole build in the URL hash, so every page view and event goes out with
  * a page_location cut down to the page and the step (see `cleanUrl`). Values are ids, counts and
- * short strings, never free text or build JSON.
+ * short strings, never free text or build JSON. The two timing events (`page_timing`, `orbit_fps`)
+ * carry only whole numbers and `net`, a connection type checked against a short pattern.
  */
 
 const ID = 'G-HJXCJ7GF1F';
@@ -121,6 +122,105 @@ function hasWebgl() {
   }
 }
 
+const marks: Partial<Record<'content' | 'first_3d', number>> = {};
+let lcp: number | undefined;
+
+/** Note, once, when the step text or the first 3D frame showed (ms since the page started). A no-op unless sending is on. */
+export function markTiming(name: 'content' | 'first_3d') {
+  if (mode === 'off' || marks[name] !== undefined) return;
+  try {
+    marks[name] = Math.round(performance.now());
+  } catch {
+    /* no clock, no mark */
+  }
+}
+
+export interface TimingInput {
+  page: string;
+  fcp?: number;
+  lcp?: number;
+  content?: number;
+  first3d?: number;
+  /** bytes of script fetched from this site; 0 means all cached */
+  jsBytes?: number;
+  net?: string;
+}
+
+const whole = (v: number | undefined) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : undefined);
+
+/** The params of `page_timing`: whole numbers and `net`. A value that is missing or not finite is left out. */
+export function timingParams(i: TimingInput): Params {
+  const build = i.page === 'build';
+  const jsBytes = whole(i.jsBytes);
+  return {
+    page: i.page,
+    fcp_ms: whole(i.fcp),
+    lcp_ms: whole(i.lcp),
+    content_ms: build ? whole(i.content) : undefined,
+    first_3d_ms: build ? whole(i.first3d) : undefined,
+    js_kb: jsBytes === undefined ? undefined : Math.round(jsBytes / 1024),
+    net: typeof i.net === 'string' && /^[a-z0-9-]{1,10}$/.test(i.net) ? i.net : 'unknown',
+  };
+}
+
+/** The params of `orbit_fps`, or null when there is no time to divide by. */
+export function orbitParams(frames: number, ms: number, draws: number, stepIndex: number): Params | null {
+  if (!(ms > 0)) return null;
+  return { fps: Math.round((frames * 1000) / ms), draws: Math.round(draws), step_index: Math.round(stepIndex) };
+}
+
+/** Send `orbit_fps` once per visit: how fast the 3D drew over the first 2 s of turning it. */
+export function trackOrbitFps(frames: number, ms: number, draws: number, stepIndex: number) {
+  if (mode === 'off') return;
+  const p = orbitParams(frames, ms, draws, stepIndex);
+  if (p) trackOnce('orbit_fps', 'orbit_fps', p);
+}
+
+let orbitWin: { t0: number; frames: number } | null = null;
+
+/** The 3D view starts turning: open the window of frames that `orbit_fps` counts. */
+export function orbitStart() {
+  if (mode !== 'off') orbitWin ??= { t0: performance.now(), frames: 0 };
+}
+
+/** The turning stopped. frameloop="demand" draws only while something moves, so a short drag would read as a low fps. */
+export function orbitEnd() {
+  orbitWin = null;
+}
+
+/** A frame was drawn (`draws` = draw calls in it): after 2 s of turning, send `orbit_fps` (once per visit). */
+export function orbitFrame(draws: number, stepIndex: number) {
+  if (!orbitWin) return;
+  orbitWin.frames++;
+  const ms = performance.now() - orbitWin.t0;
+  if (ms < 2000) return;
+  const frames = orbitWin.frames;
+  orbitWin = null;
+  trackOrbitFps(frames, ms, draws, stepIndex);
+}
+
+/** Read what the browser measured and send `page_timing`. Never throws. */
+function sendTiming() {
+  try {
+    const r = routeOf(window.location.hash).page;
+    const page = r || (marks.content !== undefined ? 'build' : 'setup');
+    let fcp: number | undefined;
+    if (typeof performance?.getEntriesByName === 'function') fcp = performance.getEntriesByName('first-contentful-paint')[0]?.startTime;
+    let jsBytes: number | undefined;
+    const origin = window.location.origin;
+    if (origin && typeof performance?.getEntriesByType === 'function') {
+      jsBytes = 0;
+      for (const e of performance.getEntriesByType('resource') as PerformanceResourceTiming[]) {
+        if (e.initiatorType === 'script' && e.name.startsWith(origin)) jsBytes += e.transferSize || 0;
+      }
+    }
+    const conn = (typeof navigator !== 'undefined' ? (navigator as unknown as { connection?: { effectiveType?: string } }).connection : undefined)?.effectiveType;
+    track('page_timing', timingParams({ page, fcp, lcp, content: marks.content, first3d: marks.first_3d, jsBytes, net: conn }));
+  } catch {
+    /* analytics must never break the page */
+  }
+}
+
 /** The page is ready (Build drew its first 3D frame, or the 3D failed, or this is not the Build page): gtag.js may load. */
 export function pageReady() {
   ready = true;
@@ -132,6 +232,17 @@ export function initAnalytics() {
   if (typeof window === 'undefined' || gtag) return;
   mode = sendMode(window.location.hostname, window.location.search, import.meta.env.PROD);
   if (mode === 'off') return;
+  try {
+    if (typeof PerformanceObserver === 'function') {
+      // the last entry is the largest paint so far
+      new PerformanceObserver((list) => {
+        const last = list.getEntries().at(-1);
+        if (last) lcp = last.startTime;
+      }).observe({ type: 'largest-contentful-paint', buffered: true });
+    }
+  } catch {
+    /* an older browser: no lcp_ms */
+  }
   const w = window as unknown as { dataLayer: unknown[] };
   w.dataLayer = w.dataLayer || [];
   // gtag.js reads the queue as `arguments` objects, not arrays
@@ -180,6 +291,7 @@ export function initAnalytics() {
     s.async = true;
     s.src = `https://www.googletagmanager.com/gtag/js?id=${ID}`;
     document.head.appendChild(s);
+    sendTiming();
   };
   kick = () => {
     if (started || scheduled || !loaded || !ready) return;

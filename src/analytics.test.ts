@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildsBucket, cleanUrl, routeOf, sendMode, viewportClass } from './analytics';
+import { buildsBucket, cleanUrl, orbitParams, routeOf, sendMode, timingParams, viewportClass } from './analytics';
 
 // analytics.ts keeps its state once turned on, so each test loads a fresh copy
 const load = async () => {
@@ -99,7 +99,7 @@ describe('track', () => {
     const calls = win.dataLayer!.map((x) => [...x]);
     expect(calls[0]).toEqual(['consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' }]);
     expect(calls.find((c) => c[0] === 'config')?.[2]).toMatchObject({ send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
-    const events = calls.filter((c) => c[0] === 'event');
+    const events = calls.filter((c) => c[0] === 'event' && c[1] !== 'page_timing');
     expect(events).toHaveLength(1);
     expect(events[0][2]).toMatchObject({ valid: 'yes', page_location: 'https://claudedvan.com/#setup' });
     expect((events[0][2] as { note: string }).note).toHaveLength(100);
@@ -190,6 +190,73 @@ describe('the viewport user property', () => {
     vi.runAllTimers();
     const calls = on.win.dataLayer!.map((x) => [...x]);
     expect(calls).toContainEqual(['set', 'user_properties', { viewport: 'phone' }]);
+  });
+});
+
+describe('timingParams', () => {
+  it('keeps whole numbers only, and leaves out what is missing or not a number', () => {
+    const p = timingParams({ page: 'build', fcp: 812.6, lcp: NaN, content: 640.2, first3d: 2210.5, jsBytes: 250 * 1024 + 300, net: '4g' });
+    expect(p).toEqual({ page: 'build', fcp_ms: 813, lcp_ms: undefined, content_ms: 640, first_3d_ms: 2211, js_kb: 250, net: '4g' });
+    expect(timingParams({ page: 'build', lcp: Infinity }).lcp_ms).toBeUndefined();
+    expect(timingParams({ page: 'build' }).js_kb).toBeUndefined();
+    expect(timingParams({ page: 'build', jsBytes: 0 }).js_kb).toBe(0);
+  });
+  it('has no content_ms or first_3d_ms off the Build page', () => {
+    const p = timingParams({ page: 'setup', content: 600, first3d: 2000 });
+    expect(p.content_ms).toBeUndefined();
+    expect(p.first_3d_ms).toBeUndefined();
+  });
+  it('falls back to unknown for net, and rejects free text', () => {
+    expect(timingParams({ page: 'setup' }).net).toBe('unknown');
+    expect(timingParams({ page: 'setup', net: 'my home wifi' }).net).toBe('unknown');
+    expect(timingParams({ page: 'setup', net: 'x'.repeat(11) }).net).toBe('unknown');
+    expect(timingParams({ page: 'setup', net: 'slow-2g' }).net).toBe('slow-2g');
+  });
+});
+
+describe('orbitParams', () => {
+  it('rounds fps, draws and the step', () => {
+    expect(orbitParams(121, 2003, 187.4, 51)).toEqual({ fps: 60, draws: 187, step_index: 51 });
+  });
+  it('is null without a duration', () => {
+    expect(orbitParams(10, 0, 100, 1)).toBeNull();
+    expect(orbitParams(10, -5, 100, 1)).toBeNull();
+  });
+});
+
+describe('the timing events', () => {
+  it('sends page_timing once with only numbers and strings, and orbit_fps once, on the live site', async () => {
+    vi.useFakeTimers();
+    vi.stubEnv('PROD', true);
+    const { win } = fakeBrowser('https://claudedvan.com/#build/layout');
+    const a = await load();
+    a.initAnalytics();
+    a.markTiming('content');
+    a.markTiming('first_3d');
+    a.pageReady();
+    vi.runAllTimers();
+    a.trackOrbitFps(121, 2003, 187, 51);
+    a.trackOrbitFps(60, 2100, 150, 52);
+    const events = win.dataLayer!.map((x) => [...x]).filter((c) => c[0] === 'event');
+    const timing = events.filter((c) => c[1] === 'page_timing');
+    expect(timing).toHaveLength(1);
+    const params = timing[0][2] as Record<string, unknown>;
+    expect(params.page).toBe('build');
+    for (const v of Object.values(params)) expect(['number', 'string']).toContain(typeof v);
+    expect(typeof params.content_ms).toBe('number');
+    expect(typeof params.first_3d_ms).toBe('number');
+    const orbit = events.filter((c) => c[1] === 'orbit_fps');
+    expect(orbit).toHaveLength(1);
+    expect(orbit[0][2]).toMatchObject({ fps: 60, draws: 187, step_index: 51 });
+  });
+
+  it('sends nothing in the tests', async () => {
+    const { win } = fakeBrowser('https://claudedvan.com/#build');
+    const a = await load();
+    a.initAnalytics();
+    a.markTiming('content');
+    a.trackOrbitFps(121, 2003, 187, 51);
+    expect(win.dataLayer).toBeUndefined();
   });
 });
 
