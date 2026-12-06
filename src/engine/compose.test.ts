@@ -84,6 +84,26 @@ describe('every module in every van', () => {
     expect(open.checks.find((c) => c.id === 'power-cupboard')?.status).toBe('warn');
   });
 
+  it('every cupboard 2/0 run carries its 150 A fuse in the shopping list and the connect step', () => {
+    const cupboard = { ...family, values: { ...family.values, 'lifepo4-12v.place': 'cupboard' } };
+    const bay = { ...family, values: { ...family.values, 'lifepo4-12v.place': 'bay' } };
+    let seen = 0;
+    for (const van of VANS) {
+      for (const m of choicesFor('underbed')) {
+        const p = compose({ ...withModule(cupboard, 'underbed', m.id), van: van.id });
+        if (p.runs.some((r) => r.id === 'run-cupboard' && r.item === 'cable-2-0')) {
+          seen++;
+          expect(p.bom.some((l) => l.item === 'fuse-anl-150'), `${m.id} in ${van.id}`).toBe(true);
+          const text = p.steps.find((s) => s.id === 'power-connect')!.how.map((h) => (typeof h === 'string' ? h : h.text)).join(' ');
+          expect(text, `${m.id} in ${van.id}`).toMatch(/150 A/);
+        }
+        const b = compose({ ...withModule(bay, 'underbed', m.id), van: van.id });
+        expect(b.bom.some((l) => l.item === 'fuse-anl-150'), `${m.id} in ${van.id}`).toBe(false);
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
   it('an empty optional slot still composes', () => {
     for (const slot of SLOTS.filter((s) => !s.required)) {
       const r = withModule(family, slot.id, undefined);
@@ -231,7 +251,7 @@ describe('what every powered fixture draws (WS-03)', () => {
       'Couple, Sprinter 144': 'f484d4ab',
       'Couple, Transit 148': '48edcc5b',
       'Family of four, ProMaster 159': 'b01fe2d3',
-      'Family of four, Transit 148': '77a23212',
+      'Family of four, Transit 148': '24af5bdd',
       'Family of four, bathroom by the bench': 'a1386d47',
     });
   });
