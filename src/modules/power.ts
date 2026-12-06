@@ -356,6 +356,7 @@ export const LIFEPO4_12V = defineModule({
       { item: 'cable-2-0', qty: 1, step, later: late, for: cup ? 'battery, fuse, switch, busbars and inverter, all in the cupboard' : 'battery, fuse, switch and busbars' },
       // the pair is sold as a 3 ft set, lugged both ends: one set per 3 ft of the run between the bay and the cupboard
       ...(cup ? [{ item: 'cable-2-0', qty: Math.max(1, Math.ceil(cupFeet / 3)), step, later: late, for: `fused pair from the bay busbars to the cupboard, about ${Math.round(cupFeet * 10) / 10} ft` }] : []),
+      ...(cup ? [{ item: 'fuse-anl-150', qty: 1, step, later: late, for: '150 A ANL fuse and holder on the 2/0 pair, at the cupboard (battery) end' }] : []),
       { item: 'battery-strap', qty: n, step: 'power-mount', for: 'two straps per battery' },
       ...(dcdcA ? [{ item: 'fuse-anl', qty: 1, step, later: late, for: 'DC-DC input, at the starter battery' }] : []),
     ];
@@ -382,7 +383,7 @@ export const LIFEPO4_12V = defineModule({
           : []),
         ...(inverter
           ? [(() => {
-              const amps = Math.round(invW / (12 * 0.9));
+              const amps = Math.round(invW / (12 * 0.85));
               const bms = batt.bms * n;
               return { id: 'inverter-current', group: 'electrical' as const, label: 'Battery current for the inverter', value: `${amps} of ${bms} A`, status: (bms >= amps ? 'ok' : 'warn') as 'ok' | 'warn', detail: `At full power the inverter pulls about ${amps} A at 12 V. ${n > 1 ? `${n} x ${batt.ah} Ah give` : `One ${batt.ah} Ah battery gives`} ${bms} A before the BMS cuts out. Use 2/0 cable and keep it under 6 ft.` };
             })()]
@@ -410,7 +411,7 @@ export const LIFEPO4_12V = defineModule({
           how: [
             { text: n > 1 ? `Set the ${numWord(n)} ${batt.ah} Ah batteries side by side in the tray, terminals toward the aisle, and strap them down. Wire them in parallel with equal-length cables.` : `Set the ${batt.ah} Ah battery in the tray, terminals toward the aisle, and strap it down.`, show: ['battery', 'battery-tray'] },
             { text: `Battery plus to the 300 A class T fuse, as close to the battery as it gets, then the battery switch, then the positive busbar. Battery minus to the shunt, then the negative busbar. 2/0 cable, every lug crimped and torqued.${cup ? ' All of this stays inside the cupboard.' : ''}`, show: ['class-t', 'battery-switch', 'busbar', 'shunt'] },
-            ...(cup ? [{ text: 'Run a fused 2/0 pair from the cupboard busbars to the small busbar pair on the wall bay, under the bed deck between the beams, never under the floor. Pass it through a rubber grommet in each carcass wall it crosses. The fuse block and the chargers take their power from the bay busbars.', show: ['run-cupboard', 'busbar'] }] : []),
+            ...(cup ? [{ text: 'Run a fused 2/0 pair from the cupboard busbars to the small busbar pair on the wall bay, under the bed deck between the beams, never under the floor. Pass it through a rubber grommet in each carcass wall it crosses. Put the 150 A ANL fuse and holder in the positive cable at the cupboard end, on the cupboard positive busbar, before the cable leaves the cupboard. The fuse block and the chargers take their power from the bay busbars.', show: ['run-cupboard', 'busbar'] }] : []),
             ...(dcdcA ? [{ text: `Mount the ${dcdcA} A DC-DC charger. Its input is the 2 AWG pair from the starter battery, with a fuse at the starter end; its output goes to the busbars.`, show: ['dcdc', 'run-main', 'starter'] }] : []),
             ...(inverter ? [{ text: `Mount the ${invW.toLocaleString('en-US')} W ${combined ? 'inverter-charger' : 'inverter'} on the board with its own fuse on the positive busbar. Its 120V output feeds the outlet runs${combined ? ', and the shore inlet feeds its input' : ''}.`, show: ['inverter', ...(combined ? ['shore'] : [])] }] : []),
             ...(charger ? [{ text: 'Mount the shore charger. Its 120V lead comes from the shore inlet, its output goes to the busbars.', show: ['charger', 'shore'] }] : []),
@@ -424,7 +425,7 @@ export const LIFEPO4_12V = defineModule({
         battery: { name: `${batt.ah} Ah LiFePO4 battery`, note: `${n} in the ${cup ? 'cupboard under the bed' : 'bay'}, strapped in the tray.`, items: [batt.item] },
         'battery-tray': { name: 'Battery tray', note: '3/4" plywood with a lip, screwed to the floor plywood.', items: ['battery-strap'] },
         'power-board': { name: 'Electronics board', note: cup ? '1/2" plywood screwed to the cupboard side wall, and another bolted to the bay pillar.' : '1/2" plywood bolted to the bay pillar.' },
-        ...(cup ? { 'run-cupboard': { name: 'Fused 2/0 pair', note: 'From the bay busbars to the cupboard busbars, under the bed deck between the beams.', items: ['cable-2-0'] } } : {}),
+        ...(cup ? { 'run-cupboard': { name: 'Fused 2/0 pair', note: 'From the bay busbars to the cupboard busbars, under the bed deck between the beams. A 150 A ANL fuse sits in the positive cable at the cupboard end.', items: ['cable-2-0', 'fuse-anl-150'] } } : {}),
         'class-t': { name: 'Class T fuse', note: 'Right at the battery plus terminal.', items: ['class-t'] },
         'battery-switch': { name: 'Battery switch', items: ['battery-switch'] },
         shunt: { name: 'Battery monitor shunt', note: 'Every amp in or out passes it, so the app on your phone shows the charge.', items: ['smartshunt'] },

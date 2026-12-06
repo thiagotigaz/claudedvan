@@ -233,6 +233,9 @@ describe('the electrical bay', () => {
       for (const s of out.solids.filter((x) => ['battery', 'inverter', 'class-t'].includes(x.part))) expect(inside(s), s.part).toBe(true);
       expect(inside(out.solids.find((s) => s.part === 'fuse-block')!)).toBe(false);
       expect(out.runs.some((x) => x.id === 'run-cupboard' && x.pts.every((q) => q[1] > 0))).toBe(true);
+      expect(out.bom.some((l) => l.item === 'fuse-anl-150')).toBe(true);
+      // 1000 W at 12 V and 85% inverter efficiency
+      expect(out.checks.find((c) => c.id === 'inverter-current')!.value).toMatch(/^98 of /);
     }
   });
 
@@ -246,6 +249,7 @@ describe('the electrical bay', () => {
     expect(small.detail).toMatch(/behind the driver-side wheel well/);
     expect(big.solids.some((s) => s.part === 'power-cupboard')).toBe(false);
     expect(big.runs.some((x) => x.id === 'run-cupboard')).toBe(false);
+    expect(big.bom.some((l) => l.item === 'fuse-anl-150')).toBe(false);
   });
 
   it('packs the solar charge controller with the battery bank', () => {
