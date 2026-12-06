@@ -3,7 +3,7 @@ import type { Pt, Run, Solid, SolidKind } from './types';
 /** Collects boxes for one step. Coordinates may come in either order. */
 export function boxes(step: string) {
   const out: Solid[] = [];
-  let extra: Pick<Solid, 'layer' | 'until'> = {};
+  let extra: Pick<Solid, 'layer' | 'until' | 'finish'> = {};
   const add = (part: string, kind: SolidKind, x0: number, x1: number, h0: number, h1: number, d0: number, d1: number, move = false) => {
     out.push({ part, kind, step, x0: Math.min(x0, x1), x1: Math.max(x0, x1), h0: Math.min(h0, h1), h1: Math.max(h0, h1), d0: Math.min(d0, d1), d1: Math.max(d0, d1), move, ...extra });
   };
@@ -15,8 +15,12 @@ export function boxes(step: string) {
       step = s;
       extra = {};
     },
-    /** later boxes are part of a wall or ceiling layer, or get covered at a later step */
-    as: (e: Pick<Solid, 'layer' | 'until'>) => {
+    /**
+     * later boxes are part of a wall or ceiling layer, get covered at a later step, or belong to a
+     * finish group. Replaces what was set before (nothing is merged), and `at` clears it, so pass
+     * every field the next boxes need, e.g. `as({ layer: 'ceiling', finish: 'exterior' })`.
+     */
+    as: (e: Pick<Solid, 'layer' | 'until' | 'finish'>) => {
       extra = e;
     },
   };

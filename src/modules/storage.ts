@@ -64,6 +64,7 @@ export const OVERHEAD_CABINETS = defineModule({
     const intoDoor = bottom < v.doorTop + 1;
 
     const b = boxes('cabinets');
+    b.as({ finish: 'cabinet-boxes' });
     const rail = boxes('furring');
     rail.as({ layer: 'wall' });
     const panels: [number, number][] = [];
@@ -115,6 +116,7 @@ export const OVERHEAD_CABINETS = defineModule({
         for (let j = 1; j < n; j++) panels.push([v.depth, v.height]);
         // the front: doors, drawn flipped up when open, or a lip
         if (v.doors === 'flip') {
+          b.as({ finish: 'cabinet-fronts' });
           for (let j = 0; j < n; j++) {
             const q0 = run.d0 + (j * len) / n + 0.0625;
             const q1 = run.d0 + ((j + 1) * len) / n - 0.0625;
@@ -122,6 +124,7 @@ export const OVERHEAD_CABINETS = defineModule({
             else b.add('cabinet-door', 'drawer', xin, xin - s * PLY_T, bottom + 0.25, H - 0.25, q0, q1);
             panels.push([len / n, v.height - 0.5]);
           }
+          b.as({ finish: 'cabinet-boxes' });
         } else {
           b.add('cabinet-lip', 'ply', xin, xin - s * PLY_T, bottom, bottom + 2.5, run.d0, run.d1);
           panels.push([len, 2.5]);

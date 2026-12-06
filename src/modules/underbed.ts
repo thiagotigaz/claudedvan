@@ -31,6 +31,7 @@ export const SLAB_DRAWERS = defineModule({
     for (const x of drawers.sideXs) b.add('mark-carcass', 'mark', x, x + cT, steel, steel + 0.06, zone.d0, zone.d1);
 
     b.at('carcass');
+    b.as({ finish: 'cabinet-boxes' });
     for (const x of drawers.sideXs) b.add('carcass', 'ply', x, x + cT, 0, lower.beamBottom, zone.d0, zone.d1);
     b.add('partition', 'ply', -drawers.innerW / 2, drawers.innerW / 2, 0, lower.beamBottom, partition.d0, partition.d1);
     b.add('divider', 'ply', drawers.dividerX, drawers.dividerX + cT, 0, lower.beamBottom, partition.d1, zone.d1 - drawers.frontT);
@@ -38,8 +39,11 @@ export const SLAB_DRAWERS = defineModule({
 
     b.at('slab');
     const pull = open ? slab.travel : 0;
+    b.as({ finish: 'counters' });
     b.add('slab', 'ply', slab.x0, slab.x0 + slab.w, slab.bottom, slab.top, slab.d0 - pull, slab.d1 - pull);
+    b.as({ finish: 'cabinet-fronts' });
     b.add('slab-fascia', 'ply', -drawers.innerW / 2 + 0.125, drawers.innerW / 2 - 0.125, slab.fasciaBottom, slab.fasciaTop, zone.d0 - pull, zone.d0 + drawers.frontT - pull);
+    b.as({});
     b.add('stove', 'metal', slab.x0 + 3, slab.x0 + 3 + STOVE.w, slab.top, slab.top + STOVE.h, slab.d0 + 1.5 - pull, slab.d0 + 1.5 + STOVE.d - pull);
 
     // with a power cupboard, the driver-side aisle drawer space is the cupboard: no drawer there
@@ -49,13 +53,17 @@ export const SLAB_DRAWERS = defineModule({
     drawers.boxXs.forEach((x, i) => {
       if (cup && i === 0) return;
       const o = i === (cup ? 1 : 0) ? out : 0; // only one drawer comes out, so both states show
+      b.as({});
       b.add('drawer', 'drawer', x, x + drawers.boxW, drawers.boxBottom, drawers.boxTop, drawers.d0 + o, drawers.d1 + o);
       const fx = i === 0 ? -drawers.innerW / 2 : drawers.dividerX + cT;
+      b.as({ finish: 'cabinet-fronts' });
       b.add('drawer-front', 'ply', fx, fx + drawers.opening, 0.25, lower.beamBottom - 0.25, drawers.d1 + o, drawers.d1 + drawers.frontT + o);
     });
     if (cup) {
+      b.as({ finish: 'cabinet-fronts' });
       b.add('cupboard-door', 'ply', -drawers.innerW / 2, drawers.dividerX, 0.25, lower.beamBottom - 0.25, drawers.d1, drawers.d1 + drawers.frontT);
       b.at('carcass');
+      b.as({ finish: 'cabinet-boxes' });
       b.add('power-cupboard', 'future', drawers.sideXs[0] + cT, drawers.dividerX, 0, lower.beamBottom, drawers.d0, drawers.d1);
     }
 
@@ -174,6 +182,7 @@ export const OPEN_GARAGE = defineModule({
     const { lower, zone } = g;
     const mid = lower.middle;
     const b = boxes('center-legs');
+    b.as({ finish: 'bed-frame' });
     for (const x of [-g.under.half / 3, g.under.half / 3]) b.add('center-leg', 'lumber', x - 0.75, x + 0.75, 0, lower.beamBottom, mid.d0, mid.d0 + 3.5);
     b.at('garage');
     const trackLen = Math.floor((zone.d1 - zone.d0 - 4) / 12) * 12;
@@ -291,7 +300,7 @@ export const DRAWER_BANK = defineModule({
     for (const x of dr.sideXs) b.add('mark-carcass', 'mark', x, x + cT, steel, steel + 0.06, zone.d0, zone.d1);
 
     b.at('carcass');
-    b.as({});
+    b.as({ finish: 'cabinet-boxes' });
     for (const x of dr.sideXs) b.add('carcass', 'ply', x, x + cT, 0, top, zone.d0, zone.d1);
     for (const x of dividerXs) {
       if (two) for (const r of rows) b.add('bank-divider', 'ply', x, x + cT, 0, top, r.dir < 0 ? r.d0 : partition.d1, r.dir < 0 ? partition.d0 : r.d1);
@@ -313,16 +322,20 @@ export const DRAWER_BANK = defineModule({
           const h0 = 0.25 + t * tierH;
           const face = r.dir < 0 ? r.d0 : r.d1;
           const [b0, b1] = r.dir < 0 ? [face, face + len] : [face - len, face];
+          b.as({});
           b.add('bank-drawer', 'drawer', x + SLIDE_T.lock, x + col - SLIDE_T.lock, h0 + 0.5, h0 + 0.5 + boxH, b0 + pull, b1 + pull);
           const [f0, f1] = r.dir < 0 ? [face - frontT, face] : [face, face + frontT];
+          b.as({ finish: 'cabinet-fronts' });
           b.add('bank-front', 'ply', x + 0.0625, x + col - 0.0625, h0, h0 + tierH - 0.125, f0 + pull, f1 + pull);
         }
       });
     });
 
     if (cup) {
+      b.as({ finish: 'cabinet-fronts' });
       b.add('cupboard-door', 'ply', colX[0] + 0.0625, colX[0] + col - 0.0625, 0.25, top - 0.25, cupRow.d1, cupRow.d1 + frontT);
       b.at('carcass');
+      b.as({ finish: 'cabinet-boxes' });
       b.add('power-cupboard', 'future', colX[0], colX[0] + col, 0, top, cupRow.d0, cupRow.d1);
     }
 

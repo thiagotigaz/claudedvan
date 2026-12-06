@@ -232,6 +232,10 @@ Copy the closest file in `src/modules/`, give it a new `id` and the same `slot`,
   `ceiling-panels`,
 - the finish group ids (`FINISH_GROUPS` in `src/engine/types.ts`) are fixed too: `walls`, `ceiling`,
   `cabinet-boxes`, `cabinet-fronts`, `counters`, `bed-frame`, `exterior`; no part id may equal one,
+- tag every part that shows with the walls closed with a finish group: `boxes().as({ finish })` (or
+  `finish` on a `Surface`). `at()` clears the tag and `as()` replaces it, so call `as` again after
+  each `at`. A part that belongs to no group (an appliance, structural metal) goes on the allow-list
+  in `src/engine/compose.test.ts`, with the reason,
 - put any new item in `data/catalog.csv`, or in a new `data/catalog-<area>.csv` with the same header
   (every `data/catalog*.csv` is read; ids must be unique across files),
 - a powered fixture says what it draws: any fixture with a `cable` and a `dc`, `ac` or `main` system

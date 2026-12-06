@@ -59,10 +59,13 @@ export const PLATFORM_BED = defineModule({
 
     // ---- ledgers, beams, deck ----
     b.at('ledgers');
+    b.as({ finish: 'bed-frame' });
     for (const s of SIDES) b.add('ledger', 'lumber', s * lower.ledger.x0, s * lower.ledger.x1, lower.ledger.bottom, lower.ledger.top, lower.ledger.d0, lower.ledger.d1);
     b.at('beams');
+    b.as({ finish: 'bed-frame' });
     for (const bm of lower.beams) b.add('bed-beam', 'lumber', -lower.beamLen / 2, lower.beamLen / 2, lower.beamBottom, lower.beamTop, bm.d0, bm.d1);
     b.at('deck');
+    b.as({ finish: 'bed-frame' });
     for (const dp of lower.deckPieces) b.add('bed-deck', 'ply', -lower.half, lower.half, lower.beamTop, lower.deckTop, dp.d0, dp.d1);
     b.at('mattresses');
     b.add('lower-mattress', 'mattress', -lower.half, lower.half, lower.deckTop, lower.mattressTop, zone.d0, zone.d1);

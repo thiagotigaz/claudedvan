@@ -140,7 +140,9 @@ export const TOILET_CABINET = defineModule({
     b.as({ until: 'floor-insulate' });
     b.add('mark-bath', 'mark', at.x0, at.x1, -ctx.g.floor.top, -ctx.g.floor.top + 0.06, at.d0, at.d1);
     b.at('bathroom');
+    b.as({ finish: 'cabinet-boxes' });
     b.add('toilet-cabinet', 'ply', at.x0, at.x1, 0, v.height, at.d0, at.d1);
+    b.as({});
     // the toilet slides out into the aisle, so it sits at the inboard face
     b.add('toilet', 'drawer', at.inner + s * 2, at.inner + s * 17, 0.5, v.height - 1, at.d0 + 3, at.d0 + 18.5);
     b.add('curtain', 'future', at.inner - s * 0.5, at.inner, 0, ctx.p.interiorHeight - 1, at.d0, at.d1);
@@ -210,8 +212,10 @@ export const WET_BATH = defineModule({
     b.add('shower-drain', 'metal', (at.x0 + at.x1) / 2 - 1, (at.x0 + at.x1) / 2 + 1, -g.floor.top - 3, 0.5, mid - 1, mid + 1);
     b.at('bathroom');
     b.add('shower-pan', 'drawer', at.x0, at.x1, 0, 3.5, at.d0, at.d1);
+    b.as({ finish: 'cabinet-boxes' });
     b.add('bath-wall', 'ply', at.x0, at.x1, 0, H - 1, at.d0 - 0.75, at.d0);
     b.add('bath-wall', 'ply', at.x0, at.x1, 0, H - 1, at.d1, at.d1 + 0.75);
+    b.as({});
     b.add('curtain', 'future', at.inner - s * 0.5, at.inner, 3.5, H - 1, at.d0, at.d1);
     b.add('toilet', 'drawer', at.outer - s * 17, at.outer - s * 2, 3.5, 21, at.d1 - 18, at.d1 - 2);
     const t = toilet(ctx, v.toilet, s, at.inner, at.d1 - 10);

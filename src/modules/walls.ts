@@ -154,7 +154,7 @@ export const WALLS_PLY = defineModule({
     const surfaces: Surface[] = [];
     for (const side of SIDES) {
       surfaces.push({ part: 'insulation', kind: 'insul', step: 'insulate', side, h0: 0, h1: H, d0: 0, d1: L, offset: shell.wallBuild + shell.cavity - 0.8 });
-      const panel = (h0: number, h1: number, d0: number, d1: number) => surfaces.push({ part: 'wall-panel', kind: 'panel', step: 'wall-panels', side, h0, h1, d0, d1, offset: 0 });
+      const panel = (h0: number, h1: number, d0: number, d1: number) => surfaces.push({ part: 'wall-panel', kind: 'panel', step: 'wall-panels', side, h0, h1, d0, d1, offset: 0, finish: 'walls' });
       if (bed) {
         panel(0, lower.flare.bottom, 0, zone.d1);
         panel(lower.flare.top, H, 0, zone.d1);
@@ -162,7 +162,7 @@ export const WALLS_PLY = defineModule({
       } else panel(0, H, 0, L);
     }
     surfaces.push({ part: 'insulation', kind: 'insul', step: 'insulate', side: 0, h0: 0, h1: 0, d0: 0, d1: L, offset: shell.ceilingBuild + 1.2 });
-    surfaces.push({ part: 'ceiling-panel', kind: 'panel', step: 'ceiling-panels', side: 0, h0: 0, h1: 0, d0: 0, d1: L, offset: 0 });
+    surfaces.push({ part: 'ceiling-panel', kind: 'panel', step: 'ceiling-panels', side: 0, h0: 0, h1: 0, d0: 0, d1: L, offset: 0, finish: 'ceiling' });
 
     // ---- what to buy ----
     const wallArea = 2 * L * H + p.doorOpening * (H - 4); // both walls plus the rear doors
