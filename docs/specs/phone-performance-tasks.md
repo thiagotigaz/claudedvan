@@ -12,8 +12,8 @@ milestone "Phone performance", label `phone-performance`, under one epic issue; 
 - **Nothing looks different.** Same layout, same 3D, desktop and phone. Check `npm run shots`
   (desktop and the `-phone.png` shots from MW-01) before and after.
 - **Numbers in the PR.** Paste the `npm run perf` lines the task's "Done when" names, before and
-  after, three runs. Lower your line in `scripts/budget.json` to the new size (rounded up to the
-  next KB) once PF-02 has landed.
+  after, three runs. Don't edit `scripts/budget.json`: only the owner changes it (#290). If your
+  change misses a size target, say so in the PR and open an issue.
 - **Mobile web first.** Where a task touches a file a mobile web task (epic #136) is changing, it
   waits for that task: see "Depends on".
 - **Checks:** `npm test`, `npm run typecheck` and `npm run build` pass, locally and in CI.
@@ -117,7 +117,7 @@ changes the canvas contents.
 - While it loads, the 3D box keeps its size and shows "Loading the 3D view…"; step rail, text, Mark
   done, Play, Read aloud, arrow keys and the MW-05 bottom bar work.
 - `pageReady()` (PF-03) moves into `Build3D`'s first frame.
-- `scripts/budget.json`: shell up by at most 10 KB, build-3d down to its new size.
+- Size: shell up by at most 10 KB (the owner adjusts `scripts/budget.json`; see #290).
 
 **Done when:** `npm run perf`: Build step text on slow 4G ≤ 3.1 s (today 5.0 s) and on 4G ≤ 1.2 s
 (today 1.29 s); first 3D frame no later than before this PR; build-3d ≤ 258 KB gzip; the `b-*.png`

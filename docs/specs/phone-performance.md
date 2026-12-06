@@ -254,8 +254,8 @@ of the six pages pays one round trip more (0.17 s on 4G); that's accepted (open 
 - **Size, in every build (PF-02).** A plugin in `vite.config.ts` reads the chunk graph at the end of
   `vite build`, gzips each chunk, adds up the budgets in §4.1 and fails the build when one is over,
   printing a table. CI already runs `npm run build`, so no change to `.github/` (mergecrew can't edit
-  it). Budgets live in `scripts/budget.json`. Lowering a number is fine in any PR; raising one needs
-  the owner's OK in the PR.
+  it). Budgets live in `scripts/budget.json`, with headroom; only the owner changes them, up or
+  down (#290).
 - **Time and frame rate, on demand (PF-01).** `npm run perf` runs the measurements in §2 against a
   production build and prints the tables. Too slow and noisy for CI; every PF PR pastes its before
   and after.
