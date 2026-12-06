@@ -29,7 +29,8 @@ describe('voice file names', () => {
     });
     const lines = out.split('\n').filter((l) => /^[0-9a-f]{16} {2}/.test(l));
     const texts = voiceTexts();
-    expect(lines.length).toBe(texts.length);
+    // Compare the texts themselves, so a failure names what is missing or extra.
+    expect(lines.map((l) => l.slice(18))).toEqual(texts);
     const m = { voice: 'test-voice', model: 'test-model', files: {} as Record<string, string> };
     for (const l of lines) m.files[l.slice(0, 16)] = `${l.slice(0, 16)}.mp3`;
     for (const t of texts) expect(fileFor(m, t)).toBe(`/voice/${voiceKey('test-voice', 'test-model', t)}.mp3`);

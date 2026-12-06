@@ -250,7 +250,8 @@ describe('step ids', () => {
       }
     }
     for (const [s, n] of needs) expect(ids.has(n), `${s} needs ${n}`).toBe(true);
-  });
+    // hundreds of composes: over the 5 s default when the suite runs in parallel
+  }, 30000);
 
   it('every thing an instruction points at exists in some build', () => {
     const names = new Set<string>(['@fixtures', '@runs']);

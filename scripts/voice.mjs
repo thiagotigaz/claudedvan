@@ -61,7 +61,10 @@ async function speak(text, voiceId) {
 }
 
 if (args.has('--list')) {
-  for (const t of voice.voiceTexts()) console.log(`${voice.voiceKey(VOICE, MODEL, t)}  ${t}\n${' '.repeat(18)}says: ${voice.spokenText(t)}`);
+  const list = voice.voiceTexts().map((t) => `${voice.voiceKey(VOICE, MODEL, t)}  ${t}\n${' '.repeat(18)}says: ${voice.spokenText(t)}`);
+  // One write, exit once it is flushed: process.exit() right after many
+  // console.log calls can cut piped output short (the test reads it via a pipe).
+  await new Promise((done) => process.stdout.write(`${list.join('\n')}\n`, done));
   process.exit(0);
 }
 
