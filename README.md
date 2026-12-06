@@ -41,10 +41,16 @@ bought writes `data/purchases.csv`, so it only works under `npm run dev`.
 
 `npm run build` checks the gzip size (level 9, each chunk on its own) of four things and prints a
 table either way: the shell (the entry chunk and its static imports), build-3d (the 3D scene and
-what only it loads), every other lazy chunk (15 KB each), and the CSS. It also fails if any
+what only it loads), every other lazy chunk (`lazy` in the file, 25 KB each, or its own line), and
+the CSS. It also fails if any
 three.js module (`three`, `@react-three/*`, `three-stdlib`) is in the shell. If a line is over,
 the build fails and names it. The numbers are in `scripts/budget.json` and the logic is in
-`scripts/budget.mjs`. Lowering is fine, raising needs the owner.
+`scripts/budget.mjs`.
+
+Each budget keeps roughly 25–40% headroom over the current size, so ordinary features fit and the
+check only catches real regressions (a big dependency, three.js leaking into the shell). Only the
+owner changes `scripts/budget.json`, up or down: a PR that makes a chunk smaller leaves its budget
+alone, and a PR that needs more room stops and opens an issue for the owner instead.
 
 ## Pages
 
