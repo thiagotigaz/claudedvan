@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { VANS, vanGroups } from '.';
+import type { Paint } from '../engine/types';
+import { FORD_TRANSIT_PAINTS } from './paints';
 
 describe('van picker fields', () => {
   it('every van has a make, a roof and a positive wheelbase', () => {
@@ -41,5 +43,46 @@ describe('vanGroups', () => {
   it('puts the ProMaster under Ram', () => {
     const ram = groups.find((m) => m.make === 'Ram');
     expect(ram?.wheelbases.map((w) => w.wheelbase)).toContain(159);
+  });
+});
+
+describe('van paints', () => {
+  const lists: [string, Paint[]][] = [
+    ['FORD_TRANSIT_PAINTS', FORD_TRANSIT_PAINTS],
+    ...VANS.filter((v) => v.paints).map((v): [string, Paint[]] => [v.id, v.paints ?? []]),
+  ];
+
+  it.each(lists)('%s: every paint has a code, name, https source, years and an estimated hex', (id, paints) => {
+    for (const p of paints) {
+      const at = `${id} ${p.code}`;
+      expect(p.code.trim(), at).not.toBe('');
+      expect(p.name.trim(), at).not.toBe('');
+      expect(p.ref.startsWith('https://'), at).toBe(true);
+      expect(p.years[0], at).toBeLessThanOrEqual(p.years[1]);
+      expect(p.hex, at).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(p.hexSource, at).toBe('estimate');
+    }
+  });
+
+  it.each(lists)('%s: paint codes are unique', (id, paints) => {
+    const codes = paints.map((p) => p.code);
+    expect(new Set(codes).size, id).toBe(codes.length);
+  });
+
+  it('the Ford Transit list has 17 colours, Oxford White first', () => {
+    expect(FORD_TRANSIT_PAINTS).toHaveLength(17);
+    expect(FORD_TRANSIT_PAINTS[0].code).toBe('YZ');
+  });
+
+  it('every Ford van uses the Transit list', () => {
+    for (const v of VANS.filter((v) => v.make === 'Ford')) {
+      expect(v.paints, v.id).toEqual(FORD_TRANSIT_PAINTS);
+    }
+  });
+
+  it('vans from other makers have no paint list until a maker document is read', () => {
+    for (const v of VANS.filter((v) => v.make !== 'Ford')) {
+      expect(v.paints, v.id).toBeUndefined();
+    }
   });
 });

@@ -1,5 +1,6 @@
 import type { VanProfile } from '../engine/types';
 import { FORD_TRANSIT_BEMM } from './fordTransitManual';
+import { FORD_TRANSIT_PAINTS } from './paints';
 
 /**
  * Ford Transit 148" wheelbase, regular length (Long, not Long-EL), low roof, cargo van.
@@ -22,6 +23,7 @@ export const transit148lr: VanProfile = {
   wheelbase: 148,
   roof: 'Low roof',
   manual: FORD_TRANSIT_BEMM,
+  paints: FORD_TRANSIT_PAINTS,
   blurb: 'Cargo van, regular long body, low roof: about 57 inches of headroom inside, so nobody stands up. The body is the same as the 148 high roof with a lower roof, so most numbers are copied from it. Most of the sample build (the bunk, overhead cabinets, roof gear) will not fit; the checks say so. Published numbers cover 2015 to 2026 but were seen only on 2025 and 2026 pages, so check your year. All numbers are estimates until measured.',
   params: {
     heightBare: { value: 56.9, min: 50, source: 'spec', ref: FORD_PUBS, label: 'Floor rib tops to roof bows', note: `${BBLB}: H505 Cargo Height Maximum 56.9" for the 148" wheelbase low roof van ("Long" wheelbase, Low roof column). Ford gives the maximum height; from the floor rib tops to the underside of the roof bows can be a little less. Measure to confirm.` },

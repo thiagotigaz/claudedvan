@@ -1,4 +1,5 @@
 import type { VanProfile } from '../engine/types';
+import { FORD_TRANSIT_PAINTS } from './paints';
 
 /**
  * Ford Transit Trail, 148" wheelbase, high roof, regular length (cargo van, AWD, raised suspension, flared body).
@@ -19,6 +20,7 @@ export const transitTrail148hr: VanProfile = {
   wheelbase: 148,
   // Not 'High roof': the regular Transit 148 high roof already uses that label (the picker needs a unique make, wheelbase and roof).
   roof: 'High roof (Trail)',
+  paints: FORD_TRANSIT_PAINTS,
   blurb: '2023 and later (sources checked for 2023 only). Transit Trail: AWD, raised suspension and a flared body on the regular-length 148 high roof. Interior numbers are copied from the regular 148 high roof, so every number is an estimate. Walls lean in toward the roof.',
   params: {
     heightBare: { value: 81.5, min: 50, source: 'estimate', label: 'Floor rib tops to roof bows', note: `${INHERITED} 81.5" is the commonly quoted cargo height for the regular 148 high roof; one page lists the same interior height next to the Trail, not read in full. The lift does not change the inside height.` },
