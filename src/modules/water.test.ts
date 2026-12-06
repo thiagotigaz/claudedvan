@@ -39,6 +39,37 @@ describe('ready-made tanks over the wheel wells', () => {
     expect(check(withTanks({ 'wheel-well-tanks.driverModel': 'torva-33' }), 'tank-beams')?.status).toBe('fail');
   });
 
+  it('boxes each tank in with cleats and rivnuts, and drops the strap check', () => {
+    expect(check(withTanks(), 'tank-restraint')?.status).toBe('ok');
+    expect(check(withTanks(), 'tank-straps')).toBeUndefined();
+    expect(p.solids.filter((s) => s.part === 'tank-cleat').length).toBeGreaterThanOrEqual(4);
+    const rivnuts = p.anchors.filter((a) => a.step === 'rivnuts' && a.type === 'rivnut-m8' && p.solids.some((s) => s.part === 'tank-cleat' && Math.abs(a.d - (s.d0 + s.d1) / 2) < 4));
+    expect(rivnuts.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('lists an inboard cleat when nothing else is built beside the tank', () => {
+    const bare = withModule(withModule(withTanks(), 'bed', undefined), 'underbed', undefined);
+    const r = compose(bare);
+    const restraint = r.checks.find((c) => c.id === 'tank-restraint')!;
+    // no bed means nothing above the tank: that warns, it does not fail
+    expect(restraint.status).toBe('warn');
+    expect(restraint.detail).toMatch(/inboard: an inboard cleat/);
+    expect(restraint.detail).toMatch(/above: NONE/);
+    expect(r.solids.some((s) => s.part === 'tank-cleat' && s.d1 - s.d0 > 20)).toBe(true);
+    const full = compose(withTanks()).checks.find((c) => c.id === 'tank-restraint')!;
+    expect(full.status).toBe('ok');
+    expect(full.detail).not.toContain('inboard cleat');
+    expect(full.detail).not.toContain('NONE');
+  });
+
+  it('buys the maker\'s straps with the NWC tank, plus cleat lumber and rivnuts', () => {
+    expect(p.bom.some((l) => l.item === 'tank-strap')).toBe(false);
+    expect(p.bom.some((l) => l.item === 'lumber-2x4')).toBe(true);
+    expect(p.bom.find((l) => l.item === 'rivnut-m8')).toBeDefined();
+    const torva = compose(withTanks({ 'wheel-well-tanks.driverModel': 'torva-20', 'wheel-well-tanks.passengerModel': 'torva-20' }));
+    expect(torva.bom.some((l) => l.item === 'tank-strap')).toBe(true);
+  });
+
   it('keeps the electrical bay, galley and bathroom clear of the tank ends', () => {
     const tankParts = p.solids.filter((s) => s.part === 'tank-driver' || s.part === 'tank-passenger');
     const others = p.solids.filter((s) => ['bay', 'toilet-cabinet', 'galley-carcass', 'galley-top'].includes(s.part) || s.module === 'galley-build');

@@ -1,6 +1,6 @@
 import { boxes, SIDES } from '../engine/geom';
-import { defineModule, type BomLine, type Check, type Ctx, type Fixture, type PartRow, type Solid } from '../engine/types';
-import { fmtIn, numWord } from '../model/format';
+import { defineModule, type Anchor, type BomLine, type Check, type Ctx, type Fixture, type PartRow, type Solid } from '../engine/types';
+import { fmtIn } from '../model/format';
 import { WELL_SIDE } from '../model/params';
 
 export const WATER_LB = 8.34;
@@ -8,12 +8,18 @@ export const WATER_LB = 8.34;
 export const TANK_PAD = 0.5;
 /** Gap to the wall panel and under the bed. */
 const CLEAR = 0.25;
-/** Design load on the straps: this many times the full weight, for a hard crash. */
-const CRASH_G = 20;
-/** Three #10 screws at each end hold about 300 lb in shear, so one strap is good for about 600 lb. */
-const STRAP_LB = 600;
+/** The straps only keep a tank seated. A hard stop is held by the boxed-in stops (ADR-0021), not by them. */
 const STRAP_W = 1.25;
 const STRAP_T = 0.08;
+/** A 2x4 on edge: 1 1/2" thick along the van, 3 1/2" tall. */
+const CLEAT_T = 1.5;
+const CLEAT_H = 3.5;
+/** An end cleat is a 2x4 ripped in half along its length, 3/4" thick, so it fits in the gap to what stands ahead of the tank. */
+const END_T = CLEAT_T / 2;
+/** The most a packing block can bridge between an end cleat and its pillar. */
+const PACK_MAX = 1;
+/** Seating straps per tank: the maker's two, or two coil straps when the maker ships none. */
+const SEAT_STRAPS = 2;
 /** End to end, the shortest SeeLevel sensor strip. */
 const SENSOR = 9;
 /** About what an empty polyethylene tank this size weighs. */
@@ -32,10 +38,10 @@ export const overlaps = (a: Box, b: Box, e = 0.01) =>
  * published and must be measured before buying.
  */
 export const TANK_MODELS = {
-  'nwc-24': { item: 'tank-transit-nwc-c24', name: 'NW Conversions 24 gal Transit wheel well tank', l: 44.5, depth: 12.5, h: 16, gal: 24, arch: { l: 37, h: 12, depth: 9, estimate: true } },
-  'torva-20': { item: 'tank-torva-20', name: 'TORVA 20 gal wheel well tank', l: 47, depth: 11, h: 16, gal: 20, arch: { l: 38, h: 12, depth: 9, estimate: true } },
-  'torva-33': { item: 'tank-torva-33', name: 'TORVA 33 gal wheel well tank', l: 48, depth: 12.5, h: 20, gal: 33, arch: { l: 39, h: 12.75, depth: 9.25, estimate: false } },
-  'rect-20': { item: 'tank-rect-classa-t2000', name: 'Class A Customs 20 gal rectangular tank, ahead of the wheel well', l: 32.5, depth: 11.75, h: 11.75, gal: 20, arch: undefined },
+  'nwc-24': { item: 'tank-transit-nwc-c24', name: 'NW Conversions 24 gal Transit wheel well tank', l: 44.5, depth: 12.5, h: 16, gal: 24, makerStraps: 2, arch: { l: 37, h: 12, depth: 9, estimate: true } },
+  'torva-20': { item: 'tank-torva-20', name: 'TORVA 20 gal wheel well tank', l: 47, depth: 11, h: 16, gal: 20, makerStraps: 0, arch: { l: 38, h: 12, depth: 9, estimate: true } },
+  'torva-33': { item: 'tank-torva-33', name: 'TORVA 33 gal wheel well tank', l: 48, depth: 12.5, h: 20, gal: 33, makerStraps: 0, arch: { l: 39, h: 12.75, depth: 9.25, estimate: false } },
+  'rect-20': { item: 'tank-rect-classa-t2000', name: 'Class A Customs 20 gal rectangular tank, ahead of the wheel well', l: 32.5, depth: 11.75, h: 11.75, gal: 20, makerStraps: 0, arch: undefined },
 } as const;
 export type TankModelId = keyof typeof TANK_MODELS;
 const MODEL_CHOICES = (Object.entries(TANK_MODELS) as [TankModelId, (typeof TANK_MODELS)[TankModelId]][]).map(([id, m]) => ({ id, label: `${m.name}, ${m.l}" x ${m.depth}" x ${m.h}"` }));
@@ -103,6 +109,7 @@ export const WHEEL_WELL_TANKS = defineModule({
     const { g } = ctx;
     const { lower } = g;
     const bed = !!ctx.has('bed');
+    const underbed = !!ctx.has('underbed');
     const use = { [-1]: v.driver as Use, [1]: v.passenger as Use } as Record<-1 | 1, Use>;
     const modelOf = { [-1]: v.driverModel as TankModelId, [1]: v.passengerModel as TankModelId } as Record<-1 | 1, TankModelId>;
     const tanks = SIDES.filter((s) => use[s] !== 'none' && TANK_MODELS[modelOf[s]]).map((s) => ({
@@ -119,13 +126,21 @@ export const WHEEL_WELL_TANKS = defineModule({
     type T = (typeof tanks)[number];
     const idOf = (t: T) => (t.use === 'fresh' ? (fresh.indexOf(t) === 0 ? 'tank' : 'tank-2') : grey.indexOf(t) === 0 ? 'grey-tank' : 'grey-tank-2');
     const nameOf = (t: T) => `${t.side === 'driver' ? 'Driver' : 'Passenger'}-side ${t.use} tank`;
-    const straps = (t: T) => Math.max(2, Math.ceil((t.fullLb * CRASH_G) / STRAP_LB));
+    /** the maker's straps ship with the tank; otherwise two coil straps just seat it */
+    const makerStraps = (t: T) => t.model.makerStraps > 0;
+    /** the pillar nearest a tank end, from the rear doors */
+    const pillarNear = (d: number) => g.shell.pillars.reduce((best, p) => (Math.abs(p - d) < Math.abs(best - d) ? p : best), g.shell.pillars[0]);
+    /** the gap between the tank top and the bed ledger above it, filled with foam */
+    const shimH = (t: T) => (bed ? Math.max(0, lower.ledger.bottom - t.top) : 0);
     const gal = (n: number) => `${Math.round(n * 10) / 10} gal`;
 
     const b = boxes('layout');
     const steel = -g.floor.top;
     const fixtures: Fixture[] = [];
     const strapRows: PartRow[] = [];
+    const cleatRows: PartRow[] = [];
+    const anchors: Anchor[] = [];
+    let shimArea = 0;
     for (const t of tanks) {
       const { s, outer, toX } = t;
       // ---- layout: the footprint on the floor ----
@@ -142,20 +157,55 @@ export const WHEEL_WELL_TANKS = defineModule({
       for (const x of t.boxes) b.add(t.part, t.use === 'fresh' ? 'drawer' : 'well', x.x0, x.x1, x.h0, x.h1, x.d0, x.d1);
       for (const x of t.boxes.filter((q) => q.h0 <= TANK_PAD + 1e-6)) b.add('tank-pad', 'foam', x.x0, x.x1, 0, TANK_PAD, x.d0, x.d1);
 
-      // ---- steel straps over the top, screwed to the floor inboard and the wall furring outboard ----
-      const n = straps(t);
+      // ---- boxed in: the wall outboard, the carcass (or an inboard cleat) inboard, the ledger above,
+      // and a 2x4 cleat at each end bolted to an M8 rivnut in the nearest pillar ----
+      const front = t.outer.d1;
+      const rear = t.outer.d0;
+      // each end cleat is a 2x4 ripped in half (3/4" thick): the galley and bathroom start 3/4" past the tank end
+      for (const [c0, c1] of [[rear - END_T, rear], [front, front + END_T]]) {
+        const q = toX({ x0: t.xi, x1: t.xo, h0: 0, h1: CLEAT_H, d0: c0, d1: c1 });
+        b.add('tank-cleat', 'lumber', q.x0, q.x1, q.h0, q.h1, q.d0, q.d1);
+      }
+      cleatRows.push({ id: 'tank-cleat', group: 'Water tanks', name: `Tank end cleats, ${t.side} side`, stock: '2x4', item: 'lumber-2x4', step: 'tanks', qty: 2, size: fmtIn(t.xo - t.xi), len: t.xo - t.xi, note: `Rip a 2x4 in half along its length to 3/4\" x 3 1/2\", then cut two. On edge across each end of the tank, from the wall to its inboard face. One M8 bolt into the rivnut in the pillar at each end; if a cleat stops short of the pillar, pack it out with a block.` });
+      for (const end of [rear, front]) {
+        anchors.push({ type: 'rivnut-m8', step: 'rivnuts', x: t.s * g.shell.pillarAt(CLEAT_H / 2), h: CLEAT_H / 2, d: pillarNear(end) });
+      }
+      if (!underbed) {
+        // nothing built beside the tank on its inboard side: a cleat screwed to both end cleats stops it
+        const q = toX({ x0: t.xi - CLEAT_T, x1: t.xi, h0: 0, h1: CLEAT_H, d0: rear, d1: front });
+        b.add('tank-cleat', 'lumber', q.x0, q.x1, q.h0, q.h1, q.d0, q.d1);
+        cleatRows.push({ id: 'tank-cleat-inboard', group: 'Water tanks', name: `Tank inboard cleat, ${t.side} side`, stock: '2x4', item: 'lumber-2x4', step: 'tanks', qty: 1, size: fmtIn(front - rear), len: front - rear, note: 'On edge along the tank\'s inboard face, between the end cleats. Screwed to both.' });
+      }
+      const shim = shimH(t);
+      if (bed && shim > 0.01) {
+        // foam fills the gap under the wall ledger, so the ledger holds the tank down
+        const sx0 = Math.max(t.xi, lower.ledger.x0);
+        const sx1 = Math.min(t.xo, lower.ledger.x1);
+        if (sx1 - sx0 > 0.01) {
+          const q = toX({ x0: sx0, x1: sx1, h0: t.top, h1: t.top + shim, d0: Math.max(rear, lower.ledger.d0), d1: Math.min(front, lower.ledger.d1) });
+          b.at('tanks');
+          b.add('tank-shim', 'foam', q.x0, q.x1, q.h0, q.h1, q.d0, q.d1);
+          shimArea += (sx1 - sx0) * (q.d1 - q.d0);
+        }
+      }
+
+      // ---- straps over the top: the maker's two keep the tank seated, they do not hold it in a hard stop ----
+      const n = SEAT_STRAPS;
       for (let i = 0; i < n; i++) {
         const c = outer.d0 + ((outer.d1 - outer.d0) * (i + 0.5)) / n;
         const add = (u0: number, u1: number, h0: number, h1: number) => {
           const q = toX({ x0: u0, x1: u1, h0, h1, d0: c - STRAP_W / 2, d1: c + STRAP_W / 2 });
           b.add('tank-strap', 'metal', q.x0, q.x1, q.h0, q.h1, q.d0, q.d1);
         };
-        add(t.xi - STRAP_T, t.xo, t.top, t.top + STRAP_T);
-        add(t.xi - STRAP_T, t.xi, 0, t.top);
-        add(t.xi - 1.5, t.xi, 0, STRAP_T);
+        const e = underbed ? 0 : CLEAT_T; // the inboard cleat, when there is one, sits against the tank
+        add(t.xi - e - STRAP_T, t.xo, t.top, t.top + STRAP_T);
+        add(t.xi - e - STRAP_T, t.xi - e, 0, t.top);
+        add(t.xi - e - 1.5, t.xi - e, 0, STRAP_T);
       }
-      const strapLen = (t.top + STRAP_T) * 2 + (t.xo - t.xi) + 1.5;
-      strapRows.push({ id: 'tank-strap', group: 'Water tanks', name: `Tank straps, ${t.side} side`, stock: '1 1/4" x 16 ga galvanized coil strap', item: 'tank-strap', step: 'tanks', qty: n, size: fmtIn(strapLen), len: strapLen, note: 'Over the top, down the inboard face to the floor plywood, and down the outboard face into the wall furring. Three #10 x 1 1/2" screws at each end.' });
+      if (!makerStraps(t)) {
+        const strapLen = (t.top + STRAP_T) * 2 + (t.xo - t.xi) + 1.5;
+        strapRows.push({ id: 'tank-strap', group: 'Water tanks', name: `Tank straps, ${t.side} side`, stock: '1 1/4" x 16 ga galvanized coil strap', item: 'tank-strap', step: 'tanks', qty: n, size: fmtIn(strapLen), len: strapLen, note: 'Over the top and down both faces. They only keep the tank seated; the cleats hold it. Three #10 x 1 1/2" screws at each end.' });
+      }
 
       // ---- fixtures: outlet low and inboard on the front end, fill and sensor beside it ----
       const id = idOf(t);
@@ -228,9 +278,40 @@ export const WHEEL_WELL_TANKS = defineModule({
       id: 'tank-clear', label: 'Tanks clear of the furniture', value: crash.length ? [...new Set(crash)].join(', ') : 'clear', status: crash.length ? 'fail' : 'ok',
       detail: crash.length ? 'A tank runs into something built before it.' : `The under-bed stops ${fmtIn(g.under.half)} out from the center line to clear them. Their ends reach ${fmtIn(Math.min(...tanks.map((t) => t.outer.d0)))} to ${fmtIn(Math.max(...tanks.map((t) => t.outer.d1)))} forward of the doors; the galley, bathroom and electrical bay stay clear of that.`,
     });
+    // a full tank is held in every direction by something built into the van, never by its straps
+    // Each direction names what stops it, or null when nothing does. A direction with none fails.
+    // The ledger above is a stop only when it is over the tank; with no bed nothing is, which warns.
+    const stopLines: string[] = [];
+    const stopValues: string[] = [];
+    let restraint: Check['status'] = 'ok';
+    const worse = (to: Check['status']) => { if (to === 'fail' || restraint === 'ok') restraint = to; };
+    for (const t of tanks) {
+      const endCentres = [t.outer.d0 - END_T / 2, t.outer.d1 + END_T / 2];
+      const hasPillar = g.shell.pillars.length > 0;
+      const miss = hasPillar ? endCentres.map((c) => Math.abs(pillarNear(c) - c) - (g.shell.pillarW + END_T) / 2) : [];
+      const underLedger = bed && t.outer.d0 < lower.ledger.d1 && t.outer.d1 > lower.ledger.d0;
+      const stops: Record<'outboard' | 'inboard' | 'above' | 'ends', string | null> = {
+        outboard: t.xo > 0 ? 'the wall' : null,
+        inboard: underbed ? 'the under-bed carcass side' : 'an inboard cleat screwed to both end cleats',
+        above: underLedger ? (shimH(t) > 0.01 ? 'the bed ledger over a foam shim' : 'the bed ledger') : null,
+        ends: hasPillar ? 'a 2x4 cleat at each end on an M8 rivnut in the nearest pillar' : null,
+      };
+      const missing = (['outboard', 'inboard', 'ends'] as const).filter((k) => !stops[k]);
+      if (missing.length) worse('fail');
+      // a block up to an inch thick packs a cleat out to its pillar; further than that warns
+      if (!stops.above || miss.some((m) => m > PACK_MAX)) worse('warn');
+      const far = miss.filter((m) => m > 0);
+      stopLines.push([
+        `${t.side} tank. Outboard: ${stops.outboard ?? 'NONE'}`,
+        `inboard: ${stops.inboard}`,
+        `above: ${stops.above ?? 'NONE, nothing built over it and only the straps keep it seated, so add a ledger or a bed above it'}`,
+        `ends: ${stops.ends ?? 'NONE, no pillar to bolt the end cleats to'}`,
+      ].join('; ') + (far.length ? ` (a cleat is ${fmtIn(Math.max(...far))} from its pillar: pack it out with a block to reach the pillar)` : ''));
+      stopValues.push(`${t.side}: ${[stops.outboard && 'wall', underbed ? 'carcass' : 'inboard cleat', stops.above && 'ledger', stops.ends && 'end cleats'].filter(Boolean).join(', ')}`);
+    }
     checks.push({
-      id: 'tank-straps', label: 'Tank straps', value: tanks.map((t) => `${straps(t)} ${t.side}`).join(', '), status: 'ok',
-      detail: `${CRASH_G} times the full weight, ${STRAP_LB} lb a strap with three #10 screws at each end.`,
+      id: 'tank-restraint', label: 'Tank restraint', value: stopValues.join('; '), status: restraint,
+      detail: `${stopLines.join('. ')}. The straps only keep the tank seated; they make no load claim, and nothing here is held by floor plywood alone.`,
     });
 
     // ---- what to buy: each side's tank, by model ----
@@ -241,18 +322,31 @@ export const WHEEL_WELL_TANKS = defineModule({
       ...[...byItem].map(([item, list]) => ({ item, qty: list.length, step: 'tank-order', for: list.map((t) => `${t.side} ${t.use}`).join(', ') })),
       { item: 'tank-fittings', qty: tanks.length, step: 'tanks', for: 'hose barbs, vent and clamps per tank' },
       { item: 'tank-pad', qty: Math.max(1, Math.ceil((footprint * 1.3) / (24 * 144))), step: 'tanks', for: `${Math.round((footprint / 144) * 10) / 10} sq ft of pad` },
+      // one M8 rivnut and bolt per cleat end; the carcass or inboard cleat needs none (it is screwed to the end cleats)
+      { item: 'rivnut-m8', qty: anchors.length, step: 'tanks', for: 'end cleats to the pillars' },
       { item: 'tank-monitor', qty: 1, step: 'tanks', for: 'panel and two sensor strips' },
       { item: 'tank-sensor', qty: tanks.length - 2, step: 'tanks', for: 'sensor strips past the two in the kit' },
     ].filter((l) => l.qty > 0);
     const parts: PartRow[] = [
       ...tanks.map((t) => ({ id: t.part, group: 'Water tanks', name: `${t.side === 'driver' ? 'Driver' : 'Passenger'} tank, ${t.use}`, stock: t.model.name, qty: 1, size: `${t.model.l}" x ${t.model.depth}" x ${t.model.h}"`, step: 'tank-order', note: `${gal(t.model.gal)}, ready-made.` })),
+      ...cleatRows,
       ...strapRows,
     ];
+    if (shimArea > 0) {
+      // the foam under the ledger comes out of the same pad stock as the floor pad
+      const pad = bom.find((l) => l.item === 'tank-pad');
+      if (pad) {
+        pad.qty = Math.max(1, Math.ceil(((footprint + shimArea) * 1.3) / (24 * 144)));
+        pad.for = `${Math.round(((footprint + shimArea) / 144) * 10) / 10} sq ft of pad, with the strips under the ledger`;
+      }
+    }
 
     const tankIds = tanks.map((t) => t.part);
     const levels = fixtures.filter((f) => f.id.endsWith('-level')).map((f) => f.id);
     const ends = fixtures.filter((f) => ['tank', 'tank-2', 'tank-fill', 'grey-tank', 'grey-tank-2'].includes(f.id)).map((f) => f.id);
-    const strapList = tanks.map((t, i) => `${numWord(straps(t), i === 0)} straps over the ${t.side} tank`).join(' and ');
+    const strapText = tanks.every(makerStraps)
+      ? 'Put the maker\'s two straps over each tank and tighten them just snug.'
+      : 'Put two coil straps over each tank: across the top, down the inboard face and down the outboard face, three #10 x 1 1/2" screws at each end. (The maker\'s own straps replace these where the tank comes with them.)';
     const models = [...new Set(tanks.map((t) => t.model.name))].join(' and ');
 
     return {
@@ -262,6 +356,9 @@ export const WHEEL_WELL_TANKS = defineModule({
       bom,
       checks,
       loads: [],
+      anchors,
+      // the bed module declares this one too; only add it when there is no bed
+      anchorTypes: bed ? [] : [{ type: 'rivnut-m8', label: 'M8 rivnut', note: 'In a pillar, for a tank end cleat bolt.', color: '--a-wall' }],
       extend: [{
         step: 'layout',
         how: [{ text: `Tape the ${tanks.length === 1 ? 'tank' : 'two tanks'} over the wheel wells: ${tanks.map((t) => `${t.side} ${t.use}, ${fmtIn(t.outer.d0)} to ${fmtIn(t.outer.d1)} forward of the doors`).join('; ')}, reaching ${fmtIn(tanks[0].model.depth)} in from the wall. Nothing else goes in that footprint.`, show: ['mark-tank'], view: 'top' }],
@@ -280,24 +377,28 @@ export const WHEEL_WELL_TANKS = defineModule({
         },
         {
           id: 'tanks', phase: 'furniture', order: 5, view: 'rear', hours: 4, needs: ['wells', 'wall-panels', 'tank-order', 'ledgers'],
-          title: 'Set and strap the water tanks',
-          why: 'A full tank is the heaviest thing in the back. In a crash it must not move at all.',
+          title: 'Set and box in the water tanks',
+          why: 'A full tank is the heaviest thing in the back. In a crash it must not move at all, so it is boxed in by solid wood and steel, not held by straps.',
           how: [
             { text: 'Cut 1/2" closed-cell foam to the footprint and glue it to the floor with a few dabs.', show: ['tank-pad'] },
             { text: 'Lower each tank over its wheel tub, back against the wall, before the carcass and the bed.', show: tankIds },
-            { text: `${strapList}. Each one runs across the top, down the inboard face to the floor plywood, and down the outboard face into the wall furring. Three #10 x 1 1/2" screws at each end. That holds ${CRASH_G} times the weight of the full tank.`, show: ['tank-strap'] },
+            { text: `Box each tank in. Outboard, the wall stops it. Inboard, ${underbed ? 'the side of the under-bed carcass stops it' : 'screw a 2x4 cleat on edge along its inboard face, between the end cleats'}.${bed ? ' Above, the bed ledger stops it from lifting: pack any gap under the ledger with a strip of the foam.' : ''}`, show: ['tank-cleat', 'tank-shim'] },
+            { text: 'At each end of each tank, set a 2x4 cleat on edge across the tank, from the wall to the tank\'s inboard face. Bolt it through into the M8 rivnut in the nearest pillar. If the pillar is not quite beside the cleat, pack the cleat out with a block of 2x4 so the bolt reaches the pillar.', show: ['tank-cleat'] },
+            { text: `${strapText} The straps only keep the tank seated; the stops above hold it.`, show: ['tank-strap'] },
             { text: `Fittings: thread in the hose barbs with PTFE tape.${fresh.length === 2 ? ' Link the two fresh tanks low with a hose under the floor, so they fill and drain together.' : ''} Run the vent hose up beside the fill hose, higher than the fill port.`, show: ends },
             { text: 'Stick a level sensor strip on the front end of each tank, clean and dry, and connect the wire left there in the rough-in.', show: levels },
             { text: 'Leak test: fill each tank to the top and leave it 24 hours on dry paper towels.', show: [...tankIds, ...ends] },
           ],
-          check: 'Dry towels after 24 hours. Full, a hard shove at the top does not move the tank at all.',
+          check: 'Dry towels after 24 hours. Full, a hard shove at the top does not move the tank at all, and every cleat bolt is tight in its pillar.',
           tools: ['drill', 'ptfe-tape', 'utility-knife'],
         },
       ],
       info: {
         ...Object.fromEntries(tanks.map((t) => [t.part, { name: `${t.side === 'driver' ? 'Driver' : 'Passenger'}-side ${t.use} tank`, note: `${t.model.name}, ${gal(t.model.gal)}, ${Math.round(t.fullLb)} lb full.`, items: [t.model.item, 'tank-fittings'] }])),
         'tank-pad': { name: 'Foam pad', note: '1/2" closed-cell foam under the tank.', items: ['tank-pad'] },
-        'tank-strap': { name: 'Tank strap', note: 'Galvanized steel coil strap, three screws at each end.', items: ['tank-strap'] },
+        'tank-strap': { name: 'Tank strap', note: 'Keeps the tank seated, nothing more. The maker\'s two straps, or galvanized coil strap with three screws at each end.', items: tanks.every(makerStraps) ? [] : ['tank-strap'] },
+        'tank-cleat': { name: 'Tank cleat', note: '2x4 on edge. One at each end of the tank, bolted to an M8 rivnut in the nearest pillar; with no carcass beside the tank, one more along its inboard face.', items: ['lumber-2x4', 'rivnut-m8'] },
+        'tank-shim': { name: 'Foam shim', note: 'Foam under the wall ledger, so the ledger stops the tank from lifting.', items: ['tank-pad'] },
         'mark-tank': { name: 'Water tank', note: 'Where a tank goes over the wheel well.' },
       },
     };
