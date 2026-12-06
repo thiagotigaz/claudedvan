@@ -161,8 +161,16 @@ describe('drawer bank under the bed', () => {
   });
 
   it('counts the drawers across, in rows and tiers', () => {
-    const p = compose(bank({ 'drawer-bank.across': 3, 'drawer-bank.tiers': 2 }));
+    const p = compose(bank({ 'drawer-bank.across': 3, 'drawer-bank.tiers': 2, 'lifepo4-12v.place': 'bay' }));
     expect(p.solids.filter((s) => s.part === 'bank-drawer')).toHaveLength(12);
+    expect(p.problems).toEqual([]);
+  });
+
+  it('gives the driver-side column of the front row to the power cupboard, one column of tiers fewer', () => {
+    const p = compose(bank({ 'drawer-bank.across': 3, 'drawer-bank.tiers': 2, 'lifepo4-12v.place': 'cupboard' }));
+    expect(p.solids.filter((s) => s.part === 'bank-drawer')).toHaveLength(10);
+    expect(p.solids.filter((s) => s.part === 'power-cupboard')).toHaveLength(1);
+    expect(p.solids.filter((s) => s.part === 'cupboard-door')).toHaveLength(1);
     expect(p.problems).toEqual([]);
   });
 });

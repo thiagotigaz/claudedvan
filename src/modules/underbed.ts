@@ -42,17 +42,29 @@ export const SLAB_DRAWERS = defineModule({
     b.add('slab-fascia', 'ply', -drawers.innerW / 2 + 0.125, drawers.innerW / 2 - 0.125, slab.fasciaBottom, slab.fasciaTop, zone.d0 - pull, zone.d0 + drawers.frontT - pull);
     b.add('stove', 'metal', slab.x0 + 3, slab.x0 + 3 + STOVE.w, slab.top, slab.top + STOVE.h, slab.d0 + 1.5 - pull, slab.d0 + 1.5 + STOVE.d - pull);
 
+    // with a power cupboard, the driver-side aisle drawer space is the cupboard: no drawer there
+    const cup = g.p.powerCupboard > 0;
     b.at('drawers');
     const out = open ? drawers.len * 0.75 : 0;
     drawers.boxXs.forEach((x, i) => {
-      const o = i === 0 ? out : 0; // only the driver-side drawer comes out, so both states show
+      if (cup && i === 0) return;
+      const o = i === (cup ? 1 : 0) ? out : 0; // only one drawer comes out, so both states show
       b.add('drawer', 'drawer', x, x + drawers.boxW, drawers.boxBottom, drawers.boxTop, drawers.d0 + o, drawers.d1 + o);
       const fx = i === 0 ? -drawers.innerW / 2 : drawers.dividerX + cT;
       b.add('drawer-front', 'ply', fx, fx + drawers.opening, 0.25, lower.beamBottom - 0.25, drawers.d1 + o, drawers.d1 + drawers.frontT + o);
     });
+    if (cup) {
+      b.add('cupboard-door', 'ply', -drawers.innerW / 2, drawers.dividerX, 0.25, lower.beamBottom - 0.25, drawers.d1, drawers.d1 + drawers.frontT);
+      b.at('carcass');
+      b.add('power-cupboard', 'future', drawers.sideXs[0] + cT, drawers.dividerX, 0, lower.beamBottom, drawers.d0, drawers.d1);
+    }
 
     const anchors: Anchor[] = g.anchors.filter((a) => a.type === 'carcass').map((a) => ({ ...a, step: 'carcass' }));
-    const parts: PartRow[] = g.parts.filter((x) => x.group === 'Under the bed').map((x) => ({ ...x, step: ['slab', 'slab-fascia'].includes(x.id) ? 'slab' : ['drawer', 'drawer-front'].includes(x.id) ? 'drawers' : x.id === 'slides' ? 'slab' : 'carcass' }));
+    const parts: PartRow[] = g.parts
+      .filter((x) => x.group === 'Under the bed')
+      .map((x) => ({ ...x, step: ['slab', 'slab-fascia'].includes(x.id) ? 'slab' : ['drawer', 'drawer-front'].includes(x.id) ? 'drawers' : x.id === 'slides' ? 'slab' : 'carcass' }))
+      .map((x) => (cup && ['drawer', 'drawer-front'].includes(x.id) ? { ...x, qty: Math.max(0, x.qty - 1) } : x));
+    if (cup) parts.push({ id: 'cupboard-door', group: 'Under the bed', name: 'Power cupboard door', stock: STOCK.carcassPly.name, qty: 1, size: `${fmtIn(drawers.opening)} x ${fmtIn(lower.beamBottom - 0.5)}`, step: 'drawers', note: 'Vented top and bottom, held shut by a push latch.' });
     // above the bed recess, where there is a wall panel to hold them; both on the passenger side, away from water
     const sockH = lower.flare.top + 3;
     const rearWall = (s: number) => s * (g.halfAt(sockH) - 0.25);
@@ -83,9 +95,10 @@ export const SLAB_DRAWERS = defineModule({
         { item: 'kreg-screws', qty: 1, step: 'carcass' },
         { item: 'l-brackets', qty: 1, step: 'carcass', for: 'carcass to the floor plywood' },
         { item: 'slides-26', qty: 1, step: 'slab', for: 'kitchen slab' },
-        { item: 'slides-22', qty: 2, step: 'drawers', for: 'two aisle drawers' },
-        { item: 'ply-half', qty: 2, step: 'drawers', for: 'drawer boxes and the rear shelf' },
+        { item: 'slides-22', qty: cup ? 1 : 2, step: 'drawers', for: cup ? 'the passenger-side aisle drawer' : 'two aisle drawers' },
+        { item: 'ply-half', qty: 2, step: 'drawers', for: cup ? 'the drawer box, the rear shelf and the cupboard lining' : 'drawer boxes and the rear shelf' },
         { item: 'magnets', qty: 30, step: 'drawers', for: 'printed catches' },
+        ...(cup ? [{ item: 'push-latch', qty: 1, step: 'drawers', for: 'the power cupboard door' }] : []),
       ],
       steps: [
         {
@@ -114,11 +127,14 @@ export const SLAB_DRAWERS = defineModule({
         {
           id: 'drawers', phase: 'furniture', order: 85, view: 'aisle', hours: 8, needs: ['carcass', 'deck'],
           tools: ['track-saw', 'table-saw', 'pocket-hole-jig', 'clamps'],
-          title: 'Two aisle drawers',
+          title: cup ? 'Aisle drawer and power cupboard door' : 'Two aisle drawers',
           how: [
-            { text: `Boxes ${fmtIn(drawers.boxW)} wide, ${fmtIn(drawers.len)} long, ${fmtIn(drawers.boxH)} tall in 1/2" plywood, pocket screwed and glued.`, show: ['drawer'] },
+            { text: `${cup ? 'One box' : 'Boxes'} ${fmtIn(drawers.boxW)} wide, ${fmtIn(drawers.len)} long, ${fmtIn(drawers.boxH)} tall in 1/2" plywood, pocket screwed and glued.`, show: ['drawer'] },
             { text: 'Locking slides, so they stay shut on hills.', show: ['drawer'] },
             { text: 'Fronts in 3/4" birch, flush with the carcass.', show: ['drawer-front'] },
+            ...(cup
+              ? [{ text: `The driver-side opening has no drawer: it is the power cupboard, ${fmtIn(drawers.opening)} wide and ${fmtIn(drawers.len)} deep. Hang a 3/4" birch door on it with two hinges, drill a row of 1/2" vent holes along the top and the bottom edge, and add a push latch so it stays shut on hills.`, show: ['cupboard-door', 'power-cupboard'] }]
+              : []),
           ],
         },
       ],
@@ -130,6 +146,12 @@ export const SLAB_DRAWERS = defineModule({
         partition: { name: 'Cross partition', items: ['ply-birch-3-4'] },
         slab: { name: 'Kitchen slab', items: ['ply-birch-3-4', 'slides-26'] },
         drawer: { name: 'Drawer box', items: ['ply-half', 'slides-22'] },
+        ...(cup
+          ? {
+              'cupboard-door': { name: 'Power cupboard door', note: 'Vented, with a push latch. Opens into the aisle on the driver side.', items: ['ply-birch-3-4', 'push-latch'] },
+              'power-cupboard': { name: 'Power cupboard', note: 'The driver-side aisle drawer space: batteries, inverter and the main fuse and switch live here.' },
+            }
+          : {}),
       },
     };
   },
@@ -253,6 +275,12 @@ export const DRAWER_BANK = defineModule({
         ]
       : [{ name: 'rear', d0: zone.d0 + frontT, d1: zone.d1 - 1, dir: -1 }];
     const boxW = col - 2 * SLIDE_T.lock;
+    // a power cupboard takes the driver-side column of the front row (aisle side); with one row there is no aisle row, so it falls back to the bay
+    const cup = g.p.powerCupboard > 0 && two;
+    const cupRow = rows[1];
+    const inCup = (ri: number, ci: number) => cup && ri === 1 && ci === 0;
+    /** drawers in a row */
+    const cnt = (ri: number) => n * tiers - (cup && ri === 1 ? tiers : 0);
     const tierH = (top - 0.5) / tiers;
     const boxH = tierH - 1.5;
     const L = fmtIn;
@@ -278,9 +306,10 @@ export const DRAWER_BANK = defineModule({
     rows.forEach((r, ri) => {
       const len = lenOf(ri);
       colX.forEach((x, ci) => {
+        if (inCup(ri, ci)) return;
         for (let t = 0; t < tiers; t++) {
           // open: the top drawer of the first column in each row comes out, so both states show
-          const pull = open && ci === 0 && t === tiers - 1 ? r.dir * len * 0.75 : 0;
+          const pull = open && ci === (cup && ri === 1 ? 1 : 0) && t === tiers - 1 ? r.dir * len * 0.75 : 0;
           const h0 = 0.25 + t * tierH;
           const face = r.dir < 0 ? r.d0 : r.d1;
           const [b0, b1] = r.dir < 0 ? [face, face + len] : [face - len, face];
@@ -291,23 +320,30 @@ export const DRAWER_BANK = defineModule({
       });
     });
 
+    if (cup) {
+      b.add('cupboard-door', 'ply', colX[0] + 0.0625, colX[0] + col - 0.0625, 0.25, top - 0.25, cupRow.d1, cupRow.d1 + frontT);
+      b.at('carcass');
+      b.add('power-cupboard', 'future', colX[0], colX[0] + col, 0, top, cupRow.d0, cupRow.d1);
+    }
+
     // ---- the middle beam: what holds it, and how far it spans between supports ----
     const supports = [...dr.sideXs, ...dividerXs].map((x) => x + cT / 2).sort((p, q) => p - q);
     const span = Math.max(...supports.slice(1).map((x, i) => x - supports[i]));
     const beamOk = two || span <= 30;
 
     // ---- cut list and sheets ----
-    const nBoxes = rows.length * n * tiers;
+    const nBoxes = rows.reduce((s, _, ri) => s + cnt(ri), 0);
     const dividerLens = two ? rows.map((r) => (r.dir < 0 ? partition.d0 - r.d0 : r.d1 - partition.d1)) : [zone.d1 - 0.5 - zone.d0 - frontT];
     const carcPanels: [number, number][] = [
       ...dr.sideXs.map((): [number, number] => [top, g.p.zoneDepth]),
       ...dividerXs.flatMap(() => dividerLens.map((l): [number, number] => [top, l])),
       ...(two ? [[top, dr.innerW] as [number, number]] : []),
       ...Array.from({ length: nBoxes }, (): [number, number] => [col, tierH]),
+      ...(cup ? [[col, top - 0.5] as [number, number]] : []),
     ];
     const boxPanels: [number, number][] = rows.flatMap((_, ri) => {
       const len = lenOf(ri);
-      return Array.from({ length: n * tiers }, () => [[len, boxH], [len, boxH], [boxW, boxH], [boxW, boxH], [boxW, len]] as [number, number][]).flat();
+      return Array.from({ length: cnt(ri) }, () => [[len, boxH], [len, boxH], [boxW, boxH], [boxW, boxH], [boxW, len]] as [number, number][]).flat();
     });
     if (!two) boxPanels.push([top, dr.innerW]);
     const s34 = sheetsFor(carcPanels);
@@ -318,8 +354,9 @@ export const DRAWER_BANK = defineModule({
       two
         ? { id: 'partition', group: 'Under the bed', name: 'Cross partition', stock: STOCK.carcassPly.name, qty: 1, size: `${L(top)} x ${L(dr.innerW)}`, step: 'carcass', note: 'Splits the rear row from the front row. The middle bed beam sits on it.' }
         : { id: 'bank-back', group: 'Under the bed', name: 'Back panel', stock: STOCK.drawerPly.name, qty: 1, size: `${L(top)} x ${L(dr.innerW)}`, step: 'carcass', note: 'Closes the front end, so nothing falls out into the aisle.' },
-      ...rows.map((r, ri) => ({ id: 'bank-drawer', group: 'Under the bed', name: `Drawer boxes, ${r.name} row`, stock: STOCK.drawerPly.name, qty: n * tiers, size: `${L(boxW)} wide x ${L(lenOf(ri))} long x ${L(boxH)} tall`, step: 'drawers', note: slides[ri] ? `${L(lenOf(ri))} locking slides.` : 'No slide in the catalog is this short.' })),
-      { id: 'bank-front', group: 'Under the bed', name: 'Drawer fronts', stock: STOCK.carcassPly.name, qty: nBoxes, size: `${L(col - 0.125)} x ${L(tierH - 0.125)}`, step: 'drawers' },
+      ...rows.flatMap((r, ri) => (cnt(ri) ? [{ id: 'bank-drawer', group: 'Under the bed', name: `Drawer boxes, ${r.name} row`, stock: STOCK.drawerPly.name, qty: cnt(ri), size: `${L(boxW)} wide x ${L(lenOf(ri))} long x ${L(boxH)} tall`, step: 'drawers', note: slides[ri] ? `${L(lenOf(ri))} locking slides.` : 'No slide in the catalog is this short.' }] : [])),
+      ...(nBoxes ? [{ id: 'bank-front', group: 'Under the bed', name: 'Drawer fronts', stock: STOCK.carcassPly.name, qty: nBoxes, size: `${L(col - 0.125)} x ${L(tierH - 0.125)}`, step: 'drawers' }] : []),
+      ...(cup ? [{ id: 'cupboard-door', group: 'Under the bed', name: 'Power cupboard door', stock: STOCK.carcassPly.name, qty: 1, size: `${L(col - 0.125)} x ${L(top - 0.5)}`, step: 'drawers', note: 'Vented top and bottom, held shut by a push latch.' }] : []),
     ];
     const bom: BomLine[] = [
       { item: 'ply-birch-3-4', qty: s34.sheets, step: 'carcass', for: 'carcass sides, dividers, partition and drawer fronts' },
@@ -327,11 +364,11 @@ export const DRAWER_BANK = defineModule({
       { item: 'kreg-screws', qty: 1, step: 'carcass' },
       { item: 'l-brackets', qty: 1, step: 'carcass', for: 'carcass and dividers to the floor plywood' },
       { item: 'ply-half', qty: s12.sheets, step: 'drawers', for: `${nBoxes} drawer boxes` },
-      { item: 'push-latch', qty: nBoxes, step: 'drawers', for: 'a second catch on every drawer, beside the slide locks' },
+      { item: 'push-latch', qty: nBoxes + (cup ? 1 : 0), step: 'drawers', for: cup ? 'a second catch on every drawer, beside the slide locks, and one for the power cupboard door' : 'a second catch on every drawer, beside the slide locks' },
     ];
     rows.forEach((r, ri) => {
       const sl = slides[ri];
-      if (sl) bom.push({ item: sl.item, qty: n * tiers, step: 'drawers', for: `${n * tiers} ${r.name} drawers` });
+      if (sl && cnt(ri)) bom.push({ item: sl.item, qty: cnt(ri), step: 'drawers', for: `${cnt(ri)} ${r.name} drawers` });
     });
 
     const pulls = two ? 'the rear row pulls out through the rear doors, the front row into the aisle' : 'they pull out through the rear doors';
@@ -396,6 +433,9 @@ export const DRAWER_BANK = defineModule({
             { text: `Boxes ${L(boxW)} wide and ${L(boxH)} tall in 1/2" plywood, pocket screwed and glued, as long as their slides.`, show: ['bank-drawer'] },
             { text: `Locking slides on the carcass sides and dividers: ${rows.map((r, ri) => `${slides[ri] ? L(lenOf(ri)) : 'no'} slides for the ${r.name} row`).join(', ')}. ${pulls[0].toUpperCase()}${pulls.slice(1)}.`, show: ['bank-drawer', 'carcass'] },
             { text: 'Fronts in 3/4" birch, 1/16" apart, and a push latch on each as a second catch.', show: ['bank-front'] },
+            ...(cup
+              ? [{ text: `The driver-side column of the front row has no drawers: it is the power cupboard, ${L(col)} wide and ${L(cupRow.d1 - cupRow.d0)} deep. Hang a 3/4" birch door on it with two hinges, drill a row of 1/2" vent holes along the top and the bottom edge, and add a push latch so it stays shut on hills.`, show: ['cupboard-door', 'power-cupboard'] }]
+              : []),
           ],
           check: 'Load every drawer, drive round the block, and see that none crept open.',
         },
@@ -408,6 +448,12 @@ export const DRAWER_BANK = defineModule({
         'bank-back': { name: 'Back panel', items: ['ply-half'] },
         'bank-drawer': { name: 'Drawer box', items: ['ply-half', ...new Set(slides.flatMap((x) => (x ? [x.item] : [])))] },
         'bank-front': { name: 'Drawer front', items: ['ply-birch-3-4', 'push-latch'] },
+        ...(cup
+          ? {
+              'cupboard-door': { name: 'Power cupboard door', note: 'Vented, with a push latch. Opens into the aisle on the driver side.', items: ['ply-birch-3-4', 'push-latch'] },
+              'power-cupboard': { name: 'Power cupboard', note: 'The driver-side aisle drawer space: batteries, inverter and the main fuse and switch live here.' },
+            }
+          : {}),
       },
     };
   },

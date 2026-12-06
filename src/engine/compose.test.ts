@@ -37,6 +37,22 @@ describe('every module in every van', () => {
     }
   }
 
+  it('the power cupboard composes in every van with every under-bed option, and falls back to the bay without a drawer unit', () => {
+    const cupboard = { ...family, values: { ...family.values, 'lifepo4-12v.place': 'cupboard' } };
+    for (const van of VANS) {
+      for (const m of choicesFor('underbed')) {
+        const p = compose({ ...withModule(cupboard, 'underbed', m.id), van: van.id });
+        expect(p.problems, `${m.id} in ${van.id}`).toEqual([]);
+        const has = p.solids.some((s) => s.part === 'power-cupboard');
+        expect(p.checks.some((c) => c.id === 'power-cupboard'), `${m.id} in ${van.id}`).toBe(!has);
+        expect(p.runs.some((r) => r.id === 'run-cupboard'), `${m.id} in ${van.id}`).toBe(has);
+      }
+    }
+    const open = compose({ ...withModule(cupboard, 'underbed', 'open-garage') });
+    expect(open.solids.some((s) => s.part === 'power-cupboard')).toBe(false);
+    expect(open.checks.find((c) => c.id === 'power-cupboard')?.status).toBe('warn');
+  });
+
   it('an empty optional slot still composes', () => {
     for (const slot of SLOTS.filter((s) => !s.required)) {
       const r = withModule(family, slot.id, undefined);
