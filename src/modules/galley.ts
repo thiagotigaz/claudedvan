@@ -15,12 +15,29 @@ const SIDE = {
   note: 'The sliding door is on the passenger side, so a passenger-side galley has to end before it.',
 };
 
+const PLY_T = 0.75;
+const TOP_T = 1.5;
+/** The tank cupboard's wall cleat sits this far above the tank top: nothing rests on the tank. */
+const TANK_CLEAR = 0.5;
+/** The wall cleat under the tank cupboard's shelf is 3/4\" thick. */
+const CUP_CLEAT = 0.75;
+/** Room left in the cupboard above the shelf, at least, for it to be worth having. */
+const CUP_UPPER_MIN = 14;
+/** Past the tank's front end: its 3/4\" end cleat and a hand's width to reach the fittings. */
+const CUP_FRONT = 3;
+/** Parts of the water module that stand on the floor under the tank cupboard. */
+const TANK_BODY = new Set(['tank-driver', 'tank-passenger']);
+const TANK_PARTS = new Set([...TANK_BODY, 'tank-pad', 'tank-cleat', 'tank-strap', 'tank-shim']);
+/** The highest a tank may stand under a counter of this height and still leave the cupboard above its shelf. */
+const tankCap = (height: number) => height - TOP_T - PLY_T - CUP_UPPER_MIN - PLY_T - CUP_CLEAT - TANK_CLEAR;
+
 /**
  * Where a counter of this size sits: against one wall, ending `gapToSeat` behind the bench.
  * `s` is -1 on the driver side and 1 on the passenger side. `X(n)` is the x of a point n inches
- * out from that wall, below the curve.
+ * out from that wall, below the curve. With `overTank`, the counter may start over a water tank:
+ * its solids under the cupboard shelf are not a clash, unless the tank is too tall for the shelf.
  */
-export function galleyAt(ctx: Ctx, side: string, length: number, depth: number, height: number, gapToSeat: number) {
+export function galleyAt(ctx: Ctx, side: string, length: number, depth: number, height: number, gapToSeat: number, overTank = false) {
   const { g, p } = ctx;
   const s = side === 'passenger' ? 1 : -1;
   const d1 = g.shell.length - gapToSeat;
@@ -34,8 +51,19 @@ export function galleyAt(ctx: Ctx, side: string, length: number, depth: number, 
   // what is already built where the counter goes: the bed, the wheel well boxes, anything else
   const inside = (q: Solid) => q.kind !== 'mark' && !q.layer && q.h1 > 0.05 && q.h0 < height && q.x1 > x0 + 0.01 && q.x0 < x1 - 0.01 && q.d1 > d0 + 0.01 && q.d0 < d1 - 0.01;
   const hits = ctx.solids.filter(inside);
-  const wells = hits.filter((q) => q.part === 'well' || q.part === 'wheel-tub');
-  const others = [...new Set(hits.filter((q) => !wells.includes(q)).map((q) => q.part))];
+  const wellHits = hits.filter((q) => q.part === 'well' || q.part === 'wheel-tub');
+  // a water tank under the counter: the cupboard's wall cleat goes 1/2" above its top, so the tank and
+  // what sits on it (pad, cleats, straps) are no clash, if the tank is not too tall for the shelf
+  const tank = hits.filter((q) => TANK_BODY.has(q.part));
+  const tankTop = tank.length ? Math.max(...tank.map((q) => q.h1)) : 0;
+  const tankEnd = tank.length ? Math.max(...tank.map((q) => q.d1)) : 0;
+  const cleatBottom = tankTop + TANK_CLEAR;
+  const room = overTank && tank.length > 0 && tankTop <= tankCap(height) + 1e-6;
+  // the tank arches over the wheel tub, so with the cupboard over the tank the tub is no concern of the counter
+  const wells = room ? [] : wellHits;
+  const underShelf = (q: Solid) => room && TANK_PARTS.has(q.part) && q.h1 <= cleatBottom + 1e-6;
+  const others = [...new Set(hits.filter((q) => !wellHits.includes(q) && !underShelf(q)).map((q) => q.part))];
+  const tooTall = overTank && tank.length > 0 && !room && tankTop > tankCap(height) + 1e-6;
   const wellEnd = wells.length ? Math.max(...wells.map((q) => q.d1)) : 0;
   // the aisle: from the counter's edge to whatever stands across from it, low down
   const across = ctx.solids.filter((q) => q.kind !== 'mark' && !q.layer && q.h1 > 0.05 && q.h0 < 30 && Math.sign(q.x0 + q.x1) === -s && q.d1 > d0 && q.d0 < d1);
@@ -63,8 +91,10 @@ export function galleyAt(ctx: Ctx, side: string, length: number, depth: number, 
       value: others.length ? 'blocked' : wells.length ? 'over a wheel well' : 'clear',
       status: others.length ? 'fail' : wells.length ? 'warn' : 'ok',
       detail: others.length
-        ? `From ${fmtIn(d0)} to ${fmtIn(d1)} on the ${sideName} side the counter runs into: ${others.join(', ')}. Shorten it or give it more gap to the bench.`
-        : wells.length
+        ? `From ${fmtIn(d0)} to ${fmtIn(d1)} on the ${sideName} side the counter runs into: ${others.join(', ')}. Shorten it or give it more gap to the bench.${tooTall ? ` The tank is ${fmtIn(tankTop)} tall; a cupboard over it only works up to ${fmtIn(tankCap(height))}, so pick a shorter tank or start the counter after it.` : ''}`
+        : room
+          ? `The ${sideName} tank stands under the rear cupboard, ${fmtIn(TANK_CLEAR)} below the shelf cleat. Nothing else stands between ${fmtIn(d0)} and ${fmtIn(d1)}.`
+          : wells.length
           ? `The rear ${fmtIn(wellEnd - d0)} sits over the wheel well box. Notch the end panel and the bottom around it, or shorten the counter.`
           : `Nothing else stands between ${fmtIn(d0)} and ${fmtIn(d1)} on the ${sideName} side.`,
     },
@@ -85,7 +115,7 @@ export function galleyAt(ctx: Ctx, side: string, length: number, depth: number, 
       detail: `The bathroom also goes on the passenger side, starting right in front of the bed. Make sure it ends before the counter starts, ${fmtIn(d0)} from the rear doors.`,
     });
   }
-  return { s, d0, d1, x0, x1, X, wall, sideName, checks, wells };
+  return { s, d0, d1, x0, x1, X, wall, sideName, checks, wells, tank, tankTop, tankEnd, room };
 }
 
 /**
@@ -105,7 +135,6 @@ export const GALLEY_LATER = defineModule({
     gapToSeat: { value: 3, source: 'design', label: 'Gap to the bench behind the driver', step: 0.5 },
   },
   build: (ctx, v) => {
-    const { g } = ctx;
     const at = galleyAt(ctx, v.side, v.length, v.depth, v.height, v.gapToSeat);
     const { d0, d1, wall, X } = at;
     const b = boxes('layout');
@@ -117,7 +146,8 @@ export const GALLEY_LATER = defineModule({
         { id: 'fridge', label: 'Fridge', system: 'dc', cable: 'wire-10-2', fitting: 'socket-12v', step: 'layout', x: wall(6), h: 6, d: d0 + 10 },
         { id: 'pump', label: 'Water pump', system: 'dc', cable: 'wire-10-2', step: 'layout', x: wall(4), h: 4, d: d1 - 8 },
         { id: 'usb-galley', label: 'USB, galley', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: d0 + 6 },
-        { id: 'usb-bench', label: 'USB, bench', note: 'For the kids while driving.', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: -(g.halfAt(30) - 0.25), h: 30, d: g.shell.length - 2 },
+        // a seats module owns the bench USB; without one it goes on the galley's own wall, beside the galley
+        ...(ctx.has('seats') ? [] : [{ id: 'usb-bench', label: 'USB, bench', note: 'For the kids while driving.', system: 'dc' as const, cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: (d0 + d1) / 2 }]),
         { id: 'ac-galley', label: '120V outlet, galley', system: 'ac', cable: 'wire-12-3', fitting: 'ac-outlet', step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: d1 - 6 },
         { id: 'sink-cold', label: 'Sink cold line', system: 'cold', step: 'layout', x: sinkX, h: v.height - 10, d: (d0 + d1) / 2 },
         { id: 'sink-hot', label: 'Sink hot line', note: 'Capped until there is a water heater.', system: 'hot', step: 'layout', x: sinkX - at.s, h: v.height - 10, d: (d0 + d1) / 2 },
@@ -148,10 +178,8 @@ export const GALLEY_LATER = defineModule({
   },
 });
 
-const PLY_T = 0.75;
 /** height of the recessed kick under the cabinet, and how far it is set back */
 const KICK = { h: 3.5, back: 3 };
-const TOP_T = 1.5;
 
 type Bay = { d0: number; d1: number; kind: 'drawers' | 'doors'; sink: boolean };
 
@@ -166,7 +194,15 @@ export const GALLEY_BUILD = defineModule({
   blurb: 'A plywood counter against one wall with a butcher block top, sink, 12V fridge and stove, and drawers or doors underneath. Fresh tank and pump under the sink. Pick the side, the size and what goes in it.',
   params: {
     side: SIDE,
-    length: { value: 47, min: 24, max: 96, source: 'design', label: 'Counter length', note: 'In a Transit with the bunk bed, 47" fits between the wheel well and the bench. Longer reaches over the wheel well.', step: 1 },
+    start: {
+      kind: 'choice', value: 'after', label: 'Where the counter starts',
+      choices: [
+        { id: 'after', label: 'After the tank' },
+        { id: 'over', label: 'Over the tank, at the bed' },
+      ],
+      note: 'After the tank, 47" fits between the wheel well tank and the bench. Over the tank, the counter reaches back to the bed, and the tank stands in a cupboard at its rear end under a shelf that rests on the wall and the cupboard, never on the tank. Make it about 56" long.',
+    },
+    length: { value: 47, min: 24, max: 96, source: 'design', label: 'Counter length', note: 'In a Transit with the bunk bed, 47" fits between the wheel well and the bench when it starts after the tank. Longer reaches over the wheel well.', step: 1 },
     depth: { value: 22, min: 14, max: 30, source: 'design', label: 'Counter depth, wall to front edge', note: 'The top overhangs the doors and drawer fronts by 1".', step: 0.5 },
     height: { value: 36, min: 28, max: 40, source: 'design', label: 'Counter height', step: 0.5 },
     gapToSeat: { value: 1, source: 'design', label: 'Gap to the bench behind the driver', step: 0.5 },
@@ -213,7 +249,7 @@ export const GALLEY_BUILD = defineModule({
   },
   build: (ctx, v) => {
     const { g, open } = ctx;
-    const at = galleyAt(ctx, v.side, v.length, v.depth, v.height, v.gapToSeat);
+    const at = galleyAt(ctx, v.side, v.length, v.depth, v.height, v.gapToSeat, v.start === 'over');
     const { s, d0, d1, X, wall } = at;
     const hasSink = v.sink !== 'none';
     const water = hasSink || !!ctx.has('plumbing');
@@ -226,7 +262,11 @@ export const GALLEY_BUILD = defineModule({
     const floorTop = KICK.h + PLY_T; // top of the cabinet bottom, on the kick
 
     // ---- along the van: end panels, the fridge bay at one end, cabinet bays in the rest ----
-    const a = d0 + PLY_T;
+    // over a water tank: a cupboard at the rear end, as long as the tank reaches into the counter and a hand past it
+    const cup = at.room ? { d0, d1: Math.min(at.tankEnd + CUP_FRONT, d1 - 2 * PLY_T - 6) } : undefined;
+    /** underside of the cupboard shelf: on a wall cleat 1/2" over the tank top */
+    const cupShelf = at.tankTop + TANK_CLEAR + CUP_CLEAT;
+    const a = cup ? cup.d1 + PLY_T : d0 + PLY_T;
     const z = d1 - PLY_T;
     const fridge = v.fridge === 'none' ? undefined : fridgeFor(v.fridge as 'chest' | 'upright', v.fridgeSize);
     const fridgeAtRear = v.sink !== 'rear';
@@ -263,9 +303,24 @@ export const GALLEY_BUILD = defineModule({
     b.as({});
     const panels: [number, number][] = [];
     const panel = (w: number, l: number) => panels.push([w, l]);
-    for (const [e0, e1] of [[d0, a], [z, d1]]) {
+    // over the tank the rear end panel stops at the shelf, and a full-height panel closes the cupboard in front
+    const endPanels: [number, number][] = cup ? [[cup.d1, a], [z, d1]] : [[d0, a], [z, d1]];
+    for (const [e0, e1] of endPanels) {
       b.add('galley-carcass', 'ply', X(0), X(carcD), 0, topBottom, e0, e1);
       panel(carcD, topBottom);
+    }
+    if (cup) {
+      const tankSpan = Math.min(at.tankEnd, cup.d1) - cup.d0;
+      b.add('galley-carcass', 'ply', X(0), X(carcD), cupShelf + PLY_T, topBottom, d0, d0 + PLY_T);
+      panel(carcD, topBottom - cupShelf - PLY_T);
+      // the tank stands on its own pad: the shelf rides on the wall cleat and on an inboard panel on the floor
+      b.add('galley-cleat', 'lumber', X(0), X(1.5), cupShelf - CUP_CLEAT, cupShelf, cup.d0, cup.d1);
+      b.add('galley-carcass', 'ply', X(carcD - PLY_T), X(carcD), 0, cupShelf, cup.d0, cup.d0 + tankSpan);
+      panel(cupShelf, tankSpan);
+      b.add('galley-shelf', 'ply', X(0), X(carcD), cupShelf, cupShelf + PLY_T, cup.d0, cup.d1);
+      panel(carcD, cup.d1 - cup.d0);
+      b.add('galley-carcass', 'ply', X(carcD - 4), X(carcD), railBottom, topBottom, cup.d0, cup.d1);
+      panel(4, cup.d1 - cup.d0);
     }
     const dividers = [...(fridgeBay ? [fridgeAtRear ? fridgeBay.d1 : fridgeBay.d0 - PLY_T] : []), ...bays.slice(1).map((x) => x.d0 - PLY_T)];
     for (const dv of dividers) {
@@ -310,6 +365,13 @@ export const GALLEY_BUILD = defineModule({
           panel(carcD - 1, w);
         }
       }
+    }
+    // the tank cupboard has one tall door, so the tank's front-end fittings can be reached
+    const cupDoor = cup ? 1 : 0;
+    if (cup) {
+      b.at('galley-fronts');
+      b.add('galley-door', 'ply', X(frontX), X(frontX + PLY_T), 0.125, railBottom - 0.125, cup.d0 + 0.0625, cup.d1 - 0.0625);
+      panel(cup.d1 - cup.d0, railBottom);
     }
     b.at('galley-fronts');
     for (const r of drawerRows) {
@@ -365,7 +427,8 @@ export const GALLEY_BUILD = defineModule({
       ...(fm && fridgeBay ? [{ id: 'fridge', label: 'Fridge', system: 'dc' as const, cable: 'wire-10-2', fitting: 'socket-12v', step: 'layout', x: wall(6), h: 6, d: (fridgeBay.d0 + fridgeBay.d1) / 2 }] : []),
       ...(water ? [{ id: 'pump', label: 'Water pump', system: 'dc' as const, cable: 'wire-10-2', step: 'layout', x: wall(pumpH), h: pumpH, d: pumpD }] : []),
       { id: 'usb-galley', label: 'USB, galley', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: d0 + 6 },
-      { id: 'usb-bench', label: 'USB, bench', note: 'For the kids while driving.', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: -(g.halfAt(30) - 0.25), h: 30, d: g.shell.length - 2 },
+      // a seats module owns the bench USB; without one it goes on the galley's own wall, beside the galley
+      ...(ctx.has('seats') ? [] : [{ id: 'usb-bench', label: 'USB, bench', note: 'For the kids while driving.', system: 'dc' as const, cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: (d0 + d1) / 2 }]),
       { id: 'ac-galley', label: '120V outlet, galley', system: 'ac', cable: 'wire-12-3', fitting: 'ac-outlet', step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: d1 - 6 },
       ...(hasSink
         ? [
@@ -380,7 +443,7 @@ export const GALLEY_BUILD = defineModule({
     const rows = ctx.solids.filter((q) => q.part === 'furring' && q.layer === 'wall' && Math.sign(q.x0) === s && q.h1 < topBottom && q.h0 > 2);
     const rowHs = [...new Set(rows.map((q) => (q.h0 + q.h1) / 2))];
     const anchors: Anchor[] = [];
-    for (const d of [d0 + PLY_T / 2, ...dividers.map((dv) => dv + PLY_T / 2), z + PLY_T / 2]) {
+    for (const d of [cup ? cup.d1 + PLY_T / 2 : d0 + PLY_T / 2, ...dividers.map((dv) => dv + PLY_T / 2), z + PLY_T / 2]) {
       for (const h of rowHs) if (rows.some((q) => (q.h0 + q.h1) / 2 === h && q.d0 <= d && q.d1 >= d)) anchors.push({ type: 'galley-wall', step: 'galley-carcass', x: wall(h), h, d });
       anchors.push({ type: 'galley-floor', step: 'galley-carcass', x: X(carcD - KICK.back - 1), h: 0.5, d });
     }
@@ -410,6 +473,20 @@ export const GALLEY_BUILD = defineModule({
             : v.fridge === 'chest'
               ? `${fmtIn(fm.l)} long, it pulls out ${fmtIn(fridgeOut)} on locking slides, far enough for the lid to open clear of the counter.`
               : `${fmtIn(fm.l)} wide behind its own door, with ${fmtIn(FRIDGE_AIR)} of air at the back.`,
+      });
+    }
+    if (v.start === 'over') {
+      const upper = cup ? railBottom - (cupShelf + PLY_T) : 0;
+      checks.push({
+        id: 'galley-tank-cupboard',
+        label: 'Tank cupboard under the counter',
+        value: cup ? `${fmtIn(cup.d1 - cup.d0)} long, tank ${fmtIn(TANK_CLEAR)} under the cleat` : at.tank.length ? 'tank too tall' : 'no tank here',
+        status: cup ? 'ok' : at.tank.length ? 'fail' : 'warn',
+        detail: cup
+          ? `The ${at.sideName} tank, ${fmtIn(at.tankTop)} tall, stands on its own pad under a shelf carried by a wall cleat and a floor panel on its inboard side; nothing rests on it. ${fmtIn(upper)} of cupboard is left above the shelf. The door opens onto the tank's front end, where the outlet, the level sensor and the fill hose are.`
+          : at.tank.length
+            ? `The tank is ${fmtIn(at.tankTop)} tall and the shelf needs it under ${fmtIn(tankCap(v.height))}. Pick a shorter tank, or start the counter after it.`
+            : `No water tank stands under the counter on the ${at.sideName} side, so there is nothing for a cupboard to cover. The counter starts ${fmtIn(d0)} from the rear doors.`,
       });
     }
     if (store.d1 - store.d0 < 6) {
@@ -467,7 +544,7 @@ export const GALLEY_BUILD = defineModule({
     const top = [48, 72, 96].find((l) => l >= v.length) ?? 96;
     const sheets34 = sheetsFor(panels);
     const sheets12 = ply12.length ? sheetsFor(ply12) : { sheets: 0, split: false };
-    const latches = drawerRows.length + doors;
+    const latches = drawerRows.length + doors + cupDoor;
     const bom: BomLine[] = [
       { item: 'ply-birch-3-4', qty: sheets34.sheets, step: 'galley-carcass', for: `galley carcass, shelves and fronts, ${panels.length} panels` },
       { item: 'l-brackets', qty: 1, step: 'galley-carcass', for: 'galley to the floor plywood' },
@@ -477,7 +554,8 @@ export const GALLEY_BUILD = defineModule({
       { item: 'edge-banding', qty: 1, step: 'galley-fronts', for: 'plywood edges on the fronts and shelves' },
     ];
     if (latches) bom.push({ item: 'push-latch', qty: latches, step: 'galley-fronts', for: `${latches} drawers and doors stay shut on the road` });
-    if (doors) bom.push({ item: 'hinge-concealed', qty: Math.ceil((doors * 2) / 10), step: 'galley-fronts', for: `${doors * 2} hinges for ${doors} doors` });
+    if (doors + cupDoor) bom.push({ item: 'hinge-concealed', qty: Math.ceil(((doors + cupDoor) * 2) / 10), step: 'galley-fronts', for: `${(doors + cupDoor) * 2} hinges for ${doors + cupDoor} doors` });
+    if (cup) bom.push({ item: 'lumber-2x4', qty: 1, step: 'galley-carcass', for: 'rip to a 3/4\" x 1 1/2\" cleat under the tank cupboard shelf' });
     if (drawerRows.length && slide) {
       bom.push({ item: slide.item, qty: drawerRows.length, step: 'galley-fronts', for: `${drawerRows.length} galley drawers` });
       bom.push({ item: 'ply-half', qty: sheets12.sheets, step: 'galley-fronts', for: 'galley drawer boxes' });
@@ -498,6 +576,15 @@ export const GALLEY_BUILD = defineModule({
       { id: 'galley-carcass', group: G, name: 'Bottom', stock: '3/4 birch ply', qty: 1, size: `${L(carcD)} x ${L(store.d1 - store.d0)}`, step: 'galley-carcass', note: `On a ${L(KICK.h)} kick set back ${L(KICK.back)}.` },
       { id: 'galley-carcass', group: G, name: 'Kick and top rail', stock: '3/4 birch ply', qty: 2, size: `${L(KICK.h)} and 4" x ${L(z - a)}`, step: 'galley-carcass' },
       ...(shelves ? [{ id: 'galley-shelf', group: G, name: 'Shelves behind the doors', stock: '3/4 birch ply', qty: shelves, size: `${L(carcD - 1)} x ${L(bayLen)}`, step: 'galley-carcass' }] : []),
+      ...(cup
+        ? [
+            { id: 'galley-carcass', group: G, name: 'Tank cupboard: inboard panel', stock: '3/4 birch ply', qty: 1, size: `${L(cupShelf)} x ${L(Math.min(at.tankEnd, cup.d1) - cup.d0)}`, step: 'galley-carcass', note: 'Stands on the floor beside the tank, flush with the door fronts. Carries the shelf.' },
+            { id: 'galley-carcass', group: G, name: 'Tank cupboard: rear end above the shelf', stock: '3/4 birch ply', qty: 1, size: `${L(carcD)} x ${L(topBottom - cupShelf - PLY_T)}`, step: 'galley-carcass', note: 'The tank runs on under the bed, so this panel starts at the shelf.' },
+            { id: 'galley-cleat', group: G, name: 'Tank cupboard: wall cleat', stock: '2x4 ripped to 3/4\" x 1 1/2\"', qty: 1, size: L(cup.d1 - cup.d0), step: 'galley-carcass', note: `Screwed to the wall furring with its bottom ${L(TANK_CLEAR)} above the tank top. The shelf lies on it.` },
+            { id: 'galley-shelf', group: G, name: 'Tank cupboard: shelf', stock: '3/4 birch ply', qty: 1, size: `${L(carcD)} x ${L(cup.d1 - cup.d0)}`, step: 'galley-carcass', note: 'Lies on the cleat and the inboard panel, screwed down into both. It does not touch the tank.' },
+            { id: 'galley-door', group: G, name: 'Tank cupboard: door', stock: '3/4 birch ply', qty: 1, size: `about ${L(cup.d1 - cup.d0 - 0.125)} x ${L(railBottom - 0.25)}`, step: 'galley-fronts', note: 'Two concealed hinges and a push latch. Opens onto the tank fittings.' },
+          ]
+        : []),
       ...(doors ? [{ id: 'galley-door', group: G, name: 'Doors', stock: '3/4 birch ply', qty: doors, size: `about ${L(bayLen / (bayLen > 20 ? 2 : 1) - 0.125)} x ${L(railBottom - floorTop - 0.25)}`, step: 'galley-fronts', note: 'Two concealed hinges and a push latch each.' }] : []),
       ...(drawerRows.length
         ? [
@@ -510,14 +597,14 @@ export const GALLEY_BUILD = defineModule({
 
     // ---- steps ----
     const sideName = at.sideName;
-    const doorShow = doors ? ['galley-door'] : [];
+    const doorShow = doors + cupDoor ? ['galley-door'] : [];
     const frontShow = [...doorShow, ...(drawerRows.length ? ['galley-drawer', 'galley-front'] : [])];
     const fronts: How[] = [];
     if (drawerRows.length) {
       fronts.push({ text: `${numWord(drawerRows.length, true)} drawer boxes in 1/2" plywood, ${L(bayLen - 2 * SLIDE_T.bb)} wide and ${L(boxLen)} deep, pocket screwed and glued.`, show: ['galley-drawer'] });
       fronts.push({ text: `Mount them on ${slide ? L(slide.len) : ''} full-extension slides, then screw the 3/4" fronts on with a 1/16" gap all round.`, show: ['galley-drawer', 'galley-front'] });
     }
-    if (doors) fronts.push({ text: `${numWord(doors, true)} doors on concealed hinges, two each.${hasSink ? ' The sink cabinet always gets doors.' : ''}`, show: ['galley-door'] });
+    if (doors + cupDoor) fronts.push({ text: `${numWord(doors + cupDoor, true)} doors on concealed hinges, two each.${hasSink ? ' The sink cabinet always gets doors.' : ''}${cup ? ' The tank cupboard door is tall and opens onto the tank fittings.' : ''}`, show: ['galley-door'] });
     if (frontShow.length) fronts.push({ text: 'A push-button latch on every drawer and door, so nothing opens on a hard turn.', show: frontShow });
     const steps: Step[] = [
       {
@@ -528,6 +615,7 @@ export const GALLEY_BUILD = defineModule({
         how: [
           { text: `Cut ${numWord(2 + dividers.length)} 3/4" birch panels ${L(carcD)} deep and ${L(topBottom)} tall: two ends and ${numWord(dividers.length)} divider${dividers.length === 1 ? '' : 's'}.`, show: ['galley-carcass'] },
           { text: `Stand them against the ${sideName} wall from ${L(d0)} to ${L(d1)} forward of the rear doors. ${fm ? `Leave the ${fridgeAtRear ? 'rear' : 'front'} bay ${L(fridgeLen)} wide for the fridge, with no bottom.` : ''}`, show: ['galley-carcass'] },
+          ...(cup ? [{ text: `Tank cupboard at the rear end, over the ${sideName} tank, which is already in. Screw the 3/4\" x 1 1/2\" cleat to the wall furring with its bottom ${L(TANK_CLEAR)} above the tank top, stand the inboard panel on the floor beside the tank, and lay the shelf on both. Nothing rests on the tank. The panel in front of the cupboard goes full height.`, show: ['galley-carcass', 'galley-cleat', 'galley-shelf'] }] : []),
           { text: `Bottom on a ${L(KICK.h)} kick under the cabinet bays, a 4" rail across the front under the top.${shelves ? ' A shelf halfway up each door bay that does not hold the tank.' : ''}`, show: shelves ? ['galley-carcass', 'galley-shelf'] : ['galley-carcass'] },
           { text: 'Screw each panel through the wall panel into the furring rows behind it, and bracket the ends and the kick to the floor plywood. Nothing into the steel.', show: ['@anchors:galley-wall', '@anchors:galley-floor'] },
         ],
@@ -598,6 +686,7 @@ export const GALLEY_BUILD = defineModule({
         'mark-galley': { name: 'Galley outline', note: 'Tape on the floor.' },
         'galley-carcass': { name: 'Galley carcass', note: '3/4" birch plywood, screwed to the wall furring and bracketed to the floor.', items: ['ply-birch-3-4', 'l-brackets'] },
         'galley-shelf': { name: 'Galley shelf', items: ['ply-birch-3-4'] },
+        'galley-cleat': { name: 'Tank cupboard cleat', note: 'Ripped 2x4 on the wall furring, 1/2\" over the tank top, carrying the shelf.', items: ['lumber-2x4'] },
         'galley-door': { name: 'Galley door', items: ['ply-birch-3-4', 'hinge-concealed', 'push-latch'] },
         'galley-drawer': { name: 'Galley drawer box', note: slide ? `${fmtIn(slide.len)} full-extension slides.` : undefined, items: ['ply-half', ...(slide ? [slide.item] : []), 'push-latch'] },
         'galley-front': { name: 'Drawer front', items: ['ply-birch-3-4', 'edge-banding'] },

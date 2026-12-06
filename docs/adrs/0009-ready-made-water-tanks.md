@@ -18,7 +18,7 @@ then ruled: **only ready-made tanks**, and adapt the project to them.
   tank is sold by several stores; the catalog lists them in one Group (ADR-0008). No custom-made
   tanks.
 - A wheel-well tank is centered over the tub, back to the wall, on a 1/2" foam pad, and strapped
-  for 20 times its full weight. A check compares the tub with the tank's arch; arches the makers
+  for 20 times its full weight (superseded by ADR-0021: the tank is boxed in by stops, not strapped). A check compares the tub with the tank's arch; arches the makers
   don't publish are flagged to measure before buying.
 - A ready-made tank has no post pocket, so the front bunk posts start at the bed: they stand on a
   steel angle on the front face of the front bed beam and bolt to it with two 3/8" carriage

@@ -22,7 +22,7 @@ const POSITION = {
     { id: 'bed', label: 'Right ahead of the bed' },
     { id: 'front', label: 'At the front, behind the bench' },
   ],
-  note: 'At the front it sits against the back of the 2nd-row bench. On the passenger side that is the sliding door, so the front goes with the driver side.',
+  note: 'At the front it sits against the back of the 2nd-row bench. On the passenger side it stops 1/2\" short of the sliding door opening instead, right behind the door.',
 };
 
 /** Kinds of box that take floor space: furniture and reserved footprints, not the shell or the floor. */
@@ -40,7 +40,9 @@ function place(ctx: Ctx, length: number, depth: number, sideId: string, position
   // ahead of the bed, past the wheel well and any water tank over it on this side
   const tankEnds = ctx.solids.filter((s) => s.part.startsWith('tank-') && Math.sign(s.x0 + s.x1) === side).map((s) => s.d1);
   const behind = Math.max(ctx.has('bed') ? g.zone.d1 : 20, g.well.d1, ...tankEnds) + 1;
-  const d0 = position === 'front' ? g.shell.length - 1 - length : behind;
+  // at the front it ends against the bench; on the passenger side that is the sliding door, so it stops just behind it
+  const frontEnd = side > 0 ? g.shell.slider.d0 - 0.5 : g.shell.length - 1;
+  const d0 = position === 'front' ? frontEnd - length : behind;
   const d1 = d0 + length;
   const outer = (side * p.widthLow) / 2;
   const inner = outer - side * depth;

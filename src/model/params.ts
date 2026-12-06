@@ -42,6 +42,8 @@ export interface Params {
   frontPostsOnBed: number;
   /** which side the electrical bay is on: -1 driver, 1 passenger */
   baySide: number;
+  /** 1 when the batteries and inverter go in a cupboard under the bed (the driver-side aisle drawer space), 0 when they go in the wall bay */
+  powerCupboard: number;
   /** which wall the wire chase runs on: -1 driver, 1 passenger, 0 both */
   chaseSide: number;
   // wall and ceiling build-up: furring plus panel

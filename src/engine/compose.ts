@@ -5,7 +5,7 @@ import { BASE } from '../modules/base';
 import { vanById } from '../vans';
 import { CATALOG, PURCHASES, item, type CatalogItem, type Purchase } from './catalog';
 import { packBoards, runFeet } from './geom';
-import { doorCheck } from './layout';
+import { doorCheck, fixtureClear } from './layout';
 import { applyManual, placeZones } from './manual';
 import {
   PHASES, SLOTS,
@@ -60,7 +60,7 @@ export function sanitizeRecipe(raw: unknown, fallback: Recipe): Recipe {
 /** Used when a slot is empty, so the shell and bed geometry always resolve. */
 const FALLBACK: Omit<Params, 'slideRear' | 'slideWidth' | 'interiorHeight' | 'widthLow' | 'widthTop' | 'curveStart' | 'betweenWells' | 'wellStart' | 'wellLength' | 'wellHeight' | 'doorOpening' | 'floorAboveGround' | 'buildLength' | 'wallCavity' | 'pillarFirst' | 'pillarSpacing' | 'floorRib'> = {
   floorFoam: 0, floorPly: 0, floorVinyl: 0, floorGap: 0.25,
-  wallBuild: 0, ceilingBuild: 0, wireChase: 40, frontPostsOnBed: 0, tankDepth: 0, baySide: -1, chaseSide: -1,
+  wallBuild: 0, ceilingBuild: 0, wireChase: 40, frontPostsOnBed: 0, tankDepth: 0, baySide: -1, chaseSide: -1, powerCupboard: 0,
   flareDepth: 0, rearGap: 1.5, zoneDepth: 52, beamInset: STOCK.post.w, postTop: 76,
   lowerDeck: 25, lowerMattress: 4, bunkSleepDeck: 59.5, bunkRaisedDeck: 73, bunkMattress: 3,
   slabLength: 26, slabTop: 4.5, stoveBay: 7,
@@ -190,7 +190,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
     inTheWay.push(...mine.filter((s) => s.kind !== 'mark' && s.kind !== 'deadener'));
     surfaces.push(...(c.surfaces ?? []));
     runs.push(...(c.runs ?? []).map((r) => ({ ...r, ft: runFeet(r) })));
-    fixtures.push(...(c.fixtures ?? []));
+    fixtures.push(...(c.fixtures ?? []).map((f) => ({ ...f, module: m.def.id })));
     anchors.push(...(c.anchors ?? []));
     holes.push(...(c.holes ?? []));
     anchorTypes.push(...(c.anchorTypes ?? []));
@@ -212,6 +212,8 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
 
   // ---- nothing in the sliding door opening, whichever module put it there ----
   checks.push(doorCheck(g, fixtures, solids));
+  // ---- no wall fixture inside or right over another module's furniture ----
+  checks.push(fixtureClear(fixtures, solids));
 
   // ---- what the van maker's manual says: rules on steps, floor zones over the fuel tank ----
   const manual = applyManual(van.manual, p, g, steps, holes);

@@ -8,7 +8,7 @@ import { LayoutTable } from './LayoutTable';
 import { LineRow } from '../components/Buy';
 import { useMedia } from '../components/useMedia';
 import { say, stopSpeaking } from '../components/speak';
-import { track, trackOnce } from '../analytics';
+import { markTiming, track, trackOnce } from '../analytics';
 import { toolById } from '../tools';
 // Types only from the three.js side: a value import would pull three.js into the shell (PF-02 rule).
 import type { Controls, TagPoint } from '../scene/Build3D';
@@ -88,6 +88,9 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
   const [playing, setPlaying] = useState(false);
   const [playAll, setPlayAll] = useState(false);
   // read from the play clock, so ticking it does not restart the instruction being read
+  useEffect(() => {
+    markTiming('content');
+  }, []);
   const keepGoing = useRef(playAll);
   useEffect(() => {
     keepGoing.current = playAll;
@@ -461,6 +464,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
               controls={controls}
               inline={inline}
               stepId={stepId}
+              stepIndex={cur + 1}
               setCam={setCam}
               g={g}
               H={H}

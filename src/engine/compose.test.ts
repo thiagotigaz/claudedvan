@@ -25,6 +25,29 @@ describe('sample recipes', () => {
   }
 });
 
+describe('the family build battery bank (D2)', () => {
+  const status = (id: string) => compose(family).checks.find((c) => c.id === id)?.status;
+
+  it('carries two batteries', () => {
+    expect(family.values['lifepo4-12v.count']).toBe(2);
+  });
+
+  it('runs the AC all night and covers the day', () => {
+    expect(status('ac-battery')).toBe('ok');
+    expect(status('energy-day')).toBe('ok');
+    expect(status('energy-days')).toBe('ok');
+  });
+
+  it('still fits the cupboard', () => {
+    expect(status('bay-fit')).not.toBe('fail');
+  });
+
+  it('costs one more battery than a single-battery build', () => {
+    const one = compose({ ...family, values: { ...family.values, 'lifepo4-12v.count': 1 } });
+    expect(compose(family).totals.now).toBeGreaterThan(one.totals.now + 700);
+  });
+});
+
 describe('every module in every van', () => {
   for (const van of VANS) {
     for (const slot of SLOTS) {
@@ -36,6 +59,22 @@ describe('every module in every van', () => {
       }
     }
   }
+
+  it('the power cupboard composes in every van with every under-bed option, and falls back to the bay without a drawer unit', () => {
+    const cupboard = { ...family, values: { ...family.values, 'lifepo4-12v.place': 'cupboard' } };
+    for (const van of VANS) {
+      for (const m of choicesFor('underbed')) {
+        const p = compose({ ...withModule(cupboard, 'underbed', m.id), van: van.id });
+        expect(p.problems, `${m.id} in ${van.id}`).toEqual([]);
+        const has = p.solids.some((s) => s.part === 'power-cupboard');
+        expect(p.checks.some((c) => c.id === 'power-cupboard'), `${m.id} in ${van.id}`).toBe(!has);
+        expect(p.runs.some((r) => r.id === 'run-cupboard'), `${m.id} in ${van.id}`).toBe(has);
+      }
+    }
+    const open = compose({ ...withModule(cupboard, 'underbed', 'open-garage') });
+    expect(open.solids.some((s) => s.part === 'power-cupboard')).toBe(false);
+    expect(open.checks.find((c) => c.id === 'power-cupboard')?.status).toBe('warn');
+  });
 
   it('an empty optional slot still composes', () => {
     for (const slot of SLOTS.filter((s) => !s.required)) {

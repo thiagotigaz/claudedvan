@@ -80,7 +80,11 @@ Spec §6. Files: `src/modules/bathroom.ts`, `src/modules/galley.ts`, `src/module
    reachable when belted, clear of every solid. Galley modules publish it only when there's no
    seats module, and then at a spot clear of every solid.
 3. Build-wide check `fixture-clear`: fails when a wall fixture (`dc`, `ac` with a `fitting`) sits
-   inside another module's solid or directly above one within 12".
+   inside another module's solid or directly above one within 12". "Solid" means furniture: boxes of
+  `future`, `ply`, `lumber`, `drawer` or `metal` at least 6" in every direction. Thin sheets (floor
+  build-up, bed decks, ledgers, counter tops), mattresses, wall layers and the base module's
+  reservations are skipped, or every socket by a bed or over the floor would fail. Fixtures carry the
+  `module` that published them, so a module's own sockets are fine in its own boxes.
 - **Tests:** `toilet-cabinet` with `side: passenger, position: front` passes `bath-slider` and
   `slider-clear` in every Transit van; `family-bath-front-transit` passes `fixture-clear`; the new
   check fails on a fixture placed inside a cabinet (unit test).
