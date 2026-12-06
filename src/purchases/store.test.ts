@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { addCopy, addNew, addSample, addShared, removeForUndo, restoreRemoved } from '../builds/session';
+import { addBuild, type BuildsResult, type BuildsStore } from '../builds/store';
+import { RECIPES } from '../recipes';
 import {
+  isPurchasesChange,
+  keepAfterDelete,
+  purchasesFor,
   MAX_PURCHASES_BYTES,
   MAX_PURCHASES_PER_BUILD,
   PURCHASES_BAK_KEY,
@@ -463,5 +469,81 @@ describe('ids', () => {
   it('ignores an id in the draft', () => {
     const s = ok(addPurchase(empty(), 'b1', { ...draft(extra), id: 'mine1234' } as Omit<Purchase, 'id'>, ids()));
     expect(idsOf(forBuild(s, 'b1'))).toEqual(['p1000000']);
+  });
+});
+
+describe('purchases and the builds list', () => {
+  let n = 0;
+  const deps = () => ({ newId: () => `build${++n}` });
+  const okBuilds = (r: BuildsResult): BuildsStore => {
+    if (!r.ok) throw new Error(r.error.message);
+    return r.store;
+  };
+  /** Two builds, b-one and b-two, with purchases on both. */
+  const setup = () => {
+    let builds: BuildsStore = { v: 1, active: '', builds: [] };
+    builds = okBuilds(addBuild(builds, structuredClone(RECIPES[0]), { kind: 'sample' }, { newId: () => 'b-one' }));
+    builds = okBuilds(addBuild(builds, structuredClone(RECIPES[0]), { kind: 'sample' }, { newId: () => 'b-two' }));
+    const purchases: PurchasesStore = { v: 1, builds: { 'b-one': [base], 'b-two': [extra] } };
+    return { builds, purchases };
+  };
+
+  it('delete then Undo keeps the purchases: the store is not touched by a delete', () => {
+    const { builds, purchases } = setup();
+    const r = removeForUndo(builds, 'b-one');
+    if (!r.ok) throw new Error(r.error.message);
+    const back = restoreRemoved(r.store, r.removed);
+    expect(back.builds.some((b) => b.id === 'b-one')).toBe(true);
+    expect(forBuild(purchases, 'b-one')).toEqual([base]);
+  });
+
+  it('a delete that stands drops that build only', () => {
+    const { builds, purchases } = setup();
+    const r = removeForUndo(builds, 'b-one');
+    if (!r.ok) throw new Error(r.error.message);
+    const next = keepAfterDelete(purchases, r.removed.build.id);
+    expect(forBuild(next, 'b-one')).toEqual([]);
+    expect(forBuild(next, 'b-two')).toEqual([extra]);
+    expect(purchases.builds['b-one']).toEqual([base]); // the old store is unchanged
+  });
+
+  it('a build with no entry leaves the store as it is, so nothing is written', () => {
+    const { purchases } = setup();
+    expect(keepAfterDelete(purchases, 'nobody')).toBe(purchases);
+  });
+
+  it('a copy, a sample, a shared build and a new build all start with no purchases', () => {
+    const { builds, purchases } = setup();
+    const made = [
+      okBuilds(addCopy(builds, 'b-one', deps())),
+      okBuilds(addSample(builds, RECIPES[0], deps())),
+      okBuilds(addShared(builds, structuredClone(RECIPES[0]), deps())),
+      okBuilds(addNew(builds, RECIPES[0].van, RECIPES, deps())),
+    ];
+    for (const s of made) {
+      expect(s.builds.length).toBe(3);
+      expect(s.active).not.toBe('b-one');
+      expect(s.active).not.toBe('b-two');
+      expect(forBuild(purchases, s.active)).toEqual([]);
+    }
+  });
+
+  it('while previewing, the list is empty, the same list every time, and nothing is written', () => {
+    const { purchases } = setup();
+    const setItem = vi.fn();
+    const a = purchasesFor(purchases, 'b-one', true);
+    const b = purchasesFor(purchases, 'b-two', true);
+    expect(a).toEqual([]);
+    expect(a).toBe(b);
+    expect(purchasesFor(purchases, 'b-one', false)).toEqual([base]);
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
+  it('isPurchasesChange is true only for the purchases key on the same storage', () => {
+    const storage = fakeStorage();
+    expect(isPurchasesChange({ key: PURCHASES_KEY, storageArea: storage as unknown as Storage }, storage)).toBe(true);
+    expect(isPurchasesChange({ key: PURCHASES_KEY, storageArea: fakeStorage() as unknown as Storage }, storage)).toBe(false);
+    expect(isPurchasesChange({ key: 'camper-workbench.builds', storageArea: storage as unknown as Storage }, storage)).toBe(false);
+    expect(isPurchasesChange({ key: null, storageArea: null }, storage)).toBe(false);
   });
 });

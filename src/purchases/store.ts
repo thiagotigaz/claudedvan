@@ -359,3 +359,16 @@ export function dropBuild(store: PurchasesStore, buildId: string): PurchasesStor
   for (const id of Object.keys(store.builds)) if (id !== buildId) builds[id] = store.builds[id];
   return { v: 1, builds };
 }
+
+/** A `storage` event from another tab that changed the saved purchases. */
+export const isPurchasesChange = (e: Pick<StorageEvent, 'key' | 'storageArea'>, storage: unknown): boolean => e.key === PURCHASES_KEY && e.storageArea === storage;
+
+/** What a page shows for the build: nothing while a shared or Explore build is only being previewed. */
+export const purchasesFor = (store: PurchasesStore, buildId: string, previewing: boolean): Purchase[] => (previewing ? NO_PURCHASES : forBuild(store, buildId));
+
+/** The one empty list, so its identity stays the same from one render to the next. */
+export const NO_PURCHASES: Purchase[] = Object.freeze([]) as unknown as Purchase[];
+
+/** The store once a build's Undo has closed: the same store when the build has no entry, so nothing is written for it. */
+export const keepAfterDelete = (store: PurchasesStore, buildId: string): PurchasesStore =>
+  Object.prototype.hasOwnProperty.call(store.builds, buildId) ? dropBuild(store, buildId) : store;
