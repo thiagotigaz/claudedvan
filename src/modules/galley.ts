@@ -143,12 +143,12 @@ export const GALLEY_LATER = defineModule({
     return {
       solids: b.out,
       fixtures: [
-        { id: 'fridge', label: 'Fridge', system: 'dc', cable: 'wire-10-2', fitting: 'socket-12v', step: 'layout', x: wall(6), h: 6, d: d0 + 10 },
-        { id: 'pump', label: 'Water pump', system: 'dc', cable: 'wire-10-2', step: 'layout', x: wall(4), h: 4, d: d1 - 8 },
-        { id: 'usb-galley', label: 'USB, galley', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: d0 + 6 },
+        { id: 'fridge', label: 'Fridge', system: 'dc', cable: 'wire-10-2', fitting: 'socket-12v', draw: { amps: 8, source: 'estimate', note: 'A 12V compressor fridge running flat out; the catalog rows give no current.', drop: 3 }, step: 'layout', x: wall(6), h: 6, d: d0 + 10 },
+        { id: 'pump', label: 'Water pump', system: 'dc', cable: 'wire-10-2', draw: { amps: 7, source: 'estimate', note: 'A 12V diaphragm pump under load; the catalog row gives no current.', drop: 3 }, step: 'layout', x: wall(4), h: 4, d: d1 - 8 },
+        { id: 'usb-galley', label: 'USB, galley', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', draw: { amps: 3, source: 'estimate', note: 'A dual fast-charge USB socket at about 36 W; the catalog row gives no input current.', drop: 3 }, step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: d0 + 6 },
         // a seats module owns the bench USB; without one it goes on the galley's own wall, beside the galley
-        ...(ctx.has('seats') ? [] : [{ id: 'usb-bench', label: 'USB, bench', note: 'For the kids while driving.', system: 'dc' as const, cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: (d0 + d1) / 2 }]),
-        { id: 'ac-galley', label: '120V outlet, galley', system: 'ac', cable: 'wire-12-3', fitting: 'ac-outlet', step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: d1 - 6 },
+        ...(ctx.has('seats') ? [] : [{ id: 'usb-bench', label: 'USB, bench', note: 'For the kids while driving.', system: 'dc' as const, cable: 'wire-14-2', fitting: 'usb-socket', draw: { amps: 3, source: 'estimate', note: 'A dual fast-charge USB socket at about 36 W; the catalog row gives no input current.', drop: 3 } as const, step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: (d0 + d1) / 2 }]),
+        { id: 'ac-galley', label: '120V outlet, galley', system: 'ac', cable: 'wire-12-3', fitting: 'ac-outlet', draw: { amps: 20, source: 'spec', ref: 'Valterra DG20TVP 20 A receptacle: https://pplmotorhomes.com/parts/electrical-plumbing-lp-gas/rv-electrical-systems-and-accessories/switches-receptacles/speed-box-dcor-receptacle-wcover-20a-white_55-2598', note: 'A spare outlet, judged at its socket rating.', drop: 3 }, step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: d1 - 6 },
         { id: 'sink-cold', label: 'Sink cold line', system: 'cold', step: 'layout', x: sinkX, h: v.height - 10, d: (d0 + d1) / 2 },
         { id: 'sink-hot', label: 'Sink hot line', note: 'Capped until there is a water heater.', system: 'hot', step: 'layout', x: sinkX - at.s, h: v.height - 10, d: (d0 + d1) / 2 },
         // a water module may already hold the tank
@@ -424,12 +424,12 @@ export const GALLEY_BUILD = defineModule({
     const pumpH = ownTank ? floorTop + TANK.h + 3 : floorTop + 4;
     const pumpD = ownTank ? tankD : sinkBay ? (sinkBay.d0 + sinkBay.d1) / 2 : (store.d0 + store.d1) / 2;
     const fixtures: Fixture[] = [
-      ...(fm && fridgeBay ? [{ id: 'fridge', label: 'Fridge', system: 'dc' as const, cable: 'wire-10-2', fitting: 'socket-12v', step: 'layout', x: wall(6), h: 6, d: (fridgeBay.d0 + fridgeBay.d1) / 2 }] : []),
-      ...(water ? [{ id: 'pump', label: 'Water pump', system: 'dc' as const, cable: 'wire-10-2', step: 'layout', x: wall(pumpH), h: pumpH, d: pumpD }] : []),
-      { id: 'usb-galley', label: 'USB, galley', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: d0 + 6 },
+      ...(fm && fridgeBay ? [{ id: 'fridge', label: 'Fridge', system: 'dc' as const, cable: 'wire-10-2', fitting: 'socket-12v', draw: { amps: 8, source: 'estimate', note: 'A 12V compressor fridge running flat out; the catalog rows give no current.', drop: 3 } as const, step: 'layout', x: wall(6), h: 6, d: (fridgeBay.d0 + fridgeBay.d1) / 2 }] : []),
+      ...(water ? [{ id: 'pump', label: 'Water pump', system: 'dc' as const, cable: 'wire-10-2', draw: { amps: 7, source: 'estimate', note: 'A 12V diaphragm pump under load; the catalog row gives no current.', drop: 3 } as const, step: 'layout', x: wall(pumpH), h: pumpH, d: pumpD }] : []),
+      { id: 'usb-galley', label: 'USB, galley', system: 'dc', cable: 'wire-14-2', fitting: 'usb-socket', draw: { amps: 3, source: 'estimate', note: 'A dual fast-charge USB socket at about 36 W; the catalog row gives no input current.', drop: 3 }, step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: d0 + 6 },
       // a seats module owns the bench USB; without one it goes on the galley's own wall, beside the galley
-      ...(ctx.has('seats') ? [] : [{ id: 'usb-bench', label: 'USB, bench', note: 'For the kids while driving.', system: 'dc' as const, cable: 'wire-14-2', fitting: 'usb-socket', step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: (d0 + d1) / 2 }]),
-      { id: 'ac-galley', label: '120V outlet, galley', system: 'ac', cable: 'wire-12-3', fitting: 'ac-outlet', step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: d1 - 6 },
+      ...(ctx.has('seats') ? [] : [{ id: 'usb-bench', label: 'USB, bench', note: 'For the kids while driving.', system: 'dc' as const, cable: 'wire-14-2', fitting: 'usb-socket', draw: { amps: 3, source: 'estimate', note: 'A dual fast-charge USB socket at about 36 W; the catalog row gives no input current.', drop: 3 } as const, step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: (d0 + d1) / 2 }]),
+      { id: 'ac-galley', label: '120V outlet, galley', system: 'ac', cable: 'wire-12-3', fitting: 'ac-outlet', draw: { amps: 20, source: 'spec', ref: 'Valterra DG20TVP 20 A receptacle: https://pplmotorhomes.com/parts/electrical-plumbing-lp-gas/rv-electrical-systems-and-accessories/switches-receptacles/speed-box-dcor-receptacle-wcover-20a-white_55-2598', note: 'A spare outlet, judged at its socket rating.', drop: 3 }, step: 'layout', x: wall(v.height + 6), h: v.height + 6, d: d1 - 6 },
       ...(hasSink
         ? [
             { id: 'sink-cold', label: 'Sink cold line', system: 'cold' as const, step: 'layout', x: sinkX, h: sinkH, d: sinkD },

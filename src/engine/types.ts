@@ -243,6 +243,23 @@ export interface Run {
   ft?: number;
 }
 
+/**
+ * What a powered fixture draws, for the circuits (wiring-and-safety §5.1).
+ * Peak running current, not the daily average that `Load` holds for the energy budget.
+ */
+export interface Draw {
+  /** current the circuit carries while the load runs flat out, amps at 12 V (or at 120 V for `ac`) */
+  amps: number;
+  source: 'spec' | 'estimate';
+  /** manual or spec sheet page for a `spec` draw */
+  ref?: string;
+  note?: string;
+  /** the fuse or breaker the maker names, if it names one */
+  fuse?: number;
+  /** voltage drop allowed, percent: 10 for lights, 3 for everything else */
+  drop: 3 | 10;
+}
+
 /** The end of a run: a socket, light, speaker or stub left for later. */
 export interface Fixture {
   id: string;
@@ -253,6 +270,8 @@ export interface Fixture {
   cable?: string;
   /** socket, light or valve fitted at the end, bought per fixture */
   fitting?: string;
+  /** what it draws, for every fixture with a `cable` and a `dc`, `ac` or `main` system */
+  draw?: Draw;
   step: string;
   x: number;
   h: number;

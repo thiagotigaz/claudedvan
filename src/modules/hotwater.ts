@@ -86,7 +86,9 @@ export const WATER_HEATER_120V = defineModule({
     const fixtures: Fixture[] = [
       ...at.water,
       {
-        id: 'water-heater-power', label: '120V outlet, water heater', note: 'Its own 15 A circuit. Live on shore power, or with the inverter on.', system: 'ac', cable: 'wire-12-3', fitting: 'ac-outlet', step: 'layout',
+        id: 'water-heater-power', label: '120V outlet, water heater', note: 'Its own 15 A circuit. Live on shore power, or with the inverter on.', system: 'ac', cable: 'wire-12-3', fitting: 'ac-outlet',
+        draw: { amps: 12, source: 'spec', ref: 'Bosch Tronic 3000 T ES2.5, 120V 1440 W 12 A (catalog row bosch-es25): https://www.walmart.com/ip/5701546716', note: 'The default water heater; no breaker size is named in the row, so no fuse is set here.', drop: 3 },
+        step: 'layout',
         x: side * (g.halfAt(powerH) - 0.25), h: powerH, d: cd,
       },
     ];
@@ -193,8 +195,8 @@ export const WATER_HEATER_PROPANE = defineModule({
     const lpH = 18;
     const fixtures: Fixture[] = [
       ...at.water,
-      { id: 'water-heater-power', label: 'Water heater 12V', note: 'Under 3 A, for the fan and igniter. Fuse 5 A at the bay.', system: 'dc', cable: 'wire-14-2', step: 'layout', x: side * (g.halfAt(box.h1 + 2) - 0.25), h: box.h1 + 2, d: box.d1 + 2 },
-      { id: 'lp-alarm', label: 'Propane and CO alarm', note: 'About 18" up: propane sinks.', system: 'dc', cable: 'wire-14-2', step: 'layout', x: -(g.halfAt(lpH) - 0.25), h: lpH, d: lpD },
+      { id: 'water-heater-power', label: 'Water heater 12V', note: 'Under 3 A, for the fan and igniter. Fuse 5 A at the bay.', system: 'dc', cable: 'wire-14-2', draw: { amps: 3, source: 'spec', ref: 'Camplux RS264B, 12V under 3 A (catalog row camplux-rs264): https://www.homedepot.com/p/CAMPLUX-Pro-10-65-000-BTU-Max-3-9-GPM-RV-Propane-Tankless-Water-Heater-with-Door-and-2-Years-Warranty-Black-RS264B/323312676', note: 'The row gives an upper bound ("under 3 A") and no maker fuse, so no fuse is set here.', drop: 3 }, step: 'layout', x: side * (g.halfAt(box.h1 + 2) - 0.25), h: box.h1 + 2, d: box.d1 + 2 },
+      { id: 'lp-alarm', label: 'Propane and CO alarm', note: 'About 18" up: propane sinks.', system: 'dc', cable: 'wire-14-2', draw: { amps: 0.1, source: 'estimate', note: 'A propane and CO alarm draws a fraction of an amp; no model is named in the catalog.', drop: 3 }, step: 'layout', x: -(g.halfAt(lpH) - 0.25), h: lpH, d: lpD },
     ];
     const dims = `a ${fmtIn(CAMPLUX.cut)} x ${fmtIn(CAMPLUX.tall)} cutout in the wall with ${fmtIn(inside)} of depth inside`;
     const where = at.region?.name ?? 'where you make room';

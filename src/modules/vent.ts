@@ -26,7 +26,7 @@ export const MAXXFAN = defineModule({
     return {
       solids: b.out,
       loads: [{ id: 'fan', label: 'Roof fan', watts: 18, hoursPerDay: 8, step: 'fan' }],
-      fixtures: [{ id: 'fan-power', label: 'Roof fan power', system: 'dc', cable: 'wire-14-2', step: 'layout', x: HOLE / 2, h: p.interiorHeight, d: at }],
+      fixtures: [{ id: 'fan-power', label: 'Roof fan power', system: 'dc', cable: 'wire-14-2', draw: { amps: 1.5, source: 'estimate', note: 'The 18 W the energy budget uses, at 12 V; the catalog row gives no peak current.', drop: 3 }, step: 'layout', x: HOLE / 2, h: p.interiorHeight, d: at }],
       checks: [{ id: 'fan-gap', label: 'Fan hole between roof bows', value: gap ? `${fmtIn(gap[1] - gap[0])} gap` : 'no gap', status: gap ? 'ok' : 'fail', detail: `The ${fmtIn(HOLE)} hole needs a gap between bows at least ${fmtIn(HOLE + 2)} wide.` }],
       steps: [
         {

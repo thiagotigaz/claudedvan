@@ -341,7 +341,7 @@ export const LIFEPO4_12V = defineModule({
     ];
     const fixtures: Fixture[] = [];
     if (shore && !ctx.fixtures.some((f) => f.id === 'shore')) {
-      fixtures.push({ id: 'shore', label: 'Shore power inlet', note: 'Driver side, low, near the electrical bay.', system: 'ac', cable: 'wire-12-3', fitting: 'shore-inlet', step: 'layout', x: -(ctx.g.halfAt(12) - 0.25), h: 12, d: Math.max(4, ctx.g.well.d0 - 6) });
+      fixtures.push({ id: 'shore', label: 'Shore power inlet', note: 'Driver side, low, near the electrical bay.', system: 'ac', cable: 'wire-12-3', fitting: 'shore-inlet', draw: { amps: 30, source: 'estimate', note: 'The inlet in the catalog is rated 30 A; the row links to a search page, not a maker sheet.', drop: 3 }, step: 'layout', x: -(ctx.g.halfAt(12) - 0.25), h: 12, d: Math.max(4, ctx.g.well.d0 - 6) });
     }
     const loads: Load[] = inverter ? [{ id: 'inverter-idle', label: 'Inverter idle', watts: IDLE[inverter] ?? 15, hoursPerDay: 4, step }] : [];
     const acOutlets = ctx.fixtures.filter((f) => f.system === 'ac' && f.id !== 'shore');

@@ -105,7 +105,7 @@ function toilet(ctx: Ctx, kind: string, side: number, x: number, d: number) {
   const bom: BomLine[] = [];
   const steps: Step[] = [];
   if (kind === 'composting') {
-    fixtures.push({ id: 'toilet-fan', label: 'Composting toilet fan', system: 'dc', cable: 'wire-14-2', step: 'layout', x: side * (ctx.g.halfAt(10) - 0.25), h: 10, d });
+    fixtures.push({ id: 'toilet-fan', label: 'Composting toilet fan', system: 'dc', cable: 'wire-14-2', draw: { amps: 0.25, source: 'estimate', note: 'The catalog row says about 1.7 Ah a day; no peak is published. 0.25 A is above the 2 W the energy budget uses.', drop: 3 }, step: 'layout', x: side * (ctx.g.halfAt(10) - 0.25), h: 10, d });
     bom.push({ item: 'natures-head', qty: 1, step: 'bathroom' }, { item: 'toilet-vent', qty: 1, step: 'toilet-vent' });
     steps.push({
       id: 'toilet-vent', phase: 'prep', order: 37, view: 'side', hours: 2, needs: ['layout'],
@@ -220,7 +220,7 @@ export const WET_BATH = defineModule({
       ...t.fixtures,
       { id: 'shower-cold', label: 'Shower, cold', system: 'cold', step: 'layout', x: wallX, h: 48, d: at.d0 + 6 },
       { id: 'shower-hot', label: 'Shower, hot', note: 'Capped until there is a water heater.', system: 'hot', step: 'layout', x: wallX, h: 48, d: at.d0 + 7 },
-      { id: 'bath-fan', label: 'Bathroom exhaust fan', system: 'dc', cable: 'wire-14-2', step: 'layout', x: s * (g.halfAt(H - 6) - 0.25), h: H - 6, d: mid },
+      { id: 'bath-fan', label: 'Bathroom exhaust fan', system: 'dc', cable: 'wire-14-2', draw: { amps: 1.7, source: 'estimate', note: 'The 20 W the energy budget uses, at 12 V. No fan is named, so there is no sheet to cite.', drop: 3 }, step: 'layout', x: s * (g.halfAt(H - 6) - 0.25), h: H - 6, d: mid },
     ];
     const how: How[] = [
       { text: 'Set the shower pan in a bed of sealant over the drain fitting, level both ways.', show: ['shower-pan', 'shower-drain'] },
