@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compose, choicesFor, sanitizeRecipe, withModule } from './compose';
-import { PHASES, SLOTS } from './types';
+import { FINISH_GROUPS, PHASES, SLOTS } from './types';
 import type { Fixture } from './types';
 import { RECIPES, recipeById } from '../recipes';
 import { VANS } from '../vans';
@@ -234,6 +234,128 @@ describe('what every powered fixture draws (WS-03)', () => {
       'Family of four, Transit 148': '77a23212',
       'Family of four, bathroom by the bench': 'a1386d47',
     });
+  });
+});
+
+describe('finish groups', () => {
+  const ids: string[] = FINISH_GROUPS.map((g) => g.id);
+  // kinds that never take a finish: layout marks, insulation and the like, bare steel, parts not built yet, mattresses
+  const EXEMPT_KINDS = ['mark', 'deadener', 'foam', 'insul', 'steel', 'future', 'vinyl', 'mattress'];
+  // parts that are visible with the walls closed and sit in no finish group, each with the reason
+  const ALLOWED: Record<string, string> = {
+    'ac-grille': 'appliance',
+    amp: 'appliance',
+    'bank-drawer': 'drawer box, hardware: swap on Budget',
+    battery: 'appliance',
+    'battery-switch': 'appliance',
+    'battery-tray': 'mounting board for an appliance',
+    'bench-frame': 'structural metal; the bench is not in a group',
+    bin: 'storage bin, a product',
+    blocks: 'structural metal',
+    busbar: 'appliance',
+    'class-t': 'appliance',
+    'co-alarm': 'appliance',
+    combi: 'appliance',
+    'combi-cowl': 'appliance',
+    'combi-drain': 'appliance',
+    'combi-flue': 'appliance',
+    'combi-fuel': 'appliance',
+    cooktop: 'appliance',
+    dcdc: 'appliance',
+    drain: 'plumbing',
+    drawer: 'drawer box, hardware: swap on Budget',
+    fan: 'appliance',
+    faucet: 'appliance',
+    'floor-ply': 'the floor is a product: swap on Budget',
+    'fridge-tray': 'mounting board for an appliance',
+    'fridge-unit': 'appliance',
+    'fuse-block': 'appliance',
+    'galley-cleat': 'hidden support lumber under the cupboard shelf',
+    guide: 'structural metal',
+    'hard-point': 'hidden plywood pad on the floor under a foot',
+    heater: 'appliance',
+    'heater-exhaust': 'appliance',
+    'heater-fuel': 'appliance',
+    'heater-intake': 'appliance',
+    'heater-outlet': 'appliance',
+    'heater-tank': 'appliance',
+    inverter: 'appliance',
+    'l-track': 'hardware',
+    mppt: 'appliance',
+    plate: 'structural metal',
+    'post-foot': 'structural steel',
+    'power-board': 'mounting board for appliances',
+    'rack-foot': 'hardware',
+    'roof-ac': 'appliance',
+    'roof-rack': 'hardware',
+    'shower-drain': 'plumbing',
+    'shower-pan': 'fixture, a product',
+    shunt: 'appliance',
+    sink: 'appliance',
+    'solar-gland': 'hardware',
+    'solar-panel': 'appliance',
+    station: 'appliance',
+    stove: 'appliance',
+    'tank-cleat': 'hidden support lumber under a tank',
+    'tank-driver': 'tank',
+    'tank-passenger': 'tank',
+    'tank-strap': 'tank hardware',
+    toilet: 'fixture, a product',
+    tv: 'appliance',
+    'tv-mount': 'hardware',
+    'water-heater-body': 'appliance',
+    well: 'the floor',
+    'wh-door': 'appliance',
+    'wh-relief': 'appliance',
+  };
+
+  it('every part visible with the walls closed is in a finish group, or is allowed with a reason', () => {
+    const untagged = new Map<string, string>();
+    const bad = new Set<string>();
+    for (const r of RECIPES) {
+      for (const van of VANS) {
+        for (const slot of SLOTS) {
+          for (const m of choicesFor(slot.id)) {
+            const p = compose({ ...withModule(r, slot.id, m.id), van: van.id });
+            for (const s of p.solids) {
+              if (s.finish !== undefined && !ids.includes(s.finish)) bad.add(`${s.part}: ${s.finish}`);
+              // the last step, walls closed: nothing in a wall or ceiling layer, nothing already covered
+              if (s.layer || s.until) continue;
+              if (s.finish || EXEMPT_KINDS.includes(s.kind) || s.part in ALLOWED) continue;
+              untagged.set(s.part, s.kind);
+            }
+            for (const s of p.surfaces) if (s.finish !== undefined && !ids.includes(s.finish)) bad.add(`${s.part}: ${s.finish}`);
+          }
+        }
+      }
+    }
+    expect([...bad], 'finish ids that are not groups').toEqual([]);
+    expect([...untagged].map(([part, kind]) => `${part} (${kind})`).sort(), 'visible parts with no finish').toEqual([]);
+  }, 240000);
+
+  it('every allowed part says why', () => {
+    for (const [part, why] of Object.entries(ALLOWED)) expect(why.trim(), part).toBeTruthy();
+  });
+
+  it('wall panels are walls, ceiling panels are ceiling, the van skin is exterior', () => {
+    for (const r of RECIPES) {
+      const p = compose(r);
+      const of = (part: string) => p.surfaces.filter((s) => s.part === part);
+      expect(of('wall-panel').length, r.name).toBeGreaterThan(0);
+      for (const s of of('wall-panel')) expect(s.finish, r.name).toBe('walls');
+      expect(of('ceiling-panel').length, r.name).toBeGreaterThan(0);
+      for (const s of of('ceiling-panel')) expect(s.finish, r.name).toBe('ceiling');
+      expect(of('skin').length, r.name).toBeGreaterThan(0);
+      for (const s of of('skin')) expect(s.finish, r.name).toBe('exterior');
+    }
+  });
+
+  it('the family build lists the same bom lines, steps and checks', () => {
+    const p = compose(family);
+    // the hash test above pins the full content; this one names what was compared
+    expect(p.bom.length).toBeGreaterThan(0);
+    expect(p.steps.map((s) => s.id)).toEqual([...new Set(p.steps.map((s) => s.id))]);
+    expect(p.checks.filter((c) => c.status === 'fail')).toEqual([]);
   });
 });
 

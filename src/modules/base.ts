@@ -19,9 +19,10 @@ export const BASE = defineModule({
     const H = p.interiorHeight;
     const b = boxes('strip');
     // steel floor, wheel tubs and roof
+    b.as({ finish: 'exterior' });
     b.add('floor-steel', 'steel', -shell.pillarAt(0), shell.pillarAt(0), -floor.top - 0.1, -floor.top, 0, L);
     for (const s of SIDES) b.add('wheel-tub', 'steel', s * (well.x0 + WELL_SIDE), s * shell.pillarAt(0), -floor.top, well.tubTop, well.d0 + 0.5, well.d1 - 0.5);
-    b.as({ layer: 'ceiling' });
+    b.as({ layer: 'ceiling', finish: 'exterior' });
     for (const d of shell.pillars) {
       b.add('roof-bow', 'steel', -shell.pillarAt(H), shell.pillarAt(H), shell.roof, shell.roof + 1.5, d - shell.pillarW / 2, d + shell.pillarW / 2);
     }
@@ -38,10 +39,10 @@ export const BASE = defineModule({
     }
 
     const surfaces: Surface[] = SIDES.flatMap((side) => [
-      { part: 'skin', kind: 'steel', step: 'strip', side, h0: -floor.top, h1: H, d0: 0, d1: L, offset: shell.wallBuild + shell.cavity },
+      { part: 'skin', kind: 'steel', step: 'strip', side, h0: -floor.top, h1: H, d0: 0, d1: L, offset: shell.wallBuild + shell.cavity, finish: 'exterior' },
       ...shell.pillars.map((d): Surface => ({ part: 'pillar', kind: 'pillar', step: 'strip', side, h0: -floor.top, h1: H, d0: Math.max(0, d - shell.pillarW / 2), d1: d + shell.pillarW / 2, offset: shell.wallBuild })),
     ]);
-    surfaces.push({ part: 'skin', kind: 'steel', step: 'strip', side: 0, h0: 0, h1: 0, d0: 0, d1: L, offset: shell.ceilingBuild + 2.5 });
+    surfaces.push({ part: 'skin', kind: 'steel', step: 'strip', side: 0, h0: 0, h1: 0, d0: 0, d1: L, offset: shell.ceilingBuild + 2.5, finish: 'exterior' });
 
     return {
       solids: b.out,
