@@ -163,6 +163,7 @@ src/vans/      one file per van model: bare shell dimensions
 src/modules/   one file per module: options, geometry, steps, parts, shopping list
 src/recipes/   sample builds
 src/gallery/   builds the owner picked for Explore, one file each, checked and composed by gallery.test.ts
+src/finishes/  finish groups' materials, palette and resolve (pure logic, no React)
 src/model/     geometry of the bunk bed and the shell, used by the modules and the drawings
 src/scene/     3D components
 src/views/     2D drawing views
@@ -227,6 +228,8 @@ Copy the closest file in `src/modules/`, give it a new `id` and the same `slot`,
 - reuse the shared step ids other modules depend on: `layout`, `floor-insulate`, `floor-ply`,
   `floor-vinyl`, `wells`, `rivnuts`, `insulate`, `wires`, `rough-check`, `furring`, `wall-panels`,
   `ceiling-panels`,
+- the finish group ids (`FINISH_GROUPS` in `src/engine/types.ts`) are fixed too: `walls`, `ceiling`,
+  `cabinet-boxes`, `cabinet-fronts`, `counters`, `bed-frame`, `exterior`; no part id may equal one,
 - put any new item in `data/catalog.csv`, or in a new `data/catalog-<area>.csv` with the same header
   (every `data/catalog*.csv` is read; ids must be unique across files),
 - a powered fixture says what it draws: any fixture with a `cable` and a `dc`, `ac` or `main` system
