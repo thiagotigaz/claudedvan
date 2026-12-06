@@ -1,7 +1,9 @@
 import { useCallback, useMemo } from 'react';
 import { BuyButton, PriceStatus } from '../components/Buy';
 import { Fold, type FoldDef } from '../components/Fold';
+import { useCatalogDetails } from '../components/useCatalogDetails';
 import { useStored } from '../components/useStored';
+import type { CatalogDetails } from '../engine/catalog';
 import type { Project } from '../engine/compose';
 import { toolsFor, type ToolUse } from '../engine/tools';
 import { usd } from '../model/format';
@@ -14,7 +16,7 @@ const inKit = (u: ToolUse, owned: Set<string>) => !!u.tool.kit && !owned.has(u.t
 /** What a tool still costs you: nothing if you own it, it is a person, the Budget already buys it, or a kit brings it. */
 const toBuy = (u: ToolUse, owned: Set<string>) => (owned.has(u.tool.id) || u.tool.person || u.onList || u.standsIn.length || inKit(u, owned) ? 0 : (u.item?.price ?? 0));
 
-function ToolRow({ u, owned, kitted, toggle, stepNo }: { u: ToolUse; owned: boolean; kitted: boolean; toggle: (id: string) => void; stepNo: (id: string) => number }) {
+function ToolRow({ u, owned, kitted, toggle, stepNo, details }: { u: ToolUse; owned: boolean; kitted: boolean; toggle: (id: string) => void; stepNo: (id: string) => number; details?: Record<string, CatalogDetails> }) {
   const { tool, steps, standsIn, item, options } = u;
   const first = steps[0];
   const alt = (tool.instead ?? []).map((id) => toolById(id)?.name).filter(Boolean);
@@ -56,7 +58,7 @@ function ToolRow({ u, owned, kitted, toggle, stepNo }: { u: ToolUse; owned: bool
             <ul>
               {options.map((o) => (
                 <li key={o.id}>
-                  <span className="tool-oname">{o.name}{o.spec ? <span className="muted"> · {o.spec}</span> : null}</span>
+                  <span className="tool-oname">{o.name}{details?.[o.id]?.spec ? <span className="muted"> · {details[o.id].spec}</span> : null}</span>
                   <span className="mono">{usd(o.price)}</span>
                   <PriceStatus status={o.priceStatus} checked={o.checked} />
                   <BuyButton item={o} compact />
@@ -86,6 +88,7 @@ function ToolRow({ u, owned, kitted, toggle, stepNo }: { u: ToolUse; owned: bool
 
 /** Every tool the build's steps call for, by kind, with when it is first needed and what it costs. */
 export function ToolsPage({ project }: { project: Project }) {
+  const details = useCatalogDetails();
   const uses = useMemo(() => toolsFor(project), [project]);
   const [ownedList, setOwned] = useStored<string[]>('camper-workbench.tools.owned', []);
   const [openFold, setOpenFold] = useStored<string>('camper-workbench.tools.open', 'cut');
@@ -115,7 +118,7 @@ export function ToolsPage({ project }: { project: Project }) {
       guide: g.note,
       body: (
         <ul className="toollist">
-          {list.map((u) => <ToolRow key={u.tool.id} u={u} owned={owned.has(u.tool.id)} kitted={inKit(u, owned)} toggle={toggle} stepNo={stepNo} />)}
+          {list.map((u) => <ToolRow key={u.tool.id} u={u} owned={owned.has(u.tool.id)} kitted={inKit(u, owned)} toggle={toggle} stepNo={stepNo} details={details} />)}
         </ul>
       ),
     };

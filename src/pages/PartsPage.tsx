@@ -3,12 +3,14 @@ import { alternatives, CATALOG } from '../engine/catalog';
 import type { Project } from '../engine/compose';
 import { usd } from '../model/format';
 import { BuyButton, PriceStatus } from '../components/Buy';
+import { useCatalogDetails } from '../components/useCatalogDetails';
 
 /**
  * Every item the tool knows, whether this build uses it or not, with a link to the store.
  * The catalog is shared by every build; add a row to data/catalog.csv to add an item.
  */
 export function PartsPage({ project }: { project: Project }) {
+  const details = useCatalogDetails();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('all');
   const [mine, setMine] = useState(false);
@@ -19,7 +21,7 @@ export function PartsPage({ project }: { project: Project }) {
     (c) =>
       (cat === 'all' || c.category === cat) &&
       (!mine || used.has(c.id)) &&
-      words.every((w) => `${c.name} ${c.spec} ${c.notes} ${c.category}`.toLowerCase().includes(w)),
+      words.every((w) => `${c.name} ${details?.[c.id]?.spec ?? ''} ${details?.[c.id]?.notes ?? ''} ${c.category}`.toLowerCase().includes(w)),
   );
 
   return (
@@ -73,8 +75,8 @@ export function PartsPage({ project }: { project: Project }) {
                 <tr key={c.id} className={l ? '' : 'unused'}>
                   <td className="name">
                     <strong className="small">{c.name}</strong>
-                    {c.spec && <div className="muted small">{c.spec}</div>}
-                    {c.notes && <div className="muted small">{c.notes}</div>}
+                    {details?.[c.id]?.spec && <div className="muted small">{details[c.id].spec}</div>}
+                    {details?.[c.id]?.notes && <div className="muted small">{details[c.id].notes}</div>}
                     {alternatives(c.id).length > 1 && (
                       <div className="small alts">
                         Swaps with:{' '}
