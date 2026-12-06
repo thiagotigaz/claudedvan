@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pageReady, setBuildsCount, track, trackPage } from './analytics';
 import {
   addCopy, addGallery, addNew, addSample, addShared, editActive, isBuildsChange, isFirstVisit, readTabActive, removeForUndo, restoreRemoved,
@@ -16,14 +16,23 @@ import { RECIPES } from './recipes';
 import { SetupPage } from './pages/SetupPage';
 import { ExplorePage } from './pages/ExplorePage';
 import type { CardKind, ExploreCard } from './gallery/explore';
-import { DrawingsPage } from './pages/DrawingsPage';
-import { CutListPage } from './pages/CutListPage';
-import { BudgetPage } from './pages/BudgetPage';
-import { PartsPage } from './pages/PartsPage';
-import { SourcesPage } from './pages/SourcesPage';
-import { ToolsPage } from './pages/ToolsPage';
 // BuildPage has no three.js in it: the 3D is its own lazy chunk, which starts downloading when the Build page opens
 import { BuildPage, loadBuild3D } from './pages/BuildPage';
+
+// The six rarely-used pages are their own chunks; they are prefetched once the app is idle (see the effect in App)
+const loadDrawings = () => import('./pages/DrawingsPage');
+const loadCutList = () => import('./pages/CutListPage');
+const loadBudget = () => import('./pages/BudgetPage');
+const loadTools = () => import('./pages/ToolsPage');
+const loadSources = () => import('./pages/SourcesPage');
+const loadParts = () => import('./pages/PartsPage');
+const RARE = [loadDrawings, loadCutList, loadBudget, loadTools, loadSources, loadParts];
+const DrawingsPage = lazy(() => loadDrawings().then((m) => ({ default: m.DrawingsPage })));
+const CutListPage = lazy(() => loadCutList().then((m) => ({ default: m.CutListPage })));
+const BudgetPage = lazy(() => loadBudget().then((m) => ({ default: m.BudgetPage })));
+const ToolsPage = lazy(() => loadTools().then((m) => ({ default: m.ToolsPage })));
+const SourcesPage = lazy(() => loadSources().then((m) => ({ default: m.SourcesPage })));
+const PartsPage = lazy(() => loadParts().then((m) => ({ default: m.PartsPage })));
 
 const PAGES = [
   { id: 'build', label: 'Build' },
@@ -300,6 +309,22 @@ export function App() {
     if (page === 'build') void loadBuild3D();
   }, [page]);
 
+  // once the shown page has rendered and the browser is idle, fetch the other chunks so switching pages is instant
+  // (skipped on Save-Data; a failed prefetch is silent, the page's own load will retry)
+  useEffect(() => {
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const run = () => {
+      for (const load of [...RARE, loadBuild3D]) void Promise.resolve(load()).catch(() => {});
+    };
+    const w = window as { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback && w.cancelIdleCallback) {
+      const id = w.requestIdleCallback(run);
+      return () => w.cancelIdleCallback!(id);
+    }
+    const timer = setTimeout(run, 2000);
+    return () => clearTimeout(timer);
+  }, []);
+
   // the More sheet (phone): closes on a pick, a tap outside, Escape and any hash change; focus goes in and comes back
   const [moreOpen, setMoreOpen] = useState(false);
   const moreBtn = useRef<HTMLButtonElement>(null);
@@ -446,12 +471,14 @@ export function App() {
         />
       )}
       {page === 'explore' && <ExplorePage onOpen={openCard} viewing={fromCard} />}
-      {page === 'drawings' && <DrawingsPage project={project} />}
-      {page === 'cutlist' && <CutListPage project={project} />}
-      {page === 'budget' && <BudgetPage project={project} setRecipe={edit} readOnly={previewing} />}
-      {page === 'tools' && <ToolsPage project={project} />}
-      {page === 'sources' && <SourcesPage />}
-      {page === 'parts' && <PartsPage project={project} />}
+      <Suspense fallback={<p className="pageloading muted">Loading…</p>}>
+        {page === 'drawings' && <DrawingsPage project={project} />}
+        {page === 'cutlist' && <CutListPage project={project} />}
+        {page === 'budget' && <BudgetPage project={project} setRecipe={edit} readOnly={previewing} />}
+        {page === 'tools' && <ToolsPage project={project} />}
+        {page === 'sources' && <SourcesPage />}
+        {page === 'parts' && <PartsPage project={project} />}
+      </Suspense>
       </ErrorBoundary>
     </div>
   );
