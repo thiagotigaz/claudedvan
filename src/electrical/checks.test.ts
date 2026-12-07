@@ -22,8 +22,7 @@ const outlet = (over: Partial<Branch> = {}): Branch =>
 const inverter: PowerPart = { kind: 'inverter', id: 'inverter', label: 'Inverter', watts: 1000 };
 const fixture = (over: Partial<Fixture> = {}): Fixture => ({ id: 'shore', label: 'Shore power inlet', system: 'ac', step: 'wire', x: -20, h: 10, d: 60, ...over });
 
-const run = (o: OneLine, power: PowerPart[] = [], fixtures: Fixture[] = [], opts?: { strict?: boolean }): Check[] =>
-  electricalChecks(o, { power, fixtures }, opts);
+const run = (o: OneLine, power: PowerPart[] = [], fixtures: Fixture[] = []): Check[] => electricalChecks(o, { power, fixtures });
 const get = (cs: Check[], id: string) => cs.find((c) => c.id === id);
 
 describe('electricalChecks: every check is in group electrical and returns nothing when its feature is absent', () => {
@@ -161,21 +160,19 @@ describe('E-PV1 pv-wire', () => {
 });
 
 describe('E-AC1 ac-breakers', () => {
-  it('warns with no panel, and fails with strict', () => {
+  it('fails with no panel', () => {
     const o = line({ ac: ac({ panel: false, branches: [outlet()] }) });
-    const warn = get(run(o), 'ac-breakers')!;
-    expect(warn.status).toBe('warn');
-    expect(warn.detail).toMatch(/no 120V breaker panel/);
-    expect(warn.detail).toMatch(/WS-07/);
-    expect(get(run(o, [], [], { strict: true }), 'ac-breakers')!.status).toBe('fail');
+    const c = get(run(o), 'ac-breakers')!;
+    expect(c.status).toBe('fail');
+    expect(c.detail).toMatch(/no 120V breaker panel/);
   });
-  it('says the sized breakers are over the wire when there is no panel, and still only warns', () => {
+  it('says the sized breakers are over the wire when there is no panel', () => {
     const c = get(run(line({ ac: ac({ panel: false, branches: [outlet({ fuse: 30 })] }) })), 'ac-breakers')!;
-    expect(c.status).toBe('warn');
+    expect(c.status).toBe('fail');
     expect(c.value).toBe('no panel');
     expect(c.detail).toMatch(/would need are over/);
   });
-  it('fails a breaker over its wire once there is a panel, even without strict', () => {
+  it('fails a breaker over its wire once there is a panel', () => {
     const c = get(run(line({ ac: ac({ branches: [outlet({ fuse: 30 })] }) })), 'ac-breakers')!;
     expect(c.status).toBe('fail');
     expect(c.value).toBe('30 A on 12 AWG');
@@ -188,10 +185,10 @@ describe('E-AC1 ac-breakers', () => {
 });
 
 describe('E-AC2 gfci', () => {
-  it('warns on a plain outlet and says WS-07 adds GFCI', () => {
+  it('warns on a plain outlet and says to fit a GFCI receptacle', () => {
     const c = get(run(line({ ac: ac() }), [], [fixture({ id: 'ac-galley', label: '120V outlet, galley', fitting: 'ac-outlet' })]), 'gfci')!;
     expect(c.status).toBe('warn');
-    expect(c.detail).toMatch(/WS-07/);
+    expect(c.detail).toMatch(/GFCI receptacle/);
   });
   it('is ok when every outlet is GFCI', () => {
     expect(get(run(line({ ac: ac() }), [], [fixture({ id: 'a', fitting: 'gfci' })]), 'gfci')!.status).toBe('ok');
@@ -218,17 +215,15 @@ describe('E-AC3 transfer-switch', () => {
 
 describe('E-AC4 shore-inlet', () => {
   const o = (b: Branch) => line({ ac: ac({ branches: [b] }) });
-  it('warns a 30 A inlet on 12 AWG, and fails with strict', () => {
-    const warn = get(run(o(shoreBranch()), [], [fixture()]), 'shore-inlet')!;
-    expect(warn.status).toBe('warn');
-    expect(warn.value).toBe('30 A on 12 AWG');
-    expect(warn.detail).toMatch(/wire-10-3/);
-    expect(warn.detail).toMatch(/WS-07/);
-    expect(warn.detail).toMatch(/estimated draw/);
-    expect(get(run(o(shoreBranch()), [], [fixture()], { strict: true }), 'shore-inlet')!.status).toBe('fail');
+  it('fails a 30 A inlet on 12 AWG', () => {
+    const c = get(run(o(shoreBranch()), [], [fixture()]), 'shore-inlet')!;
+    expect(c.status).toBe('fail');
+    expect(c.value).toBe('30 A on 12 AWG');
+    expect(c.detail).toMatch(/wire-10-3/);
+    expect(c.detail).toMatch(/estimated draw/);
   });
   it('is ok on wire that takes a 30 A breaker, on the driver side near the rear', () => {
-    const c = get(run(o(shoreBranch({ wire: 'wire-10-3', gauge: '10 AWG', maxFuse: 30 })), [], [fixture()], { strict: true }), 'shore-inlet')!;
+    const c = get(run(o(shoreBranch({ wire: 'wire-10-3', gauge: '10 AWG', maxFuse: 30 })), [], [fixture()]), 'shore-inlet')!;
     expect(c.status).toBe('ok');
   });
   it('warns on the place: the passenger side, or far from the rear', () => {

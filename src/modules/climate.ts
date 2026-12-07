@@ -129,7 +129,7 @@ export const ROOF_AC_120V = defineModule({
       solids: b.out,
       fixtures: [
         { id: 'ac-power', label: 'Air conditioner power, 120V', note: 'Its own 15 A circuit from the inverter and shore power panel.', system: 'ac', cable: 'wire-12-3', draw: { amps: 13, source: 'estimate', note: 'The Dometic Brisk II row in the catalog says about 13 A at 120V; its link is a product-family page, not a spec sheet.', drop: 3 }, step: 'layout', x: 0, h: H, d: at },
-        { id: 'shore', label: 'Shore power inlet', note: `${sideName(bay.side)[0].toUpperCase()}${sideName(bay.side).slice(1)} side, low, near the electrical bay.`, system: 'ac', cable: 'wire-12-3', fitting: 'shore-inlet', draw: { amps: 30, source: 'estimate', note: 'The inlet in the catalog is rated 30 A; the row links to a search page, not a maker sheet.', drop: 3 }, step: 'layout', x: bay.side * (g.halfAt(12) - 0.25), h: 12, d: Math.max(4, g.well.d0 - 6) },
+        { id: 'shore', label: 'Shore power inlet', note: `${sideName(bay.side)[0].toUpperCase()}${sideName(bay.side).slice(1)} side, low, near the electrical bay.`, system: 'ac', cable: 'wire-10-3', fitting: 'shore-inlet', draw: { amps: 30, fuse: 30, source: 'estimate', note: 'The inlet in the catalog is rated 30 A; the row links to a search page, not a maker sheet.', drop: 3 }, step: 'layout', x: bay.side * (g.halfAt(12) - 0.25), h: 12, d: Math.max(4, g.well.d0 - 6) },
       ],
       checks: [
         { id: 'ac-gap', label: 'Air conditioner hole between roof bows', value: gap ? `${fmtIn(gap[1] - gap[0])} gap` : 'no gap', status: gap ? 'ok' : 'fail', detail: 'Needs a 16 1/4" gap between bows that the fan does not use.' },

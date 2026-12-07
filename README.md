@@ -249,6 +249,13 @@ Copy the closest file in `src/modules/`, give it a new `id` and the same `slot`,
   `circuits()` (`src/electrical/circuits.ts`), which returns `Project.circuits`: per branch the wire,
   the run's length, amps, fuse (the maker's or sized) and voltage drop, plus the battery and
   charging sources. A van's `manual.upfit` (Ford's CCP2) is where the charging pair starts.
+- the modules buy what those circuits need: the power module adds the inverter's DC fuse, the fuse
+  block's feed fuse, the 120V breaker panel (when there are 120V branches and a source) and a
+  transfer switch (when shore power and a separate inverter feed the panel; an inverter-charger has
+  one inside), the solar module the controller's output fuse, and 120V outlets are GFCI receptacles
+  (`fitting: 'gfci'`). The shore inlet run is 10/3. The `power-connect` step's last instruction
+  lists the fuse sizes with the circuits on each, written by `compose` from `Project.circuits`. The
+  AC checks `ac-breakers` and `shore-inlet` fail when a build lacks the panel or the cable.
 
 The tests compose every module in every van and fail on any problem.
 
