@@ -5,7 +5,7 @@ export const RECIPES: Recipe[] = [
   {
     id: 'family-four-transit',
     name: 'Family of four, Transit 148',
-    blurb: 'Two adults on a fixed bed across the van, two kids on a bunk that lifts out of the way. A galley with a fridge and sink, overhead cabinets, a toilet cabinet with a portable Porta Potti (any showers are outside), rooftop air conditioning, a ceiling TV and a sound system with a DSP amplifier. The 2nd-row bench folds flat. Cook outside on a slab at the rear doors too. The van is shown in Oxford White (Ford YZ) as a sample colour: the owner has no van yet.',
+    blurb: 'Two adults on a fixed bed across the van, two kids on a bunk that lifts out of the way. A galley with a fridge and sink, overhead cabinets, a toilet cabinet with a portable Porta Potti (any showers are outside), rooftop air conditioning, a ceiling TV and a sound system with a DSP amplifier. The hot water comes from a 120V tank under the sink, and a 2,000 W inverter lets the air conditioner run all night. The 2nd-row bench folds flat. Cook outside on a slab at the rear doors too. The van is shown in Oxford White (Ford YZ) as a sample colour: the owner has no van yet.',
     van: 'transit-148-hr',
     modules: {
       floor: 'floor-foam-ply',
@@ -20,6 +20,8 @@ export const RECIPES: Recipe[] = [
       storage: 'overhead-cabinets',
       climate: 'roof-ac-12v',
       heat: 'diesel-heater',
+      // the 120V tank under the sink: no propane in this build (owner pick, 2026-12-07, ADR-0025)
+      hotwater: 'water-heater-120v',
       media: 'ceiling-tv',
       power: 'lifepo4-12v',
       solar: 'solar-rigid',
@@ -45,7 +47,8 @@ export const RECIPES: Recipe[] = [
       'toilet-cabinet.toilet': 'cassette',
       'lifepo4-12v.dcdc': '50',
       'lifepo4-12v.place': 'cupboard',
-      'lifepo4-12v.inverter': '1000',
+      // 2,000 W carries the 120V water heater and the AC (owner pick, 2026-12-07)
+      'lifepo4-12v.inverter': '2000',
       // two 300 Ah batteries: one gives only 6.6 of 8 h of AC (spec family-build-fixes §2, D2 = A)
       'lifepo4-12v.count': 2,
       'solar-rigid.count': 3,
