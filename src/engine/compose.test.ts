@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { compose, choicesFor, sanitizeRecipe, withModule } from './compose';
+import { MODULES } from '../modules';
+import { BASE } from '../modules/base';
 import { FINISH_GROUPS, PHASES, SLOTS, howOf } from './types';
 import type { Fixture } from './types';
 import { RECIPES, recipeById } from '../recipes';
@@ -585,6 +587,65 @@ describe('the modules buy what the circuits need (wiring and safety)', () => {
       }
       expect(last.text, r.name).toContain(fuseListText(p.circuits));
     }
+  });
+});
+
+describe('modules report numbers (CB-01)', () => {
+  const r1 = (x: number) => Math.round(x * 10) / 10;
+
+  it('the family build reports the fresh water it holds', () => {
+    expect(compose(family).facts.freshGal).toBe(48);
+  });
+
+  it('the family build reports the days its energy check shows, rounded the same way', () => {
+    const p = compose(family);
+    const shown = p.checks.find((c) => c.id === 'energy-days')!.value;
+    expect(p.facts.powerDays).toBeDefined();
+    expect(Number(shown.replace(' days', ''))).toBe(r1(p.facts.powerDays!));
+    expect(p.facts.usableWh).toBeGreaterThan(0);
+  });
+
+  it('a build with no water and no power module has no facts', () => {
+    const bare = withModule(withModule(family, 'water', undefined), 'power', undefined);
+    expect(compose(bare).facts).toEqual({});
+  });
+
+  it('a power station build reports powerDays and usableWh', () => {
+    const p = compose(withModule(family, 'power', 'power-station'));
+    expect(p.facts.powerDays).toBeTypeOf('number');
+    expect(p.facts.usableWh).toBeGreaterThan(0);
+  });
+
+  it('every sample reports facts as an object', () => {
+    for (const r of RECIPES) expect(compose(r).facts, r.name).toBeTypeOf('object');
+  });
+
+  it('no two modules set the same key in any sample', () => {
+    const seen = new Map<string, string>();
+    const clashes: string[] = [];
+    const note = (owner: string, facts: object | undefined) => {
+      for (const key of Object.keys(facts ?? {})) {
+        const was = seen.get(key);
+        if (was && was !== owner) clashes.push(`${key}: ${was} and ${owner}`);
+        seen.set(key, owner);
+      }
+    };
+    const spies = [BASE, ...MODULES].map((def) => {
+      const build = def.build;
+      return vi.spyOn(def, 'build').mockImplementation((ctx, v) => {
+        const c = build(ctx, v);
+        note(def.id, c.facts);
+        const settle = c.settle;
+        return settle ? { ...c, settle: (all) => { const s = settle(all); note(def.id, s.facts); return s; } } : c;
+      });
+    });
+    try {
+      for (const r of RECIPES) compose(r);
+    } finally {
+      for (const s of spies) s.mockRestore();
+    }
+    expect(seen.size).toBeGreaterThan(0);
+    expect(clashes).toEqual([]);
   });
 });
 

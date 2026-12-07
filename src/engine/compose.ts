@@ -13,7 +13,7 @@ import { doorCheck, fixtureClear } from './layout';
 import { applyManual, placeZones } from './manual';
 import {
   PHASES, SLOTS, howOf,
-  type Anchor, type AnchorType, type BayItem, type BomLine, type Charge, type Check, type Contribution, type Ctx, type Fixture, type FloorHole, type Load, type ModuleDef, type ParamDefs,
+  type Anchor, type AnchorType, type BayItem, type BomLine, type Charge, type Check, type Contribution, type Ctx, type Facts, type Fixture, type FloorHole, type Load, type ModuleDef, type ParamDefs,
   type PartInfo, type PartRow, type PhaseId, type PowerPart, type Recipe, type Run, type SlotId, type Solid, type Step, type Surface, type Value,
 } from './types';
 
@@ -110,6 +110,8 @@ export interface Project {
   power: PowerPart[];
   circuits: OneLine;
   charges: Charge[];
+  /** numbers the modules report for comparing builds; {} when none report any */
+  facts: Facts;
   problems: string[];
   /** the finish of every tagged part, by part id (finishes spec §6) */
   finishes: Map<string, ResolvedFinish>;
@@ -191,6 +193,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   const charges: Charge[] = [];
   const bay: BayItem[] = [];
   const power: PowerPart[] = [];
+  const facts: Facts = {};
   const settles: NonNullable<Contribution['settle']>[] = [];
   for (const [i, m] of [{ def: BASE, values: {} }, ...modules].entries()) {
     const c = m.def.build(ctx, m.values as never);
@@ -214,6 +217,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
     charges.push(...(c.charges ?? []));
     bay.push(...(c.bay ?? []));
     power.push(...(c.power ?? []));
+    Object.assign(facts, c.facts);
     if (c.settle) settles.push(c.settle);
   }
   // ---- checks that need the whole build: the energy budget, what fits in the bay ----
@@ -221,6 +225,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
     const c = settle({ loads, charges, bay, solids: [...solids] });
     solids.push(...(c.solids ?? []));
     checks.push(...(c.checks ?? []));
+    Object.assign(facts, c.facts);
   }
 
   // ---- the one-line diagram's circuits: wire, amps, fuse and voltage drop per branch (wiring-and-safety §5.3) ----
@@ -333,7 +338,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   }
 
   return {
-    recipe, van, modules, p, g, steps, stepIndex, solids, surfaces, runs, fixtures, anchors, holes, anchorTypes, bom, parts, info, checks, loads, power, circuits: oneLine, charges, problems, finishes,
+    recipe, van, modules, p, g, steps, stepIndex, solids, surfaces, runs, fixtures, anchors, holes, anchorTypes, bom, parts, info, checks, loads, power, circuits: oneLine, charges, facts, problems, finishes,
     totals: { now, later, contingency: Math.round((now * recipe.contingency) / 100), byStep, byModule },
   };
 }
