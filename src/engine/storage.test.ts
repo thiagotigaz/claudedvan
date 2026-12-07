@@ -7,7 +7,8 @@ import { fmtIn } from '../model/format';
 
 const family = RECIPES[0];
 // without wheel-well tanks, so the galley is the one that holds the fresh tank
-const galley = (id: string, values: Recipe['values'] = {}): Recipe => ({ ...withModule(withModule(family, 'water', undefined), 'galley', id), values: { ...family.values, 'galley-build.start': 'after', 'galley-build.length': 42, 'galley-build.stove': 'none', ...values } });
+// and without the water heater (HW-08 put it in the family build): these tests are about the galley's own fit, and hotwater.test.ts covers where the heater goes
+const galley = (id: string, values: Recipe['values'] = {}): Recipe => ({ ...withModule(withModule(withModule(family, 'water', undefined), 'hotwater', undefined), 'galley', id), values: { ...family.values, 'galley-build.start': 'after', 'galley-build.length': 42, 'galley-build.stove': 'none', ...values } });
 const check = (r: Recipe, id: string) => compose(r).checks.find((c) => c.id === id);
 const GALLEY_FIXTURES = ['fridge', 'pump', 'sink-cold', 'sink-hot', 'tank', 'usb-galley', 'ac-galley'];
 

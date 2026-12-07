@@ -39,14 +39,32 @@ describe('the family build battery bank (D2)', () => {
   it('runs the AC all night and covers the day', () => {
     expect(status('ac-battery')).toBe('ok');
     expect(status('energy-day')).toBe('ok');
-    expect(status('energy-days')).toBe('ok');
+    // HW-08: the 120V tank adds a load, so the days off the grid fall to a warning, never a failure
+    expect(['ok', 'warn']).toContain(status('energy-days'));
   });
 
-  it('has no 120V load, so its energy numbers stand and it has no inverter check', () => {
+  it('carries the 120V water heater on a 2,000 W inverter, and its energy numbers include the heater', () => {
     const checks = compose(family).checks;
-    expect(checks.find((c) => c.id === 'energy-day')?.value).toBe('318 of 540 Ah');
-    expect(checks.find((c) => c.id === 'energy-days')?.value).toBe('3.3 days');
-    expect(checks.some((c) => c.id === 'inverter-size')).toBe(false);
+    expect(family.modules.hotwater).toBe('water-heater-120v');
+    expect(family.values['lifepo4-12v.inverter']).toBe('2000');
+    expect(checks.find((c) => c.id === 'inverter-size')?.status).toBe('ok');
+    expect(checks.find((c) => c.id === 'inverter-size')?.value).toBe('1,440 W on 2,000 W');
+    expect(checks.find((c) => c.id === 'energy-day')?.value).toBe('359 of 540 Ah');
+    expect(checks.find((c) => c.id === 'energy-days')?.value).toBe('2.6 days');
+    expect(checks.find((c) => c.id === 'wh-fit')?.status).toBe('ok');
+    expect(checks.find((c) => c.id === 'wh-fit')?.value).toBe('under the galley sink');
+  });
+
+  it('runs the hot line from the heater to the sink', () => {
+    const p = compose(family);
+    const heater = p.fixtures.find((f) => f.id === 'water-heater')!;
+    const sink = p.fixtures.find((f) => f.id === 'sink-hot')!;
+    const hot = p.runs.find((r) => r.id === 'run-sink-hot')!;
+    expect(hot.system).toBe('hot');
+    expect(hot.from).toBe('Water heater');
+    expect(hot.to).toBe(sink.label);
+    expect(hot.pts[0]).toEqual([heater.x, heater.h + 1, heater.d]);
+    expect(hot.pts[hot.pts.length - 1]).toEqual([sink.x, sink.h, sink.d]);
   });
 
   it('still fits the cupboard', () => {
@@ -153,9 +171,10 @@ describe('geometry', () => {
     }
   });
 
-  it('only the post plates, the drain and the heater exhaust, intake and fuel go below the steel floor', () => {
+  it('only the post plates, the drain, the heater exhaust, intake and fuel and the water heater relief line go below the steel floor', () => {
     const below = new Set(p.solids.filter((s) => s.h0 < -p.g.floor.top - 0.11).map((s) => s.part));
-    const allowed = new Set(['drain', 'plate', 'shower-drain', 'heater-exhaust', 'heater-intake', 'heater-fuel', 'heater-tank']);
+    // wh-relief: the 120V tank's relief line leaves down through the floor (HW-08 put the tank in the family build)
+    const allowed = new Set(['drain', 'plate', 'shower-drain', 'heater-exhaust', 'heater-intake', 'heater-fuel', 'heater-tank', 'wh-relief']);
     for (const part of below) expect(allowed.has(part), part).toBe(true);
     expect(below.has('plate')).toBe(true);
   });
@@ -257,6 +276,7 @@ describe('what every powered fixture draws (WS-03)', () => {
     // Re-recorded again by the TV drop: the two family builds hang the 40" TV 5" lower on a long-arm metal mount,
     // so their shopping list, TV steps, tv-view and tv-head change. The other samples did not.
     // Re-recorded once more when the printed fold latch became rattle stops: the TV step text changed.
+    // Re-recorded by HW-08: the family build gained the 120V hot water and the 2,000 W inverter. The other samples did not change.
     expect(out).toEqual({
       'Bare bones weekender, Transit 148': '62fd2751',
       'Couple with a wet bath, power on the passenger side': 'd9df39c1',
@@ -264,7 +284,7 @@ describe('what every powered fixture draws (WS-03)', () => {
       'Couple, Sprinter 144': '3a36af56',
       'Couple, Transit 148': '30b135fd',
       'Family of four, ProMaster 159': '1265f4f2',
-      'Family of four, Transit 148': '140a234d',
+      'Family of four, Transit 148': '4e3b6ac8',
       'Family of four, bathroom by the bench': 'b998c749',
     });
   });
