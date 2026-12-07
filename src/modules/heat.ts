@@ -22,14 +22,23 @@ export const overlaps = (a: Box3, b: Box3, e = 0.01) =>
  * Space the galley keeps around its fixtures until it draws the real things. Width across the
  * van, height, length along it. `wall`: the fixture is on the wall and the thing stands in front.
  */
-const KEEP: Record<string, { w: number; h: number; l: number; wall?: boolean }> = {
+const KEEP: Record<string, { w: number; h: number; l: number; wall?: boolean; h0?: number; fromFixture?: boolean }> = {
   tank: { w: 16, h: 12, l: 24 }, // 20 gal fresh tank
   fridge: { w: 20, h: 20, l: 24, wall: true },
   pump: { w: 7, h: 7, l: 8, wall: true },
-  'sink-cold': { w: 16, h: 40, l: 16 }, // bowl, and the trap down to the drain
+  // The sink's 1-1/2" P-trap and its two supply stops, hanging from the bowl. The galley puts the
+  // fixture (`sink-cold`) 3" under the bowl, where the stops are, so `h0` and `h` are measured from
+  // the fixture, not the floor: the box runs from 1-1/2" under it to the bowl's bottom, 3" above.
+  //   Trap: Plumb Pak PP20940-8, 1-1/2" polypropylene P-trap (Menards SKU 6797414, product page,
+  //   Specifications): overall length 11-1/4", overall height 4-1/8", overall width 1-1/2".
+  //   The length across the van is the trap's 11-1/4" (centred on the drain: which way its arm
+  //   runs is up to the plumber). The length along the van is the trap's 1-1/2" width plus 3/4" each
+  //   side for its slip nuts and the stops: our allowance, not from the sheet. The height is the
+  //   trap's 4-1/8" under the bowl, which covers a stop's 3" body centred on the fixture, too.
+  'sink-cold': { w: 11.25, l: 3, h0: -1.5, h: 3, fromFixture: true },
 };
 /** How much room the galley is assumed to need, said wherever that decides a fit. */
-export const KEEP_NOTE = 'Until the galley draws its insides, it is assumed full of a 20 gal tank (16" x 24"), a fridge (20" x 24"), the pump, and the sink with its trap.';
+export const KEEP_NOTE = 'Until the galley draws its insides, it is assumed full of a 20 gal tank (16" x 24"), a fridge (20" x 24"), the pump, and the sink\'s P-trap (11-1/4" long, 4-1/8" under the bowl) with its two supply stops.';
 
 
 /**
@@ -44,12 +53,21 @@ export function obstacles(ctx: Ctx): (Box3 & { part: string })[] {
     // the speakers module puts its subwoofer across from the bay (if it has one: assume so)
     if (ctx.has('audio')) out.push({ part: 'subwoofer', x0: -bay.x1, x1: -bay.x0, h0: 0, h1: Math.min(14, bay.top) - 1, d0: bay.d0, d1: Math.min(bay.d1, bay.d0 + 16) });
   }
-  for (const f of ctx.fixtures) {
+  out.push(...keepOuts(ctx.fixtures));
+  return out;
+}
+
+/** The space kept clear around the galley's fixtures (tank, fridge, pump, the sink's trap), as boxes. */
+export function keepOuts(fixtures: readonly Fixture[]): (Box3 & { part: string })[] {
+  const out: (Box3 & { part: string })[] = [];
+  for (const f of fixtures) {
     const k = KEEP[f.id];
     if (!k) continue;
     const side = Math.sign(f.x) || -1;
     const [a, b] = k.wall ? [f.x, f.x - side * k.w] : [f.x - k.w / 2, f.x + k.w / 2];
-    out.push({ part: f.id, x0: Math.min(a, b), x1: Math.max(a, b), h0: 0, h1: k.h, d0: f.d - k.l / 2, d1: f.d + k.l / 2 });
+    const h0 = k.fromFixture ? f.h + (k.h0 ?? 0) : (k.h0 ?? 0);
+    const h1 = k.fromFixture ? f.h + k.h : k.h;
+    out.push({ part: f.id, x0: Math.min(a, b), x1: Math.max(a, b), h0, h1, d0: f.d - k.l / 2, d1: f.d + k.l / 2 });
   }
   return out;
 }
@@ -65,13 +83,75 @@ export interface Region {
   top: number;
   within: string[];
   walls: (-1 | 1)[];
+  /** for a cupboard: the room above its shelf, for the reason a fit fails */
+  clear?: number;
 }
 
-/** Inside the galley base, then under the bed, when they are in the build. */
+/** A door stands 1/16" in from its bay's divider, so a bay runs that much past its doors on each side. */
+const GAP = 0.0625;
+/** Doors in one bay are 1/8" apart; doors in two bays are a divider and two gaps (7/8") apart. */
+const SAME_BAY = 0.5;
+
+/**
+ * The built galley's door bays, read from its `galley-door` solids (marks are not visible here).
+ * The sink bay is the one under the `sink` solid; the cupboard over the tank has a tall door that
+ * starts at the floor. Each region runs from the wall to the doors' inner face, and from divider to
+ * divider. Nothing is `within`: the bottom panel, the shelf and the sink bowl are all in the way,
+ * and the box stands on the panel.
+ */
+function galleyBays(ctx: Ctx): Region[] {
+  const doors = ctx.solids.filter((s) => s.part === 'galley-door').sort((a, b) => a.d0 - b.d0);
+  const carcass = ctx.solids.filter((s) => s.part === 'galley-carcass');
+  if (!doors.length || !carcass.length) return [];
+  const side: -1 | 1 = doors[0].x0 + doors[0].x1 < 0 ? -1 : 1;
+  const inner = side < 0 ? Math.min(...doors.map((s) => s.x0)) : Math.max(...doors.map((s) => s.x1));
+  const wall = side < 0 ? Math.min(...carcass.map((s) => s.x0)) : Math.max(...carcass.map((s) => s.x1));
+  const x0 = Math.min(wall, inner);
+  const x1 = Math.max(wall, inner);
+  const group = (list: typeof doors) => {
+    const bays: { d0: number; d1: number; top: number }[] = [];
+    let prev: (typeof doors)[number] | undefined;
+    for (const s of list) {
+      const last = bays[bays.length - 1];
+      if (last && prev && s.d0 - prev.d1 < SAME_BAY) {
+        last.d1 = s.d1 + GAP;
+        last.top = Math.max(last.top, s.h1 + 0.125);
+      } else bays.push({ d0: s.d0 - GAP, d1: s.d1 + GAP, top: s.h1 + 0.125 });
+      prev = s;
+    }
+    return bays;
+  };
+  // the cupboard door stands on the floor; a bay's doors start above the kick
+  const bays = group(doors.filter((s) => s.h0 > 1));
+  const cups = group(doors.filter((s) => s.h0 <= 1));
+  const sink = ctx.solids.find((s) => s.part === 'sink');
+  const sinkD = sink ? (sink.d0 + sink.d1) / 2 : undefined;
+  const dist = (b: { d0: number; d1: number }) => (sinkD === undefined ? Infinity : Math.max(b.d0 - sinkD, sinkD - b.d1, 0));
+  let sinkBay = -1;
+  bays.forEach((b, i) => {
+    if (sinkD !== undefined && (sinkBay < 0 || dist(b) < dist(bays[sinkBay]))) sinkBay = i;
+  });
+  const walls: (-1 | 1)[] = [side];
+  const out: Region[] = [];
+  const region = (id: string, name: string, b: { d0: number; d1: number; top: number }, extra: Partial<Region> = {}): Region => ({ id, name, x0, x1, d0: b.d0, d1: b.d1, top: b.top, within: [], walls, ...extra });
+  if (sinkBay >= 0) out.push(region('sink', 'under the galley sink', bays[sinkBay]));
+  bays.forEach((b, i) => {
+    if (i !== sinkBay) out.push(region('bay', `inside the galley cabinet at ${Math.round(b.d0)}" to ${Math.round(b.d1)}" from the rear doors`, b));
+  });
+  for (const c of cups) {
+    // the room above the cupboard's shelf, which the tank stands under: judged as built
+    const shelves = ctx.solids.filter((s) => s.part === 'galley-shelf' && s.d1 > c.d0 && s.d0 < c.d1);
+    const shelfTop = shelves.length ? Math.max(...shelves.map((s) => s.h1)) : 0;
+    out.push(region('cupboard', 'in the cupboard over the tank', c, { clear: c.top - shelfTop }));
+  }
+  return out;
+}
+
+/** Under the galley sink, in its other door bays, in the cupboard over the tank, then under the bed, when they are in the build. */
 export function places(ctx: Ctx): Region[] {
   const { g, p } = ctx;
   const half = p.widthLow / 2;
-  const out: Region[] = [];
+  const out: Region[] = galleyBays(ctx);
   const galley = ctx.solids.find((s) => s.part === 'galley');
   if (galley) {
     const walls: (-1 | 1)[] = galley.x0 <= -half + 0.5 ? [-1] : galley.x1 >= half - 0.5 ? [1] : [];
@@ -92,8 +172,11 @@ const grid = (a: number, b: number) => {
  * The first free spot for a box `w` across, `l` along and `h` tall, region by region. It stands on
  * the floor or on top of something already there, turned either way. Lowest first, then nearest
  * to `near` [x, d], or against a wall. `wall`: it must stand against the van wall (a cutout).
+ * `upright`: the box keeps its `h` and stays on its base, as a tank must (a water heater is never
+ * laid on its side). Turning only ever swaps `w` and `l`, so this holds with or without it; the
+ * option says so at the call and the test pins it.
  */
-export function findSpot(ctx: Ctx, size: { w: number; l: number; h: number }, regions: Region[], opts: { wall?: boolean; near?: [number, number]; ok?: (b: Box3) => boolean } = {}) {
+export function findSpot(ctx: Ctx, size: { w: number; l: number; h: number }, regions: Region[], opts: { wall?: boolean; near?: [number, number]; ok?: (b: Box3) => boolean; upright?: boolean } = {}) {
   const all = obstacles(ctx);
   for (const r of regions) {
     const inside = all.filter((o) => !r.within.includes(o.part) && o.x1 > r.x0 && o.x0 < r.x1 && o.d1 > r.d0 && o.d0 < r.d1 && o.h0 < r.top);
@@ -529,7 +612,8 @@ export const DIESEL_COMBI = defineModule({
   build: (ctx, v) => {
     const { g } = ctx;
     const steel = -g.floor.top;
-    const regions = places(ctx).filter((r) => v.where === 'auto' || r.id === v.where);
+    // the combi is too big for a cabinet bay or the tank cupboard: it only goes where it always has
+    const regions = places(ctx).filter((r) => (v.where === 'auto' ? r.id === 'galley' || r.id === 'bed' : r.id === v.where));
     const sink = ctx.fixtures.find((f) => f.id === 'sink-hot') ?? ctx.fixtures.find((f) => f.id === 'tank');
     const spot = findSpot(ctx, COMBI, regions, { near: sink ? [sink.x, sink.d] : undefined });
     const box = spot.box ?? fallback(ctx, COMBI, regions);

@@ -97,11 +97,13 @@ describe('the diesel heater', () => {
 describe('the water heater', () => {
   // the propane heater needs 16" of depth at a side wall; the open garage's bins and tracks leave less
   for (const [id, r] of [['water-heater-120v', couple], ['water-heater-propane', withModule(couple, 'underbed', undefined)]] as const) {
-    it(`${id} fits under the couple's bed, clear of everything, with a hot outlet and a cold inlet`, () => {
+    it(`${id} fits in the couple's van, clear of everything, with a hot outlet and a cold inlet`, () => {
       const p = compose(withModule(r, 'hotwater', id));
       expect(p.checks.find((c) => c.id === 'wh-fit')?.status).toBe('ok');
       const body = p.solids.find((s) => s.part === 'water-heater-body')!;
-      const others = p.solids.filter((s) => s.part !== 'water-heater-body' && s.kind !== 'mark' && !s.layer && s.h1 > 0.01);
+      // the galley that is not drawn yet is one block, which a heater inside the galley base stands in by design
+      const inGalley = p.checks.find((c) => c.id === 'wh-fit')?.value === 'inside the galley base';
+      const others = p.solids.filter((s) => s.part !== 'water-heater-body' && !(inGalley && s.part === 'galley') && s.kind !== 'mark' && !s.layer && s.h1 > 0.01);
       for (const s of others) expect(overlaps(s, body), s.part).toBe(false);
       expect(p.fixtures.find((f) => f.id === 'water-heater')?.system).toBe('hot');
       expect(p.fixtures.find((f) => f.id === 'water-heater-cold')?.system).toBe('cold');
@@ -109,9 +111,18 @@ describe('the water heater', () => {
     });
   }
 
-  it('says so when there is no room', () => {
-    // a 36" galley already holds the tank, fridge, pump and sink, and the drawers fill the bed
-    expect(check(withModule(family, 'hotwater', 'water-heater-120v'), 'wh-fit').status).toBe('fail');
+  it('does not assume the family build is full: it lands in a place that is free, or says exactly why not', () => {
+    // the sink's P-trap is now its real size, so the 36" galley may leave the heater room under the sink;
+    // hotwater.test.ts pins where it lands. Either way: a spot clear of everything, or the reason.
+    const p = compose(withModule(family, 'hotwater', 'water-heater-120v'));
+    const fit = p.checks.find((c) => c.id === 'wh-fit')!;
+    if (fit.status === 'ok') {
+      const body = p.solids.find((s) => s.part === 'water-heater-body')!;
+      for (const s of p.solids.filter((s) => s.part !== 'water-heater-body' && s.kind !== 'mark' && !s.layer && s.h1 > 0.01)) expect(overlaps(s, body), s.part).toBe(false);
+    } else {
+      expect(fit.status).toBe('fail');
+      expect(fit.detail).toContain('No room:');
+    }
   });
 
   it('the propane heater buys a propane and CO alarm', () => {
