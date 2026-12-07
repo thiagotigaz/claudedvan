@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { CATALOG } from '../engine/catalog';
 import { decodeShare } from '../engine/share';
+import { FINISH_GROUPS } from '../engine/types';
+import { MATERIALS } from '../finishes';
 import { RECIPES } from '../recipes';
 import { vanById } from '../vans';
 import { MAX_URL, NEW_ISSUE, PASTE_LINK, SITE, galleryIssue, shareLink } from './submit';
@@ -29,6 +32,33 @@ describe('submit to the gallery', () => {
       expect(back.ok && back.recipe.modules).toEqual(r.modules);
     });
   }
+
+  it('every sample stays under the URL limit, with 7 group finishes and 10 swaps added', () => {
+    const groups = new Map<string, string[]>();
+    for (const c of CATALOG) if (c.group !== '') groups.set(c.group, [...(groups.get(c.group) ?? []), c.id]);
+    const swaps: Record<string, string> = {};
+    for (const ids of groups.values()) {
+      if (ids.length >= 2 && Object.keys(swaps).length < 10) swaps[ids[0]] = ids[1];
+    }
+    expect(Object.keys(swaps)).toHaveLength(10);
+    for (const r of RECIPES) {
+      const finishes = Object.fromEntries(
+        FINISH_GROUPS.map((g) => {
+          if (g.id === 'exterior') return [g.id, `factory/${vanById(r.van).paints?.[0]?.code ?? 'YZ'}`];
+          const m = (['paint', 'stain', 'clear', 'natural'] as const).find((id) => MATERIALS[id].fits.includes(g.id))!;
+          return [g.id, m === 'paint' ? 'paint/#2f4f4f' : m === 'stain' ? 'stain/walnut' : m];
+        }),
+      );
+      expect(Object.keys(finishes)).toHaveLength(7);
+      const full = { ...structuredClone(r), swaps, finishes };
+      const issue = galleryIssue(full, vanById(r.van).name);
+      expect(issue.url.length).toBeLessThan(MAX_URL);
+      expect(issue.linkInBody).toBe(true);
+      const back = decodeShare(new URL(issue.link).hash);
+      expect(back.ok && back.recipe.swaps).toEqual(swaps);
+      expect(back.ok && back.recipe.finishes).toEqual(finishes);
+    }
+  });
 
   it('the body has the credit line and the two checkboxes', () => {
     const { body } = read(galleryIssue(RECIPES[0], 'Ford Transit').url);
