@@ -1,0 +1,40 @@
+{
+  "camper-workbench.builds": {
+    "v": 1,
+    "active": "shot-family",
+    "builds": [
+      {
+        "id": "shot-family",
+        "createdAt": "2026-11-02T15:00:00.000Z",
+        "updatedAt": "2026-12-01T18:30:00.000Z",
+        "from": { "kind": "sample", "id": "family-four-transit" },
+        "recipe": {
+          "id": "family-four-transit",
+          "name": "Our Transit",
+          "van": "transit-148-hr",
+          "modules": {
+            "floor": "floor-foam-ply", "walls": "walls-ply", "vent": "maxxfan", "seats": "bench-fold", "bed": "bunk-over-bed",
+            "underbed": "slab-drawers", "water": "wheel-well-tanks", "galley": "galley-build", "bathroom": "toilet-cabinet",
+            "storage": "overhead-cabinets", "climate": "roof-ac-12v", "heat": "diesel-heater", "media": "ceiling-tv",
+            "power": "lifepo4-12v", "solar": "solar-rigid", "electrical": "electrical-star", "audio": "sound-dsp", "plumbing": "pex-roughin"
+          },
+          "values": { "galley-build.start": "over", "galley-build.length": 56, "galley-build.stove": "portable", "galley-build.fridge": "upright", "toilet-cabinet.length": 21 },
+          "contingency": 12
+        }
+      }
+    ]
+  },
+  "camper-workbench.purchases": {
+    "v": 1,
+    "builds": {
+      "shot-family": [
+        { "id": "k3j9a0x1", "line": "dicor", "item": "dicor", "phase": "prep", "qty": 4, "paid": 42, "store": "Home Depot", "date": "2026-12-03" },
+        { "id": "m7p2q8zd", "line": "strut-rail", "item": "strut-rail", "phase": "prep", "qty": 2, "paid": 111.58, "store": "Amazon", "date": "2026-12-04", "note": "two now, three after payday" },
+        { "id": "b4n6t1vw", "line": "butyl-tape", "item": "butyl-tape-recpro", "phase": "prep", "qty": 3, "paid": 48, "store": "RecPro", "date": "2026-12-05" },
+        { "id": "h8c5r2yu", "name": "Work gloves", "phase": "prep", "qty": 1, "paid": 12.5, "store": "Harbor Freight", "date": "2026-12-05" }
+      ]
+    }
+  },
+  "camper-workbench.setup.open": "share",
+  "camper-workbench.setup.mode": "pick"
+}

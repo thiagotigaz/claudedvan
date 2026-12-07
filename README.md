@@ -150,6 +150,7 @@ records everything again.
 | `part_clicked` | A part, wire or pipe is clicked in 3D | `part_id`, `step_id` |
 | `voice_played`, `voice_paused` | Play or pause with Read aloud on | `step_id` |
 | `slider_used` | The bunk slider moves, once per step | `step_id` |
+| `purchase_recorded` | A new purchase is saved on Budget (not an edit or a delete) | `kind` (`plan`, `other` or `extra`), `partial` (`yes` or `no`). No money, name, store or note is sent |
 | `buy_link_clicked` | A store link is clicked | `item_id`, `store`, `page`, `step_id` on Build |
 | `share` | A share link is copied | `method`, `content_type` |
 | `shared_build_opened` | A share link is opened | `valid` |

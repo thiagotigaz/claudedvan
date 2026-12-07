@@ -883,3 +883,40 @@ button.danger { border-color: var(--fail); color: var(--fail); }
   .wgrid { grid-template-columns: 1fr 1fr; }
   .wrow, .wdet, .wsec { break-inside: avoid; }
 }
+
+/* ---------- purchases on Budget: the Bought form in the card, purchase rows, status, Undo bar (spec purchase-tracker 6.1) ---------- */
+.pstatus { font-size: 12px; font-weight: 600; color: var(--ok); margin-top: 3px; }
+.prows { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
+button.prow { width: 100%; text-align: left; font-size: 12px; font-weight: 400; padding: 2px 6px; border-color: transparent; background: var(--bg); overflow-wrap: anywhere; }
+button.boughtbtn { font-weight: 600; padding: 4px 12px; }
+button.boughtbtn.quiet { font-weight: 400; color: var(--muted); }
+.pextra { margin: 10px 0; display: grid; gap: 8px; }
+.pform { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-weight: 400; min-width: 0; }
+.pf-row { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.pf-row > span:first-child { flex: 0 0 52px; color: var(--muted); font-size: 12px; }
+.pf-row > input, .pf-row > select, .pf-qty, .pf-chips, .pf-paid { flex: 1 1 0; min-width: 0; }
+.pf-row select, .pf-row input { max-width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.pf-qty { display: flex; gap: 6px; align-items: center; }
+.pf-qty input { width: 4.5em; flex: 0 1 4.5em; text-align: center; }
+.pf-qty button { min-width: 44px; }
+.pf-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pf-chips input { flex: 1 1 8em; }
+button.chip { border-radius: 999px; padding: 4px 12px; }
+button.chip[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.pf-paid { display: flex; gap: 8px; align-items: center; }
+.pf-paid input { flex: 1; min-width: 0; }
+button.pf-save { font-weight: 700; min-width: 88px; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.pf-more summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 4px 0; }
+.pf-end { display: flex; gap: 8px; justify-content: flex-end; }
+.pform .err { margin: 0; color: var(--fail); }
+.undobar { position: sticky; bottom: 8px; z-index: 5; display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 12px; padding: 4px 8px 4px 14px; border-radius: 10px; background: var(--ink); color: var(--bg); }
+.undobar button { font-weight: 700; }
+tr.hasform td { border-bottom: 0; }
+tr.pformrow td { padding-top: 0; }
+@media (max-width: 640px) {
+  table.fixed tr.hasform { border-bottom: 0; padding-bottom: 0; }
+  table.fixed tr.pformrow { padding: 0 0 8px; }
+  table.fixed tr.pformrow td { padding: 0 8px; }
+  .pf-row > span:first-child { flex-basis: 44px; }
+  .pf-qty input { width: 3.5em; flex-basis: 3.5em; }
+}

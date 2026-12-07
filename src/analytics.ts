@@ -67,6 +67,11 @@ export function wiringViewedParams(section: '12v' | 'charging' | '120v'): { sect
   return { section };
 }
 
+/** The params of `purchase_recorded`: what kind of purchase and whether it is part of a line. No money, names or notes. */
+export function purchaseRecordedParams(kind: 'plan' | 'other' | 'extra', partial: boolean): { kind: string; partial: 'yes' | 'no' } {
+  return { kind, partial: partial ? 'yes' : 'no' };
+}
+
 /** Send an event only the first time this key comes up in the visit, like the first drag on a step. */
 export function trackOnce(key: string, event: string, params?: Params) {
   if (sent.has(key)) return;
