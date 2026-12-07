@@ -45,7 +45,7 @@ describe('compareBuilds', () => {
   it('lists what only each build has: family, couple, family with the bathroom by the bench', () => {
     const only = section(compare(family, couple, bath), 'only').rows[0];
     expect([...only.cells[0].list!].sort()).toEqual(
-      names('wheel-well-tanks', 'galley-build', 'overhead-cabinets', 'diesel-heater', 'lifepo4-12v', 'solar-rigid').sort(),
+      names('wheel-well-tanks', 'galley-build', 'overhead-cabinets', 'diesel-heater', 'lifepo4-12v', 'solar-rigid', 'water-heater-120v').sort(),
     );
     expect([...only.cells[1].list!].sort()).toEqual(names('platform-bed', 'open-garage').sort());
     expect(only.cells[2].text).toBe('Nothing');
