@@ -1,10 +1,10 @@
-import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { track } from '../analytics';
-import { CompareBuilds, type Build } from '../components/CompareBuilds';
+import type { PickOption } from '../components/CompareBuilds';
 import { Fold, type FoldDef } from '../components/Fold';
 import { useStored } from '../components/useStored';
 import { LayoutMap } from '../components/LayoutMap';
-import { MyBuilds, projectOf, type MyBuildsApi } from '../components/MyBuilds';
+import { MyBuilds, type MyBuildsApi } from '../components/MyBuilds';
 import { VanPicker } from '../components/VanPicker';
 import { groupOf, groupSlots } from '../components/slotGroups';
 import { recipeKey, whatIfs, type Summary } from '../components/whatIf';
@@ -17,6 +17,22 @@ import { refHost, usd } from '../model/format';
 import { purchasesFor } from '../purchases/store';
 import { RECIPES } from '../recipes';
 import { vanById } from '../vans';
+
+// Compare builds loads as its own chunk, when its tab opens
+const CompareBuilds = lazy(() => import('../components/CompareBuilds').then((m) => ({ default: m.CompareBuilds })));
+
+// Sample prices already worked out: a sample's price never changes
+const samplePrices = new Map<string, number>();
+
+/** A sample's price. It composes the sample, so it only runs when the "Start from a sample" section is open. */
+function SamplePrice({ recipe }: { recipe: Recipe }) {
+  let now = samplePrices.get(recipe.id);
+  if (now === undefined) {
+    now = compose(recipe).totals.now;
+    samplePrices.set(recipe.id, now);
+  }
+  return <span className="mono">{usd(now)}</span>;
+}
 
 function ParamInput({ k, def, value, changed, onChange, readOnly = false }: { k: string; def: ParamDef; value: Value; changed: boolean; onChange: (v: Value | undefined) => void; readOnly?: boolean }) {
   return (
@@ -268,16 +284,13 @@ export function SetupPage({ recipe, setRecipe, pickSample, project, my, readOnly
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const what = useMemo(() => whatIfs(deferred), [key]);
   const stale = recipeKey(recipe) !== key;
-  const samples = useMemo<Build[]>(() => RECIPES.map((r) => ({ id: r.id, recipe: r, project: compose(r), group: 'Samples' })), []);
-  // Compare builds: the one shown, then your other saved builds, then the samples
-  const saved = useMemo<Build[]>(
-    () => my.store.builds.flatMap((b) => {
-      const p = b.recipe === recipe ? null : projectOf(b.recipe);
-      return p ? [{ id: b.id, recipe: b.recipe, project: p, group: 'Your other builds' }] : [];
-    }),
+  // Compare builds' pickers: names and recipes only. Nothing composes here; Compare composes the columns it shows.
+  const samples = useMemo<PickOption[]>(() => RECIPES.map((r) => ({ kind: 'sample', id: r.id, name: r.name, recipe: r, group: 'Samples' })), []);
+  const saved = useMemo<PickOption[]>(
+    () => my.store.builds.filter((b) => b.recipe !== recipe).map((b) => ({ kind: 'saved', id: b.id, name: b.recipe.name, recipe: b.recipe, group: 'Your other builds' })),
     [my.store.builds, recipe],
   );
-  const builds = useMemo<Build[]>(() => [{ id: 'current', recipe, project }, ...saved, ...samples], [recipe, project, saved, samples]);
+  const builds = useMemo<PickOption[]>(() => [{ kind: 'current', id: 'current', name: recipe.name, recipe }, ...saved, ...samples], [recipe, saved, samples]);
 
   const total = project.totals.now;
   const van = project.van;
@@ -391,14 +404,14 @@ export function SetupPage({ recipe, setRecipe, pickSample, project, my, readOnly
       body: (
         <>
           <div className="samples">
-            {samples.map(({ recipe: r, project: p }) => (
+            {samples.map(({ recipe: r }) => (
               <button key={r.id} type="button" className={`sample${r.id === recipe.id ? ' on' : ''}`} disabled={readOnly} onClick={() => {
                   pickSample(r);
                   track('sample_selected', { sample_id: r.id });
                 }} title={r.blurb}>
                 <strong>{r.name}</strong>
                 <span className="blurb">{r.blurb}</span>
-                <span className="mono">{usd(p.totals.now)}</span>
+                <SamplePrice recipe={r} />
               </button>
             ))}
           </div>
@@ -535,7 +548,9 @@ export function SetupPage({ recipe, setRecipe, pickSample, project, my, readOnly
       </div>
 
       {mode === 'compare' ? (
-        <CompareBuilds builds={builds} />
+        <Suspense fallback={<p className="muted">Working out the builds…</p>}>
+          <CompareBuilds options={builds} project={project} />
+        </Suspense>
       ) : (
         <div className="setupgrid">
           <aside className={`card setupmap${mapOpen ? ' open' : ''}`}>

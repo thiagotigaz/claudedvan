@@ -1,137 +1,253 @@
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { compareChangedParams, track } from '../analytics';
+import { compareBuilds } from '../compare/diff';
+import { buildFacts, glance } from '../compare/facts';
+import { loadPicks, MAX_COLS, savePicks, type Col, type ColKind, type Picks } from '../compare/picks';
+import type { Cell, Row, Section } from '../compare/rows';
 import type { Project } from '../engine/compose';
-import { moduleById } from '../modules';
 import type { Recipe } from '../engine/types';
 import { usd } from '../model/format';
-import { vanById } from '../vans';
 import { LayoutMap, planMap, unionFrame } from './LayoutMap';
-import { groupSlots } from './slotGroups';
-import { summaryOf, type Summary } from './whatIf';
+import { projectOf } from './MyBuilds';
 
-export interface Build {
+/** A build the pickers offer. Names and recipes only: nothing is composed until a column shows it. */
+export interface PickOption {
+  kind: Exclude<ColKind, 'link'>;
   id: string;
+  name: string;
   recipe: Recipe;
-  project: Project;
   /** shown under this heading in the pickers; builds without one come first */
   group?: string;
 }
 
-interface Side {
-  b: Build;
-  name: string;
-  s: Summary;
-  spare: number;
+const LETTERS = ['A', 'B', 'C'] as const;
+/** Sections that show "All the same" instead of rows when "Only what differs" is on and nothing differs. */
+const HIDE_SAME = new Set(['parts', 'options', 'store', 'lines', 'checks', 'finishes']);
+/** Sections that are always open and have no fold. */
+const PLAIN = new Set(['glance', 'phase', 'only']);
+/** Sections whose fold shows how many rows differ. */
+const COUNTED = new Set(['parts', 'options', 'store', 'checks', 'finishes']);
+
+const keyOf = (x: { kind: string; id: string }) => `${x.kind}:${x.id}`;
+
+function memory(): Pick<Storage, 'getItem' | 'setItem'> {
+  try {
+    return window.localStorage;
+  } catch {
+    return { getItem: () => null, setItem: () => undefined };
+  }
 }
 
-const delta = (a: number, b: number, money = true) => {
-  const d = Math.round(b - a);
-  if (d === 0) return '';
-  const v = money ? usd(Math.abs(d)) : String(Math.abs(d));
-  return d > 0 ? `+${v}` : `−${v}`;
-};
-
-/** A list of check labels, or a dash. */
-function List({ items, cls }: { items: string[]; cls?: string }) {
-  if (!items.length) return <span className="muted">none</span>;
-  return <ul className={`cmp-list ${cls ?? ''}`}>{items.map((x, i) => <li key={i}>{x}</li>)}</ul>;
+/** Below 640 px, the phone layout (spec §8.1). */
+function usePhone(): boolean {
+  const query = '(max-width: 639px)';
+  const [phone, setPhone] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const m = window.matchMedia(query);
+    const on = () => setPhone(m.matches);
+    on();
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return phone;
 }
 
-/** Two builds side by side: the one open, your other saved builds, or the samples. */
-export function CompareBuilds({ builds }: { builds: Build[] }) {
-  const [aId, setA] = useState(builds[0].id);
-  const [bId, setB] = useState(() => builds.find((x) => x.id !== builds[0].id && x.recipe.id !== builds[0].recipe.id)?.id ?? builds[1]?.id ?? builds[0].id);
-  const pick = (id: string) => builds.find((x) => x.id === id) ?? builds[0];
-  const side = (b: Build): Side => ({
-    b,
-    name: b.recipe.name,
-    s: summaryOf(b.recipe, b.project),
-    spare: b.project.totals.contingency,
-  });
-  const A = side(pick(aId));
-  const B = side(pick(bId));
-  const groups = groupSlots();
-  // both maps at one scale, so a bigger bed looks bigger
-  const planA = planMap(A.b.project);
-  const planB = planMap(B.b.project);
-  const frame = unionFrame([planA, planB]);
-  const modName = (r: Recipe, slot: string) => {
-    const id = r.modules[slot as keyof Recipe['modules']];
-    return id ? moduleById(id)?.name ?? id : undefined;
-  };
-  const failing = (s: Summary, status: 'fail' | 'warn') => s.bad.filter((c) => c.status === status).map((c) => `${c.label}: ${c.value}`);
-  const changed = (r: Recipe) => Object.keys(r.values).length;
-  const select = (value: string, set: (v: string) => void, label: string) => (
-    <label className="cmp-pick">
-      <span className="muted">{label}</span>
-      <select value={value} onChange={(e) => set(e.target.value)}>
-        {[...new Set(builds.map((x) => x.group ?? ''))].map((g) => {
-          const options = builds.filter((x) => (x.group ?? '') === g).map((x) => <option key={x.id} value={x.id}>{x.id === 'current' ? `Your build: ${x.recipe.name}` : x.recipe.name}</option>);
-          return g ? <optgroup key={g} label={g}>{options}</optgroup> : <Fragment key="">{options}</Fragment>;
-        })}
-      </select>
-    </label>
-  );
-  const row = (label: string, a: ReactNode, b: ReactNode, diff: boolean, note?: string) => (
-    <tr className={diff ? 'diff' : ''}>
-      <th scope="row">{label}</th>
-      <td>{a}</td>
-      <td>{b}{note && <span className="cmp-delta mono"> {note}</span>}</td>
-    </tr>
-  );
+const signed = (d: number) => `${d > 0 ? '+' : '−'}${usd(Math.abs(d))}`;
 
+function CellView({ cell, delta, letter, list }: { cell: Cell; delta: number | undefined; letter: string; list: boolean }) {
+  const cls = ['cmp-cell', cell.status ? `st-${cell.status}` : '', cell.none ? 'none' : ''].filter(Boolean).join(' ');
   return (
-    <section className="card compare">
-      <h2>Compare two builds</h2>
-      <p className="sub muted">Rows that differ are marked. The change on the right is B minus A.</p>
-      <div className="cmp-pickers">
-        {select(aId, setA, 'A')}
-        {select(bId, setB, 'B')}
-      </div>
-      <div className="tablewrap">
-        <table className="cmp-table">
-          <thead>
-            <tr><th scope="col">Slot</th><th scope="col">A</th><th scope="col">B</th></tr>
-          </thead>
-          <tbody>
-            <tr className="cmp-group"><th colSpan={3} scope="colgroup">Totals</th></tr>
-            {row('Build, now', <span className="mono">{usd(A.s.now)}</span>, <span className="mono">{usd(B.s.now)}</span>, Math.round(A.s.now) !== Math.round(B.s.now), delta(A.s.now, B.s.now))}
-            {row('With spare money', <span className="mono">{usd(A.s.now + A.spare)}</span>, <span className="mono">{usd(B.s.now + B.spare)}</span>, Math.round(A.s.now + A.spare) !== Math.round(B.s.now + B.spare), delta(A.s.now + A.spare, B.s.now + B.spare))}
-            {row('Bought later', <span className="mono">{usd(A.s.later)}</span>, <span className="mono">{usd(B.s.later)}</span>, Math.round(A.s.later) !== Math.round(B.s.later), delta(A.s.later, B.s.later))}
-            {row('Steps', <span className="mono">{A.s.steps}</span>, <span className="mono">{B.s.steps}</span>, A.s.steps !== B.s.steps, delta(A.s.steps, B.s.steps, false))}
-            {row('Holes in the body', <List items={A.s.holes} />, <List items={B.s.holes} />, A.s.holes.join() !== B.s.holes.join())}
-            {row('Checks that fail', <List items={failing(A.s, 'fail')} cls="fail" />, <List items={failing(B.s, 'fail')} cls="fail" />, failing(A.s, 'fail').join() !== failing(B.s, 'fail').join())}
-            {row('Checks that warn', <List items={failing(A.s, 'warn')} cls="warn" />, <List items={failing(B.s, 'warn')} cls="warn" />, failing(A.s, 'warn').join() !== failing(B.s, 'warn').join())}
-            {(A.s.problems.length > 0 || B.s.problems.length > 0) && row('Problems', <List items={A.s.problems} cls="fail" />, <List items={B.s.problems} cls="fail" />, true)}
+    <div className={cls} role="cell">
+      <span className="cmp-letter" aria-hidden="true">{letter}</span>
+      <span className={cell.money !== undefined ? 'mono' : undefined}>{cell.text}</span>
+      {!!delta && <span className="cmp-delta mono">{signed(delta)}</span>}
+      {list && !!cell.list?.length && (
+        <details className="cmp-listing">
+          <summary>{cell.list.length} {cell.list.length === 1 ? 'item' : 'items'}</summary>
+          <ul className="cmp-list">{cell.list.map((x, i) => <li key={i}>{x}</li>)}</ul>
+        </details>
+      )}
+    </div>
+  );
+}
 
-            <tr className="cmp-group"><th colSpan={3} scope="colgroup">Van</th></tr>
-            {row('Van', vanById(A.b.recipe.van).name, vanById(B.b.recipe.van).name, A.b.recipe.van !== B.b.recipe.van)}
-            {row('Values changed', <span className="mono">{changed(A.b.recipe)}</span>, <span className="mono">{changed(B.b.recipe)}</span>, JSON.stringify(A.b.recipe.values) !== JSON.stringify(B.b.recipe.values))}
+function RowView({ row, plain }: { row: Row; plain: boolean }) {
+  return (
+    <div className={`cmp-row${row.same ? '' : ' diff'}${plain ? ' only' : ''}`} role="row">
+      {plain ? <div className="cmp-label" aria-hidden="true" /> : <div className="cmp-label" role="rowheader">{row.label}</div>}
+      {row.cells.map((c, i) => <CellView key={i} cell={c} delta={row.delta?.[i]} letter={LETTERS[i]} list={!plain} />)}
+    </div>
+  );
+}
 
-            {groups.map((g) => (
-              <Group key={g.id} name={g.name}>
-                {g.slots.map((slot) => {
-                  const a = modName(A.b.recipe, slot.id);
-                  const b = modName(B.b.recipe, slot.id);
-                  if (!a && !b) return null;
-                  return <tr key={slot.id} className={a !== b ? 'diff' : ''}><th scope="row">{slot.name}</th><td>{a ?? <span className="muted">none</span>}</td><td>{b ?? <span className="muted">none</span>}</td></tr>;
-                })}
-              </Group>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="cmp-maps">
-        <div><h3>A · {A.name}</h3><LayoutMap project={A.b.project} plan={planA} frame={frame} title={`Floor plan of ${A.name}`} /></div>
-        <div><h3>B · {B.name}</h3><LayoutMap project={B.b.project} plan={planB} frame={frame} title={`Floor plan of ${B.name}`} /></div>
-      </div>
+function SectionView({ s, differ, open, onToggle }: { s: Section; differ: boolean; open: boolean; onToggle: () => void }) {
+  const rows = differ && HIDE_SAME.has(s.id) ? s.rows.filter((r) => !r.same) : s.rows;
+  const body = rows.length ? rows.map((r) => <RowView key={r.id} row={r} plain={s.id === 'only'} />) : <p className="cmp-same muted">All the same</p>;
+  if (PLAIN.has(s.id)) {
+    return (
+      <section className="cmp-sec">
+        <h3 className="cmp-title">{s.name}</h3>
+        <div role="table" aria-label={s.name}>{body}</div>
+      </section>
+    );
+  }
+  const count = s.rows.filter((r) => !r.same).length;
+  return (
+    <section className="cmp-sec">
+      <h3 className="cmp-title">
+        <button type="button" className="cmp-fold" aria-expanded={open} onClick={onToggle}>
+          <span>{s.name}</span>
+          {COUNTED.has(s.id) && <span className="muted cmp-count">{count} {count === 1 ? 'differs' : 'differ'}</span>}
+          <span className="cmp-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
+        </button>
+      </h3>
+      {open && <div role="table" aria-label={s.name}>{body}</div>}
     </section>
   );
 }
 
-function Group({ name, children }: { name: string; children: ReactNode[] }) {
-  if (!children.some(Boolean)) return null;
-  return <>
-    <tr className="cmp-group"><th colSpan={3} scope="colgroup">{name}</th></tr>
-    {children}
-  </>;
+/** Two or three builds side by side: yours, your other saved builds, or the samples. */
+export function CompareBuilds({ options, project }: { options: PickOption[]; project: Project }) {
+  const phone = usePhone();
+  const [picks, setPicks] = useState<Picks>(() =>
+    loadPicks(memory(), options.map((o) => ({ kind: o.kind, id: o.id, recipeId: o.recipe.id }))),
+  );
+  const [folds, setFolds] = useState<Record<string, boolean>>({});
+  const [planOf, setPlanOf] = useState(0);
+
+  useEffect(() => {
+    track('compare_opened', { source: 'tab', builds: picks.cols.length });
+    // once, when the tab opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const optionOf = (c: Col) => options.find((o) => o.kind === c.kind && o.id === c.id) ?? options[0];
+
+  // Only the shown columns compose; your own build is already composed by Setup.
+  const shown = useMemo(
+    () => picks.cols.map((c) => {
+      const o = optionOf(c);
+      return { o, project: o.kind === 'current' ? project : projectOf(o.recipe) ?? project };
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [picks.cols, options, project],
+  );
+
+  const sections = useMemo<Section[]>(
+    () => [...glance(shown.map((b) => buildFacts(b.project))), ...compareBuilds(shown.map((b) => ({ recipe: b.o.recipe, project: b.project })))],
+    [shown],
+  );
+
+  // every floor plan at one scale, so a bigger bed looks bigger
+  const plans = useMemo(() => shown.map((b) => planMap(b.project)), [shown]);
+  const frame = useMemo(() => unionFrame(plans), [plans]);
+
+  const n = picks.cols.length;
+  const update = (next: Picks) => {
+    setPicks(next);
+    savePicks(memory(), next);
+  };
+  const change = (i: number, value: string) => {
+    const o = options.find((x) => keyOf(x) === value);
+    if (!o) return;
+    update({ ...picks, cols: picks.cols.map((c, j) => (j === i ? { kind: o.kind, id: o.id } : c)) });
+    track('compare_changed', compareChangedParams('build', { build: LETTERS[i], kind: o.kind }));
+  };
+  const add = () => {
+    if (n >= MAX_COLS) return;
+    const next = options.find((o) => !picks.cols.some((c) => keyOf(c) === keyOf(o))) ?? options[0];
+    update({ ...picks, cols: [...picks.cols, { kind: next.kind, id: next.id }] });
+    track('compare_changed', compareChangedParams('added', { build: LETTERS[n], kind: next.kind }));
+  };
+  const remove = (i: number) => {
+    update({ ...picks, cols: picks.cols.filter((_, j) => j !== i) });
+    track('compare_changed', compareChangedParams('removed', { build: LETTERS[i] }));
+  };
+  const setDiffer = (on: boolean) => {
+    update({ ...picks, differ: on });
+    track('compare_changed', compareChangedParams('differences', { on }));
+  };
+
+  const groups = [...new Set(options.map((o) => o.group ?? ''))];
+  const planAt = Math.min(planOf, n - 1);
+  const mapOf = (i: number) => (
+    <LayoutMap project={shown[i].project} plan={plans[i]} frame={frame} title={`Floor plan of ${shown[i].o.name}`} />
+  );
+
+  return (
+    <section className="card compare" style={{ '--n': n } as CSSProperties}>
+      <h2>Compare builds</h2>
+      <p className="sub muted">Rows that differ are marked. A price change under B or C is against A.</p>
+
+      <div className="cmp-head">
+        <div className="cmp-corner" aria-hidden="true" />
+        {picks.cols.map((_, i) => (
+          <div className="cmp-colhead" key={i}>
+            <span className="cmp-chip" aria-hidden="true">{LETTERS[i]}</span>
+            <select
+              aria-label={`Build ${LETTERS[i]}`}
+              value={keyOf(shown[i].o)}
+              onChange={(e) => change(i, e.target.value)}
+            >
+              {groups.map((g) => {
+                const list = options.filter((o) => (o.group ?? '') === g).map((o) => (
+                  <option key={keyOf(o)} value={keyOf(o)}>{o.kind === 'current' ? `Your build: ${o.name}` : o.name}</option>
+                ));
+                return g ? <optgroup key={g} label={g}>{list}</optgroup> : <Fragment key="">{list}</Fragment>;
+              })}
+            </select>
+            {i > 0 && (
+              <button type="button" className="cmp-remove" aria-label={`Remove build ${LETTERS[i]}`} onClick={() => remove(i)}>✕</button>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div className="cmp-bar">
+        <label className="cmp-differ">
+          <input type="checkbox" checked={picks.differ} onChange={(e) => setDiffer(e.target.checked)} />
+          <span>Only what differs</span>
+        </label>
+        {n < MAX_COLS && <button type="button" className="cmp-add" onClick={add}>+ Add a build</button>}
+      </div>
+
+      {sections.map((s) => (
+        <SectionView
+          key={s.id}
+          s={s}
+          differ={picks.differ}
+          open={folds[s.id] ?? !phone}
+          onToggle={() => setFolds((f) => ({ ...f, [s.id]: !(f[s.id] ?? !phone) }))}
+        />
+      ))}
+
+      <section className="cmp-sec">
+        <h3 className="cmp-title">Floor plans</h3>
+        {phone ? (
+          <div className="cmp-maps one">
+            {n > 1 && (
+              <div className="cmp-chips" role="group" aria-label="Floor plan of">
+                {shown.map((_, i) => (
+                  <button key={i} type="button" className="cmp-chip btn" aria-pressed={i === planAt} onClick={() => setPlanOf(i)}>{LETTERS[i]}</button>
+                ))}
+              </div>
+            )}
+            <div>
+              <h4>{LETTERS[planAt]} · {shown[planAt].o.name}</h4>
+              {mapOf(planAt)}
+            </div>
+          </div>
+        ) : (
+          <div className="cmp-maps">
+            {shown.map((b, i) => (
+              <div key={i}>
+                <h4>{LETTERS[i]} · {b.o.name}</h4>
+                {mapOf(i)}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </section>
+  );
 }

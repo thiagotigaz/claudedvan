@@ -61,6 +61,9 @@ alone, and a PR that needs more room stops and opens an issue for the owner inst
 - **Setup**: a first-time visitor starts on a "Pick your van" step, then sees the full page. Pick a sample, a van, and a module per slot. Each option shows how the whole build's
   price changes with it. Open a module's options to change its dimensions. Copy the build as JSON, or
   paste one in to load it. Your build is saved in this browser.
+  **Compare builds:** the Compare tab shows two or three builds side by side (yours, your other
+  saved builds or the samples): what each one costs, what only one of them has, and what differs.
+  "Only what differs" is on at first, and your choices are kept in this browser.
   **Build files:** in My builds, "Download" saves one build as `<name>.claudedvan.json` and
   "Download all" saves every build in `claudedvan-builds-<date>.json`. Unlike a share link, a file
   keeps the finished steps, swapped parts and finishes (colours), so it is the backup and the way to
@@ -151,6 +154,8 @@ records everything again.
 | `voice_played`, `voice_paused` | Play or pause with Read aloud on | `step_id` |
 | `slider_used` | The bunk slider moves, once per step | `step_id` |
 | `purchase_recorded` | A new purchase is saved on Budget (not an edit or a delete) | `kind` (`plan`, `other` or `extra`), `partial` (`yes` or `no`). No money, name, store or note is sent |
+| `compare_opened` | The Compare tab is shown | `source` (`tab`), `builds` (`2` or `3`) |
+| `compare_changed` | A choice in Compare changes | `what` (`build`, `added`, `removed` or `differences`), `build` (`A`, `B` or `C`), `kind` (where a picked build comes from: `current`, `saved` or `sample`), `on` (`yes` or `no`, for `differences`). No build name, id or JSON is sent |
 | `buy_link_clicked` | A store link is clicked | `item_id`, `store`, `page`, `step_id` on Build |
 | `share` | A share link is copied | `method`, `content_type` |
 | `shared_build_opened` | A share link is opened | `valid` |
