@@ -7,16 +7,23 @@
  */
 import { moduleById } from '../modules';
 import { RECIPES } from '../recipes';
-import { VANS } from '../vans';
+import { VANS, vanById } from '../vans';
+import { MATERIALS, MAX_FINISH_LENGTH, parseFinish } from '../finishes';
 import { item } from './catalog';
 import { sanitizeRecipe } from './compose';
-import { SLOTS, type Recipe, type SlotId } from './types';
+import { FINISH_GROUPS, SLOTS, type Recipe, type SlotId } from './types';
 
 /**
  * `droppedSwaps` counts the swaps left out under `{ unknownSwaps: 'drop' }`; it is only there when
- * one was.
+ * one was. `droppedFinishes` counts the finishes left out (an unknown material or colour, a material
+ * that doesn't fit its group, an exterior code the van doesn't list), in every mode; it is only
+ * there when one was.
  */
-export type Checked = { ok: true; recipe: Recipe; droppedSwaps?: number } | { ok: false; error: string };
+export type Checked = { ok: true; recipe: Recipe; droppedSwaps?: number; droppedFinishes?: number } | { ok: false; error: string };
+
+/** Most finishes a build may hold (spec §7.1). */
+const MAX_FINISHES = 200;
+const FINISH_KEY = /^[a-z0-9-]{1,64}$/;
 
 export interface CheckOptions {
   /**
@@ -56,7 +63,7 @@ function forbiddenKey(raw: unknown): string | undefined {
  * Check a build read from anywhere outside the app. `subject` starts every message, so a share
  * link says "The link …" and a file can say "The file …".
  *
- * `swaps`, `done`, `id` and `blurb` are optional (share links leave them out); when present they
+ * `swaps`, `finishes`, `done`, `id` and `blurb` are optional (share links leave them out); when present they
  * are checked too.
  */
 export function checkRecipe(raw: unknown, subject = 'The build', options: CheckOptions = {}): Checked {
@@ -110,10 +117,43 @@ export function checkRecipe(raw: unknown, subject = 'The build', options: CheckO
     swaps = kept;
   }
 
+  let finishes: Record<string, string> | undefined;
+  let droppedFinishes = 0;
+  if (raw.finishes !== undefined) {
+    if (!isPlainObject(raw.finishes)) return fail(`${subject} has colours that are not a list of finishes.`);
+    const entries = Object.entries(raw.finishes);
+    if (entries.length > MAX_FINISHES) return fail(`${subject} has ${entries.length} colours and finishes. A build can have at most ${MAX_FINISHES}.`);
+    for (const [key, value] of entries) {
+      if (!FINISH_KEY.test(key)) return fail(`${subject} has a colour for a part named in a way this workbench does not use.`);
+      if (typeof value !== 'string' || value.length > MAX_FINISH_LENGTH) return fail(`${subject} has a colour that is not short text.`);
+    }
+    const paints = vanById(raw.van as string).paints;
+    const kept: Record<string, string> = {};
+    for (const [key, value] of entries) {
+      const f = parseFinish(value);
+      const group = FINISH_GROUPS.find((g) => g.id === key);
+      const ok =
+        f !== null &&
+        (!group || MATERIALS[f.material].fits.includes(group.id)) &&
+        (f.material !== 'factory' || !paints || paints.length === 0 || paints.some((p) => p.code === f.colour));
+      if (ok) kept[key] = value as string;
+      else droppedFinishes++;
+    }
+    finishes = kept;
+  }
+
   if (raw.done !== undefined) {
     if (!Array.isArray(raw.done) || !raw.done.every(isShortText)) return fail(`${subject} has finished steps that are not a list of step ids.`);
   }
 
-  const recipe = sanitizeRecipe(swaps === undefined ? raw : { ...raw, swaps }, RECIPES[0]);
-  return droppedSwaps ? { ok: true, recipe, droppedSwaps } : { ok: true, recipe };
+  const overrides: Record<string, unknown> = {};
+  if (swaps !== undefined) overrides.swaps = swaps;
+  if (finishes !== undefined) overrides.finishes = finishes;
+  const recipe = sanitizeRecipe(Object.keys(overrides).length ? { ...raw, ...overrides } : raw, RECIPES[0]);
+  return {
+    ok: true,
+    recipe,
+    ...(droppedSwaps ? { droppedSwaps } : {}),
+    ...(droppedFinishes ? { droppedFinishes } : {}),
+  };
 }

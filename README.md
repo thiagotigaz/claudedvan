@@ -63,9 +63,10 @@ alone, and a PR that needs more room stops and opens an issue for the owner inst
   paste one in to load it. Your build is saved in this browser.
   **Build files:** in My builds, "Download" saves one build as `<name>.claudedvan.json` and
   "Download all" saves every build in `claudedvan-builds-<date>.json`. Unlike a share link, a file
-  keeps the finished steps and swapped parts, so it is the backup and the way to another browser.
-  "Open a file" adds every build in one (or a build from "Copy as JSON"), checked like a share link;
-  a swapped part that is no longer in the catalog is dropped, with a note. Code: `src/builds/file.ts`.
+  keeps the finished steps, swapped parts and finishes (colours), so it is the backup and the way to
+  another browser. "Open a file" adds every build in one (or a build from "Copy as JSON"), checked
+  like a share link; a swapped part or a colour that is not known here is dropped, with a note.
+  Code: `src/builds/file.ts`.
 - **Explore**: builds to start from, by van: the gallery the owner picked (`src/gallery/`), then the
   samples. Each card shows the van, price, seats and how many it sleeps; the family sample is "The
   owner's own build". Open a card to look at the build read-only on every page, then "Start from

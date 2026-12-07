@@ -74,6 +74,8 @@ export type Opened =
       kind: 'one' | 'all' | 'recipe';
       /** swaps left out because their parts are no longer in the catalog (#108) */
       droppedSwaps: number;
+      /** finishes left out because their material or colour is not known here */
+      droppedFinishes: number;
     }
   | { ok: false; error: string };
 
@@ -128,14 +130,16 @@ export function readBuildFile(text: string): Opened {
 
   const recipes: Recipe[] = [];
   let droppedSwaps = 0;
+  let droppedFinishes = 0;
   for (const [i, b] of builds.entries()) {
     const subject = builds.length > 1 ? `Build ${i + 1} of ${builds.length} in the file` : 'The file';
     const checked = checkRecipe(b, subject, { unknownSwaps: 'drop' });
     if (!checked.ok) return checked;
     recipes.push(checked.recipe);
     droppedSwaps += checked.droppedSwaps ?? 0;
+    droppedFinishes += checked.droppedFinishes ?? 0;
   }
-  return { ok: true, recipes, kind, droppedSwaps };
+  return { ok: true, recipes, kind, droppedSwaps, droppedFinishes };
 }
 
 /**
@@ -159,10 +163,16 @@ export function addFileBuilds(store: BuildsStore, recipes: Recipe[], deps?: Stor
 }
 
 /** The one line My builds shows after a file opened. */
-export function openedMessage(recipes: Recipe[], droppedSwaps: number): string {
+export function openedMessage(recipes: Recipe[], droppedSwaps: number, droppedFinishes = 0): string {
   const name = recipes[0]?.name ?? '';
   const added = recipes.length === 1 ? `Added “${name.length > SLUG_MAX ? `${name.slice(0, SLUG_MAX - 1).trimEnd()}…` : name}” from the file.` : `Added ${recipes.length} builds from the file.`;
-  if (!droppedSwaps) return added;
-  const parts = droppedSwaps === 1 ? '1 swapped part is' : `${droppedSwaps} swapped parts are`;
-  return `${added} ${parts} no longer in the catalog and ${droppedSwaps === 1 ? 'was' : 'were'} dropped.`;
+  const sentences = [added];
+  if (droppedSwaps) {
+    const parts = droppedSwaps === 1 ? '1 swapped part is' : `${droppedSwaps} swapped parts are`;
+    sentences.push(`${parts} no longer in the catalog and ${droppedSwaps === 1 ? 'was' : 'were'} dropped.`);
+  }
+  if (droppedFinishes) {
+    sentences.push(droppedFinishes === 1 ? "1 colour in this file isn't known here, so it uses the default." : `${droppedFinishes} colours in this file aren't known here, so they use the defaults.`);
+  }
+  return sentences.join(' ');
 }

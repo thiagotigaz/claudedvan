@@ -90,6 +90,51 @@ describe('build files', () => {
   });
 });
 
+describe('build files with finishes', () => {
+  const finishes = { walls: 'paint/sage', 'cabinet-fronts': 'stain/walnut', exterior: 'factory/YZ' };
+  const withFinishes: Recipe = { ...full, finishes };
+
+  it('round-trips through a one-build file and an all-builds file', () => {
+    const one = readBuildFile(fileText(oneBuildFile(withFinishes, day)));
+    if (!one.ok) throw new Error(one.error);
+    expect(one.recipes).toEqual([withFinishes]);
+    expect(one.droppedFinishes).toBe(0);
+    const all = readBuildFile(fileText(allBuildsFile([withFinishes, family], day)));
+    if (!all.ok) throw new Error(all.error);
+    expect(all.recipes[0]).toEqual(withFinishes);
+    expect(all.recipes[0].finishes).toEqual(finishes);
+  });
+
+  it('round-trips a bare recipe with finishes', () => {
+    const r = readBuildFile(JSON.stringify(withFinishes, null, 2));
+    if (!r.ok) throw new Error(r.error);
+    expect(r.recipes).toEqual([withFinishes]);
+  });
+
+  it('opens a file from before finishes existed', () => {
+    const r = readBuildFile(fileText(oneBuildFile(full, day)));
+    if (!r.ok) throw new Error(r.error);
+    expect(r.recipes[0].finishes).toBeUndefined();
+    expect(r.droppedFinishes).toBe(0);
+  });
+
+  it('drops a finish it does not know and counts it', () => {
+    const bad = { ...full, finishes: { ...finishes, ceiling: 'glitter/red' } };
+    const r = readBuildFile(fileText(oneBuildFile(bad, day)));
+    if (!r.ok) throw new Error(r.error);
+    expect(r.droppedFinishes).toBe(1);
+    expect(r.recipes[0].finishes).toEqual(finishes);
+  });
+
+  it('says how many colours were dropped, next to dropped swaps', () => {
+    expect(openedMessage([full], 0, 1)).toBe("Added “Our van” from the file. 1 colour in this file isn't known here, so it uses the default.");
+    expect(openedMessage([full, family], 0, 2)).toBe("Added 2 builds from the file. 2 colours in this file aren't known here, so they use the defaults.");
+    expect(openedMessage([full], 1, 2)).toBe(
+      "Added “Our van” from the file. 1 swapped part is no longer in the catalog and was dropped. 2 colours in this file aren't known here, so they use the defaults.",
+    );
+  });
+});
+
 describe('a bad file adds nothing and says why', () => {
   it('a file over 1 MB', () => {
     const padded = { ...oneBuildFile(full), padding: 'x'.repeat(MAX_FILE_BYTES) };
