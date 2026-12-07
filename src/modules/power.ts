@@ -2,6 +2,7 @@ import { budget, energyChecks, inverterLoads, LFP_USABLE, VOLTS } from '../engin
 import { boxes } from '../engine/geom';
 import { defineModule, type Anchor, type BayItem, type BomLine, type Check, type Ctx, type Fixture, type Load, type PowerPart, type Pt, type Run, type Solid } from '../engine/types';
 import { fmtIn, numWord } from '../model/format';
+import { INVERTER_EFFICIENCY } from '../electrical/circuits';
 import { bayOf } from './electrical';
 
 /** 12V LiFePO4 batteries per size: length, width, height in inches and the BMS's continuous amps, for the default item of each size. */
@@ -377,6 +378,7 @@ export const LIFEPO4_12V = defineModule({
       { kind: 'shunt', id: 'shunt', label: 'Battery monitor shunt', item: 'smartshunt' },
       ...kit.filter((k) => k.part === 'busbar').map((k, i): PowerPart => ({ kind: 'busbar', id: `busbar-${i + 1}`, label: k.label, item: k.item })),
       { kind: 'fuse-block', id: 'fuse-block', label: 'Fuse block for the 12V circuits', item: 'fuse-block' },
+      ...(cup ? [{ kind: 'feeder' as const, id: 'cupboard-fuse', label: 'Cupboard 2/0 fuse, 150 A', item: 'fuse-anl-150', fuse: 150, wire: 'cable-2-0' }] : []),
       ...(dcdcA ? [{ kind: 'dcdc' as const, id: 'dcdc', label: `DC-DC charger, ${dcdcA} A`, item: `dcdc-${dcdcA}`, amps: dcdcA, fuse: dcdcA >= 50 ? 80 : 60, wire: 'wire-2awg' }] : []),
       ...(inverter ? [{ kind: combined ? ('inverter-charger' as const) : ('inverter' as const), id: 'inverter', label: combined ? `Inverter-charger, ${invW.toLocaleString('en-US')} W` : `Inverter, ${invW.toLocaleString('en-US')} W`, item: inverter, watts: RATED[inverter] ?? invW }] : []),
       ...(charger ? [{ kind: 'shore-charger' as const, id: 'charger', label: 'Shore charger, 30 A', item: charger, amps: 30 }] : []),
@@ -398,7 +400,7 @@ export const LIFEPO4_12V = defineModule({
           : []),
         ...(inverter
           ? [(() => {
-              const amps = Math.round(invW / (12 * 0.85));
+              const amps = Math.round(invW / (12 * INVERTER_EFFICIENCY));
               const bms = batt.bms * n;
               return { id: 'inverter-current', group: 'electrical' as const, label: 'Battery current for the inverter', value: `${amps} of ${bms} A`, status: (bms >= amps ? 'ok' : 'warn') as 'ok' | 'warn', detail: `At full power the inverter pulls about ${amps} A at 12 V. ${n > 1 ? `${n} x ${batt.ah} Ah give` : `One ${batt.ah} Ah battery gives`} ${bms} A before the BMS cuts out. Use 2/0 cable and keep it under 6 ft.` };
             })()]

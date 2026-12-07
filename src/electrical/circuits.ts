@@ -73,6 +73,8 @@ export interface CircuitsInput {
   loads: Load[];
 }
 
+/** The inverter's DC-side efficiency at full power, for the current a run carries to it. */
+export const INVERTER_EFFICIENCY = 0.85;
 const AC_VOLTS = 120;
 /** NEC 240.6(A) standard breaker sizes in amps, up to the 50 A of the largest 120V branch here. */
 const AC_BREAKERS = [15, 20, 30, 40, 50];
@@ -146,10 +148,10 @@ export function circuits(input: CircuitsInput): OneLine {
         amps ??= dcdc?.amps ?? (dcdc?.watts ? Math.round(dcdc.watts / VOLTS) : undefined);
         makerFuse ??= dcdc?.fuse;
       } else if (run.id === 'run-cupboard') {
-        // the battery pair to the bay: what the inverter pulls at full power, through the main fuse
+        // the battery pair to the bay: what the inverter pulls at full power, through its own 150 A fuse
         from = 'busbar';
-        amps ??= inverter?.watts ? Math.ceil(inverter.watts / (VOLTS * 0.9)) : (battery?.bmsAmps ?? undefined);
-        makerFuse ??= mainFuse?.fuse;
+        amps ??= inverter?.watts ? Math.ceil(inverter.watts / (VOLTS * INVERTER_EFFICIENCY)) : (battery?.bmsAmps ?? undefined);
+        makerFuse ??= power.find((p) => p.kind === 'feeder' && p.id === 'cupboard-fuse')?.fuse;
       } else {
         // a 12V appliance on its own heavy cable, such as the 12V air conditioner
         from = 'busbar';
