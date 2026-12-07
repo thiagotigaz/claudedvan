@@ -254,6 +254,7 @@ describe('what every powered fixture draws (WS-03)', () => {
     // the connect step lists the fuses, and the AC checks pass.
     // Re-recorded again by the TV drop: the two family builds hang the 40" TV 5" lower on a long-arm metal mount,
     // so their shopping list, TV steps, tv-view and tv-head change. The other samples did not.
+    // Re-recorded once more when the printed fold latch became rattle stops: the TV step text changed.
     expect(out).toEqual({
       'Bare bones weekender, Transit 148': '62fd2751',
       'Couple with a wet bath, power on the passenger side': 'd9df39c1',
@@ -261,8 +262,8 @@ describe('what every powered fixture draws (WS-03)', () => {
       'Couple, Sprinter 144': '3a36af56',
       'Couple, Transit 148': '30b135fd',
       'Family of four, ProMaster 159': '1265f4f2',
-      'Family of four, Transit 148': 'e5428922',
-      'Family of four, bathroom by the bench': '4d966fa2',
+      'Family of four, Transit 148': '140a234d',
+      'Family of four, bathroom by the bench': 'b998c749',
     });
   });
 });

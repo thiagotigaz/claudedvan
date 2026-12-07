@@ -183,12 +183,11 @@ export const CEILING_TV = defineModule({
             { text: drop > 0 ? 'Screw the long-arm flip-down mount (rated 44 lb, over twice the TV\'s weight) through the ceiling panel into the backer.' : 'Screw the flip-down mount through the ceiling panel into the backer.', show: ['tv-mount', 'tv-backer'] },
             ...(drop > 0 ? [{ text: `Set the arm so the top of the TV hangs ${fmtIn(2 + drop)} under the ceiling (${fmtIn(drop)} lower than the stock mount). The maker does not publish how far its arm drops the TV: measure it on the mount before drilling, and if it cannot reach this drop, stop and re-check the view.`, show: ['tv-pole', 'tv'] }] : []),
             { text: 'Connect the 12V lead, hang the TV, and set the mount so the screen faces the beds when down.', show: ['tv', 'tv-power'] },
-            'Fold it up and lock it before driving.',
+            'Fold it up and engage the mount\'s own steel lock before driving. The lock holds the TV up, not anything printed.',
             ...(drop > 0 ? [
-              'Optional 3D-printed parts, all in PETG or ASA (never PLA: it softens in a hot van). None of them carries the TV; the metal mount does all of that.',
-              'Fold latch: a 2 x 1 x 3/8\" hook block, screwed to the ceiling panel behind the folded screen, that catches the top edge of the TV so it cannot swing down while driving.',
+              'Optional 3D-printed parts, all in PETG or ASA (never PLA: it softens in a hot van). None of them carries or holds the TV; the metal mount and its steel lock do all of that.',
+              'Rattle stops: two 2 x 2 x 1/2\" pads, glued to the ceiling panel behind the folded screen, that only stop the folded screen from rattling. They do not hold the TV up: the mount\'s steel lock, set before driving, does.',
               'Cable cover: a 1-1/2\" wide x 1\" deep half-round channel, printed in 6\" lengths, that clips over the 12V lead along the arm.',
-              'Bump pads: two 2 x 2 x 1/2\" spacers, glued to the ceiling panel where the folded screen rests, so it does not rattle.',
             ] : []),
           ],
         },
@@ -201,7 +200,7 @@ export const CEILING_TV = defineModule({
       info: {
         tv: { name: `${size}" TV`, note: 'Shown dropped down, facing the beds.', items: [tv.item] },
         'tv-mount': { name: drop > 0 ? 'Long-arm flip-down ceiling mount' : 'Flip-down ceiling mount', note: size > 24 ? 'Rated for the TV\'s weight, with room to spare: it hangs over heads.' : undefined, items: [mountItem] },
-        ...(drop > 0 ? { 'tv-pole': { name: 'Mount arm', note: `The metal arm of the long-arm mount, ${fmtIn(drop)} lower than the stock one. Printed parts only latch, cover and pad: none carries the TV.` } } : {}),
+        ...(drop > 0 ? { 'tv-pole': { name: 'Mount arm', note: `The metal arm of the long-arm mount, ${fmtIn(drop)} lower than the stock one. Printed parts are only rattle stops and a cable cover: none carries or holds the TV.` } } : {}),
         'tv-backer': { name: 'TV backer', note: '3/4" plywood bolted to a roof bow.', items: ['ply-birch-3-4'] },
       },
     };
