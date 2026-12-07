@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { circuits, voltageDropPct, type CircuitsInput } from './circuits';
+import { circuits, INVERTER_EFFICIENCY, voltageDropPct, type CircuitsInput } from './circuits';
+import { VOLTS } from '../engine/energy';
 import { WIRES } from './wire';
 import { RECIPES } from '../recipes';
 import { compose } from '../engine/compose';
@@ -81,6 +82,50 @@ describe('circuits() AC side', () => {
 
   it('reports no ac side when nothing feeds or draws 120V', () => {
     expect(circuits(input({})).ac).toBeUndefined();
+  });
+});
+
+describe('circuits() cupboard run', () => {
+  const battery: PowerPart = { kind: 'battery', id: 'battery', label: 'Battery', ah: 600, bmsAmps: 400 };
+  const mainFuse: PowerPart = { kind: 'main-fuse', id: 'class-t', label: 'Class T fuse, 300 A', amps: 300, fuse: 300 };
+  const inverter: PowerPart = { kind: 'inverter', id: 'inverter', label: 'Inverter', watts: 2000 };
+  const feeder: PowerPart = { kind: 'feeder', id: 'cupboard-fuse', label: 'Cupboard 2/0 fuse, 150 A', item: 'fuse-anl-150', wire: 'cable-2-0', fuse: 150 };
+
+  it("fuses the run with its own 150 A fuse and sizes its current at the inverter's efficiency", () => {
+    const o = circuits(input({ runs: [run('run-cupboard', 'main', 'cable-2-0', 5)], power: [battery, mainFuse, inverter, feeder] }));
+    expect(o.feeders[0]).toMatchObject({ id: 'run-cupboard', fuse: 150, fuseFrom: 'maker', amps: Math.ceil(2000 / (12.8 * INVERTER_EFFICIENCY)) });
+    expect(o.feeders[0].amps).toBe(184);
+    expect(o.battery!.mainFuse).toBe(300);
+  });
+
+  it('does not borrow the main fuse when no cupboard fuse is published', () => {
+    const o = circuits(input({ runs: [run('run-cupboard', 'main', 'cable-2-0', 5)], power: [battery, mainFuse, inverter] }));
+    expect(o.feeders[0].fuseFrom).toBe('sized');
+    expect(o.feeders[0].fuse).not.toBe(300);
+  });
+
+  it('carries the 150 A fuse on every composed cupboard run, and publishes none without a cupboard', () => {
+    let seen = 0;
+    for (const van of VANS) {
+      for (const m of MODULES.filter((x) => x.slot === 'underbed')) {
+        const cupboard = { ...family, van: van.id, modules: { ...family.modules, underbed: m.id }, values: { ...family.values, 'lifepo4-12v.place': 'cupboard' } };
+        const p = compose(cupboard);
+        const has = p.runs.some((r) => r.id === 'run-cupboard');
+        expect(p.power.some((x) => x.id === 'cupboard-fuse'), `${m.id} in ${van.id}`).toBe(has);
+        const b = p.circuits.feeders.find((x) => x.id === 'run-cupboard');
+        if (has && b) {
+          seen++;
+          const inv = p.power.find((x) => x.kind === 'inverter');
+          expect(b.fuse, `${m.id} in ${van.id}`).toBe(150);
+          expect(b.fuseFrom).toBe('maker');
+          if (inv?.watts) expect(b.amps).toBe(Math.ceil(inv.watts / (VOLTS * INVERTER_EFFICIENCY)));
+          expect(p.circuits.battery!.mainFuse).toBe(300);
+        }
+        const bay = compose({ ...cupboard, values: { ...cupboard.values, 'lifepo4-12v.place': 'bay' } });
+        expect(bay.power.some((x) => x.id === 'cupboard-fuse'), `bay ${m.id} in ${van.id}`).toBe(false);
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
   });
 });
 
