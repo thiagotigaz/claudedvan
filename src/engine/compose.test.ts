@@ -252,6 +252,7 @@ describe('what every powered fixture draws (WS-03)', () => {
     // Re-recorded again by WS-05: the electrical checks were added and `inverter-current` moved to them; the bom and the steps did not change.
     // Re-recorded again by WS-07: the modules buy the AC panel, GFCI receptacles, fuses, transfer switch and 10/3 shore cable,
     // the connect step lists the fuses, and the AC checks pass.
+    // Re-recorded again by the TV sightline check: the two samples with a ceiling TV gain `tv-view`; the other six did not change.
     expect(out).toEqual({
       'Bare bones weekender, Transit 148': '62fd2751',
       'Couple with a wet bath, power on the passenger side': 'd9df39c1',
@@ -259,8 +260,8 @@ describe('what every powered fixture draws (WS-03)', () => {
       'Couple, Sprinter 144': '3a36af56',
       'Couple, Transit 148': '30b135fd',
       'Family of four, ProMaster 159': '1265f4f2',
-      'Family of four, Transit 148': '6b64643c',
-      'Family of four, bathroom by the bench': 'fe23df8',
+      'Family of four, Transit 148': '678423c2',
+      'Family of four, bathroom by the bench': 'c925703e',
     });
   });
 });
