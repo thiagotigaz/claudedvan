@@ -3,11 +3,15 @@ import type { FinishGroupId } from '../engine/types';
 /** How a surface is finished. */
 export type MaterialId = 'paint' | 'stain' | 'clear' | 'natural' | 'factory';
 
-/** What a material buys: a catalog item and how many coats of it. Filled in by the pricing task; empty for now. */
+/** The products a finish is made of. Each maps to the coverage entries in `coverage.ts`, which hold the coats. */
+export type BuyRole = 'primer' | 'paint' | 'stain' | 'clear';
+
+/**
+ * What a material buys: a product role. How many coats, and how far a container goes, come from
+ * `FINISH_COVERAGE`; the engine picks quarts or gallons by cost.
+ */
 export interface BuyRule {
-  /** catalog item id */
-  item: string;
-  coats: number;
+  role: BuyRole;
 }
 
 export interface MaterialDef {
@@ -25,9 +29,9 @@ const WOOD_GROUPS: FinishGroupId[] = ['walls', 'ceiling', 'cabinet-boxes', 'cabi
 
 /** Counters take no paint: a butcher block counter is food-contact wood, and paint wears through. */
 export const MATERIALS: Record<MaterialId, MaterialDef> = {
-  paint: { id: 'paint', name: 'Paint', fits: INTERIOR_GROUPS, colour: 'free', buys: [] },
-  stain: { id: 'stain', name: 'Stain', fits: WOOD_GROUPS, colour: 'free', buys: [] },
-  clear: { id: 'clear', name: 'Clear coat', fits: WOOD_GROUPS, colour: 'none', buys: [] },
+  paint: { id: 'paint', name: 'Paint', fits: INTERIOR_GROUPS, colour: 'free', buys: [{ role: 'primer' }, { role: 'paint' }] },
+  stain: { id: 'stain', name: 'Stain', fits: WOOD_GROUPS, colour: 'free', buys: [{ role: 'stain' }, { role: 'clear' }] },
+  clear: { id: 'clear', name: 'Clear coat', fits: WOOD_GROUPS, colour: 'none', buys: [{ role: 'clear' }] },
   natural: { id: 'natural', name: 'Natural', fits: WOOD_GROUPS, colour: 'none', buys: [] },
   factory: { id: 'factory', name: 'Van paint', fits: ['exterior'], colour: 'code', buys: [] },
 };

@@ -103,6 +103,8 @@ export const TOOLS: ToolDef[] = [
   // finishing
   { id: 'hard-roller', group: 'finish', need: 'must', name: 'Deadener hard roller', why: 'Rolls the deadener into the steel so no air stays under it.' },
   { id: 'sander', group: 'finish', need: 'worth', name: 'Random orbit sander', why: 'Smooths the birch, the bed deck edges and the butcher block before sealing.' },
+  { id: 'roller', group: 'finish', need: 'must', name: 'Paint roller and tray', why: 'Rolls primer and paint on the wall and ceiling panels and the painted furniture parts.' },
+  { id: 'brush', group: 'finish', need: 'must', name: 'Paint brush', why: 'Cuts in along the edges, and brushes the clear coat and stain on the parts.' },
   { id: 'shop-vac', group: 'finish', need: 'must', name: 'Shop vacuum', always: true, why: 'Metal shavings out of the van after every hole, before they rust. Dust out before glue.' },
 
   // safety

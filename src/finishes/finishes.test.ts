@@ -37,11 +37,15 @@ describe('finish groups and materials', () => {
     });
   });
 
-  it('every material fits only known groups, and buys nothing yet', () => {
+  it('every material fits only known groups, and buys what the spec says', () => {
     for (const m of Object.values(MATERIALS)) {
       for (const g of m.fits) expect(groupIds).toContain(g);
-      expect(m.buys).toEqual([]);
     }
+    expect(MATERIALS.paint.buys.map((b) => b.role)).toEqual(['primer', 'paint']);
+    expect(MATERIALS.stain.buys.map((b) => b.role)).toEqual(['stain', 'clear']);
+    expect(MATERIALS.clear.buys.map((b) => b.role)).toEqual(['clear']);
+    expect(MATERIALS.natural.buys).toEqual([]);
+    expect(MATERIALS.factory.buys).toEqual([]);
     expect(MATERIALS.paint.fits).not.toContain('counters');
     expect(MATERIALS.stain.fits).toContain('counters');
     expect(MATERIALS.factory.fits).toEqual(['exterior']);

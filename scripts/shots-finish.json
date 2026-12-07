@@ -1,0 +1,28 @@
+{
+  "camper-workbench.builds": {
+    "v": 1,
+    "active": "shot-painted",
+    "builds": [
+      {
+        "id": "shot-painted",
+        "createdAt": "2026-11-02T15:00:00.000Z",
+        "updatedAt": "2026-12-01T18:30:00.000Z",
+        "from": { "kind": "sample", "id": "family-four-transit" },
+        "recipe": {
+          "id": "family-four-transit",
+          "name": "Our painted Transit",
+          "van": "transit-148-hr",
+          "modules": {
+            "floor": "floor-foam-ply", "walls": "walls-ply", "vent": "maxxfan", "seats": "bench-fold", "bed": "bunk-over-bed",
+            "underbed": "slab-drawers", "water": "wheel-well-tanks", "galley": "galley-build", "bathroom": "toilet-cabinet",
+            "storage": "overhead-cabinets", "climate": "roof-ac-12v", "heat": "diesel-heater", "media": "ceiling-tv",
+            "power": "lifepo4-12v", "solar": "solar-rigid", "electrical": "electrical-star", "audio": "sound-dsp", "plumbing": "pex-roughin"
+          },
+          "values": { "galley-build.start": "over", "galley-build.length": 56, "galley-build.stove": "portable", "galley-build.fridge": "upright", "toilet-cabinet.length": 21 },
+          "finishes": { "walls": "paint/#f2efe6", "ceiling": "paint/#ffffff", "cabinet-fronts": "paint/#2f4f4f" },
+          "contingency": 12
+        }
+      }
+    ]
+  }
+}

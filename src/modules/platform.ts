@@ -108,7 +108,6 @@ export const PLATFORM_BED = defineModule({
       { item: 'a35', qty: 2 * n, step: 'beams', for: 'beam ends to the ledgers' },
       { item: 'screws-glue', qty: 1, step: 'beams' },
       { item: 'ply-pine-3-4', qty: deckSheets.sheets, step: 'deck', for: `bed deck, ${sheets} panels` },
-      { item: 'finish', qty: 1, step: 'deck', for: 'seal the deck' },
       { item: mat.id, qty: 1, step: 'mattresses', for: `cut from ${size(mat.id)} to ${bedSize}` },
       { item: 'sandbags', qty: 10, step: 'load-test', for: '500 lb on the bed' },
     ];
@@ -209,7 +208,7 @@ export const PLATFORM_BED = defineModule({
           how: [
             { text: sheets === 2 ? `Two sheets of 3/4" plywood that meet over the middle beam, ${fmtIn(lower.length)} wide.` : `${numWord(sheets, true)} sheets of 3/4" plywood that meet over beams, ${fmtIn(lower.length)} wide.`, show: ['bed-deck'] },
             ...(notch > 0 ? [`Notch them ${fmtIn(notch)} deep around each wall pillar they reach.`] : []),
-            'Drill 1 1/2" vent holes on a 6" grid so the mattress breathes. Seal both faces.',
+            'Drill 1 1/2" vent holes on a 6" grid so the mattress breathes.',
             'Screw down to the beams.',
           ],
         },

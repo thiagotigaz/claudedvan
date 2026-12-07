@@ -1,8 +1,20 @@
 import type { PricedLine, Project } from './compose';
 import { item } from './catalog';
+import { MATERIALS, type BuyRole } from '../finishes/materials';
+import type { ResolvedFinish } from '../finishes/resolve';
+
+/** The catalog items each finish product is bought as (quarts or gallons; the clear coat is the `finish` pack). */
+const ROLE_ITEMS: Record<BuyRole, string[]> = {
+  primer: ['primer-quart', 'primer-gallon'],
+  paint: ['paint-quart', 'paint-gallon'],
+  stain: ['stain-quart'],
+  clear: ['finish'],
+};
 
 export interface Described {
   kind: 'part' | 'run' | 'fixture';
+  /** for a part with a finish tag: what it is finished with */
+  finish?: ResolvedFinish;
   title: string;
   /** qty, stock and size, or cable and length */
   spec?: string;
@@ -50,9 +62,13 @@ export function describe(project: Project, id: string): Described | null {
   const inf = info[id];
   const steps = solids.filter((s) => s.part === id).map((s) => s.step);
   if (!rows.length && !inf && !steps.length) return null;
-  const itemIds = [...new Set([...(inf?.items ?? []), ...rows.flatMap((r) => (r.item ? [r.item] : []))])];
+  const finish = project.finishes.get(id);
+  // the finish products this part's finish buys, as they appear on this build's shopping list
+  const finishItems = finish ? MATERIALS[finish.material].buys.flatMap((b) => ROLE_ITEMS[b.role]) : [];
+  const itemIds = [...new Set([...(inf?.items ?? []), ...rows.flatMap((r) => (r.item ? [r.item] : [])), ...finishItems])];
   return {
     kind: 'part',
+    finish,
     title: inf?.name ?? rows[0]?.name ?? id,
     spec: rows.map((r) => `${r.qty}× ${r.stock} ${r.size}`).join(' · ') || undefined,
     note: inf?.note ?? rows[0]?.note,
