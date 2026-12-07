@@ -4,7 +4,7 @@ import { CATALOG } from '../engine/catalog';
 import type { PricedLine, Project } from '../engine/compose';
 import { PHASES, swapItem, type PhaseId, type Recipe } from '../engine/types';
 import { usd } from '../model/format';
-import { summarize, type LineSummary } from '../purchases/summary';
+import { summarize, type LineSummary, type Summary } from '../purchases/summary';
 import type { Purchase } from '../purchases/store';
 import { BuyButton, PriceStatus, SwapSelect } from '../components/Buy';
 import {
@@ -42,6 +42,34 @@ type Open = { k: 'new'; item: string } | { k: 'edit'; id: string } | { k: 'extra
 
 const SHOWS: [Show, string][] = [['todo', 'To buy'], ['bought', 'Bought'], ['all', 'All']];
 const phaseName = (id: PhaseId) => PHASES.find((ph) => ph.id === id)?.name ?? 'Other';
+
+const SHORT_PHASE: Record<PhaseId, string> = { prep: 'Prep', floor: 'Floor', rough: 'Rough-in', close: 'Close', furniture: 'Furniture', finish: 'Finish' };
+
+/** Over or under the plan in words: "$420 over", "$130 under", or "right on plan" at 0. */
+export function overUnder(diff: number): string {
+  const d = Math.round(diff * 100) / 100;
+  if (d > 0) return `${usd(Math.abs(d))} over`;
+  if (d < 0) return `${usd(Math.abs(d))} under`;
+  return 'right on plan';
+}
+
+export interface PhaseRow {
+  id: PhaseId;
+  name: string;
+  planned: number;
+  spent: number;
+  left: number;
+  /** positive is over the plan, negative is under */
+  diff: number;
+}
+
+/** One row per phase, in build order: the numbers of this build, or of what is bought later. */
+export function phaseRows(summary: Summary, later: boolean): PhaseRow[] {
+  return PHASES.map((ph) => {
+    const t = summary.phases[ph.id][later ? 'later' : 'build'];
+    return { id: ph.id, name: SHORT_PHASE[ph.id], planned: t.planned, spent: t.spent, left: t.left, diff: t.diff };
+  });
+}
 
 /** The stored view can be anything a past version or a hand edit left there. */
 function cleanView(v: unknown): View {
@@ -117,9 +145,7 @@ export function BudgetPage({
   // by phase, the sections follow the order of the build
   if (group === 'step') groups.sort((a, b) => PHASES.findIndex((ph) => ph.name === a[0]) - PHASES.findIndex((ph) => ph.name === b[0]));
 
-  const bought = shown.filter((l) => sum(l).status === 'bought');
-  const spent = later ? summary.whole.later.spent : summary.whole.build.spent;
-  const planned = shown.reduce((s, l) => s + l.total, 0);
+  const whole = later ? summary.whole.later : summary.whole.build;
 
   /** Run an edit through the store's checks; on success close the form and open the Undo bar. */
   const commit = (e: Edit, label: Snapshot['label'], swap: Recipe | null = null): string | null => {
@@ -283,6 +309,20 @@ export function BudgetPage({
         or the build file to keep a copy.
       </p>
 
+      <dl className="totals budgettotals">
+        <div><dt>Planned</dt><dd>{usd(whole.planned)}</dd></div>
+        {!later && <div><dt>Plus {project.recipe.contingency}% spare</dt><dd>{usd(whole.planned + totals.contingency)}</dd></div>}
+        <div><dt>Spent</dt><dd>{usd(whole.spent)}</dd></div>
+        <div><dt>Left to buy</dt><dd>{usd(whole.left)}</dd></div>
+        <div>
+          <dt>Expected</dt>
+          <dd>
+            {usd(whole.expected)}{' '}
+            <span className={`overunder ${whole.diff > 0 ? 'over' : whole.diff < 0 ? 'under' : ''}`}>{overUnder(whole.diff)}</span>
+          </dd>
+        </div>
+      </dl>
+
       <div className="filters">
         <input
           type="search"
@@ -317,21 +357,43 @@ export function BudgetPage({
         </div>
       )}
 
-      <dl className="totals">
-        <div><dt>Planned</dt><dd>{usd(planned)}</dd></div>
-        {!later && <div><dt>Plus {project.recipe.contingency}% spare</dt><dd>{usd(planned + totals.contingency)}</dd></div>}
-        <div><dt>Spent</dt><dd>{usd(spent)}</dd></div>
-        <div><dt>Items bought</dt><dd>{bought.length} of {shown.length}</dd></div>
-      </dl>
+      {group === 'step' && (
+        <div className="phasetable">
+          <table>
+            <thead>
+              <tr>
+                <th>Phase</th>
+                <th className="num">Planned</th>
+                <th className="num">Spent</th>
+                <th className="num">Left</th>
+              </tr>
+            </thead>
+            <tbody>
+              {phaseRows(summary, later).map((r) => (
+                <tr key={r.id}>
+                  <th scope="row">{r.name}</th>
+                  <td className="num">{usd(r.planned)}</td>
+                  <td className="num">{usd(r.spent)}</td>
+                  <td className="num">{usd(r.left)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
-      {groups.map(([name, g]) => (
-        <section key={name}>
-          <h2>
-            {name} <span className="subtotal">{usd(g.lines.reduce((s, r) => s + r.total, 0))}</span>
-          </h2>
-          {table(g.lines, g.extras)}
-        </section>
-      ))}
+      {groups.map(([name, g]) => {
+        const sectionPlanned = g.lines.reduce((s, r) => s + r.total, 0);
+        const sectionSpent = g.lines.reduce((s, r) => s + sum(r).spent, 0) + g.extras.reduce((s, p) => s + p.paid, 0);
+        return (
+          <section key={name}>
+            <h2>
+              {name} <span className="subtotal">spent {usd(sectionSpent)} of {usd(sectionPlanned)}</span>
+            </h2>
+            {table(g.lines, g.extras)}
+          </section>
+        );
+      })}
 
       {gone.length > 0 && (
         <section>

@@ -6,6 +6,8 @@ import { howOf, PHASES, swapItem, type Recipe, type RunSystem, type ViewKey } fr
 import { fmtIn, usd } from '../model/format';
 import { LayoutTable } from './LayoutTable';
 import { LineRow } from '../components/Buy';
+import { NO_PURCHASES, type Purchase } from '../purchases/store';
+import { summarize } from '../purchases/summary';
 import { useMedia } from '../components/useMedia';
 import { say, stopSpeaking } from '../components/speak';
 import { markTiming, track, trackOnce } from '../analytics';
@@ -60,7 +62,20 @@ const hintSaved = () => {
   }
 };
 
-export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { recipe: Recipe; setRecipe: (r: Recipe) => void; onHash: (h: string) => void; readOnly?: boolean }) {
+export function BuildPage({
+  recipe,
+  setRecipe,
+  onHash,
+  readOnly = false,
+  purchases = NO_PURCHASES,
+}: {
+  recipe: Recipe;
+  setRecipe: (r: Recipe) => void;
+  onHash: (h: string) => void;
+  readOnly?: boolean;
+  /** what was bought for this build; empty while a shared build is only previewed */
+  purchases?: Purchase[];
+}) {
   const swap = (asked: string, to: string) => setRecipe(swapItem(recipe, asked, to));
   // a shared build is only shown: no part swaps
   const onSwap = readOnly ? undefined : swap;
@@ -69,6 +84,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
   const [open, setOpen] = useState(false);
   const project = useMemo(() => compose(recipe, { t, open }), [recipe, t, open]);
   const { steps, stepIndex, g, p } = project;
+  const summary = useMemo(() => summarize(project, purchases), [project, purchases]);
   // #build/<step>/<view>/<selected>/<instruction>, so any moment can be linked and screenshotted
   const hashStepIds = steps.map((s) => s.id);
   const initial = useMemo(() => parseBuildHash(window.location.hash, hashStepIds, VIEW_KEYS), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -593,7 +609,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
               <div className="linelist">
                 <p className="small muted">Made from, on this build's shopping list:</p>
                 {selected.lines.map(({ line, share }) => (
-                  <LineRow key={line.item} line={line} share={share} onSwap={onSwap} />
+                  <LineRow key={line.item} line={line} share={share} onSwap={onSwap} status={summary.lines.get(line.item)} />
                 ))}
               </div>
             ) : (
@@ -690,7 +706,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
           {stepLines.length ? (
             <div className="linelist">
               {stepLines.map((l) => (
-                <LineRow key={l.item} line={l} onSwap={onSwap} />
+                <LineRow key={l.item} line={l} onSwap={onSwap} status={summary.lines.get(l.item)} />
               ))}
             </div>
           ) : (

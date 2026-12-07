@@ -519,7 +519,7 @@ export function App() {
         }}
       >
       {page === 'build' && (
-        <BuildPage recipe={viewing} setRecipe={edit} onHash={setBuildHash} readOnly={previewing} />
+        <BuildPage recipe={viewing} setRecipe={edit} onHash={setBuildHash} readOnly={previewing} purchases={purchases} />
       )}
       {page === 'setup' && intro && !previewing && <SetupIntro recipe={recipe} setRecipe={edit} onDone={settle} />}
       {page === 'setup' && !(intro && !previewing) && (
@@ -529,7 +529,7 @@ export function App() {
           pickSample={pickSample}
           project={project}
           readOnly={previewing}
-          my={{ store, removed, saving: saving && purchasesSaving, open: openBuild, duplicate: copyBuild, remove: deleteBuild, undo: undoDelete, create: newBuild, addFromFile }}
+          my={{ store, purchases: purchasesStore, removed, saving: saving && purchasesSaving, open: openBuild, duplicate: copyBuild, remove: deleteBuild, undo: undoDelete, create: newBuild, addFromFile }}
         />
       )}
       {page === 'explore' && <ExplorePage onOpen={openCard} viewing={fromCard} />}
