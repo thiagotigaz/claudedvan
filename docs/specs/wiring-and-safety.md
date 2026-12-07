@@ -44,8 +44,8 @@ The owner asked, in the issues:
 - No automatic wire sizing: checks say which run needs a thicker wire; modules keep choosing wires
   (open question 2).
 - No editing of fuse sizes or wires on the diagram. It is drawn from the build; change the build.
-- No 24 V or 48 V systems, generators, battery heaters, wire colours or terminal-by-terminal
-  diagrams.
+- No 24 V or 48 V systems, generators or battery heaters. Wire colours and
+  terminal-by-terminal diagrams are in [build-how-to.md](build-how-to.md).
 - No propane locker module and no new hot water options: that is #168. This plan only checks and
   states the rules when a build carries propane.
 - No weight or payload checks (#94), no seat crash testing (it stays "ask the maker").
@@ -634,7 +634,7 @@ fuse results are stated in WS-05's PR from real draws, not guessed here.
 - Propane locker module and propane routing (#168).
 - Weight and payload, axle loads (#94).
 - Sprinter and ProMaster makers' rules (#76).
-- A wire-colour and terminal diagram for the bay.
+- → `docs/specs/build-how-to.md` (wire-colour and terminal diagrams for the bay).
 - #212: the bunk's 120V outlet counted as a reading light in the energy budget (§3).
 - The bunk's guard rail itself (open question 3): a task in the family build epic (#155) once the
   owner answers.
