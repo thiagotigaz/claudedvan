@@ -82,9 +82,9 @@ describe('tv-view on a build', () => {
     expect(up.detail).toBe(down.detail);
   });
 
-  it('judges the upper bunk down as its geometry says: the AC unit cuts into the view from it with the 24" TV', () => {
+  it('judges the upper bunk down as its geometry says: with the 40" family TV, the AC unit no longer cuts into the view from it', () => {
     const c = view(RECIPES[0])!;
-    expect(c.detail).toMatch(/the AC unit hides part of the screen from the [a-z, ]+ of the upper bunk/);
+    expect(c.detail).not.toMatch(/the AC unit hides part of the screen from the [a-z, ]+ of the upper bunk/);
     // 16 7/8" of room over the bunk mattress: nobody sits up there, and the detail says so
     expect(c.detail).toContain('Not checked sitting up on the upper bunk');
   });

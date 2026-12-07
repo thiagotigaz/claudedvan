@@ -42,8 +42,8 @@ describe('the family build battery bank (D2)', () => {
 
   it('has no 120V load, so its energy numbers stand and it has no inverter check', () => {
     const checks = compose(family).checks;
-    expect(checks.find((c) => c.id === 'energy-day')?.value).toBe('312 of 540 Ah');
-    expect(checks.find((c) => c.id === 'energy-days')?.value).toBe('3.4 days');
+    expect(checks.find((c) => c.id === 'energy-day')?.value).toBe('318 of 540 Ah');
+    expect(checks.find((c) => c.id === 'energy-days')?.value).toBe('3.3 days');
     expect(checks.some((c) => c.id === 'inverter-size')).toBe(false);
   });
 
@@ -252,7 +252,6 @@ describe('what every powered fixture draws (WS-03)', () => {
     // Re-recorded again by WS-05: the electrical checks were added and `inverter-current` moved to them; the bom and the steps did not change.
     // Re-recorded again by WS-07: the modules buy the AC panel, GFCI receptacles, fuses, transfer switch and 10/3 shore cable,
     // the connect step lists the fuses, and the AC checks pass.
-    // Re-recorded again by the TV sightline check: the two samples with a ceiling TV gain `tv-view`; the other six did not change.
     expect(out).toEqual({
       'Bare bones weekender, Transit 148': '62fd2751',
       'Couple with a wet bath, power on the passenger side': 'd9df39c1',
@@ -260,8 +259,8 @@ describe('what every powered fixture draws (WS-03)', () => {
       'Couple, Sprinter 144': '3a36af56',
       'Couple, Transit 148': '30b135fd',
       'Family of four, ProMaster 159': '1265f4f2',
-      'Family of four, Transit 148': '678423c2',
-      'Family of four, bathroom by the bench': 'c925703e',
+      'Family of four, Transit 148': '4ceb0018',
+      'Family of four, bathroom by the bench': 'a6043c3c',
     });
   });
 });
