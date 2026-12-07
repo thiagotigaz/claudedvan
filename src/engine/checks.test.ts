@@ -98,11 +98,12 @@ describe('check groups and sources', () => {
 describe('check ids, values and statuses', () => {
   // Hashes of `id|value|status` for each sample build, taken before the checks were tagged.
   const baseline: Record<string, string> = {
-    'Family of four, Transit 148': '76 :: 5cc4cb20',
+    // The two family builds were re-hashed when their TV dropped 5" (ceiling-tv.drop): tv-view is now ok, tv-head 5" lower.
+    'Family of four, Transit 148': '76 :: 2ded3fc9',
     'Bare bones weekender, Transit 148': '21 :: 9f36d3fb',
     'Family of four, ProMaster 159': '22 :: 53610df2',
     'Couple, Transit 148': '20 :: d0720c23',
-    'Family of four, bathroom by the bench': '40 :: e65e166f',
+    'Family of four, bathroom by the bench': '40 :: bbf4e59a',
     'Couple with a wet bath, power on the passenger side': '24 :: 14428218',
     'Couple, Sprinter 144': '18 :: 10293092',
     'Couple, ProMaster 159': '18 :: cb6943e9',

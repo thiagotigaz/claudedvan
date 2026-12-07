@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { compose, withModule } from '../engine/compose';
 import { liftMoving, screenAt, segmentHitsBox, viewOf, type NamedBox, type Pt } from '../engine/sightline';
 import { RECIPES, recipeById } from '../recipes';
+import type { Recipe } from '../engine/types';
 
 const view = (r = RECIPES[0], t?: number) => compose(r, t === undefined ? {} : { t }).checks.find((c) => c.id === 'tv-view');
+const withDrop = (r: Recipe, drop: number): Recipe => ({ ...r, values: { ...r.values, 'ceiling-tv.drop': drop } });
+const solid = (p: ReturnType<typeof compose>, part: string) => p.solids.find((s) => s.part === part);
 const box = (part: string, x0: number, x1: number, h0: number, h1: number, d0: number, d1: number): NamedBox => ({ part, x0, x1, h0, h1, d0, d1 });
 
 describe('segment against a box', () => {
@@ -42,6 +45,80 @@ describe('what hides a screen', () => {
   it('lifts only what moves', () => {
     const lifted = liftMoving([{ ...box('bunk', 0, 1, 0, 1, 0, 1), move: true }, box('wall', 0, 1, 0, 1, 0, 1)], 10);
     expect(lifted.map((s) => s.h0)).toEqual([10, 0]);
+  });
+});
+
+describe('the drop below the stock mount', () => {
+  const bathFront = recipeById('family-bath-front-transit')!;
+  const check = (p: ReturnType<typeof compose>, id: string) => p.checks.find((c) => c.id === id)!;
+  const noDrop = (r: Recipe): Recipe => {
+    const values = { ...r.values };
+    delete values['ceiling-tv.drop'];
+    return { ...r, values };
+  };
+
+  it('is 5" on both family builds, and the lower bed then sees the whole screen lying down', () => {
+    for (const r of [RECIPES[0], bathFront]) {
+      expect(r.values?.['ceiling-tv.drop'], r.id).toBe(5);
+      expect(view(r)!.status, r.id).toBe('ok');
+      expect(view(r)!.detail, r.id).not.toContain('the bunk hides');
+    }
+  });
+
+  it('is the smallest whole inch that clears the lower bed: 4" still has the bunk in the way', () => {
+    expect(view(withDrop(RECIPES[0], 4))!.detail).toContain('the bunk hides part of the screen from the left, middle and right of the lower bed, lying with the head raised');
+    expect(view(withDrop(RECIPES[0], 5))!.status).toBe('ok');
+  });
+
+  it('at 0 gives the checks of a build that never heard of it', () => {
+    const a = compose(withDrop(RECIPES[0], 0));
+    const b = compose(noDrop(RECIPES[0]));
+    expect(a.checks).toEqual(b.checks);
+    expect(a.bom).toEqual(b.bom);
+    expect(solid(a, 'tv-pole')).toBeUndefined();
+    expect(check(a, 'tv-head').value).toBe('57 3/4"');
+  });
+
+  it('lowers the screen and the headroom under it by exactly that many inches, the box and the view in step', () => {
+    const base = compose(withDrop(RECIPES[0], 0));
+    for (const d of [1, 5, 9]) {
+      const p = compose(withDrop(RECIPES[0], d));
+      expect(solid(base, 'tv')!.h1 - solid(p, 'tv')!.h1).toBe(d);
+      expect(solid(base, 'tv')!.h0 - solid(p, 'tv')!.h0).toBe(d);
+      expect(check(p, 'tv-head').value).toBe(`${57 - d} 3/4"`);
+    }
+    // the sightline follows the box: the screen is the box, so 4" is hidden and 5" is not
+    expect(view(withDrop(RECIPES[0], 4))!.status).toBe('warn');
+    expect(view(withDrop(RECIPES[0], 5))!.status).toBe('ok');
+  });
+
+  it('draws the arm from the mount down to the top of the TV only when there is a drop, and never counts it as hiding the screen', () => {
+    const p = compose(withDrop(RECIPES[0], 5));
+    const pole = solid(p, 'tv-pole')!;
+    expect(pole.h0).toBe(solid(p, 'tv')!.h1);
+    expect(pole.h1).toBe(solid(p, 'tv-mount')!.h0);
+    expect(view(withDrop(RECIPES[0], 5))!.detail).not.toContain('tv-pole');
+  });
+
+  it('buys the long-arm metal mount in place of the stock one, and never both', () => {
+    const items = (r: Recipe) => compose(r).bom.map((l) => l.item);
+    expect(items(withDrop(RECIPES[0], 0))).toContain('tv-mount-large');
+    expect(items(withDrop(RECIPES[0], 0))).not.toContain('tv-drop-mount');
+    expect(items(withDrop(RECIPES[0], 5))).toContain('tv-drop-mount');
+    expect(items(withDrop(RECIPES[0], 5))).not.toContain('tv-mount-large');
+    expect(compose(withDrop(RECIPES[0], 5)).bom.find((l) => l.item === 'tv-drop-mount')!.for).toBe('5" drop');
+  });
+
+  it('still folds flat to the ceiling for every drop it offers on the family builds', () => {
+    for (const r of [RECIPES[0], bathFront]) {
+      for (let d = 0; d <= 10; d++) expect(check(compose(withDrop(r, d)), 'tv-clear').status, `${r.id} at ${d}`).toBe('ok');
+    }
+  });
+
+  it('swings further out folded, by the drop', () => {
+    const covers = (d: number) => check(compose(withDrop(RECIPES[0], d)), 'tv-clear').detail.match(/covers ([\d /]+)" to ([\d /]+)"/)!.slice(1);
+    expect(covers(5)[0]).toBe(covers(0)[0]);
+    expect(covers(5)[1]).not.toBe(covers(0)[1]);
   });
 });
 
@@ -90,7 +167,10 @@ describe('tv-view on a build', () => {
   });
 
   it('the lower bed is judged with the bunk down for lying and up for sitting, and the bunk is named when it is in the way', () => {
-    const c = view(RECIPES[0])!;
+    // the family TV hangs 5" lower than the stock mount, which clears the bunk's front edge from the lower bed
+    expect(view(RECIPES[0])!.status).toBe('ok');
+    // without the drop the bunk is named, from the left, middle and right of the lower bed, lying with the head raised
+    const c = view(withDrop(RECIPES[0], 0))!;
     expect(c.detail).toContain('the bunk hides part of the screen from the left, middle and right of the lower bed, lying with the head raised');
   });
 

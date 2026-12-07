@@ -18,7 +18,7 @@ const HEAD_IN = 12;
 const OVERHEAD_GAP = 3;
 
 /** Parts that are the screen or hold it up: never in the way of it. */
-const THE_TV = new Set(['tv', 'tv-mount', 'tv-backer']);
+const THE_TV = new Set(['tv', 'tv-mount', 'tv-pole', 'tv-backer']);
 /** Soft things that open or push aside while you watch. Listed in the detail, never counted. */
 const SOFT = new Set(['curtain']);
 /** Part ids in plain words, for the detail. */
@@ -44,6 +44,14 @@ const TV: Record<string, { item: string; mount: string; watts: number }> = {
   '40': { item: 'tv-12v-40', mount: 'tv-mount-large', watts: 60 },
 };
 
+/**
+ * The metal that lowers the screen: a long-arm flip-down mount (Mount-It! MI-4225XL, 44 lb rated, a longer arm than the MI-4225).
+ * It takes the place of the stock mount, so it is never bought on top of it. The rating is at least twice the
+ * heaviest 40" listing (17.7 lb, the 40" SYLVOX item weight), as NFPA 1192 treats loads: 44 lb against 35.4 lb needed.
+ * Printed parts never carry the TV.
+ */
+const DROP_MOUNT = 'tv-drop-mount';
+
 
 /**
  * A TV on a flip-down ceiling mount, just behind the 2nd-row seats, facing the beds.
@@ -61,12 +69,15 @@ export const CEILING_TV = defineModule({
       note: 'A bigger screen hangs lower when it is down and weighs more on the mount and the roof bow.',
     },
     gapToSeat: { value: 8, min: 2, source: 'design', label: 'Mount distance in front of the bench back', note: 'Leave room for heads in the 2nd row.', step: 0.5 },
+    drop: { value: 0, min: 0, max: 16, source: 'design', label: 'Extra drop below the stock mount, inches', note: 'How much lower the screen hangs when down. Above 0 it takes a long-arm metal mount rated for the TV, and it lowers the headroom under the TV by the same amount.', step: 1 },
   },
   build: (ctx, v) => {
     const { g, p, solids } = ctx;
     const H = p.interiorHeight;
     const size = Number(v.size);
     const tv = TV[v.size] ?? TV['24'];
+    const drop = Math.max(0, Number(v.drop ?? 0));
+    const mountItem = drop > 0 ? DROP_MOUNT : tv.mount;
     const w = size * 0.87; // a 16:9 screen is 0.87 of its diagonal wide and 0.49 tall
     const h = size * 0.49;
     const at = g.shell.length - v.gapToSeat;
@@ -79,9 +90,12 @@ export const CEILING_TV = defineModule({
     b.as({});
     b.add('tv-mount', 'metal', -4, 4, H - 1.5, H, at - 3, at + 3);
     // drawn dropped down, screen facing the beds
-    b.add('tv', 'metal', -w / 2, w / 2, H - 2 - h, H - 2, at - 0.75, at + 0.25);
-    // it folds up forward, over the 2nd row, so it clears anything on the ceiling behind it
-    const fold = { d0: at - 1, d1: at + h + 1 };
+    // `drop` inches lower than the stock mount puts it; the arm reaches down to the top of the TV
+    if (drop > 0) b.add('tv-pole', 'metal', -1, 1, H - 2 - drop, H - 1.5, at - 1, at + 1);
+    b.add('tv', 'metal', -w / 2, w / 2, H - 2 - drop - h, H - 2 - drop, at - 0.75, at + 0.25);
+    // it folds up forward, over the 2nd row, so it clears anything on the ceiling behind it; a longer arm swings it out further
+    const fold = { d0: at - 1, d1: at + drop + h + 1 };
+    const headroom = H - 2 - drop - h;
     const overlap = solids.filter((s) => s.h1 >= H - 3 && s.h0 <= H && s.d1 > fold.d0 && s.d0 < fold.d1 && s.x1 > -w / 2 && s.x0 < w / 2 && s.part !== 'furring');
     const clash = overlap.filter((s) => !SOFT.has(s.part));
     const soft = [...new Set(overlap.filter((s) => SOFT.has(s.part)).map((s) => s.part))];
@@ -94,14 +108,14 @@ export const CEILING_TV = defineModule({
       checks: [
         { id: 'tv-clear', label: 'TV folds up clear of the ceiling', value: clash.length ? 'blocked' : 'clear', status: clash.length ? 'fail' : 'ok', detail: clash.length ? `Folded up, the screen hits: ${[...new Set(clash.map((s) => s.part))].join(', ')}. Move the TV or the other part.${softNote}` : `Folded flat it covers ${fmtIn(fold.d0)} to ${fmtIn(fold.d1)} on the ceiling.${softNote}` },
         ...(ctx.has('bed') ? [{ id: 'tv-distance', label: 'TV distance from the beds', value: fmtIn(fromBed), status: (fromBed <= 120 ? 'ok' : 'warn') as 'ok' | 'warn', detail: `From the middle of the beds. A ${size}" screen is comfortable up to about ${fmtIn(size * 4)}.` }] : []),
-        { id: 'tv-head', label: 'Headroom under the TV when down', value: fmtIn(H - 2 - h), status: H - 2 - h >= 60 ? 'ok' : 'warn', detail: 'Only while it is down. Folded, it sits flat on the ceiling.' },
+        { id: 'tv-head', label: 'Headroom under the TV when down', value: fmtIn(headroom), status: headroom >= 60 ? 'ok' : 'warn', detail: drop > 0 ? `Only while it is down, ${fmtIn(drop)} lower than the stock mount hangs it. Folded, it sits flat on the ceiling.` : 'Only while it is down. Folded, it sits flat on the ceiling.' },
       ],
       // The beds' neighbours (cabinets, AC, fan) are added after this module builds, so the view is judged once everything is in.
       settle: (all) => {
         if (!ctx.has('bed')) return {};
         const bunk = g.bunk;
         const hasBunk = all.solids.some((s) => s.part === 'bunk-mattress');
-        const screen = screenAt(-w / 2, w / 2, H - 2 - h, H - 2, at - 0.75);
+        const screen = screenAt(-w / 2, w / 2, H - 2 - drop - h, H - 2 - drop, at - 0.75);
         const seen = all.solids.filter((s) => !THE_TV.has(s.part) && s.kind !== 'mark' && s.kind !== 'deadener' && !s.layer);
         const ignored = [...new Set(seen.filter((s) => SOFT.has(s.part)).map((s) => s.part))];
         const solid: (NamedBox & { move?: boolean })[] = seen.filter((s) => !SOFT.has(s.part));
@@ -153,7 +167,7 @@ export const CEILING_TV = defineModule({
         };
         return { checks: [tvView] };
       },
-      extend: [{ step: 'layout', how: [{ text: `Mark the TV mount on the ceiling, ${fmtIn(at)} forward of the rear doors, on the center line.`, show: ['tv-mount'], view: 'side' }] }],
+      extend: [{ step: 'layout', how: [{ text: `Mark the TV mount on the ceiling, ${fmtIn(at)} forward of the rear doors, on the center line.${drop > 0 ? ` The long arm hangs the screen ${fmtIn(drop)} lower than the stock mount, so the TV top ends ${fmtIn(2 + drop)} under the ceiling.` : ''}`, show: ['tv-mount'], view: 'side' }] }],
       steps: [
         {
           id: 'tv-backer', phase: 'close', order: 16, view: 'side', hours: 1, needs: ['furring'],
@@ -166,19 +180,27 @@ export const CEILING_TV = defineModule({
           tools: ['drill', 'helper'],
           title: 'Hang the TV',
           how: [
-            { text: 'Screw the flip-down mount through the ceiling panel into the backer.', show: ['tv-mount', 'tv-backer'] },
+            { text: drop > 0 ? 'Screw the long-arm flip-down mount (rated 44 lb, over twice the TV\'s weight) through the ceiling panel into the backer.' : 'Screw the flip-down mount through the ceiling panel into the backer.', show: ['tv-mount', 'tv-backer'] },
+            ...(drop > 0 ? [{ text: `Set the arm so the top of the TV hangs ${fmtIn(2 + drop)} under the ceiling (${fmtIn(drop)} lower than the stock mount). The maker does not publish how far its arm drops the TV: measure it on the mount before drilling, and if it cannot reach this drop, stop and re-check the view.`, show: ['tv-pole', 'tv'] }] : []),
             { text: 'Connect the 12V lead, hang the TV, and set the mount so the screen faces the beds when down.', show: ['tv', 'tv-power'] },
-            'Fold it up and lock it before driving.',
+            'Fold it up and engage the mount\'s own steel lock before driving. The lock holds the TV up, not anything printed.',
+            ...(drop > 0 ? [
+              'Optional 3D-printed parts, all in PETG or ASA (never PLA: it softens in a hot van). None of them carries or holds the TV; the metal mount and its steel lock do all of that.',
+              'Rattle stops: two 2 x 2 x 1/2\" pads, glued to the ceiling panel behind the folded screen, that only stop the folded screen from rattling. They do not hold the TV up: the mount\'s steel lock, set before driving, does.',
+              'Cable cover: a 1-1/2\" wide x 1\" deep half-round channel, printed in 6\" lengths, that clips over the 12V lead along the arm.',
+            ] : []),
           ],
         },
       ],
       bom: [
         { item: tv.item, qty: 1, step: 'tv', for: `${size}" screen` },
-        { item: tv.mount, qty: 1, step: 'tv' },
+        // a long-arm mount takes the place of the stock one: never both
+        drop > 0 ? { item: mountItem, qty: 1, step: 'tv', for: `${fmtIn(drop)} drop` } : { item: mountItem, qty: 1, step: 'tv' },
       ],
       info: {
         tv: { name: `${size}" TV`, note: 'Shown dropped down, facing the beds.', items: [tv.item] },
-        'tv-mount': { name: 'Flip-down ceiling mount', note: size > 24 ? 'Rated for the TV\'s weight, with room to spare: it hangs over heads.' : undefined, items: [tv.mount] },
+        'tv-mount': { name: drop > 0 ? 'Long-arm flip-down ceiling mount' : 'Flip-down ceiling mount', note: size > 24 ? 'Rated for the TV\'s weight, with room to spare: it hangs over heads.' : undefined, items: [mountItem] },
+        ...(drop > 0 ? { 'tv-pole': { name: 'Mount arm', note: `The metal arm of the long-arm mount, ${fmtIn(drop)} lower than the stock one. Printed parts are only rattle stops and a cable cover: none carries or holds the TV.` } } : {}),
         'tv-backer': { name: 'TV backer', note: '3/4" plywood bolted to a roof bow.', items: ['ply-birch-3-4'] },
       },
     };

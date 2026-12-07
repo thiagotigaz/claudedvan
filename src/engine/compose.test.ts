@@ -252,6 +252,9 @@ describe('what every powered fixture draws (WS-03)', () => {
     // Re-recorded again by WS-05: the electrical checks were added and `inverter-current` moved to them; the bom and the steps did not change.
     // Re-recorded again by WS-07: the modules buy the AC panel, GFCI receptacles, fuses, transfer switch and 10/3 shore cable,
     // the connect step lists the fuses, and the AC checks pass.
+    // Re-recorded again by the TV drop: the two family builds hang the 40" TV 5" lower on a long-arm metal mount,
+    // so their shopping list, TV steps, tv-view and tv-head change. The other samples did not.
+    // Re-recorded once more when the printed fold latch became rattle stops: the TV step text changed.
     expect(out).toEqual({
       'Bare bones weekender, Transit 148': '62fd2751',
       'Couple with a wet bath, power on the passenger side': 'd9df39c1',
@@ -259,8 +262,8 @@ describe('what every powered fixture draws (WS-03)', () => {
       'Couple, Sprinter 144': '3a36af56',
       'Couple, Transit 148': '30b135fd',
       'Family of four, ProMaster 159': '1265f4f2',
-      'Family of four, Transit 148': '4ceb0018',
-      'Family of four, bathroom by the bench': 'a6043c3c',
+      'Family of four, Transit 148': '140a234d',
+      'Family of four, bathroom by the bench': 'b998c749',
     });
   });
 });
@@ -331,6 +334,7 @@ describe('finish groups', () => {
     toilet: 'fixture, a product',
     tv: 'appliance',
     'tv-mount': 'hardware',
+    'tv-pole': 'hardware',
     'water-heater-body': 'appliance',
     well: 'the floor',
     'wh-door': 'appliance',

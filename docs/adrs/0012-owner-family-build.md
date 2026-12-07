@@ -27,7 +27,7 @@ assumes a garage, a handy builder and a 3D printer. Everything in this file came
 | Heat | VEVOR 2 kW diesel air heater under the bench, own small tank | Owner picked VEVOR; cheapest heater that works |
 | Power | Two 300 Ah lithium batteries in the under-bed cupboard (ADR-0021), 50 A alternator charger, 1,000 W inverter | Sized for the AC: two batteries give 540 Ah usable against about 318 Ah a day, so the AC runs all night (spec family-build-fixes §2, D2 = A) |
 | Solar | Three 100 W panels around the fan and AC | What fits on the roof |
-| Media | 40" 12V TV that drops from the ceiling in front of both beds, behind the 2nd-row seats; four speakers and a subwoofer | Owner's request, wires pulled now |
+| Media | 40" 12V TV that drops from the ceiling in front of both beds, behind the 2nd-row seats, hung 5" lower than a stock flip-down mount on a long-arm steel mount (Mount-It! MI-4225XL, rated 44 lb, over twice the TV's weight); four speakers and a subwoofer | Owner's request, wires pulled now. Owner (2026-12-07): keep the 40" and lower it. 5" is the smallest drop that clears the bunk's front edge from the lower bed lying down; 11" and more hits the upper bunk's view. Optional 3D-printed PETG/ASA fold latch, cable cover and bump pads carry no weight |
 | Fan | MaxxFan Deluxe, cut before the ceiling | Runs in the rain |
 | Floor | Foam in the rib valleys, foam board, plywood, glue-down vinyl | Quiet, warm, no screws into the steel |
 | Sound | Butyl deadener on the walls (about a third of each panel), the floor (about 60%) and the whole top and inboard face of the wheel tubs | Owner asked for the floor and wheel wells too (ADR-0013) |
