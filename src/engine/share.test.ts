@@ -155,12 +155,14 @@ describe('share link version 2', () => {
   }
 
   it('writes v 2, and leaves swaps and finishes out when they are empty', () => {
-    for (const r of [family, { ...family, swaps: {}, finishes: {} }, { ...family, swaps: undefined, finishes: undefined }]) {
+    for (const r of [{ ...family, finishes: undefined }, { ...family, swaps: {}, finishes: {} }, { ...family, swaps: undefined, finishes: undefined }]) {
       const p = payloadOf(shareHash(r));
       expect(p.v).toBe(2);
       expect('swaps' in p).toBe(false);
       expect('finishes' in p).toBe(false);
     }
+    // the family sample carries its sample colour
+    expect(payloadOf(shareHash(family)).finishes).toEqual({ exterior: 'factory/YZ' });
     const swaps = swapsFor(1);
     const withBoth = payloadOf(shareHash({ ...family, swaps, finishes: { walls: 'natural' } }));
     expect(withBoth.swaps).toEqual(swaps);

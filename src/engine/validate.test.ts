@@ -4,6 +4,7 @@ import { CATALOG, alternatives } from './catalog';
 import { compose } from './compose';
 import { vanById } from '../vans';
 import { MAX_TEXT, checkRecipe } from './validate';
+import { resolveFinish } from '../finishes';
 
 const family = RECIPES[0];
 
@@ -176,10 +177,20 @@ describe('checkRecipe with finishes', () => {
   });
 
   it('has no finishes key and no droppedFinishes when the build has none', () => {
-    const c = checkRecipe(json(family));
+    const c = checkRecipe(json({ ...family, finishes: undefined }));
     if (!c.ok) throw new Error(c.error);
     expect('finishes' in c.recipe).toBe(false);
     expect(c.droppedFinishes).toBeUndefined();
+  });
+
+  it('resolves the family sample exterior to factory/YZ with nothing dropped', () => {
+    const c = checkRecipe(json(family));
+    if (!c.ok) throw new Error(c.error);
+    expect(c.recipe.finishes).toEqual({ exterior: 'factory/YZ' });
+    expect(c.droppedFinishes).toBeUndefined();
+    const r = resolveFinish({ group: 'exterior', finishes: family.finishes, paints: vanById(family.van).paints });
+    expect(r.finish).toMatchObject({ material: 'factory', colour: 'YZ' });
+    expect(r.ignored).toEqual([]);
   });
 
   it('refuses 201 entries, a 65-character key, and values that are not short text', () => {

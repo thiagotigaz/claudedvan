@@ -13,7 +13,7 @@ assumes a garage, a handy builder and a 3D printer. Everything in this file came
 
 | Part | Pick | Why |
 |---|---|---|
-| Van | Ford Transit T-250 High Roof cargo van (profile today: 148" high roof) | High roof so all four sleep inside. Amended 2026-12-03: the owner confirmed the T-250; Ford sells the passenger van only as a T-350, so this is a cargo van |
+| Van | Ford Transit T-250 High Roof cargo van (profile today: 148" high roof) | High roof so all four sleep inside. Amended 2026-12-03: the owner confirmed the T-250; Ford sells the passenger van only as a T-350, so this is a cargo van. Colour: Oxford White (Ford code YZ), a sample colour because the owner has no van yet; when a van is bought, its colour replaces it |
 | Seats | Folding 2nd-row bench bed with belts (`bench-fold`) | Four belted seats; kids ride there. A cargo van has no factory bench or seat anchors, so the bench bolts through the floor with new holes and steel backing plates, a common conversion step (owner, 2026-12-03). The holes are checked from underneath first: Ford's fuel tank zone is under the bench |
 | Sleeping | Fixed lower bed across the rear for two adults; lifting bunk above for two kids | Everyone inside; bunk lifts out of the way by day |
 | Bed structure | Ledgers on pillars, beams, posts; rear post feet through the floor on steel plates | ADR-0005 |

@@ -77,7 +77,14 @@ describe('the family build, by default', () => {
   it('resolves a finish for every tagged part, from the defaults', () => {
     expect(p.finishes.get('wall-panel')?.material).toBe('natural');
     expect(p.finishes.get('countertop')?.material).toBe('clear');
-    for (const f of p.finishes.values()) expect(f.from).toBe('default');
+    // the van's steel is the exception: the family sample sets its exterior to Oxford White (Ford YZ)
+    const steel = [...p.finishes.values()].filter((f) => f.material === 'factory');
+    expect(steel.length).toBeGreaterThan(0);
+    for (const f of steel) {
+      expect(f.colour).toBe('YZ');
+      expect(f.from).toBe('group');
+    }
+    for (const f of p.finishes.values()) if (f.material !== 'factory') expect(f.from).toBe('default');
   });
 
   it('points the module steps that cut the parts at the finish step', () => {
