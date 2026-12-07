@@ -1,6 +1,6 @@
 # Spec: see it from the rear doors, and see the drawers open
 
-**Status:** Proposed — 2026-12-06. Decision record: [ADR-0028](../adrs/0028-moving-parts.md).
+**Status:** Approved by the owner — 2026-12-07. Decision record: [ADR-0028](../adrs/0028-moving-parts.md).
 Tasks: [moving-parts-tasks.md](moving-parts-tasks.md). Ticket: #362.
 
 **In short.** Setup's floor plan shows the van only from above, and only closed. Two of the three
@@ -181,6 +181,8 @@ A check per mover, in the module's check list, using `placed(…, 1)`:
 | Travel numbers look precise but aren't | Every mover carries `source`, shown in the part panel like van numbers |
 
 ## 12. Open questions for the owner
+
+**Owner's answers, 2026-12-07:** all recommended (1A, 2A, 3A, 4A, 5A).
 
 | # | Question | Options | Recommended |
 |---|---|---|---|

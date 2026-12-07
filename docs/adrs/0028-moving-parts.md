@@ -1,6 +1,6 @@
 # ADR-0028: Modules declare moving parts closed, with a travel; views slide them without composing again
 
-**Status:** Proposed — 2026-12-06. Spec: [moving-parts.md](../specs/moving-parts.md).
+**Status:** Accepted — 2026-12-07. Spec: [moving-parts.md](../specs/moving-parts.md).
 
 ## Context
 
