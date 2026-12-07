@@ -66,14 +66,6 @@ const INLET_AMPS = 30;
 /** NFPA 1192 / NEC 551.46: the inlet within 15 ft of the rear, in inches. */
 const INLET_MAX_D = 15 * 12;
 
-export interface ElectricalOptions {
-  /**
-   * Until WS-07 (#230) the modules buy no AC panel and no 10 AWG shore cable, so E-AC1 (no panel) and E-AC4 (30 A on
-   * 12 AWG) warn instead of fail (owner decision, 2026-12-07). WS-07 flips this so both fail.
-   */
-  strict?: boolean;
-}
-
 // ---- Words ----
 const num = (n: number) => String(Math.round(n * 10) / 10);
 const list = (items: string[]) => (items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
@@ -111,9 +103,7 @@ const inverterAmps = (inv: PowerPart | undefined) => (inv?.watts ? Math.ceil(inv
 export function electricalChecks(
   oneLine: OneLine,
   build: { power: PowerPart[]; fixtures: Fixture[] },
-  opts: ElectricalOptions = {},
 ): Check[] {
-  const strict = opts.strict ?? false;
   const { power, fixtures } = build;
   const out: Check[] = [];
   const dcLike = [...oneLine.feeders, ...oneLine.dc];
@@ -304,10 +294,10 @@ export function electricalChecks(
       const bad = branches.filter((b) => b.fuse > b.maxFuse);
       const noPanel = !ac.panel;
       // With no panel there is no breaker to be too big: the sized rating is only what the panel would need, so the
-      // finding rides on the missing panel (warn until WS-07, fail with `strict`). With a panel, a breaker over its wire fails.
-      const status: Check['status'] = noPanel ? (strict ? 'fail' : 'warn') : bad.length ? 'fail' : 'ok';
+      // finding rides on the missing panel. With a panel, a breaker over its wire fails too.
+      const status: Check['status'] = noPanel || bad.length ? 'fail' : 'ok';
       const parts: string[] = [];
-      if (noPanel) parts.push('The build has no 120V breaker panel, so these circuits have no breaker.' + (strict ? '' : ' WS-07 adds the panel.'));
+      if (noPanel) parts.push('The build has no 120V breaker panel, so these circuits have no breaker.');
       if (bad.length) {
         parts.push(
           `${noPanel ? 'The breakers the panel would need are over' : 'Breakers over'} what the wire allows: ${list(bad.map((b) => `${b.label}, a ${num(b.fuse)} A breaker on ${b.gauge} that takes at most ${num(b.maxFuse)} A (draw ${draw(b)})`))}.`,
@@ -325,7 +315,7 @@ export function electricalChecks(
       );
     }
 
-    // E-AC2: GFCI on the 120V outlets (a fixture fitted `gfci` is one; the modules buy plain outlets until WS-07)
+    // E-AC2: GFCI on the 120V outlets (a fixture fitted `gfci` is one)
     const outlets = fixtures.filter((f) => f.system === 'ac' && (f.fitting === 'ac-outlet' || f.fitting === 'gfci'));
     if (outlets.length) {
       const plain = outlets.filter((f) => f.fitting !== 'gfci');
@@ -336,7 +326,7 @@ export function electricalChecks(
           plain.length ? 'warn' : 'ok',
           plain.length ? `${plain.length} of ${outlets.length} not GFCI` : `${outlets.length} GFCI`,
           plain.length
-            ? `Outlets near the sink, in the bathroom or outside need GFCI protection: ${list(plain.map((f) => f.label))} are plain outlets. WS-07 adds a GFCI receptacle in their place.`
+            ? `Outlets near the sink, in the bathroom or outside need GFCI protection: ${list(plain.map((f) => f.label))} are plain outlets. Fit a GFCI receptacle in their place.`
             : `All ${outlets.length} outlets are GFCI.`,
           cites('N-551-GFCI'),
         ),
@@ -353,7 +343,7 @@ export function electricalChecks(
           bad ? 'fail' : 'ok',
           bad ? 'no transfer switch' : ac.transfer === 'internal' ? 'inverter-charger' : 'transfer switch',
           bad
-            ? 'Shore power and a separate inverter would feed the same outlets with nothing to keep them apart. Add a transfer switch that opens the neutral too (an inverter-charger such as the Victron MultiPlus has one inside: its catalog Spec lists a 50 A transfer switch). WS-07 adds it.'
+            ? 'Shore power and a separate inverter would feed the same outlets with nothing to keep them apart. Add a transfer switch that opens the neutral too (an inverter-charger such as the Victron MultiPlus has one inside: its catalog Spec lists a 50 A transfer switch).'
             : ac.transfer === 'internal'
               ? 'The inverter-charger switches between shore power and the inverter inside, so the two never feed the outlets at once.'
               : 'A transfer switch keeps shore power and the inverter from feeding the outlets at once.',
@@ -370,7 +360,7 @@ export function electricalChecks(
       const problems: string[] = [];
       if (thin) {
         problems.push(
-          `The ${INLET_AMPS} A inlet runs on ${shoreBranch.gauge} (${shoreBranch.wire}), which takes a breaker of at most ${num(shoreBranch.maxFuse)} A. It needs 10 AWG, wire-10-3.${strict ? '' : ' WS-07 adds it.'}`,
+          `The ${INLET_AMPS} A inlet runs on ${shoreBranch.gauge} (${shoreBranch.wire}), which takes a breaker of at most ${num(shoreBranch.maxFuse)} A. It needs 10 AWG, wire-10-3.`,
         );
       }
       const place: string[] = [];
@@ -381,7 +371,7 @@ export function electricalChecks(
         check(
           'shore-inlet',
           'Shore power inlet',
-          thin ? (strict ? 'fail' : 'warn') : place.length ? 'warn' : 'ok',
+          thin ? 'fail' : place.length ? 'warn' : 'ok',
           `${INLET_AMPS} A on ${shoreBranch.gauge}`,
           problems.length
             ? `${problems.join(' ')}${shoreBranch.ampsSource === 'estimate' ? ' The inlet rating is an estimated draw.' : ''}`

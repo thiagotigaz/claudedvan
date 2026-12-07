@@ -187,6 +187,8 @@ function solar(ctx: Ctx, o: SolarOpts): Contribution {
     { item: 'mc4-kit', qty: 1, step: 'solar-panels' },
     { item: volts > BREAKER_V ? 'pv-breaker-renogy' : 'pv-breaker', qty: 1, step: 'solar-panels', for: 'PV disconnect in the bay' },
     ...(station ? [] : [{ item: mppt.item, qty: 1, step: 'solar-panels', for: `${watts} W at 12V` }]),
+    // the controller's output fuse and holder; the step names the size (`mppt.fuse`), the catalog row is a 70 A MRBF
+    ...(station || !n ? [] : [{ item: 'solar-fuse', qty: 1, step: 'solar-panels', for: `fuse and holder on the controller's output to the busbars; the step names the ${mppt.fuse} A size` }]),
   ];
   if (o.mount === 'rack') bom.push({ item: 'rack-full', qty: 1, step: 'rack-feet', for: `${fmtIn(o.width)} wide, ${fmtIn(area.d1 - area.d0)} long` });
   if (o.mount === 'rails') {

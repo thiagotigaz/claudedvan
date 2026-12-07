@@ -94,6 +94,20 @@ function sized(amps: number, wire: Wire): number {
   return fuseFor(need, family) ?? FUSES.anl.sizes[FUSES.anl.sizes.length - 1];
 }
 
+/** The fuse block's circuits grouped by fuse size, smallest first, each with the labels on its fuse. */
+export function fuseGroups(oneLine: OneLine): { fuse: number; labels: string[] }[] {
+  const groups = new Map<number, string[]>();
+  for (const b of oneLine.dc) groups.set(b.fuse, [...(groups.get(b.fuse) ?? []), b.label]);
+  return [...groups.entries()].sort((a, b) => a[0] - b[0]).map(([fuse, labels]) => ({ fuse, labels }));
+}
+
+/** The fuse list for the connect step: "15 A: roof fan, reading lights; 30 A: fridge, water pump". Empty with no circuits. */
+export function fuseListText(oneLine: OneLine): string {
+  return fuseGroups(oneLine)
+    .map((g) => `${g.fuse} A: ${g.labels.map((l) => l.charAt(0).toLowerCase() + l.slice(1)).join(', ')}`)
+    .join('; ');
+}
+
 export function circuits(input: CircuitsInput): OneLine {
   const { runs, fixtures, power, van } = input;
   const upfit = van.manual?.upfit;
@@ -197,8 +211,8 @@ export function circuits(input: CircuitsInput): OneLine {
   if (hasShore) charging.shore = { label: 'Shore inlet', amps: shoreFixture?.draw?.amps };
 
   // ---- the AC side ----
-  // A shore inlet feeding a separate inverter reports no transfer switch: the part list holds none yet, and
-  // WS-07 adds it (spec §6 E-AC3, §11). Only a `transfer` part makes it 'separate'.
+  // A shore inlet feeding a separate inverter reports no transfer switch unless the part list holds a `transfer`
+  // part: only that makes it 'separate' (spec §6 E-AC3, §11). The panel is there when an `ac-panel` part is.
   const source: NonNullable<OneLine['ac']>['source'] = inverter
     ? inverter.kind === 'inverter-charger'
       ? 'inverter-charger'
@@ -224,7 +238,7 @@ export function circuits(input: CircuitsInput): OneLine {
     };
   }
   if (acBranches.length > 0 || source !== 'none') {
-    result.ac = { source, transfer, panel: false, branches: acBranches };
+    result.ac = { source, transfer, panel: !!part(power, 'ac-panel'), branches: acBranches };
   }
   return result;
 }

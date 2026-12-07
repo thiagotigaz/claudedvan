@@ -5,14 +5,14 @@ import { BASE } from '../modules/base';
 import { vanById } from '../vans';
 import { CATALOG, PURCHASES, item, type CatalogItem, type Purchase } from './catalog';
 import { packBoards, runFeet } from './geom';
-import { circuits, type OneLine } from '../electrical/circuits';
+import { circuits, fuseListText, type OneLine } from '../electrical/circuits';
 import { electricalChecks } from '../electrical/checks';
 import { applyFinishes, FINISH_MODULE } from './finishes';
 import type { ResolvedFinish } from '../finishes/resolve';
 import { doorCheck, fixtureClear } from './layout';
 import { applyManual, placeZones } from './manual';
 import {
-  PHASES, SLOTS,
+  PHASES, SLOTS, howOf,
   type Anchor, type AnchorType, type BayItem, type BomLine, type Charge, type Check, type Contribution, type Ctx, type Fixture, type FloorHole, type Load, type ModuleDef, type ParamDefs,
   type PartInfo, type PartRow, type PhaseId, type PowerPart, type Recipe, type Run, type SlotId, type Solid, type Step, type Surface, type Value,
 } from './types';
@@ -226,6 +226,18 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   // ---- the one-line diagram's circuits: wire, amps, fuse and voltage drop per branch (wiring-and-safety §5.3) ----
   const oneLine = circuits({ runs, fixtures, power, van, loads });
   checks.push(...electricalChecks(oneLine, { power, fixtures }));
+
+  // ---- the connect step's fuse list comes from those circuits: a module's `build` runs before they exist ----
+  const fuseList = fuseListText(oneLine);
+  const connect = steps.find((s) => s.id === 'power-connect');
+  if (connect && fuseList) {
+    const at = connect.how.findIndex((h) => howOf(h).show?.includes('@runs:dc'));
+    if (at >= 0) {
+      const feed = power.find((p) => p.kind === 'fuse-block')?.fuse;
+      const text = `Feed the fuse block from the positive busbar${feed ? ` through its ${feed} A feed fuse` : ''}. Land every labeled 12V tail on its own fuse, sized for its wire: ${fuseList}.`;
+      connect.how = connect.how.map((h, i) => (i === at ? { ...howOf(h), text } : h));
+    }
+  }
 
   // ---- nothing in the sliding door opening, whichever module put it there ----
   checks.push(doorCheck(g, fixtures, solids));

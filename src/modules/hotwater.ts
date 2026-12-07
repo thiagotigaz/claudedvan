@@ -89,7 +89,7 @@ export const WATER_HEATER_120V = defineModule({
     const fixtures: Fixture[] = [
       ...at.water,
       {
-        id: 'water-heater-power', label: '120V outlet, water heater', note: 'Its own 15 A circuit. Live on shore power, or with the inverter on.', system: 'ac', cable: 'wire-12-3', fitting: 'ac-outlet',
+        id: 'water-heater-power', label: '120V outlet, water heater', note: 'Its own 15 A circuit. Live on shore power, or with the inverter on.', system: 'ac', cable: 'wire-12-3', fitting: 'gfci',
         draw: { amps: 12, source: 'spec', ref: 'Bosch Tronic 3000 T ES2.5, 120V 1440 W 12 A (catalog row bosch-es25): https://www.walmart.com/ip/5701546716', note: 'The default water heater; no breaker size is named in the row, so no fuse is set here.', drop: 3 },
         step: 'layout',
         x: side * (g.halfAt(powerH) - 0.25), h: powerH, d: cd,

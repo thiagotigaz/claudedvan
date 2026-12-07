@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { compose, choicesFor, sanitizeRecipe, withModule } from './compose';
-import { FINISH_GROUPS, PHASES, SLOTS } from './types';
+import { FINISH_GROUPS, PHASES, SLOTS, howOf } from './types';
 import type { Fixture } from './types';
 import { RECIPES, recipeById } from '../recipes';
 import { VANS } from '../vans';
 import { CATALOG, item } from './catalog';
 import { describe as describeThing } from './describe';
+import { fuseListText } from '../electrical/circuits';
 
 const family = RECIPES[0];
 
@@ -249,15 +250,17 @@ describe('what every powered fixture draws (WS-03)', () => {
     // Re-recorded again by FS-06: the finish stage sizes the clear coat from the part areas and adds
     // the finish-parts and finish-touchup steps; the modules no longer buy the `finish` line themselves.
     // Re-recorded again by WS-05: the electrical checks were added and `inverter-current` moved to them; the bom and the steps did not change.
+    // Re-recorded again by WS-07: the modules buy the AC panel, GFCI receptacles, fuses, transfer switch and 10/3 shore cable,
+    // the connect step lists the fuses, and the AC checks pass.
     expect(out).toEqual({
-      'Bare bones weekender, Transit 148': '89d6241d',
-      'Couple with a wet bath, power on the passenger side': 'df9ff717',
-      'Couple, ProMaster 159': 'cd25f922',
-      'Couple, Sprinter 144': 'b43d0169',
-      'Couple, Transit 148': 'b6073032',
-      'Family of four, ProMaster 159': 'f13507ca',
-      'Family of four, Transit 148': 'c9e6d25e',
-      'Family of four, bathroom by the bench': '8ac239b9',
+      'Bare bones weekender, Transit 148': '62fd2751',
+      'Couple with a wet bath, power on the passenger side': 'd9df39c1',
+      'Couple, ProMaster 159': '84f8c651',
+      'Couple, Sprinter 144': '3a36af56',
+      'Couple, Transit 148': '30b135fd',
+      'Family of four, ProMaster 159': '1265f4f2',
+      'Family of four, Transit 148': 'fe9313e5',
+      'Family of four, bathroom by the bench': 'e3c56ccd',
     });
   });
 });
@@ -513,6 +516,70 @@ describe('catalog', () => {
     for (const c of CATALOG) {
       expect(seen.has(c.id), c.id).toBe(false);
       seen.add(c.id);
+    }
+  });
+});
+
+describe('the modules buy what the circuits need (wiring and safety)', () => {
+  const withPower = (inverter: string, shore: string) => ({ ...family, values: { ...family.values, 'lifepo4-12v.inverter': inverter, 'lifepo4-12v.shore': shore } });
+  const buys = (r: typeof family, id: string) => compose(r).bom.some((l) => l.item === id);
+
+  for (const r of RECIPES) {
+    it(`${r.name} has no failing electrical check`, () => {
+      expect(compose(r).checks.filter((c) => c.group === 'electrical' && c.status === 'fail')).toEqual([]);
+    });
+  }
+
+  it('buys a transfer switch when shore power and a separate inverter feed the panel', () => {
+    for (const w of ['1000', '2000', '3000']) {
+      const p = compose(withPower(w, 'no'));
+      expect(p.problems).toEqual([]);
+      expect(buys(withPower(w, 'no'), 'ats-30'), `${w} W, no shore inlet from the power module`).toBe(false);
+    }
+    const sep = compose(withPower('1000', 'yes'));
+    expect(buys(withPower('1000', 'yes'), 'ats-30')).toBe(true);
+    expect(sep.checks.filter((c) => c.group === 'electrical' && c.status === 'fail')).toEqual([]);
+  });
+
+  it('buys no transfer switch with an inverter-charger, which has one inside', () => {
+    for (const w of ['2000', '3000']) {
+      expect(buys(withPower(w, 'yes'), 'ats-30'), `${w} W`).toBe(false);
+      expect(compose(withPower(w, 'yes')).checks.filter((c) => c.group === 'electrical' && c.status === 'fail')).toEqual([]);
+    }
+  });
+
+  it('buys the AC panel, the GFCI receptacles, the feed fuse and the inverter fuse', () => {
+    const r = withPower('1000', 'yes');
+    const bay = { ...r, values: { ...r.values, 'lifepo4-12v.place': 'bay' } };
+    for (const id of ['ac-panel', 'fuse-feed', 'inverter-fuse']) expect(buys(bay, id), id).toBe(true);
+  });
+
+  it('leaves the inverter\'s fuse to the cupboard\'s 150 A ANL fuse when the power is in a cupboard', () => {
+    const r = withPower('1000', 'yes');
+    const bay = compose({ ...r, values: { ...r.values, 'lifepo4-12v.place': 'bay' } });
+    expect(bay.bom.some((l) => l.item === 'inverter-fuse')).toBe(true);
+    expect(bay.bom.some((l) => l.item === 'fuse-anl-150')).toBe(false);
+    const cup = compose({ ...r, values: { ...r.values, 'lifepo4-12v.place': 'cupboard' } });
+    if (cup.bom.some((l) => l.item === 'fuse-anl-150')) expect(cup.bom.some((l) => l.item === 'inverter-fuse')).toBe(false);
+  });
+
+  it('lists on the power-connect step the same fuses the circuits size', () => {
+    for (const r of RECIPES) {
+      const p = compose(r);
+      const step = p.steps.find((s) => s.id === 'power-connect');
+      if (!step) continue;
+      const last = step.how.map((h) => howOf(h)).filter((h) => h.show?.includes('@runs:dc')).pop()!;
+      expect(last.text, r.name).not.toMatch(/14 AWG/);
+      // the part after "wire: " is "15 A: a, b; 30 A: c", one segment per fuse size
+      const segments = last.text.slice(last.text.indexOf('wire: ') + 'wire: '.length).replace(/\.$/, '').split('; ');
+      const dc = p.circuits.dc;
+      const sizes = [...new Set(dc.map((b) => b.fuse))].sort((a, b) => a - b);
+      expect(segments.map((s) => Number(s.split(' A: ')[0])), r.name).toEqual(sizes);
+      for (const b of dc) {
+        const segment = segments.find((s) => s.startsWith(`${b.fuse} A: `))!;
+        expect(segment.toLowerCase(), `${r.name}, ${b.label}`).toContain(b.label.toLowerCase());
+      }
+      expect(last.text, r.name).toContain(fuseListText(p.circuits));
     }
   });
 });

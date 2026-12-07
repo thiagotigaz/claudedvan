@@ -129,8 +129,7 @@ export const WIRES: Record<string, Wire> = {
   'wire-14-2': row({ item: 'wire-14-2', gauge: '14 AWG', awg: 14, conductors: 2, use: 'dc', jacketed: true, insulationNote: UNREAD_PAGE }),
   'wire-10-2': row({ item: 'wire-10-2', gauge: '10 AWG', awg: 10, conductors: 2, use: 'dc', jacketed: true, insulationNote: UNREAD_PAGE }),
   'wire-12-3': row({ item: 'wire-12-3', gauge: '12 AWG', awg: 12, conductors: 3, use: 'ac', jacketed: true, insulationNote: UNREAD_PAGE }),
-  // TODO(WS-06): wire-10-3 (10 AWG, 3 conductors, ac, the shore inlet run) is not in data/catalog.csv yet.
-  // Add its row here once WS-06 adds the catalog item.
+  'wire-10-3': row({ item: 'wire-10-3', gauge: '10 AWG', awg: 10, conductors: 3, use: 'ac', jacketed: true, insulationNote: UNREAD_PAGE }),
   'wire-2awg': row({
     item: 'wire-2awg',
     gauge: '2 AWG',
