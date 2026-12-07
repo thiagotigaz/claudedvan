@@ -417,7 +417,7 @@ export interface BayItem {
 
 export type PowerKind =
   | 'battery' | 'main-fuse' | 'switch' | 'shunt' | 'busbar' | 'fuse-block' | 'dcdc' | 'inverter' | 'inverter-charger'
-  | 'shore-charger' | 'solar-controller' | 'pv-breaker' | 'station' | 'feeder' | 'transfer';
+  | 'shore-charger' | 'solar-controller' | 'pv-breaker' | 'station' | 'feeder' | 'transfer' | 'ac-panel';
 
 /** A part of the power system with its ratings, for `circuits()` (wiring-and-safety §5.3, §5.4). Draws no solid, step or line. */
 export interface PowerPart {

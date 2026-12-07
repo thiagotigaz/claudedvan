@@ -362,10 +362,23 @@ export const LIFEPO4_12V = defineModule({
     ];
     const fixtures: Fixture[] = [];
     if (shore && !ctx.fixtures.some((f) => f.id === 'shore')) {
-      fixtures.push({ id: 'shore', label: 'Shore power inlet', note: 'Driver side, low, near the electrical bay.', system: 'ac', cable: 'wire-12-3', fitting: 'shore-inlet', draw: { amps: 30, source: 'estimate', note: 'The inlet in the catalog is rated 30 A; the row links to a search page, not a maker sheet.', drop: 3 }, step: 'layout', x: -(ctx.g.halfAt(12) - 0.25), h: 12, d: Math.max(4, ctx.g.well.d0 - 6) });
+      fixtures.push({ id: 'shore', label: 'Shore power inlet', note: 'Driver side, low, near the electrical bay.', system: 'ac', cable: 'wire-10-3', fitting: 'shore-inlet', draw: { amps: 30, fuse: 30, source: 'estimate', note: 'The inlet in the catalog is rated 30 A; the row links to a search page, not a maker sheet.', drop: 3 }, step: 'layout', x: -(ctx.g.halfAt(12) - 0.25), h: 12, d: Math.max(4, ctx.g.well.d0 - 6) });
     }
     const loads: Load[] = inverter ? [{ id: 'inverter-idle', label: 'Inverter idle', watts: IDLE[inverter] ?? 15, hoursPerDay: 4, step }] : [];
     const acOutlets = ctx.fixtures.filter((f) => f.system === 'ac' && f.id !== 'shore');
+    // what keeps the wiring safe (wiring-and-safety §11.1): the fuses at the battery side of the inverter and the
+    // fuse block, the 120V breaker panel when there are branches and a source, and the transfer switch when shore
+    // power and a separate inverter both feed that panel. An inverter-charger has its own transfer switch inside.
+    const inlet = shore || ctx.fixtures.some((f) => f.id === 'shore');
+    const panel = acOutlets.length > 0 && (invW > 0 || inlet);
+    const ats = inlet && invW > 0 && !combined;
+    const safety: BomLine[] = [
+      // with a cupboard, the 150 A ANL fuse on the 2/0 pair (above) is the inverter's fuse
+      ...(inverter && !cup ? [{ item: 'inverter-fuse', qty: 1, step, later: late, for: '150 A ANL fuse and holder on the inverter\'s positive cable, next to the busbar' }] : []),
+      { item: 'fuse-feed', qty: 1, step, later: late, for: '100 A feed fuse between the positive busbar and the fuse block' },
+      ...(panel ? [{ item: 'ac-panel', qty: 1, step, later: late, for: '120V breaker panel for the outlets, fed by the inverter or shore power' }] : []),
+      ...(ats ? [{ item: 'ats-30', qty: 1, step, later: late, for: 'transfer switch, so shore power and the inverter never feed the panel together' }] : []),
+    ];
     const what = n > 1 ? `${n} x ${batt.ah} Ah batteries` : `The ${batt.ah} Ah battery`;
 
     // the parts and their ratings, for circuits() (wiring-and-safety §5.3). The class T fuse is 300 A, from the kit above;
@@ -376,15 +389,18 @@ export const LIFEPO4_12V = defineModule({
       { kind: 'switch', id: 'battery-switch', label: 'Battery switch', item: 'battery-switch' },
       { kind: 'shunt', id: 'shunt', label: 'Battery monitor shunt', item: 'smartshunt' },
       ...kit.filter((k) => k.part === 'busbar').map((k, i): PowerPart => ({ kind: 'busbar', id: `busbar-${i + 1}`, label: k.label, item: k.item })),
-      { kind: 'fuse-block', id: 'fuse-block', label: 'Fuse block for the 12V circuits', item: 'fuse-block' },
+      { kind: 'fuse-block', id: 'fuse-block', label: 'Fuse block for the 12V circuits', item: 'fuse-block', fuse: 100 },
+      { kind: 'feeder', id: 'fuse-feed', label: 'Fuse block feed fuse, 100 A', item: 'fuse-feed', fuse: 100 },
       ...(cup ? [{ kind: 'feeder' as const, id: 'cupboard-fuse', label: 'Cupboard 2/0 fuse, 150 A', item: 'fuse-anl-150', fuse: 150, wire: 'cable-2-0' }] : []),
       ...(dcdcA ? [{ kind: 'dcdc' as const, id: 'dcdc', label: `DC-DC charger, ${dcdcA} A`, item: `dcdc-${dcdcA}`, amps: dcdcA, fuse: dcdcA >= 50 ? 80 : 60, wire: 'wire-2awg' }] : []),
       ...(inverter ? [{ kind: combined ? ('inverter-charger' as const) : ('inverter' as const), id: 'inverter', label: combined ? `Inverter-charger, ${invW.toLocaleString('en-US')} W` : `Inverter, ${invW.toLocaleString('en-US')} W`, item: inverter, watts: RATED[inverter] ?? invW }] : []),
       ...(charger ? [{ kind: 'shore-charger' as const, id: 'charger', label: 'Shore charger, 30 A', item: charger, amps: 30 }] : []),
+      ...(panel ? [{ kind: 'ac-panel' as const, id: 'ac-panel', label: '120V breaker panel', item: 'ac-panel' }] : []),
+      ...(ats ? [{ kind: 'transfer' as const, id: 'ats', label: 'Transfer switch, 30 A', item: 'ats-30' }] : []),
     ];
 
     return {
-      bom,
+      bom: [...bom, ...safety],
       power: parts,
       fixtures,
       loads,
@@ -423,9 +439,11 @@ export const LIFEPO4_12V = defineModule({
             { text: `Battery plus to the 300 A class T fuse, as close to the battery as it gets, then the battery switch, then the positive busbar. Battery minus to the shunt, then the negative busbar. 2/0 cable, every lug crimped and torqued.${cup ? ' All of this stays inside the cupboard.' : ''}`, show: ['class-t', 'battery-switch', 'busbar', 'shunt'] },
             ...(cup ? [{ text: 'Run a fused 2/0 pair from the cupboard busbars to the small busbar pair on the wall bay, under the bed deck between the beams, never under the floor. Pass it through a rubber grommet in each carcass wall it crosses. Put the 150 A ANL fuse and holder in the positive cable at the cupboard end, on the cupboard positive busbar, before the cable leaves the cupboard. The fuse block and the chargers take their power from the bay busbars.', show: ['run-cupboard', 'busbar'] }] : []),
             ...(dcdcA ? [{ text: `Mount the ${dcdcA} A DC-DC charger. Its input is the 2 AWG pair from the starter battery, with a fuse at the starter end; its output goes to the busbars.`, show: ['dcdc', 'run-main', 'starter'] }] : []),
-            ...(inverter ? [{ text: `Mount the ${invW.toLocaleString('en-US')} W ${combined ? 'inverter-charger' : 'inverter'} on the board with its own fuse on the positive busbar. Its 120V output feeds the outlet runs${combined ? ', and the shore inlet feeds its input' : ''}.`, show: ['inverter', ...(combined ? ['shore'] : [])] }] : []),
+            ...(inverter ? [{ text: `Mount the ${invW.toLocaleString('en-US')} W ${combined ? 'inverter-charger' : 'inverter'} on the board with its own 150 A ANL fuse in the positive cable, next to the busbar${cup ? ' (the one at the cupboard end of the 2/0 pair)' : ''}. Its 120V output feeds the outlet runs${combined ? ', and the shore inlet feeds its input' : ''}.`, show: ['inverter', ...(combined ? ['shore'] : [])] }] : []),
+            ...(ats ? [{ text: 'Mount the 30 A transfer switch next to the inverter. The shore inlet and the inverter output both land on it, and its single output feeds the breaker panel, so the two can never feed the panel at once.', show: ['inverter', 'shore'] }] : []),
+            ...(panel ? [{ text: `Mount the 120V breaker panel on the wall bay. ${inlet || combined ? 'Shore power' : 'The inverter output'}${ats || combined ? ' (through the transfer switch)' : ''} feeds it, and each outlet run lands on its own breaker, sized for its wire. The outlets are GFCI receptacles.`, show: ['shore'] }] : []),
             ...(charger ? [{ text: 'Mount the shore charger. Its 120V lead comes from the shore inlet, its output goes to the busbars.', show: ['charger', 'shore'] }] : []),
-            { text: 'Feed the fuse block from the positive busbar. Land every labeled 12V tail on its own fuse, sized for the wire: 15 A on 14 AWG, 30 A on 10 AWG.', show: ['fuse-block', '@runs:dc'] },
+            { text: 'Feed the fuse block from the positive busbar through its 100 A feed fuse. Land every labeled 12V tail on its own fuse, sized for its wire.', show: ['fuse-block', '@runs:dc'] },
           ],
           check: 'Before switching on: every lug tight, every fuse out. The battery monitor reads 13 V or more. Then one fuse at a time, checking each socket and light.',
           tools: ['lug-crimper', 'crimper', 'wire-stripper', 'heat-gun', 'torque-wrench', 'multimeter'],

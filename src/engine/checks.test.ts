@@ -98,14 +98,14 @@ describe('check groups and sources', () => {
 describe('check ids, values and statuses', () => {
   // Hashes of `id|value|status` for each sample build, taken before the checks were tagged.
   const baseline: Record<string, string> = {
-    'Family of four, Transit 148': '75 :: cf6b519f',
-    'Bare bones weekender, Transit 148': '21 :: 3098cf22',
-    'Family of four, ProMaster 159': '22 :: 4fdcc05',
-    'Couple, Transit 148': '20 :: 6af74a39',
-    'Family of four, bathroom by the bench': '39 :: 697e5159',
-    'Couple with a wet bath, power on the passenger side': '24 :: e99d46d7',
-    'Couple, Sprinter 144': '18 :: 4c61bc24',
-    'Couple, ProMaster 159': '18 :: 35b86b57',
+    'Family of four, Transit 148': '75 :: 92b07e3d',
+    'Bare bones weekender, Transit 148': '21 :: 9f36d3fb',
+    'Family of four, ProMaster 159': '22 :: 53610df2',
+    'Couple, Transit 148': '20 :: d0720c23',
+    'Family of four, bathroom by the bench': '39 :: 7a57ef83',
+    'Couple with a wet bath, power on the passenger side': '24 :: 14428218',
+    'Couple, Sprinter 144': '18 :: 10293092',
+    'Couple, ProMaster 159': '18 :: cb6943e9',
   };
   // The electrical checks WS-05 added (not `inverter-current`, which only moved), in the order each sample composes them.
   const added = new Set([
