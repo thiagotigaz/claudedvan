@@ -137,7 +137,8 @@ describe('loads that go through the inverter', () => {
 describe('the 120V water heater on the battery bank', () => {
   const heated = (inverter: string, extra: Recipe['values'] = {}) => powered({ 'lifepo4-12v.inverter': inverter, ...extra }, { hotwater: 'water-heater-120v' });
   const ah = (r: Recipe) => parseFloat(check(r, 'energy-day').value);
-  const base = ah(powered({ 'lifepo4-12v.inverter': '2000' }));
+  // the day with no heater at all: HW-08 put the 120V tank in the family build itself
+  const base = ah(withModule(powered({ 'lifepo4-12v.inverter': '2000' }), 'hotwater', undefined));
 
   it('leaves the heater out of the day on a 1,000 W inverter', () => {
     const r = heated('1000');

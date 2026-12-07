@@ -83,9 +83,17 @@ describe('frozen v1 links', () => {
     it(`${id}: decodes to the same recipe as before`, () => {
       const r = RECIPES.find((x) => x.id === id)!;
       expect(r).toBeDefined();
+      let { modules, values } = r;
+      if (id === 'family-four-transit') {
+        // HW-08 moved the family sample to the 120V hot water and a 2,000 W inverter. The frozen link
+        // still has no `hotwater` and the 1,000 W inverter, and must keep opening that same build.
+        const { hotwater: _hotwater, ...frozenModules } = modules;
+        modules = frozenModules;
+        values = { ...values, 'lifepo4-12v.inverter': '1000' };
+      }
       expect(decodeShare(hash)).toEqual({
         ok: true,
-        recipe: { id: 'shared', name: r.name, blurb: '', van: r.van, modules: r.modules, values: r.values, contingency: r.contingency, swaps: {}, done: [] },
+        recipe: { id: 'shared', name: r.name, blurb: '', van: r.van, modules, values, contingency: r.contingency, swaps: {}, done: [] },
       });
     });
   }

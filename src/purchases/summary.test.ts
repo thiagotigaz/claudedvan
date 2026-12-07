@@ -198,7 +198,8 @@ describe('summarize: phase totals add up', () => {
     for (const k of ['build', 'later'] as const) {
       for (const f of ['planned', 'spent', 'left'] as const) {
         const sum = PHASES.reduce((t, ph) => t + s.phases[ph.id][k][f], 0);
-        expect(Math.abs(sum - s.whole[k][f])).toBeLessThanOrEqual(0.01);
+        // a cent of rounding, plus float noise (HW-08: the family build now has bought-later lines, so this sample hit 0.010000000000005)
+        expect(Math.abs(sum - s.whole[k][f])).toBeLessThanOrEqual(0.01 + 1e-9);
       }
     }
   });
