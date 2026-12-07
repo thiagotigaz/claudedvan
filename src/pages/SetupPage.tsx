@@ -14,6 +14,7 @@ import { shareHash } from '../engine/share';
 import { galleryIssue } from '../gallery/submit';
 import { SLOTS, type ParamDef, type Recipe, type Value } from '../engine/types';
 import { refHost, usd } from '../model/format';
+import { purchasesFor } from '../purchases/store';
 import { RECIPES } from '../recipes';
 import { vanById } from '../vans';
 
@@ -512,6 +513,8 @@ export function SetupPage({ recipe, setRecipe, pickSample, project, my, readOnly
     },
   ];
 
+  // nothing about spending shows while a shared build is only previewed
+  const boughtSoFar = purchasesFor(my.purchases, my.store.active, readOnly);
   return (
     <main className="page setup">
       <div className="setuphead">
@@ -522,6 +525,7 @@ export function SetupPage({ recipe, setRecipe, pickSample, project, my, readOnly
           <div><dt>Build, now</dt><dd>{usd(total)}</dd></div>
           <div><dt>Plus {recipe.contingency}% spare</dt><dd>{usd(total + project.totals.contingency)}</dd></div>
           <div><dt>Bought later</dt><dd>{usd(project.totals.later)}</dd></div>
+          {boughtSoFar.length > 0 && <div><dt>Spent so far</dt><dd>{usd(Math.round(boughtSoFar.reduce((s, p) => s + p.paid, 0) * 100) / 100)}</dd></div>}
           <div><dt>Steps</dt><dd>{project.steps.length}</dd></div>
         </dl>
         <div className="modebar" role="tablist" aria-label="Setup mode">

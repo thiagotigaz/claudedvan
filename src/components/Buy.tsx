@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { alternatives, type CatalogItem } from '../engine/catalog';
 import type { PricedLine } from '../engine/compose';
 import { usd } from '../model/format';
+import type { LineSummary } from '../purchases/summary';
 import { useMedia } from './useMedia';
 
 const STORES: Record<string, string> = {
@@ -89,9 +90,31 @@ export function SwapSelect({ line, onSwap }: { line: PricedLine; onSwap: (asked:
   );
 }
 
+const qtyText = (x: number) => String(Math.round(x * 100) / 100);
+
+/** The short tag of a line: "bought", "2 of 5" when part is bought, and nothing when none is. */
+export function boughtTag(s?: Pick<LineSummary, 'status' | 'bought' | 'line'>): string {
+  if (!s) return '';
+  if (s.status === 'bought') return 'bought';
+  if (s.status === 'part') return `${qtyText(s.bought)} of ${qtyText(s.line.qty)}`;
+  return '';
+}
+
 /** One shopping line: name, what it is for, quantity, total, a button to the store, and alternatives. */
-export function LineRow({ line, share, onSwap }: { line: PricedLine; share?: string; onSwap?: (asked: string, to: string) => void }) {
+export function LineRow({
+  line,
+  share,
+  onSwap,
+  status,
+}: {
+  line: PricedLine;
+  share?: string;
+  onSwap?: (asked: string, to: string) => void;
+  /** what was bought for this line, from `summarize` */
+  status?: LineSummary;
+}) {
   const c = line.catalog;
+  const tag = boughtTag(status);
   return (
     <div className="lineitem">
       <div className="li-main">
@@ -105,7 +128,7 @@ export function LineRow({ line, share, onSwap }: { line: PricedLine; share?: str
       <div className="li-actions">
         <BuyButton item={c} compact />
         {c && <PriceStatus status={c.priceStatus} checked={c.checked} />}
-        {line.purchase?.status === 'bought' && <span className="tag bought">bought</span>}
+        {tag && <span className={`tag ${status?.status === 'bought' ? 'bought' : 'part'}`}>{tag}</span>}
       </div>
       {onSwap && <SwapSelect line={line} onSwap={onSwap} />}
     </div>

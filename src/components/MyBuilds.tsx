@@ -6,12 +6,15 @@ import type { BuildsStore } from '../builds/store';
 import { compose, type Project } from '../engine/compose';
 import type { Recipe } from '../engine/types';
 import { ago, usd } from '../model/format';
+import { forBuild, type PurchasesStore } from '../purchases/store';
 import { vanById } from '../vans';
 import { VanPicker } from './VanPicker';
 
 /** What My builds shows and the actions it calls; `App.tsx` owns the store and does the work. */
 export interface MyBuildsApi {
   store: BuildsStore;
+  /** what was bought, per build: My builds shows what each build has spent */
+  purchases: PurchasesStore;
   /** a build just deleted, while its Undo is still open */
   removed: Removed | null;
   /** false once this browser fails to save the builds (storage full or blocked) */
@@ -53,6 +56,14 @@ export function projectOf(recipe: Recipe): Project | null {
     projects.set(recipe, p);
   }
   return projects.get(recipe) ?? null;
+}
+
+/** What a build has spent: the plain sum of what was paid. `undefined` when nothing was bought. */
+export function spentOf(store: PurchasesStore, buildId: string): number | undefined {
+  const list = forBuild(store, buildId);
+  if (list.length === 0) return undefined;
+  const spent = Math.round(list.reduce((s, p) => s + p.paid, 0) * 100) / 100;
+  return spent > 0 ? spent : undefined;
 }
 
 /** The one-time note about where builds live (story B12), dismissed under this key. */
@@ -184,6 +195,7 @@ export function MyBuilds({ my, recipe, project, readOnly }: { my: MyBuildsApi; r
           const on = b.id === store.active;
           const price = prices.get(b.id);
           const van = vanById(b.recipe.van);
+          const spent = spentOf(my.purchases, b.id);
           return (
             <li key={b.id} className={`mb-row${on ? ' on' : ''}`} aria-current={on ? 'true' : undefined}>
               <div className="mb-main">
@@ -191,6 +203,7 @@ export function MyBuilds({ my, recipe, project, readOnly }: { my: MyBuildsApi; r
                 <span className="mb-meta">
                   <span className="mb-van" title={van.name}>{van.name}</span>
                   <span className="mono">{price === undefined ? '—' : usd(price)}</span>
+                  {spent !== undefined && <span className="mono mb-spent">spent {usd(spent)}</span>}
                   <span title={new Date(b.updatedAt).toLocaleString('en-US')}>{ago(b.updatedAt, now)}</span>
                 </span>
               </div>
