@@ -28,6 +28,7 @@ export const RECIPES: Recipe[] = [
       plumbing: 'pex-roughin',
     },
     values: {
+      'ceiling-tv.size': '40',
       'sound-dsp.height': 60,
       // the counter reaches back over the driver tank to the bed: the tank stands in a cupboard at its rear end
       'galley-build.start': 'over',
@@ -127,6 +128,7 @@ export const RECIPES: Recipe[] = [
       plumbing: 'pex-roughin',
     },
     values: {
+      'ceiling-tv.size': '40',
       'toilet-cabinet.side': 'driver',
       'toilet-cabinet.position': 'front',
       'toilet-cabinet.toilet': 'cassette',

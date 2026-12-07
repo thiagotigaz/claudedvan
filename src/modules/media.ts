@@ -9,6 +9,9 @@ const TV: Record<string, { item: string; mount: string; watts: number }> = {
   '40': { item: 'tv-12v-40', mount: 'tv-mount-large', watts: 60 },
 };
 
+/** Fabric parts that move out of the way of a folding screen: listed in the detail, never counted as a clash. */
+const SOFT = new Set(['curtain']);
+
 /**
  * A TV on a flip-down ceiling mount, just behind the 2nd-row seats, facing the beds.
  * Folded flat against the ceiling while you walk under it.
@@ -46,14 +49,17 @@ export const CEILING_TV = defineModule({
     b.add('tv', 'metal', -w / 2, w / 2, H - 2 - h, H - 2, at - 0.75, at + 0.25);
     // it folds up forward, over the 2nd row, so it clears anything on the ceiling behind it
     const fold = { d0: at - 1, d1: at + h + 1 };
-    const clash = solids.filter((s) => s.h1 >= H - 3 && s.h0 <= H && s.d1 > fold.d0 && s.d0 < fold.d1 && s.x1 > -w / 2 && s.x0 < w / 2 && s.part !== 'furring');
+    const overlap = solids.filter((s) => s.h1 >= H - 3 && s.h0 <= H && s.d1 > fold.d0 && s.d0 < fold.d1 && s.x1 > -w / 2 && s.x0 < w / 2 && s.part !== 'furring');
+    const clash = overlap.filter((s) => !SOFT.has(s.part));
+    const soft = [...new Set(overlap.filter((s) => SOFT.has(s.part)).map((s) => s.part))];
+    const softNote = soft.length ? ` It also folds over the ${soft.join(', ')}, which moves aside.` : '';
     const fromBed = ctx.has('bed') ? at - (g.zone.d0 + g.zone.d1) / 2 : 0;
     return {
       solids: b.out,
       loads: [{ id: 'tv', label: 'TV', watts: tv.watts, hoursPerDay: 2, step: 'tv' }],
       fixtures: [{ id: 'tv-power', label: 'TV power, 12V', note: 'A 12V TV runs straight off the battery, no inverter.', system: 'dc', cable: 'wire-14-2', draw: { amps: tv.watts / 12, source: 'estimate', note: `The ${size}" set's average watts at 12 V; one reviewer measured a 40" at about 6.65 A while bright, so the peak may be higher.`, drop: 3 }, step: 'layout', x: 5, h: H, d: at + 2 }],
       checks: [
-        { id: 'tv-clear', label: 'TV folds up clear of the ceiling', value: clash.length ? 'blocked' : 'clear', status: clash.length ? 'fail' : 'ok', detail: clash.length ? `Folded up, the screen hits: ${[...new Set(clash.map((s) => s.part))].join(', ')}. Move the TV or the other part.` : `Folded flat it covers ${fmtIn(fold.d0)} to ${fmtIn(fold.d1)} on the ceiling.` },
+        { id: 'tv-clear', label: 'TV folds up clear of the ceiling', value: clash.length ? 'blocked' : 'clear', status: clash.length ? 'fail' : 'ok', detail: clash.length ? `Folded up, the screen hits: ${[...new Set(clash.map((s) => s.part))].join(', ')}. Move the TV or the other part.${softNote}` : `Folded flat it covers ${fmtIn(fold.d0)} to ${fmtIn(fold.d1)} on the ceiling.${softNote}` },
         ...(ctx.has('bed') ? [{ id: 'tv-distance', label: 'TV distance from the beds', value: fmtIn(fromBed), status: (fromBed <= 120 ? 'ok' : 'warn') as 'ok' | 'warn', detail: `From the middle of the beds. A ${size}" screen is comfortable up to about ${fmtIn(size * 4)}.` }] : []),
         { id: 'tv-head', label: 'Headroom under the TV when down', value: fmtIn(H - 2 - h), status: H - 2 - h >= 60 ? 'ok' : 'warn', detail: 'Only while it is down. Folded, it sits flat on the ceiling.' },
       ],

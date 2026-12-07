@@ -88,6 +88,22 @@ describe('TV sizes', () => {
     const old = compose({ ...family, values: { ...family.values, 'ceiling-tv.size': 32 } });
     expect(old.bom.some((l) => l.item === 'tv-12v-32')).toBe(true);
   });
+
+  it('lists a curtain the folded screen passes over, and does not count it as a clash', () => {
+    const bathFront = RECIPES.find((r) => r.id === 'family-bath-front-transit')!;
+    const base = compose(bathFront);
+    const curtain = base.solids.find((s) => s.part === 'curtain')!;
+    expect(curtain).toBeDefined();
+    // the screen's mount sits at `shell.length - gapToSeat`: read the shell length off the TV, drawn at `at - 0.75`
+    const tv = base.solids.find((s) => s.part === 'tv')!;
+    const shellLength = tv.d0 + 0.75 + 8;
+    // put the fold (which starts 1" behind the mount) over the middle of the curtain
+    const gap = shellLength - ((curtain.d0 + curtain.d1) / 2 - 5);
+    expect(gap).toBeGreaterThanOrEqual(2);
+    const c = check({ ...bathFront, values: { ...bathFront.values, 'ceiling-tv.gapToSeat': gap } }, 'tv-clear');
+    expect(c?.detail).toMatch(/folds over the curtain, which moves aside/);
+    expect(c?.detail).not.toMatch(/screen hits:[^.]*curtain/);
+  });
 });
 
 describe('full sound system', () => {

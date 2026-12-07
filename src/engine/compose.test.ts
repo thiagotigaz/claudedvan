@@ -41,8 +41,8 @@ describe('the family build battery bank (D2)', () => {
 
   it('has no 120V load, so its energy numbers stand and it has no inverter check', () => {
     const checks = compose(family).checks;
-    expect(checks.find((c) => c.id === 'energy-day')?.value).toBe('312 of 540 Ah');
-    expect(checks.find((c) => c.id === 'energy-days')?.value).toBe('3.4 days');
+    expect(checks.find((c) => c.id === 'energy-day')?.value).toBe('318 of 540 Ah');
+    expect(checks.find((c) => c.id === 'energy-days')?.value).toBe('3.3 days');
     expect(checks.some((c) => c.id === 'inverter-size')).toBe(false);
   });
 
@@ -256,8 +256,8 @@ describe('what every powered fixture draws (WS-03)', () => {
       'Couple, Sprinter 144': 'b43d0169',
       'Couple, Transit 148': 'b6073032',
       'Family of four, ProMaster 159': 'f13507ca',
-      'Family of four, Transit 148': '381d677c',
-      'Family of four, bathroom by the bench': '6e80b97c',
+      'Family of four, Transit 148': 'd717e2b0',
+      'Family of four, bathroom by the bench': '9900b5ac',
     });
   });
 });
