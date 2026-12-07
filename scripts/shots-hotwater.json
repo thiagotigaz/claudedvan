@@ -1,0 +1,28 @@
+{
+  "camper-workbench.builds": {
+    "v": 1,
+    "active": "shot-hotwater",
+    "builds": [
+      {
+        "id": "shot-hotwater",
+        "createdAt": "2026-11-02T15:00:00.000Z",
+        "updatedAt": "2026-12-07T18:30:00.000Z",
+        "from": { "kind": "sample", "id": "family-four-transit" },
+        "recipe": {
+          "id": "family-four-transit",
+          "name": "Our Transit, with a water heater under the sink",
+          "van": "transit-148-hr",
+          "modules": {
+            "floor": "floor-foam-ply", "walls": "walls-ply", "vent": "maxxfan", "seats": "bench-fold", "bed": "bunk-over-bed",
+            "underbed": "slab-drawers", "water": "wheel-well-tanks", "galley": "galley-build", "bathroom": "toilet-cabinet",
+            "storage": "overhead-cabinets", "climate": "roof-ac-12v", "heat": "diesel-heater", "hotwater": "water-heater-120v",
+            "media": "ceiling-tv", "power": "lifepo4-12v", "solar": "solar-rigid", "electrical": "electrical-star", "audio": "sound-dsp",
+            "plumbing": "pex-roughin"
+          },
+          "values": { "galley-build.start": "over", "galley-build.length": 56, "galley-build.stove": "portable", "galley-build.fridge": "upright", "toilet-cabinet.length": 21 },
+          "contingency": 12
+        }
+      }
+    ]
+  }
+}

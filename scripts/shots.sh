@@ -20,6 +20,9 @@ SEED=scripts/shots-finish.json SIZE=1400x1000 node scripts/shot3d.mjs b-wallfini
 # Family build at the solar panels step: the panels and rack overhang the shell, so the dashed outline carries on under them
 SEED=scripts/shots-builds.json SIZE=1400x1000 node scripts/shot3d.mjs b-solar-family=build/solar-panels/top
 SEED=scripts/shots-builds.json SIZE=390x844 node scripts/shot3d.mjs b-solar-family-phone=build/solar-panels/top
+# Family build with the 120V water heater under the galley sink (its own seed: the other seeds have no water heater), at the hot-water step
+SEED=scripts/shots-hotwater.json SIZE=1400x1000 node scripts/shot3d.mjs b-hotwater=build/hot-water/aisle
+SEED=scripts/shots-hotwater.json SIZE=390x844 node scripts/shot3d.mjs b-hotwater-phone=build/hot-water/aisle
 shot side drawings/side 1600,1000
 shot side-raised drawings/side/raised 1600,1000
 shot rear drawings/rear 1600,1000

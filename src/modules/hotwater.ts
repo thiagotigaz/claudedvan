@@ -10,11 +10,24 @@ const WHERE = {
   label: 'Water heater goes',
   choices: [
     { id: 'auto', label: 'First place it fits' },
+    { id: 'sink', label: 'Under the galley sink' },
+    { id: 'bay', label: 'In another galley cabinet' },
+    { id: 'cupboard', label: 'In the cupboard over the tank' },
     { id: 'galley', label: 'Inside the galley base' },
     { id: 'bed', label: 'Under the bed' },
   ],
-  note: 'Inside the galley keeps the hot line to the sink short. Under the bed has more room.',
+  note: 'First place it fits tries under the sink, then the galley\'s other cabinets, then the cupboard over the tank, then under the bed. Under the sink keeps the hot line short. Under the bed has more room.',
 };
+
+/** The propane heater's choices: a wall cutout only goes in the galley base or under the bed. */
+const WHERE_WALL = {
+  ...WHERE,
+  choices: WHERE.choices.filter((c) => ['auto', 'galley', 'bed'].includes(c.id)),
+  note: 'Inside the galley keeps the hot line short. Under the bed has more room.',
+};
+
+/** What a water heater in the galley waits for: the built galley's fronts and fixtures are in first. */
+const galleyNeeds = (r?: Region) => (r?.id === 'galley' ? ['galley'] : r && ['sink', 'bay', 'cupboard'].includes(r.id) ? ['galley-appliances'] : []);
 
 /** Nothing to add when the heat module already heats water: one water heater per van. */
 function taken(ctx: Ctx): Contribution | undefined {
@@ -26,9 +39,12 @@ function taken(ctx: Ctx): Contribution | undefined {
 
 /** The spot, and the hot outlet, cold inlet and power tail that every water heater leaves. */
 function placeHeater(ctx: Ctx, where: string, size: { w: number; l: number; h: number }, opts: { wall?: boolean; ok?: (b: Box3) => boolean } = {}) {
-  const regions = places(ctx).filter((r) => where === 'auto' || r.id === where);
+  // a wall cutout is not drawn into a cabinet bay or the tank cupboard: it goes where it always has
+  const all = places(ctx).filter((r) => !opts.wall || r.id === 'galley' || r.id === 'bed');
+  const regions = all.filter((r) => where === 'auto' || r.id === where);
   const sink = ctx.fixtures.find((f) => f.id === 'sink-hot') ?? ctx.fixtures.find((f) => f.id === 'tank');
-  const spot = findSpot(ctx, size, regions, { ...opts, near: sink ? [sink.x, sink.d] : undefined });
+  // a water heater stands on its base: findSpot may turn it on the floor, never on its side
+  const spot = findSpot(ctx, size, regions, { ...opts, upright: true, near: sink ? [sink.x, sink.d] : undefined });
   const box = spot.box ?? fallback(ctx, size, regions);
   const cx = (box.x0 + box.x1) / 2;
   const cd = (box.d0 + box.d1) / 2;
@@ -38,23 +54,42 @@ function placeHeater(ctx: Ctx, where: string, size: { w: number; l: number; h: n
     { id: 'water-heater', label: 'Water heater, hot out', note: 'Every hot line starts here.', system: 'hot', step: 'layout', x: cx + 1.5, h: top, d: cd },
     { id: 'water-heater-cold', label: 'Water heater, cold in', system: 'cold', step: 'layout', x: cx - 1.5, h: top, d: cd },
   ];
-  return { regions, region: spot.region, box, cx, cd, side, top, water };
+  return { where, wall: !!opts.wall, all, regions, region: spot.region, box, cx, cd, side, top, water, hasBed: ctx.has('bed') };
 }
 
-function fitCheck(at: ReturnType<typeof placeHeater>, dims: string, extra = ''): Check {
+type Placed = ReturnType<typeof placeHeater>;
+
+/** Why nothing fits, place by place, and what the build lacks. */
+function noRoom(at: Placed): string {
+  const bits: string[] = at.regions.map((r: Region) => (r.clear !== undefined ? `${r.name} has ${fmtIn(r.clear)} clear above its shelf, and it is built that way` : `nothing is free ${r.name}`));
+  const asked = WHERE.choices.find((c) => c.id === at.where)?.label.toLowerCase() ?? at.where;
+  if (at.where !== 'auto' && !at.regions.length) bits.push(`this build has no place for "${asked}"`);
+  if (!at.wall && (at.where === 'auto' || at.where === 'sink') && !at.all.some((r: Region) => r.id === 'sink')) bits.push('the galley has no sink with cabinet doors under it');
+  if ((at.where === 'auto' || at.where === 'bed') && !at.hasBed) bits.push('there is no bed module to go under');
+  return bits.join('; ');
+}
+
+function fitCheck(at: Placed, dims: string, extra = '', weight = ''): Check {
   return {
     id: 'wh-fit',
     label: 'Room for the water heater',
     value: at.region ? at.region.name : 'no room',
     status: at.region ? 'ok' : 'fail',
     detail: at.region
-      ? `${dims}, ${at.region.name}, ${fmtIn(at.box.d0)} to ${fmtIn(at.box.d1)} from the rear doors${at.box.h0 > 0.5 ? `, on a shelf ${fmtIn(at.box.h0)} up` : ''}.`
-      : `Needs ${dims}${extra} ${at.regions.map((r: Region) => r.name).join(' or ') || 'under the bed or in the galley'}, and nothing there is free. Make room: a longer galley, a smaller fridge, or an open garage under the bed. ${KEEP_NOTE}`,
+      ? `${dims}, ${at.region.name}, ${fmtIn(at.box.d0)} to ${fmtIn(at.box.d1)} from the rear doors${at.box.h0 > 0.5 ? `, on a shelf ${fmtIn(at.box.h0)} up` : ''}.${weight ? ` ${weight}` : ''}`
+      : `Needs ${dims}${extra}. No room: ${noRoom(at)}. Make room: a longer galley, a smaller fridge, or an open garage under the bed. ${KEEP_NOTE}`,
   };
 }
 
 /** Bosch Tronic 3000 T ES2.5: 13 3/4" wide, 10 3/4" deep, 13 3/4" tall, plus 3" for the pipes on top. */
 const BOSCH = { w: 13.75, l: 10.75, h: 16.75 };
+
+/** 2.7 gal actual capacity and 15.5 lb empty (Bosch manual), 8.34 lb a gallon: an estimate of what the shelf carries. */
+const FULL_LB = Math.round(2.7 * 8.34 + 15.5);
+const FULL_WEIGHT = `Full, about ${FULL_LB} lb (estimate: 2.7 gal x 8.34 + 15.5).`;
+
+/** The expansion tank bought by default: a catalog row Id (Home Depot, 2 gal; the manual wants 0.5 gal or more). */
+const EXPANSION_TANK = 'wh-expansion-g5w';
 
 /**
  * A 2.5 gal electric tank. Cheap, simple, no flame and no holes in the body, but it only heats
@@ -101,13 +136,18 @@ export const WATER_HEATER_120V = defineModule({
       solids: b.out,
       fixtures,
       holes: [{ id: 'wh-relief', label: 'Water heater relief line', step: 'wh-relief-hole', x: rx, d: box.d1 + 0.85 }],
-      checks: [fitCheck(at, dims)],
+      checks: [
+        fitCheck(at, dims, '', FULL_WEIGHT),
+        { id: 'wh-freeze', label: 'Freezing', value: 'drain it', status: 'warn', detail: 'Drain it below freezing, through the bypass and its drain: the tank holds water that splits it, and Bosch\'s warranty does not cover frost damage.' },
+      ],
       // 1,440 W for about 20 minutes a tank (Bosch Tronic 3000 T manual); 0.9 is the inverter's efficiency, so the battery gives 1,600 W
       loads: [{ id: 'wh-heat', label: 'Water heater', watts: 1440 / 0.9, hoursPerDay: v.tanks * 0.3, acW: 1440, step: 'hot-water' }],
       bom: [
         { item: 'bosch-es25', qty: 1, step: 'hot-water', later: true },
         { item: 'wh-bypass', qty: 1, step: 'hot-water', later: true },
         { item: 'wh-relief-line', qty: 1, step: 'hot-water', later: true },
+        // on the cold side: a van pump with a check valve makes a closed system, which the manual wants 0.5 gal or more on
+        { item: EXPANSION_TANK, qty: 1, step: 'hot-water', later: true },
       ],
       extend: [{ step: 'layout', how: [{ text: `Tape the water heater ${where}, ${dims}, ${fmtIn(box.d0)} to ${fmtIn(box.d1)} from the rear doors. Mark its relief line hole beside it.`, show: ['mark-water-heater'], view: 'top' }] }],
       steps: [
@@ -122,15 +162,16 @@ export const WATER_HEATER_120V = defineModule({
           tools: ['drill', 'step-drill', 'deburr', 'jack-stands', 'headlamp'],
         },
         {
-          id: 'hot-water', phase: 'finish', order: 52, view: 'aisle', hours: 4, needs: ['wall-panels', 'plumbing', 'wires', 'wh-relief-hole', ...(at.region?.id === 'galley' ? ['galley'] : [])],
+          id: 'hot-water', phase: 'finish', order: 52, view: 'aisle', hours: 4, needs: ['wall-panels', 'plumbing', 'wires', 'wh-relief-hole', ...galleyNeeds(at.region)],
           tools: ['pex-cutter', 'ptfe-tape', 'drill'],
           title: 'Install the water heater',
           how: [
-            { text: `Set it ${where} on a plywood shelf or the floor and hold it with two metal straps: 2.5 gal of water is 25 lb that keeps going in a hard stop.`, show: ['water-heater-body'] },
+            { text: `Stand it upright ${where}, never on its side, and strap it to the cabinet frame with two metal straps, not to the floor plywood: it is about ${FULL_LB} lb full, and that keeps going in a hard stop.`, show: ['water-heater-body'] },
             { text: 'Cold stub to its inlet, hot outlet to the hot line. A shutoff on each and a crossover valve between them, so it can be bypassed and drained for winter.', show: ['water-heater-cold', 'water-heater'] },
-            { text: 'Relief valve: a line from it down through the floor hole, ending pointing down under the van. Never cap it.', show: ['wh-relief'] },
+            { text: 'Expansion tank on the cold side, between the pump and the heater: a pump with a check valve makes a closed system, and the heater\'s expanding water has nowhere to go. The Bosch manual wants 0.5 gal or more.', show: ['water-heater-cold'] },
+            { text: 'Relief valve: a line from it down through the floor hole, ending within 6\" above, or anywhere below, the structural floor, pointing down under the van. Never cap it or plug it.', show: ['wh-relief'] },
             { text: 'Fill it before you ever plug it in: a dry element burns out in seconds. Open a hot tap until water runs without air.', show: ['water-heater', 'water-heater-body'] },
-            { text: 'Plug it into its own outlet.', show: ['water-heater-power'] },
+            { text: 'Plug it straight into its own outlet: no power strip, no surge protector, nothing else on that circuit.', show: ['water-heater-power'] },
           ],
           check: 'No drips at any fitting after a night under pressure. Hot at the sink about 20 minutes after plugging in.',
         },
@@ -157,7 +198,7 @@ export const WATER_HEATER_PROPANE = defineModule({
   name: 'Propane on demand, through the wall',
   blurb: 'Camplux RS264, about $530. Hot water without limit off grid, from a 10 lb propane cylinder. Needs a 13" square hole in the wall, a sealed propane locker vented through the floor, and a propane and CO alarm.',
   requires: ['electrical', 'plumbing'],
-  params: { where: WHERE },
+  params: { where: WHERE_WALL },
   build: (ctx, v) => {
     const done = taken(ctx);
     if (done) return done;
