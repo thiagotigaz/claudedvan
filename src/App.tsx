@@ -223,16 +223,6 @@ export function App() {
     settle();
     if (apply(addNew(latest.current, vanId, RECIPES), "Couldn't add the build.")) track('build_created', { source: 'new' });
   };
-  // "Open a file": every build in it, or none; the file's first build opens. Says why when it can't.
-  const addFromFile = (recipes: Recipe[]): string | null => {
-    if (previewing) return "A shared build is open. Go back to your own builds first.";
-    const r = addFileBuilds(latest.current, recipes);
-    if (!r.ok) return r.error.message;
-    settle();
-    commit(r.store);
-    for (let i = 0; i < recipes.length; i++) track('build_created', { source: 'file' });
-    return null;
-  };
   // Purchases, by build id. They are written in the handlers below, never in an effect, so a load
   // (the first one, or another tab's change) never writes. The ref keeps the latest store for
   // `undoWindow`, whose callback is made once.
@@ -272,6 +262,26 @@ export function App() {
     },
     [previewing, commitPurchases],
   );
+  // "Open a file": every build in it with its purchases, or none; the file's first build opens. Says why when it can't.
+  const addFromFile = (recipes: Recipe[], filePurchases: Purchase[][]): string | null => {
+    if (previewing) return "A shared build is open. Go back to your own builds first.";
+    const r = addFileBuilds(latest.current, recipes);
+    if (!r.ok) return r.error.message;
+    // the new builds are at the top of the list, in the file's order; each gets its purchases under its new id
+    let nextPurchases = latestPurchases.current;
+    for (const [i, b] of r.store.builds.slice(0, recipes.length).entries()) {
+      const list = filePurchases[i];
+      if (!list?.length) continue;
+      const p = setBuildPurchases(nextPurchases, b.id, list);
+      if (!p.ok) return p.error.message;
+      nextPurchases = p.store;
+    }
+    settle();
+    commit(r.store);
+    commitPurchases(nextPurchases);
+    for (let i = 0; i < recipes.length; i++) track('build_created', { source: 'file' });
+    return null;
+  };
   const deleteBuild = (id: string) => {
     if (previewing) return;
     const r = removeForUndo(latest.current, id);
@@ -536,7 +546,7 @@ export function App() {
       <Suspense fallback={<p className="pageloading muted">Loading…</p>}>
         {page === 'drawings' && <DrawingsPage project={project} />}
         {page === 'cutlist' && <CutListPage project={project} />}
-        {page === 'budget' && <BudgetPage project={project} setRecipe={edit} readOnly={previewing} purchases={purchases} setPurchases={setPurchases} />}
+        {page === 'budget' && <BudgetPage project={project} setRecipe={edit} readOnly={previewing} purchases={purchases} setPurchases={setPurchases} buildId={activeBuild(store).id} />}
         {page === 'tools' && <ToolsPage project={project} />}
         {page === 'sources' && <SourcesPage />}
         {page === 'parts' && <PartsPage project={project} />}

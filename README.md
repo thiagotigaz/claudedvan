@@ -69,6 +69,10 @@ alone, and a PR that needs more room stops and opens an issue for the owner inst
   keeps the finished steps, swapped parts and finishes (colours), so it is the backup and the way to
   another browser. "Open a file" adds every build in one (or a build from "Copy as JSON"), checked
   like a share link; a swapped part or a colour that is not known here is dropped, with a note.
+  A file also carries each build's purchases (an optional `purchases` field; the format is still
+  `v: 1`, so older files open with none), and "Open a file" stores them under the new build. A bad
+  purchase refuses the whole file. Files up to 4 MB open. Budget reminds you to download a build
+  with purchases once it has not been downloaded for 14 days (the day is kept in this browser).
   Code: `src/builds/file.ts`.
 - **Explore**: builds to start from, by van: the gallery the owner picked (`src/gallery/`), then the
   samples. Each card shows the van, price, seats and how many it sleeps; the family sample is "The
@@ -138,7 +142,7 @@ records everything again.
 | `build_created` | A build is added: a sample picked on Setup, "Use this build" on a shared build, "Start from this build" on a card from Explore, "New build", Duplicate or "Open a file" in My builds (one event per build in the file) | `source` (`sample`, `share`, `gallery`, `new`, `copy` or `file`) |
 | `build_switched` | Another build is opened in My builds | |
 | `build_deleted` | A build is deleted in My builds and not undone (sent when the 10 s Undo closes) | |
-| `build_file_downloaded` | "Download" or "Download all" in My builds | `count` (builds in the file) |
+| `build_file_downloaded` | "Download" or "Download all" in My builds, or "Download" in Budget's reminder | `count` (builds in the file) |
 | `build_file_opened` | A file is picked with "Open a file" | `valid` (`yes` if its builds were added, else `no`), `count` (builds added) |
 | `gallery_build_opened` | A card is opened on Explore | `build_id` (the gallery or sample id), `kind` (`gallery` or `sample`) |
 | `explore_filtered` | The van filter on Explore changes | `van_id` (`all` for all vans) |

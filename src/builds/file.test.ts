@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG, alternatives } from '../engine/catalog';
 import type { Recipe } from '../engine/types';
+import { MAX_PURCHASES_PER_BUILD, type Purchase } from '../purchases/store';
 import { RECIPES } from '../recipes';
 import {
   ALL_FORMAT,
+  BACKUP_KEY,
   MAX_FILE_BUILDS,
   MAX_FILE_BYTES,
   ONE_FORMAT,
@@ -11,11 +13,14 @@ import {
   addFileBuilds,
   allBuildsFile,
   allBuildsFileName,
+  backupDue,
   fileText,
   fileTooBig,
+  markBackedUp,
   oneBuildFile,
   oneBuildFileName,
   openedMessage,
+  readBackups,
   readBuildFile,
   slug,
 } from './file';
@@ -29,6 +34,13 @@ const standIn = alternatives(swappable.id).find((c) => c.id !== swappable.id)!;
 const full: Recipe = { ...structuredClone(family), name: 'Our van', done: ['strip', 'floor-insulate'], swaps: { [swappable.id]: standIn.id } };
 
 const day = new Date(2026, 11, 3, 15, 30);
+
+const purchase = (id: string, paid: number): Purchase => ({ id, line: 'some-line', item: 'some-item', phase: 'floor', qty: 2, paid, store: 'Home Depot', date: '2026-12-01' });
+/** two builds' worth of purchases */
+const bought: Purchase[][] = [
+  [purchase('aaaaaaa1', 12.5), purchase('aaaaaaa2', 40)],
+  [purchase('bbbbbbb1', 99.99)],
+];
 
 /** Ids and clock for the store, fixed for the tests. */
 function deps(): StoreDeps {
@@ -90,6 +102,103 @@ describe('build files', () => {
   });
 });
 
+describe('build files with purchases', () => {
+  it('a round trip of one build keeps its purchases', () => {
+    const file = oneBuildFile(full, day, bought[0]);
+    expect(file.purchases).toEqual(bought[0]);
+    const r = readBuildFile(fileText(file));
+    if (!r.ok) throw new Error(r.error);
+    expect(r.purchases).toEqual([bought[0]]);
+    expect(r.recipes).toEqual([full]);
+  });
+
+  it('a round trip of all builds keeps each build\'s purchases, in order', () => {
+    const file = allBuildsFile([full, family, full], day, [bought[0], [], bought[1]]);
+    expect(file.purchases).toEqual([bought[0], [], bought[1]]);
+    const r = readBuildFile(fileText(file));
+    if (!r.ok) throw new Error(r.error);
+    expect(r.purchases).toEqual([bought[0], [], bought[1]]);
+  });
+
+  it('a build with none writes the file it always did', () => {
+    expect(oneBuildFile(full, day, [])).toEqual(oneBuildFile(full, day));
+    expect('purchases' in oneBuildFile(full, day, [])).toBe(false);
+    expect('purchases' in allBuildsFile([full, family], day, [[], []])).toBe(false);
+    expect('purchases' in allBuildsFile([full], day)).toBe(false);
+  });
+
+  it('a file from before purchases still opens, with none', () => {
+    const one = readBuildFile(fileText(oneBuildFile(full, day)));
+    if (!one.ok) throw new Error(one.error);
+    expect(one.purchases).toEqual([[]]);
+    const all = readBuildFile(fileText(allBuildsFile([full, family], day)));
+    if (!all.ok) throw new Error(all.error);
+    expect(all.purchases).toEqual([[], []]);
+    const bare = readBuildFile(JSON.stringify(full));
+    if (!bare.ok) throw new Error(bare.error);
+    expect(bare.purchases).toEqual([[]]);
+  });
+});
+
+describe('the backup reminder', () => {
+  const fakeStorage = (initial?: string) => {
+    const data = new Map<string, string>(initial === undefined ? [] : [[BACKUP_KEY, initial]]);
+    return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
+  };
+  const base = new Date(2026, 11, 3, 15, 30);
+  const after = (days: number) => new Date(2026, 11, 3 + days, 8, 0);
+
+  it('shows at 14 days and not at 13', () => {
+    const backups = { b1: '2026-12-03' };
+    expect(backupDue(backups, 'b1', 3, after(13))).toBe(false);
+    expect(backupDue(backups, 'b1', 3, after(14))).toBe(true);
+    expect(backupDue(backups, 'b1', 3, after(30))).toBe(true);
+    expect(backupDue(backups, 'b1', 3, base)).toBe(false);
+  });
+
+  it('counts calendar days across a clock change', () => {
+    // 14 local days from 2026-03-01 to 2026-03-15 spans the US spring-forward
+    expect(backupDue({ b: '2026-03-01' }, 'b', 1, new Date(2026, 2, 14, 23, 59))).toBe(false);
+    expect(backupDue({ b: '2026-03-01' }, 'b', 1, new Date(2026, 2, 15, 0, 1))).toBe(true);
+  });
+
+  it('never shows for a build with no purchases', () => {
+    expect(backupDue({}, 'b1', 0, after(100))).toBe(false);
+    expect(backupDue({ b1: '2020-01-01' }, 'b1', 0, after(100))).toBe(false);
+  });
+
+  it('shows when the build was never downloaded or its date is unreadable', () => {
+    expect(backupDue({}, 'b1', 1, base)).toBe(true);
+    expect(backupDue({ b1: 'yesterday' }, 'b1', 1, base)).toBe(true);
+    expect(backupDue({ other: '2026-12-03' }, 'b1', 1, base)).toBe(true);
+  });
+
+  it('markBackedUp and readBackups round trip, and keep the other builds', () => {
+    const storage = fakeStorage();
+    expect(readBackups(storage)).toEqual({});
+    markBackedUp(storage, ['a', 'b'], base);
+    expect(readBackups(storage)).toEqual({ a: '2026-12-03', b: '2026-12-03' });
+    markBackedUp(storage, ['b', 'c'], after(20));
+    expect(readBackups(storage)).toEqual({ a: '2026-12-03', b: '2026-12-23', c: '2026-12-23' });
+  });
+
+  it('reads what it can from bad storage, and never throws on a blocked one', () => {
+    expect(readBackups(fakeStorage('not json'))).toEqual({});
+    expect(readBackups(fakeStorage('[1,2]'))).toEqual({});
+    expect(readBackups(fakeStorage(JSON.stringify({ a: '2026-12-03', b: 5, c: 'soon' })))).toEqual({ a: '2026-12-03' });
+    const blocked = {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    };
+    expect(readBackups(blocked)).toEqual({});
+    expect(() => markBackedUp(blocked, ['a'], base)).not.toThrow();
+  });
+});
+
 describe('build files with finishes', () => {
   const finishes = { walls: 'paint/sage', 'cabinet-fronts': 'stain/walnut', exterior: 'factory/YZ' };
   const withFinishes: Recipe = { ...full, finishes };
@@ -136,11 +245,33 @@ describe('build files with finishes', () => {
 });
 
 describe('a bad file adds nothing and says why', () => {
-  it('a file over 1 MB', () => {
+  it('a file over 4 MB', () => {
     const padded = { ...oneBuildFile(full), padding: 'x'.repeat(MAX_FILE_BYTES) };
-    refusedFile(JSON.stringify(padded), /at most 1 MB/);
+    refusedFile(JSON.stringify(padded), /at most 4 MB/);
+    expect(MAX_FILE_BYTES).toBe(4 * 1024 * 1024);
     expect(fileTooBig(MAX_FILE_BYTES)).toBeNull();
-    expect(fileTooBig(MAX_FILE_BYTES + 1)).toMatch(/at most 1 MB/);
+    expect(fileTooBig(MAX_FILE_BYTES + 1)).toMatch(/at most 4 MB/);
+  });
+
+  it('a bad purchase refuses the whole file, naming the build and the purchase, and there is nothing to add', () => {
+    const broken = { ...bought[1][0], paid: 'a lot' } as unknown as Purchase;
+    const text = fileText(allBuildsFile([family, full, family], day, [[], [bought[1][0], broken], []]));
+    refusedFile(text, /^Build 2 of 3 in the file: Purchase 2: paid is not a number\.$/);
+    const one = JSON.stringify({ ...oneBuildFile(full, day), purchases: [broken] });
+    refusedFile(one, /^The file: Purchase 1: paid is not a number\.$/);
+    expect(readBuildFile(text)).toEqual({ ok: false, error: expect.any(String) });
+  });
+
+  it('purchases that are not a list, or more than a build keeps, refuse the file', () => {
+    refusedFile(JSON.stringify({ ...oneBuildFile(full, day), purchases: 'none' }), /^The file: Purchases are not a list\.$/);
+    const many = Array.from({ length: MAX_PURCHASES_PER_BUILD + 1 }, (_, i) => ({ ...bought[0][0], id: `a${String(i).padStart(7, '0')}` }));
+    refusedFile(JSON.stringify({ ...oneBuildFile(full, day), purchases: many }), /at most 1000/);
+  });
+
+  it('an all-builds file whose purchases do not match its builds is refused', () => {
+    const file = { ...allBuildsFile([family, full], day), purchases: [bought[0]] };
+    refusedFile(JSON.stringify(file), /^The file's purchases don't match its builds\.$/);
+    refusedFile(JSON.stringify({ ...file, purchases: 'x' }), /don't match its builds/);
   });
 
   it('a file with 51 builds', () => {
