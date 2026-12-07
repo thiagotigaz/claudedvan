@@ -73,6 +73,12 @@ alone, and a PR that needs more room stops and opens an issue for the owner inst
   this build" adds it to your builds. Link: `#explore`. To get a build of yours on Explore, use
   "Submit to the gallery" on Setup (see [Adding a gallery build](#adding-a-gallery-build)).
 - **Drawings**: dimensioned side, rear, top, corner and floor drawings of the lifting-bunk bed.
+- **Wiring**: the build's one-line diagram as a tree of 12 V, Charging and 120 V parts. Every
+  circuit is a row with its wire, run length, draw, fuse and voltage drop, and a pip for pass,
+  warning or fail. Tap a row for what to write on both ends of the wire, where it runs from, the
+  step that pulls it and the limits used. Link: `#wiring`; also on the `wires` and `power-connect`
+  steps. A build without Electrical rough-in shows a one-line note. Code: `src/pages/WiringPage.tsx`,
+  `src/components/OneLine.tsx`, no three.js.
 - **Cut list**: every part with its size, and how the cuts pack onto boards.
 - **Budget**: the shopping list, priced from the catalog, grouped by phase or category.
 - **Tools**: every tool your build's steps call for, by kind (cutting, drilling, measuring, the van's
@@ -136,6 +142,7 @@ records everything again.
 | `gallery_submit_clicked` | "Submit to the gallery" is pressed on Setup | `van_id`, `link_in_body` (`no` when the link was too long and went to the clipboard) |
 | `module_changed` | A part of the build is swapped on Setup | `slot`, `from_option`, `to_option` |
 | `setup_section_opened` | A Setup section opens | `section` |
+| `wiring_viewed` | A Wiring section is opened or its segment tapped | `section` (`12v`, `charging`, `120v`) |
 | `build_step_viewed` | You stop on a Build step for 1.5 s | `step_index`, `step_id`, `phase`, `method` (`arrow`, `key`, `picker`, `link` or `play`) |
 | `model_orbited` | First drag of the 3D view on a step | `step_id` |
 | `page_timing` | Once per page load, when gtag.js loads | `page`, `fcp_ms`, `lcp_ms`, `content_ms` (Build), `first_3d_ms` (Build), `js_kb`, `net`. Values are whole numbers; a value the browser doesn't report is left out |

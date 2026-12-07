@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildsBucket, cleanUrl, orbitParams, routeOf, sendMode, timingParams, viewportClass } from './analytics';
+import { buildsBucket, cleanUrl, orbitParams, routeOf, sendMode, timingParams, viewportClass, wiringViewedParams } from './analytics';
 
 // analytics.ts keeps its state once turned on, so each test loads a fresh copy
 const load = async () => {
@@ -54,6 +54,17 @@ describe('cleanUrl', () => {
   });
   it('reads the old 3d page as build', () => {
     expect(routeOf('#3d')).toEqual({ page: 'build' });
+  });
+  it('keeps the Wiring page', () => {
+    expect(routeOf('#wiring')).toEqual({ page: 'wiring' });
+    expect(cleanUrl('https://claudedvan.com/#wiring')).toBe('https://claudedvan.com/#wiring');
+  });
+});
+
+describe('wiringViewedParams', () => {
+  it('is the section and nothing else', () => {
+    expect(wiringViewedParams('12v')).toEqual({ section: '12v' });
+    expect(Object.keys(wiringViewedParams('120v'))).toEqual(['section']);
   });
 });
 

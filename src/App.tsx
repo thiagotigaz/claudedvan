@@ -30,19 +30,22 @@ const loadBudget = () => import('./pages/BudgetPage');
 const loadTools = () => import('./pages/ToolsPage');
 const loadSources = () => import('./pages/SourcesPage');
 const loadParts = () => import('./pages/PartsPage');
-const RARE = [loadDrawings, loadCutList, loadBudget, loadTools, loadSources, loadParts];
+const loadWiring = () => import('./pages/WiringPage');
+const RARE = [loadDrawings, loadCutList, loadBudget, loadTools, loadSources, loadParts, loadWiring];
 const DrawingsPage = lazy(() => loadDrawings().then((m) => ({ default: m.DrawingsPage })));
 const CutListPage = lazy(() => loadCutList().then((m) => ({ default: m.CutListPage })));
 const BudgetPage = lazy(() => loadBudget().then((m) => ({ default: m.BudgetPage })));
 const ToolsPage = lazy(() => loadTools().then((m) => ({ default: m.ToolsPage })));
 const SourcesPage = lazy(() => loadSources().then((m) => ({ default: m.SourcesPage })));
 const PartsPage = lazy(() => loadParts().then((m) => ({ default: m.PartsPage })));
+const WiringPage = lazy(() => loadWiring().then((m) => ({ default: m.WiringPage })));
 
 const PAGES = [
   { id: 'build', label: 'Build' },
   { id: 'setup', label: 'Setup' },
   { id: 'explore', label: 'Explore' },
   { id: 'drawings', label: 'Drawings' },
+  { id: 'wiring', label: 'Wiring' },
   { id: 'cutlist', label: 'Cut list' },
   { id: 'budget', label: 'Budget' },
   { id: 'tools', label: 'Tools' },
@@ -54,7 +57,7 @@ type PageId = (typeof PAGES)[number]['id'];
 // On a phone the nine links become four tabs and a "More" sheet (order as in the spec, not PAGES order)
 const pageById = (id: PageId) => PAGES.find((p) => p.id === id)!;
 const PHONE_TABS = (['build', 'setup', 'explore', 'budget'] as const).map(pageById);
-const MORE = (['drawings', 'cutlist', 'tools', 'parts', 'sources'] as const).map(pageById);
+const MORE = (['drawings', 'wiring', 'cutlist', 'tools', 'parts', 'sources'] as const).map(pageById);
 
 const fromHash = (intro = false): PageId => {
   const id = window.location.hash.replace('#', '').split('/')[0];
@@ -533,6 +536,7 @@ export function App() {
         {page === 'tools' && <ToolsPage project={project} />}
         {page === 'sources' && <SourcesPage />}
         {page === 'parts' && <PartsPage project={project} />}
+        {page === 'wiring' && <WiringPage project={project} />}
       </Suspense>
       </ErrorBoundary>
     </div>

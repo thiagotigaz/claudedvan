@@ -10,7 +10,7 @@
  */
 
 const ID = 'G-HJXCJ7GF1F';
-const PAGES = ['build', 'setup', 'explore', 'drawings', 'cutlist', 'budget', 'tools', 'sources', 'parts'];
+const PAGES = ['build', 'setup', 'explore', 'drawings', 'cutlist', 'budget', 'tools', 'sources', 'parts', 'wiring'];
 
 type Param = string | number | boolean | undefined;
 type Params = Record<string, Param>;
@@ -60,6 +60,11 @@ export function track(event: string, params: Params = {}) {
   const page_location = cleanUrl(window.location.href);
   gtag('set', { page_location });
   gtag('event', event, { ...out, page_location, ...(mode === 'debug' ? { debug_mode: true } : {}) });
+}
+
+/** The params of `wiring_viewed`: the section only (`12v`, `charging` or `120v`). */
+export function wiringViewedParams(section: '12v' | 'charging' | '120v'): { section: string } {
+  return { section };
 }
 
 /** Send an event only the first time this key comes up in the visit, like the first drag on a step. */
