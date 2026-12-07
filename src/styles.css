@@ -836,3 +836,50 @@ button.danger { border-color: var(--fail); color: var(--fail); }
   .drawings .tabs { flex: 1 1 auto; flex-wrap: wrap; }
   .drawings .tabs button { flex: 1 1 calc(33.333% - 4px); min-width: 0; padding-left: 8px; padding-right: 8px; }
 }
+
+/* The Wiring page: the one-line as a tree. A left border draws the tree, rows are at least 44px, long names wrap */
+.wiring { min-width: 0; }
+.wiring > * { min-width: 0; }
+.wseg { display: flex; gap: 6px; }
+.wseg a { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; }
+.wchecks { font-weight: 600; text-decoration: none; }
+.wchecks.fail { color: var(--fail); }
+.wchecks.warn { color: var(--warn); }
+.wchecks.ok { color: var(--ok); }
+.wgrid { display: grid; gap: 18px; align-items: start; min-width: 0; }
+.wcol { display: grid; gap: 18px; min-width: 0; }
+.wsec { scroll-margin-top: 8px; min-width: 0; }
+.wsub-h { text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px; }
+.wbox { margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow-wrap: anywhere; }
+.wtree { list-style: none; margin: 0; padding: 0 0 0 12px; border-left: 2px solid var(--line); display: grid; gap: 6px; min-width: 0; }
+.wrow { min-width: 0; }
+.wfeed { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow-wrap: anywhere; }
+.wdet { border: 1px solid var(--line); border-left-width: 4px; border-radius: 10px; background: var(--surface); min-width: 0; }
+.wdet.ok { border-left-color: var(--ok); }
+.wdet.warn { border-left-color: var(--warn); }
+.wdet.fail { border-left-color: var(--fail); }
+.wdet > summary { list-style: none; cursor: pointer; min-height: 44px; box-sizing: border-box; padding: 6px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; align-items: center; }
+.wdet > summary::-webkit-details-marker { display: none; }
+.wfuse { font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+.wname { overflow-wrap: anywhere; font-weight: 600; }
+.wpip { font-weight: 700; width: 22px; text-align: center; }
+.wpip.ok { color: var(--ok); }
+.wpip.warn { color: var(--warn); }
+.wpip.fail { color: var(--fail); }
+.wsub, .wwhy { grid-column: 2 / -1; overflow-wrap: anywhere; }
+.wwhy.warn { color: var(--warn); font-weight: 600; }
+.wwhy.fail { color: var(--fail); font-weight: 600; }
+.wmore { margin: 0; padding: 4px 12px 10px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; border-top: 1px solid var(--line); }
+.wmore dt { color: var(--muted); }
+.wmore dd { margin: 0; overflow-wrap: anywhere; }
+.wmore a { display: inline-block; padding: 8px 0; }
+@media (min-width: 1024px) {
+  .wseg { display: none; }
+  .wgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media print {
+  .wiring { overflow: visible; }
+  .wseg { display: none; }
+  .wgrid { grid-template-columns: 1fr 1fr; }
+  .wrow, .wdet, .wsec { break-inside: avoid; }
+}

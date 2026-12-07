@@ -660,6 +660,7 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
           {stepId === 'layout' && <LayoutTable project={project} onPick={(id) => setSel(id)} />}
           {step.check && <p className="checkline"><strong>Before moving on:</strong> {step.check}</p>}
           {step.tools && <p className="small muted">Tools: {step.tools.map((id) => toolById(id)?.name ?? id).join(', ')} · <a href="#tools">all tools</a></p>}
+          {(stepId === 'wires' || stepId === 'power-connect') && <p className="small"><a href="#wiring">Wiring diagram</a></p>}
           {step.hours ? <p className="small muted">About {step.hours} hours.</p> : null}
           {unlocks.length > 0 && (
             <div className="needs">

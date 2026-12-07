@@ -27,6 +27,8 @@ shot plan drawings/plan 1600,1000
 shot corner drawings/corner 1600,1000
 shot floor drawings/floor 1600,1000
 shot cutlist cutlist 1400,1300
+# The Wiring page of the family build (the default build is the family sample)
+shot wiring wiring 1400,1600
 shot budget budget 1400,1300
 shot sources sources 1400,1800
 shot setup setup 1400,2400
@@ -42,5 +44,7 @@ SIZE=390x844 node scripts/shot3d.mjs \
   build-strip-phone=build/strip/aisle build-posts-phone=build/posts/aisle setup-phone=setup explore-phone=explore \
   drawings-phone=drawings/side drawings-rear-phone=drawings/rear drawings-plan-phone=drawings/plan \
   drawings-corner-phone=drawings/corner drawings-floor-phone=drawings/floor cutlist-phone=cutlist budget-phone=budget tools-phone=tools parts-phone=parts \
-  sources-phone=sources || status=1
+  wiring-phone=wiring sources-phone=sources || status=1
+# A build with a 120V air conditioner and an inverter-charger: shore power in Charging and a 120 V section
+SEED=scripts/shots-shore.json SIZE=390x1600 node scripts/shot3d.mjs wiring-shore-phone=wiring || status=1
 exit $status
