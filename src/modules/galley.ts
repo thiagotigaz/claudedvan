@@ -559,7 +559,6 @@ export const GALLEY_BUILD = defineModule({
       { item: 'l-brackets', qty: 1, step: 'galley-carcass', for: 'galley to the floor plywood' },
       { item: 'screws-glue', qty: 1, step: 'galley-carcass', for: 'galley carcass' },
       { item: `countertop-${top / 12}ft`, qty: 1, step: 'galley-top', for: `cut to ${fmtIn(v.length)} x ${fmtIn(v.depth)}` },
-      { item: 'finish', qty: 1, step: 'galley-top', for: 'seal the countertop and the carcass' },
       { item: 'edge-banding', qty: 1, step: 'galley-fronts', for: 'plywood edges on the fronts and shelves' },
     ];
     if (latches) bom.push({ item: 'push-latch', qty: latches, step: 'galley-fronts', for: `${latches} drawers and doors stay shut on the road` });
@@ -641,7 +640,7 @@ export const GALLEY_BUILD = defineModule({
         tools: ['track-saw', 'jigsaw', 'sander', 'drill', 'caulk-gun'],
         title: 'Countertop, sink and stove',
         how: [
-          { text: `Cut the ${top / 12} ft butcher block to ${L(v.length)} x ${L(v.depth)} and seal every face, cut edges too. Screw it on from below through the top rail, with slotted holes so the wood can move.`, show: ['countertop'] },
+          { text: `Cut the ${top / 12} ft butcher block to ${L(v.length)} x ${L(v.depth)}. Screw it on from below through the top rail, with slotted holes so the wood can move.`, show: ['countertop'] },
           ...(hasSink ? [{ text: `Cut the sink hole from the template, centered ${L(sinkD - d0)} from the rear end. Seal the cut edge twice, then set the sink and faucet in sealant.`, show: ['sink', 'faucet', 'countertop'] }] : []),
           ...(v.stove === 'built-in' ? [{ text: 'Cut the cooktop hole from its template. The gas line, the propane locker and the leak test are a job for an RV tech. Fit the propane and CO alarm low on the wall, propane sinks.', show: ['cooktop'] }] : []),
           ...(v.stove === 'portable' ? [{ text: 'The camp stove cooks on the counter at the end away from the sink, under the roof fan, and stows in a drawer for driving.', show: ['cooktop'] }] : []),

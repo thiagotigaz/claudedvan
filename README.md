@@ -229,7 +229,8 @@ Copy the closest file in `src/modules/`, give it a new `id` and the same `slot`,
 
 - reuse the shared step ids other modules depend on: `layout`, `floor-insulate`, `floor-ply`,
   `floor-vinyl`, `wells`, `rivnuts`, `insulate`, `wires`, `rough-check`, `furring`, `wall-panels`,
-  `ceiling-panels`,
+  `ceiling-panels`, and the three steps the finishes add: `wall-finish`, `finish-parts`,
+  `finish-touchup` (they come from the finish stage in `src/engine/finishes.ts`, not from a module),
 - the finish group ids (`FINISH_GROUPS` in `src/engine/types.ts`) are fixed too: `walls`, `ceiling`,
   `cabinet-boxes`, `cabinet-fronts`, `counters`, `bed-frame`, `exterior`; no part id may equal one,
 - tag every part that shows with the walls closed with a finish group: `boxes().as({ finish })` (or

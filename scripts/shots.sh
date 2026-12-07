@@ -15,6 +15,8 @@ node scripts/shot3d.mjs \
   b-strip=build/strip/aisle b-layout=build/layout/top b-postholes=build/post-holes/under b-floor=build/floor-insulate/aisle \
   b-rivnuts=build/rivnuts/side b-wires=build/wires/side b-plumbing=build/plumbing/side b-check=build/rough-check/aisle \
   b-panels=build/wall-panels/aisle b-posts=build/posts/aisle b-posts-under=build/posts/under b-lift=build/lift/aisle b-slab=build/slab/rear
+# Family build with painted walls and ceiling, at the wall-finish step (shows once `finishes` survives loading, FS-07)
+SEED=scripts/shots-finish.json SIZE=1400x1000 node scripts/shot3d.mjs b-wallfinish=build/wall-finish/aisle
 # Family build at the solar panels step: the panels and rack overhang the shell, so the dashed outline carries on under them
 SEED=scripts/shots-builds.json SIZE=1400x1000 node scripts/shot3d.mjs b-solar-family=build/solar-panels/top
 SEED=scripts/shots-builds.json SIZE=390x844 node scripts/shot3d.mjs b-solar-family-phone=build/solar-panels/top

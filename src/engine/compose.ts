@@ -6,6 +6,8 @@ import { vanById } from '../vans';
 import { CATALOG, PURCHASES, item, type CatalogItem, type Purchase } from './catalog';
 import { packBoards, runFeet } from './geom';
 import { circuits, type OneLine } from '../electrical/circuits';
+import { applyFinishes, FINISH_MODULE } from './finishes';
+import type { ResolvedFinish } from '../finishes/resolve';
 import { doorCheck, fixtureClear } from './layout';
 import { applyManual, placeZones } from './manual';
 import {
@@ -106,6 +108,8 @@ export interface Project {
   circuits: OneLine;
   charges: Charge[];
   problems: string[];
+  /** the finish of every tagged part, by part id (finishes spec §6) */
+  finishes: Map<string, ResolvedFinish>;
   totals: { now: number; later: number; contingency: number; byStep: Map<string, number>; byModule: Map<string, number> };
 }
 
@@ -231,6 +235,10 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   Object.assign(info, manual.info);
   checks.push(...manual.checks);
 
+  // ---- what the finishes need: priced lines and the steps that apply them (finishes spec §6) ----
+  slotOrder.set(FINISH_MODULE, modules.length + 1);
+  const { finishes } = applyFinishes({ recipe, paints: van.paints, g, height: p.interiorHeight, solids, surfaces, steps, lines, extensions });
+
   // ---- instructions other modules add to a step, then the step's own closing ones ----
   for (const s of steps) {
     const more = extensions.filter((e) => e.step === s.id).flatMap((e) => e.how);
@@ -309,7 +317,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   }
 
   return {
-    recipe, van, modules, p, g, steps, stepIndex, solids, surfaces, runs, fixtures, anchors, holes, anchorTypes, bom, parts, info, checks, loads, power, circuits: oneLine, charges, problems,
+    recipe, van, modules, p, g, steps, stepIndex, solids, surfaces, runs, fixtures, anchors, holes, anchorTypes, bom, parts, info, checks, loads, power, circuits: oneLine, charges, problems, finishes,
     totals: { now, later, contingency: Math.round((now * recipe.contingency) / 100), byStep, byModule },
   };
 }

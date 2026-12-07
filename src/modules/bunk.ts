@@ -166,7 +166,6 @@ export const BUNK_OVER_BED = defineModule({
       { item: 'carriage-3-8', qty: 1, step: 'beams', for: '16 for posts to beams and bunk rests, plus nuts and washers' },
       { item: 'screws-glue', qty: 1, step: 'beams' },
       { item: 'ply-pine-3-4', qty: deckSheets.sheets, step: 'deck', for: `lower bed deck, ${lower.deckPieces.length} panels` },
-      { item: 'finish', qty: 1, step: 'deck', for: 'seal every plywood part' },
       { item: 'alu-angle', qty: 1, step: 'bunk-rests', for: 'four guide rails' },
       { item: 'pins', qty: 4, step: 'bunk-rests', for: 'parking pegs' },
       { item: 'ply-birch-1-2', qty: bunkSheets.sheets, step: 'bunk', for: bunkSheets.split ? 'bunk deck in two pieces that meet on the center rail, plus pulley backers' : 'bunk deck and pulley backers' },
@@ -315,7 +314,7 @@ export const BUNK_OVER_BED = defineModule({
           how: [
             { text: lower.deckPieces.length === 2 ? `Two sheets of 3/4" plywood that meet over the middle beam, ${fmtIn(lower.length)} wide.` : `${numWord(lower.deckPieces.length, true)} sheets of 3/4" plywood that meet over beams, ${fmtIn(lower.length)} wide.`, show: ['bed-deck'] },
             { text: 'Notch them around the posts and the wall pillars they reach.', show: ['bed-deck', 'post-rear', 'post-front'] },
-            { text: 'Drill 1 1/2" vent holes on a 6" grid so the mattress breathes. Seal both faces.', show: ['bed-deck'] },
+            { text: 'Drill 1 1/2" vent holes on a 6" grid so the mattress breathes.', show: ['bed-deck'] },
             { text: 'Screw down to the beams.', show: ['bed-deck', 'bed-beam'] },
           ],
         },
