@@ -49,6 +49,10 @@ describe('check groups and sources', () => {
     electrical: [
       'heater-amps', 'bay-fit', 'inverter-outlets', 'inverter-current', 'station-solar', 'station-ac',
       'solar-controller', 'solar-battery', 'sound-source',
+      // WS-05: made by electricalChecks (src/electrical/checks.ts). `shore-inlet` and `transfer-switch` need a shore
+      // inlet, which no sample or module swap buys yet; src/electrical/checks.test.ts covers them.
+      'fuse-protects-wire', 'fuse-holds-load', 'voltage-drop', 'main-fuse', 'fuse-block-total', 'charging-feed',
+      'pv-wire', 'ac-breakers', 'gfci', 'inverter-load',
     ],
   };
   for (const [group, ids] of Object.entries(grouped)) {
@@ -94,16 +98,40 @@ describe('check groups and sources', () => {
 describe('check ids, values and statuses', () => {
   // Hashes of `id|value|status` for each sample build, taken before the checks were tagged.
   const baseline: Record<string, string> = {
-    'Family of four, Transit 148': '65 :: cd116394',
-    'Bare bones weekender, Transit 148': '16 :: 7cb87662',
-    'Family of four, ProMaster 159': '18 :: b3d79422',
-    'Couple, Transit 148': '15 :: a60f17f9',
-    'Family of four, bathroom by the bench': '34 :: 69e6927a',
-    'Couple with a wet bath, power on the passenger side': '19 :: 6999ef89',
-    'Couple, Sprinter 144': '14 :: c577c826',
-    'Couple, ProMaster 159': '14 :: c585fec5',
+    'Family of four, Transit 148': '75 :: cf6b519f',
+    'Bare bones weekender, Transit 148': '21 :: 3098cf22',
+    'Family of four, ProMaster 159': '22 :: 4fdcc05',
+    'Couple, Transit 148': '20 :: 6af74a39',
+    'Family of four, bathroom by the bench': '39 :: 697e5159',
+    'Couple with a wet bath, power on the passenger side': '24 :: e99d46d7',
+    'Couple, Sprinter 144': '18 :: 4c61bc24',
+    'Couple, ProMaster 159': '18 :: 35b86b57',
+  };
+  // The electrical checks WS-05 added (not `inverter-current`, which only moved), in the order each sample composes them.
+  const added = new Set([
+    'fuse-protects-wire', 'fuse-holds-load', 'voltage-drop', 'main-fuse', 'fuse-block-total', 'charging-feed',
+    'pv-wire', 'ac-breakers', 'gfci', 'inverter-load', 'shore-inlet', 'transfer-switch',
+  ]);
+  const base = ['fuse-protects-wire', 'fuse-holds-load', 'voltage-drop', 'gfci'];
+  const withCharging = ['fuse-protects-wire', 'fuse-holds-load', 'voltage-drop', 'charging-feed', 'gfci'];
+  const addedIds: Record<string, string[]> = {
+    'Family of four, Transit 148': [
+      'fuse-protects-wire', 'fuse-holds-load', 'voltage-drop', 'main-fuse', 'fuse-block-total', 'charging-feed',
+      'pv-wire', 'ac-breakers', 'gfci', 'inverter-load',
+    ],
+    'Bare bones weekender, Transit 148': withCharging,
+    'Family of four, ProMaster 159': base,
+    'Couple, Transit 148': withCharging,
+    'Family of four, bathroom by the bench': withCharging,
+    'Couple with a wet bath, power on the passenger side': withCharging,
+    'Couple, Sprinter 144': base,
+    'Couple, ProMaster 159': base,
   };
   for (const r of RECIPES) {
+    it(`${r.name} gets the electrical checks it should`, () => {
+      const ids = compose(r).checks.filter((c) => added.has(c.id)).map((c) => c.id);
+      expect(ids).toEqual(addedIds[r.name]);
+    });
     it(`${r.name} keeps its checks`, () => {
       const lines = compose(r).checks.map((c) => `${c.id}|${c.value}|${c.status}`);
       expect(`${lines.length} :: ${fnv(lines.join('\n'))}`).toBe(baseline[r.name]);

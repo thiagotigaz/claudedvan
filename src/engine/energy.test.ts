@@ -234,8 +234,10 @@ describe('the electrical bay', () => {
       expect(inside(out.solids.find((s) => s.part === 'fuse-block')!)).toBe(false);
       expect(out.runs.some((x) => x.id === 'run-cupboard' && x.pts.every((q) => q[1] > 0))).toBe(true);
       expect(out.bom.some((l) => l.item === 'fuse-anl-150')).toBe(true);
-      // 1000 W at 12 V and 85% inverter efficiency
-      expect(out.checks.find((c) => c.id === 'inverter-current')!.value).toMatch(/^98 of /);
+      // 1000 W at 12.8 V and 85% inverter efficiency is 92 A; E-DC6 adds the fuse block's draws to it
+      const cur = out.checks.find((c) => c.id === 'inverter-current')!;
+      expect(cur.value).toMatch(/^[\d.]+ of /);
+      expect(cur.detail).toMatch(/inverter pulls about 92 A/);
     }
   });
 

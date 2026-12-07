@@ -2,7 +2,6 @@ import { budget, energyChecks, inverterLoads, LFP_USABLE, VOLTS } from '../engin
 import { boxes } from '../engine/geom';
 import { defineModule, type Anchor, type BayItem, type BomLine, type Check, type Ctx, type Fixture, type Load, type PowerPart, type Pt, type Run, type Solid } from '../engine/types';
 import { fmtIn, numWord } from '../model/format';
-import { INVERTER_EFFICIENCY } from '../electrical/circuits';
 import { bayOf } from './electrical';
 
 /** 12V LiFePO4 batteries per size: length, width, height in inches and the BMS's continuous amps, for the default item of each size. */
@@ -398,13 +397,7 @@ export const LIFEPO4_12V = defineModule({
         ...(acOutlets.length && !invW
           ? [{ id: 'inverter-outlets', group: 'electrical' as const, label: '120V outlets without an inverter', value: `${acOutlets.length} outlets`, status: 'warn' as const, detail: `${acOutlets.map((f) => f.label).join(', ')} only work on shore power${shore ? '' : ', and nothing brings shore power in'}. Pick an inverter, or leave them as spare wires.` }]
           : []),
-        ...(inverter
-          ? [(() => {
-              const amps = Math.round(invW / (12 * INVERTER_EFFICIENCY));
-              const bms = batt.bms * n;
-              return { id: 'inverter-current', group: 'electrical' as const, label: 'Battery current for the inverter', value: `${amps} of ${bms} A`, status: (bms >= amps ? 'ok' : 'warn') as 'ok' | 'warn', detail: `At full power the inverter pulls about ${amps} A at 12 V. ${n > 1 ? `${n} x ${batt.ah} Ah give` : `One ${batt.ah} Ah battery gives`} ${bms} A before the BMS cuts out. Use 2/0 cable and keep it under 6 ft.` };
-            })()]
-          : []),
+        // `inverter-current` (E-DC6) is made by `electricalChecks` in src/electrical/checks.ts
       ],
       extend: [{ step: 'rivnuts', how: [{ text: `At the electrical bay, set two more M6 rivnuts in the pillar ${fmtIn(bay.riser)} from the rear doors: one low and one near the top, for the electronics board and the battery straps.`, show: ['bay', '@anchors:rivnut'] }] }],
       steps: [

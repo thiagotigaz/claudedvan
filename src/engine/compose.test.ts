@@ -248,15 +248,16 @@ describe('what every powered fixture draws (WS-03)', () => {
     // the bom carries the catalog name and group, and nothing else changed.
     // Re-recorded again by FS-06: the finish stage sizes the clear coat from the part areas and adds
     // the finish-parts and finish-touchup steps; the modules no longer buy the `finish` line themselves.
+    // Re-recorded again by WS-05: the electrical checks were added and `inverter-current` moved to them; the bom and the steps did not change.
     expect(out).toEqual({
-      'Bare bones weekender, Transit 148': '12015da6',
-      'Couple with a wet bath, power on the passenger side': 'a65971f3',
-      'Couple, ProMaster 159': 'fb451963',
-      'Couple, Sprinter 144': 'd6e5cd0c',
-      'Couple, Transit 148': 'c3e9b45a',
-      'Family of four, ProMaster 159': '1678f4fd',
-      'Family of four, Transit 148': 'b1d448d9',
-      'Family of four, bathroom by the bench': '179ab8db',
+      'Bare bones weekender, Transit 148': '89d6241d',
+      'Couple with a wet bath, power on the passenger side': 'df9ff717',
+      'Couple, ProMaster 159': 'cd25f922',
+      'Couple, Sprinter 144': 'b43d0169',
+      'Couple, Transit 148': 'b6073032',
+      'Family of four, ProMaster 159': 'f13507ca',
+      'Family of four, Transit 148': '381d677c',
+      'Family of four, bathroom by the bench': '6e80b97c',
     });
   });
 });
