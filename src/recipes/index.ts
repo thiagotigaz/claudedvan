@@ -29,6 +29,8 @@ export const RECIPES: Recipe[] = [
     },
     values: {
       'ceiling-tv.size': '40',
+      // 5" lower than the stock mount: the smallest drop that clears the bunk's front edge from the lower bed, lying down
+      'ceiling-tv.drop': 5,
       'sound-dsp.height': 60,
       // the counter reaches back over the driver tank to the bed: the tank stands in a cupboard at its rear end
       'galley-build.start': 'over',
@@ -129,6 +131,7 @@ export const RECIPES: Recipe[] = [
     },
     values: {
       'ceiling-tv.size': '40',
+      'ceiling-tv.drop': 5,
       'toilet-cabinet.side': 'driver',
       'toilet-cabinet.position': 'front',
       'toilet-cabinet.toilet': 'cassette',
