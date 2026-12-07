@@ -6,6 +6,7 @@ import { vanById } from '../vans';
 import { CATALOG, PURCHASES, item, type CatalogItem, type Purchase } from './catalog';
 import { packBoards, runFeet } from './geom';
 import { circuits, type OneLine } from '../electrical/circuits';
+import { electricalChecks } from '../electrical/checks';
 import { applyFinishes, FINISH_MODULE } from './finishes';
 import type { ResolvedFinish } from '../finishes/resolve';
 import { doorCheck, fixtureClear } from './layout';
@@ -224,6 +225,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
 
   // ---- the one-line diagram's circuits: wire, amps, fuse and voltage drop per branch (wiring-and-safety §5.3) ----
   const oneLine = circuits({ runs, fixtures, power, van, loads });
+  checks.push(...electricalChecks(oneLine, { power, fixtures }));
 
   // ---- nothing in the sliding door opening, whichever module put it there ----
   checks.push(doorCheck(g, fixtures, solids));
