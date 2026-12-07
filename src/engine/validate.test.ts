@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RECIPES } from '../recipes';
 import { CATALOG, alternatives } from './catalog';
 import { compose } from './compose';
+import { vanById } from '../vans';
 import { MAX_TEXT, checkRecipe } from './validate';
 
 const family = RECIPES[0];
@@ -157,6 +158,93 @@ describe('checkRecipe refuses', () => {
     let deep: unknown = 1;
     for (let i = 0; i < 100_000; i++) deep = { a: deep };
     refused({ ...family, values: { x: deep } }, /not a number or text/);
+  });
+});
+
+describe('checkRecipe with finishes', () => {
+  const paints = vanById(family.van).paints ?? [];
+  const code = paints[0].code;
+  const otherVan = 'sprinter-144-hr';
+  const finishes = { 'cabinet-fronts': 'paint/navy', walls: 'natural', exterior: `factory/${code}` };
+  const drop = { unknownSwaps: 'drop' } as const;
+
+  it('keeps valid finishes through json and checkRecipe', () => {
+    const c = checkRecipe(json({ ...family, finishes }));
+    if (!c.ok) throw new Error(c.error);
+    expect(c.recipe.finishes).toEqual(finishes);
+    expect(c.droppedFinishes).toBeUndefined();
+  });
+
+  it('has no finishes key and no droppedFinishes when the build has none', () => {
+    const c = checkRecipe(json(family));
+    if (!c.ok) throw new Error(c.error);
+    expect('finishes' in c.recipe).toBe(false);
+    expect(c.droppedFinishes).toBeUndefined();
+  });
+
+  it('refuses 201 entries, a 65-character key, and values that are not short text', () => {
+    const many = Object.fromEntries(Array.from({ length: 201 }, (_, i) => [`part-${i}`, 'natural']));
+    refused(json({ ...family, finishes: many }), /colours/);
+    refused(json({ ...family, finishes: { [`${'a'.repeat(65)}`]: 'natural' } }), /colour/);
+    refused(json({ ...family, finishes: { walls: 5 } }), /colour/);
+    refused(json({ ...family, finishes: { walls: `paint/${'x'.repeat(48)}` } }), /colour/);
+    refused(json({ ...family, finishes: ['natural'] }), /colours/);
+    refused(json({ ...family, finishes: { 'Bad Key': 'natural' } }), /colour/);
+  });
+
+  it('accepts 200 entries and a 64-character key', () => {
+    const many = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`part-${i}`, 'natural']));
+    expect(checkRecipe(json({ ...family, finishes: many })).ok).toBe(true);
+    expect(checkRecipe(json({ ...family, finishes: { [`${'a'.repeat(64)}`]: 'natural' } })).ok).toBe(true);
+  });
+
+  it('refuses a wrong shape in every mode', () => {
+    expect(checkRecipe(json({ ...family, finishes: { walls: 5 } }), 'The file', drop).ok).toBe(false);
+  });
+
+  it('drops and counts an unknown material, in both modes', () => {
+    const raw = json({ ...family, finishes: { walls: 'natural', 'cabinet-fronts': 'glitter/red' } });
+    for (const options of [undefined, drop]) {
+      const c = checkRecipe(raw, 'The build', options);
+      if (!c.ok) throw new Error(c.error);
+      expect(c.recipe.finishes).toEqual({ walls: 'natural' });
+      expect(c.droppedFinishes).toBe(1);
+    }
+  });
+
+  it('drops an unknown palette id and a malformed colour', () => {
+    const c = checkRecipe(json({ ...family, finishes: { walls: 'paint/no-such-colour', ceiling: 'paint/#12', 'cabinet-boxes': 'paint/navy' } }));
+    if (!c.ok) throw new Error(c.error);
+    expect(c.recipe.finishes).toEqual({ 'cabinet-boxes': 'paint/navy' });
+    expect(c.droppedFinishes).toBe(2);
+  });
+
+  it('drops an exterior code from another van, or one not in the list', () => {
+    const c = checkRecipe(json({ ...family, finishes: { exterior: 'factory/ZZ-not-ours' } }));
+    if (!c.ok) throw new Error(c.error);
+    expect(c.recipe.finishes).toBeUndefined();
+    expect(c.droppedFinishes).toBe(1);
+  });
+
+  it('accepts any exterior code for a van with no paint list, as resolveFinish does', () => {
+    expect(vanById(otherVan).paints ?? []).toHaveLength(0);
+    const d = checkRecipe(json({ ...family, van: otherVan, finishes: { exterior: `factory/${code}` } }));
+    if (!d.ok) throw new Error(d.error);
+    expect(d.recipe.finishes).toEqual({ exterior: `factory/${code}` });
+    expect(d.droppedFinishes).toBeUndefined();
+  });
+
+  it('drops a material in a group it does not fit', () => {
+    const c = checkRecipe(json({ ...family, finishes: { counters: 'paint/navy', walls: 'factory/YZ', exterior: 'natural' } }));
+    if (!c.ok) throw new Error(c.error);
+    expect(c.recipe.finishes).toBeUndefined();
+    expect(c.droppedFinishes).toBe(3);
+  });
+
+  it('keeps a part-id key that is not a group when material and colour parse', () => {
+    const c = checkRecipe(json({ ...family, finishes: { 'some-part': 'stain/walnut' } }));
+    if (!c.ok) throw new Error(c.error);
+    expect(c.recipe.finishes).toEqual({ 'some-part': 'stain/walnut' });
   });
 });
 

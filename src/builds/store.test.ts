@@ -300,6 +300,18 @@ describe('add, update, remove and setActive', () => {
   });
 });
 
+describe('finishes', () => {
+  it('survive saveBuilds and loadBuilds, and the store stays v1', () => {
+    const finishes = { walls: 'paint/sage', exterior: 'factory/YZ' };
+    const storage = fakeStorage();
+    const s = ok(addBuild(loadBuilds(storage, family, deps), { ...bare, finishes }, { kind: 'new' }, deps));
+    expect(saveBuilds(storage, s)).toBe(true);
+    const back = loadBuilds(storage, family, makeDeps());
+    expect(back.v).toBe(1);
+    expect(back.builds.find((b) => b.recipe.finishes)?.recipe.finishes).toEqual(finishes);
+  });
+});
+
 describe('limits', () => {
   it(`refuses the ${MAX_BUILDS + 1}st build with "Delete a build first"`, () => {
     let s = loadBuilds(fakeStorage(), family, deps);

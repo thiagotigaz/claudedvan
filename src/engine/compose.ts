@@ -47,6 +47,7 @@ export function sanitizeRecipe(raw: unknown, fallback: Recipe): Recipe {
     }
   }
   const strings = (x: unknown) => (obj<unknown>(x) ? Object.fromEntries(Object.entries(x).filter(([, v]) => typeof v === 'string')) as Record<string, string> : {});
+  const finishes = strings(r.finishes);
   return {
     id: typeof r.id === 'string' ? r.id : 'custom',
     name: typeof r.name === 'string' && r.name.trim() ? r.name : 'My build',
@@ -56,6 +57,7 @@ export function sanitizeRecipe(raw: unknown, fallback: Recipe): Recipe {
     values,
     contingency: typeof r.contingency === 'number' && r.contingency >= 0 ? r.contingency : 12,
     swaps: strings(r.swaps),
+    ...(Object.keys(finishes).length ? { finishes } : {}),
     done: Array.isArray(r.done) ? r.done.filter((x): x is string => typeof x === 'string') : [],
   };
 }

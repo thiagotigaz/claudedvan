@@ -132,7 +132,7 @@ export function MyBuilds({ my, recipe, project, readOnly }: { my: MyBuildsApi; r
     if (!r.ok) return refuse(r.error);
     const failed = my.addFromFile(r.recipes);
     if (failed) return refuse(failed);
-    setOpened({ text: openedMessage(r.recipes, r.droppedSwaps), bad: false });
+    setOpened({ text: openedMessage(r.recipes, r.droppedSwaps, r.droppedFinishes), bad: false });
     track('build_file_opened', { valid: 'yes', count: r.recipes.length });
   };
 
