@@ -10,6 +10,7 @@ import { useMedia } from '../components/useMedia';
 import { say, stopSpeaking } from '../components/speak';
 import { markTiming, track, trackOnce } from '../analytics';
 import { toolById } from '../tools';
+import { formatBuildHash, parseBuildHash } from './buildHash';
 // Types only from the three.js side: a value import would pull three.js into the shell (PF-02 rule).
 import type { Controls, TagPoint } from '../scene/Build3D';
 import type { Handlers } from '../scene/Scene';
@@ -32,12 +33,7 @@ const VIEWS: Record<ViewKey, { label: string; pos: (L: number) => [number, numbe
   under: { label: 'Under the van', pos: (L) => [120, -175, -L / 2 + 70] },
 };
 
-/** #build/<step>/<view>/<selected>/<instruction>, so any moment can be linked and screenshotted. */
-const fromHash = () => {
-  const [, step, view, sel, sub] = window.location.hash.replace('#', '').split('/');
-  const n = Number(sub);
-  return { step, view: view && view in VIEWS ? (view as ViewKey) : undefined, sel: sel ? decodeURIComponent(sel) : null, sub: sub && n >= 1 ? n - 1 : null };
-};
+const VIEW_KEYS = Object.keys(VIEWS) as ViewKey[];
 
 /** How you got to a step, for analytics. */
 type StepVia = 'arrow' | 'key' | 'picker' | 'link' | 'play';
@@ -69,12 +65,16 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
   // a shared build is only shown: no part swaps
   const onSwap = readOnly ? undefined : swap;
   const get = useTokens();
-  const initial = useMemo(fromHash, []);
   const [t, setT] = useState(0);
   const [open, setOpen] = useState(false);
   const project = useMemo(() => compose(recipe, { t, open }), [recipe, t, open]);
   const { steps, stepIndex, g, p } = project;
-  const [stepId, setStepId] = useState(() => (initial.step && stepIndex.has(initial.step) ? initial.step : steps[0].id));
+  // #build/<step>/<view>/<selected>/<instruction>, so any moment can be linked and screenshotted
+  const hashStepIds = steps.map((s) => s.id);
+  const initial = useMemo(() => parseBuildHash(window.location.hash, hashStepIds, VIEW_KEYS), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [stepId, setStepId] = useState(initial.step);
+  // the step the address bar was last written for: a change of step is a new history entry
+  const lastStep = useRef(stepId);
   const cur = stepIndex.get(stepId) ?? 0;
   const step = steps[cur];
   const [view, setView] = useState<ViewKey>(initial.view ?? step.view ?? 'aisle');
@@ -166,22 +166,37 @@ export function BuildPage({ recipe, setRecipe, onHash, readOnly = false }: { rec
   }, [stepIndex, stepId, steps]);
 
   useEffect(() => {
-    const h = `#build/${stepId}/${view}${sel || sub !== null ? `/${sel ? encodeURIComponent(sel) : ''}` : ''}${sub !== null ? `/${sub + 1}` : ''}`;
-    if (window.location.hash !== h) window.history.replaceState(null, '', h);
+    const h = formatBuildHash({ step: stepId, view, sel, sub });
+    if (window.location.hash !== h) {
+      // moving to another step is a history entry, so back and forward walk the steps; the rest edits the entry
+      if (lastStep.current !== stepId) window.history.pushState(null, '', h);
+      else window.history.replaceState(null, '', h);
+    }
+    lastStep.current = stepId;
     onHash(h);
   }, [stepId, view, sel, sub, onHash]);
 
-  // a link pasted into this tab, or a step link from another page
+  // a link pasted into this tab, back and forward, or a step link from another page
   useEffect(() => {
     const on = () => {
-      const h = fromHash();
-      if (h.step && stepIndex.has(h.step) && h.step !== stepId) {
+      const h = parseBuildHash(window.location.hash, hashStepIds, VIEW_KEYS);
+      // the handler also runs when the user leaves for another page
+      if (!h.isBuild) return;
+      if (h.step !== stepId) {
         via.current = 'link';
+        // the address already holds this step: the sync effect must not push it again
+        lastStep.current = h.step;
         setStepId(h.step);
+        setPlaying(false);
+        stopSpeaking();
+        setAppear({ t0: performance.now(), sub: null });
       }
       if (h.view) goTo(h.view);
       setSel(h.sel);
       setSub(h.sub);
+      // an unknown step or view fell back: write the address the page now shows
+      const canonical = formatBuildHash({ step: h.step, view: h.view ?? view, sel: h.sel, sub: h.sub });
+      if (window.location.hash !== canonical) window.history.replaceState(null, '', canonical);
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
