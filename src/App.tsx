@@ -272,9 +272,6 @@ export function App() {
     },
     [previewing, commitPurchases],
   );
-  // the Budget page takes these in the next task (PT-04); until then they are only kept here
-  const tracker = useMemo(() => ({ purchases, setPurchases }), [purchases, setPurchases]);
-  void tracker;
   const deleteBuild = (id: string) => {
     if (previewing) return;
     const r = removeForUndo(latest.current, id);
@@ -539,7 +536,7 @@ export function App() {
       <Suspense fallback={<p className="pageloading muted">Loading…</p>}>
         {page === 'drawings' && <DrawingsPage project={project} />}
         {page === 'cutlist' && <CutListPage project={project} />}
-        {page === 'budget' && <BudgetPage project={project} setRecipe={edit} readOnly={previewing} />}
+        {page === 'budget' && <BudgetPage project={project} setRecipe={edit} readOnly={previewing} purchases={purchases} setPurchases={setPurchases} />}
         {page === 'tools' && <ToolsPage project={project} />}
         {page === 'sources' && <SourcesPage />}
         {page === 'parts' && <PartsPage project={project} />}

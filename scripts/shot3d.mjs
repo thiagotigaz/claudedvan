@@ -63,6 +63,15 @@ try {
       for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32 });
       await sleep(Number(process.env.AFTER ?? 1500));
     }
+    if (key?.startsWith('click:')) {
+      // name=hash!click:<css selector> clicks the first element that matches (no = or ! in the selector), then waits a moment
+      const selector = key.slice('click:'.length);
+      await send('Runtime.evaluate', {
+        expression: `(() => { const b = document.querySelector(${JSON.stringify(selector)}); if (b) { b.scrollIntoView({ block: 'start' }); b.click(); } return !!b; })()`,
+        returnByValue: true,
+      });
+      await sleep(800);
+    }
     if (W < 700) {
       // sideways scroll: the page is wider than the phone screen. Still take the shot, and fail at the end.
       const { result } = await send('Runtime.evaluate', { expression: 'document.documentElement.scrollWidth', returnByValue: true });

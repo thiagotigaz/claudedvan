@@ -1,52 +1,303 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
+import { purchaseRecordedParams, track } from '../analytics';
+import { CATALOG } from '../engine/catalog';
 import type { PricedLine, Project } from '../engine/compose';
-import { PHASES, swapItem, type Recipe } from '../engine/types';
+import { PHASES, swapItem, type PhaseId, type Recipe } from '../engine/types';
 import { usd } from '../model/format';
-import { BuyButton, PriceStatus, PurchaseControl, SwapSelect } from '../components/Buy';
+import { summarize, type LineSummary } from '../purchases/summary';
+import type { Purchase } from '../purchases/store';
+import { BuyButton, PriceStatus, SwapSelect } from '../components/Buy';
+import {
+  PurchaseForm,
+  PurchaseRows,
+  UndoBar,
+  applyEdit,
+  dateText,
+  draftFrom,
+  editedFrom,
+  extraDefaults,
+  formDefaults,
+  formFrom,
+  isPartial,
+  kindOf,
+  statusText,
+  swapFor,
+  today,
+  useUndoBar,
+  type Edit,
+  type FormState,
+  type Snapshot,
+} from '../components/Purchase';
 import { useCatalogDetails } from '../components/useCatalogDetails';
+import { useStored } from '../components/useStored';
 
 type Group = 'step' | 'category';
+type Show = 'todo' | 'bought' | 'all';
+interface View {
+  find: string;
+  show: Show;
+}
+/** What is being edited: a new purchase of a line, one already saved, or something not on the list. */
+type Open = { k: 'new'; item: string } | { k: 'edit'; id: string } | { k: 'extra' } | null;
+
+const SHOWS: [Show, string][] = [['todo', 'To buy'], ['bought', 'Bought'], ['all', 'All']];
+const phaseName = (id: PhaseId) => PHASES.find((ph) => ph.id === id)?.name ?? 'Other';
+
+/** The stored view can be anything a past version or a hand edit left there. */
+function cleanView(v: unknown): View {
+  const o = (v ?? {}) as Partial<View>;
+  return { find: typeof o.find === 'string' ? o.find.slice(0, 80) : '', show: o.show === 'todo' || o.show === 'bought' ? o.show : 'all' };
+}
+
+/** Ask the browser to keep this storage, once, on the first purchase saved here (spec open question 3). */
+function askToKeepStorage() {
+  try {
+    if (localStorage.getItem('camper-workbench.persist-asked') !== null) return;
+    localStorage.setItem('camper-workbench.persist-asked', '1');
+    void navigator.storage?.persist?.();
+  } catch {
+    // no storage or no permission: the purchase is saved either way
+  }
+}
 
 /**
  * The shopping list for this build: every catalog item the modules need, priced and merged,
- * in the order you need to buy it. Prices come from data/catalog.csv, what you have bought
- * from data/purchases.csv.
+ * in the order you need to buy it, with what you bought against each line. Prices come from
+ * data/catalog.csv; purchases are recorded here, in this browser, with this build.
  */
-export function BudgetPage({ project, setRecipe, readOnly = false }: { project: Project; setRecipe: (r: Recipe) => void; readOnly?: boolean }) {
+export function BudgetPage({
+  project,
+  setRecipe,
+  readOnly = false,
+  purchases,
+  setPurchases,
+}: {
+  project: Project;
+  setRecipe: (r: Recipe) => void;
+  readOnly?: boolean;
+  purchases: Purchase[];
+  setPurchases: (list: Purchase[]) => void;
+}) {
   const details = useCatalogDetails();
   const [group, setGroup] = useState<Group>('step');
   const [later, setLater] = useState(false);
+  const [stored, setView] = useStored<View>('camper-workbench.budget-view', { find: '', show: 'all' });
+  const view = cleanView(stored);
+  const [open, setOpen] = useState<Open>(null);
   const { bom, steps, stepIndex, totals } = project;
+  const summary = useMemo(() => summarize(project, purchases), [project, purchases]);
+  const undo = useUndoBar((s) => {
+    setPurchases(s.list);
+    if (s.recipe) setRecipe(s.recipe);
+  });
   const shown = bom.filter((l) => !!l.later === later);
+  const needle = view.find.trim().toLowerCase();
+  const sum = (l: PricedLine) => summary.lines.get(l.item) as LineSummary;
 
-  const groups = useMemo(() => {
-    const m = new Map<string, PricedLine[]>();
-    for (const l of shown) {
-      const key = group === 'category' ? (l.catalog?.category ?? 'Other') : PHASES.find((ph) => ph.id === steps[stepIndex.get(l.step) ?? 0]?.phase)?.name ?? 'Other';
-      m.set(key, [...(m.get(key) ?? []), l]);
-    }
-    return [...m];
-  }, [shown, group, steps, stepIndex]);
+  const lineShown = (l: PricedLine) => {
+    const st = sum(l).status;
+    if (view.show === 'todo' ? st === 'bought' : view.show === 'bought' ? st === 'to-buy' : false) return false;
+    return !needle || `${l.name} ${l.for ?? ''} ${details?.[l.item]?.spec ?? ''} ${l.catalog?.category ?? ''}`.toLowerCase().includes(needle);
+  };
+  const noteShown = (p: Purchase) => !needle || `${p.name ?? ''} ${p.store ?? ''} ${p.note ?? ''}`.toLowerCase().includes(needle);
+  const extras = later || view.show === 'todo' ? [] : summary.extras.filter(noteShown);
+  const gone = later || view.show === 'todo' ? [] : summary.gone.filter(noteShown);
 
-  const bought = shown.filter((l) => l.purchase?.status === 'bought');
-  const spent = bought.reduce((s, l) => s + (l.purchase?.actual ?? l.total), 0);
+  const byName = new Map<string, { lines: PricedLine[]; extras: Purchase[] }>();
+  const at = (k: string) => {
+    let g = byName.get(k);
+    if (!g) byName.set(k, (g = { lines: [], extras: [] }));
+    return g;
+  };
+  for (const l of shown.filter(lineShown)) {
+    at(group === 'category' ? (l.catalog?.category ?? 'Other') : phaseName(steps[stepIndex.get(l.step) ?? 0]?.phase)).lines.push(l);
+  }
+  for (const p of extras) at(group === 'category' ? 'Not on the list' : phaseName(p.phase)).extras.push(p);
+  const groups = [...byName];
+  // by phase, the sections follow the order of the build
+  if (group === 'step') groups.sort((a, b) => PHASES.findIndex((ph) => ph.name === a[0]) - PHASES.findIndex((ph) => ph.name === b[0]));
+
+  const bought = shown.filter((l) => sum(l).status === 'bought');
+  const spent = later ? summary.whole.later.spent : summary.whole.build.spent;
   const planned = shown.reduce((s, l) => s + l.total, 0);
+
+  /** Run an edit through the store's checks; on success close the form and open the Undo bar. */
+  const commit = (e: Edit, label: Snapshot['label'], swap: Recipe | null = null): string | null => {
+    const r = applyEdit(purchases, e);
+    if (!r.ok) return r.message;
+    if (swap) setRecipe(swap);
+    setPurchases(r.list);
+    undo.start({ label, list: purchases, ...(swap ? { recipe: project.recipe } : {}) });
+    setOpen(null);
+    return null;
+  };
+  const recorded = (draft: Omit<Purchase, 'id'>, partial: boolean) => {
+    askToKeepStorage();
+    track('purchase_recorded', purchaseRecordedParams(kindOf(draft), partial));
+  };
+  const saveNew = (s: LineSummary) => (f: FormState) => {
+    const draft = draftFrom(f, s.line);
+    const err = commit({ kind: 'add', draft }, 'Saved', swapFor(project.recipe, s.line, f.item));
+    if (!err) recorded(draft, isPartial(draft.qty, s.line.qty, s.bought));
+    return err;
+  };
+  const saveExtra = (f: FormState) => {
+    const draft = draftFrom(f, null);
+    const err = commit({ kind: 'add', draft }, 'Saved');
+    if (!err) recorded(draft, false);
+    return err;
+  };
+  const saveEdit = (p: Purchase, choosable: boolean) => (f: FormState) => commit({ kind: 'update', purchase: editedFrom(p, f, choosable) }, 'Saved');
+  const remove = (p: Purchase) => () => {
+    commit({ kind: 'remove', id: p.id }, 'Deleted');
+  };
+
+  const editing = open?.k === 'edit' ? purchases.find((p) => p.id === open.id) : undefined;
+  const firstPhase = PHASES.find((ph) => steps.some((st) => st.phase === ph.id && !project.recipe.done?.includes(st.id)))?.id ?? PHASES[0].id;
+  const nameOf = (p: Purchase) => CATALOG.find((c) => c.id === (p.item ?? p.line))?.name ?? p.line ?? 'Item';
+
+  /** A purchase with no plan line (not on the list, or no longer in the plan) as a table row, and its form when open. */
+  const extraRow = (p: Purchase, isGone: boolean) => (
+    <Fragment key={p.id}>
+      <tr className={open?.k === 'edit' && open.id === p.id ? 'hasform' : ''}>
+        <td className="name">
+          <strong className="small">{isGone ? nameOf(p) : p.name}</strong>
+          <div className="tags">
+            <span className="tag">{isGone ? 'no longer in the plan' : 'not on the list'}</span>
+          </div>
+        </td>
+        <td className="num" data-label="Qty">{p.qty}</td>
+        <td className="num" data-label="Each" />
+        <td className="num" data-label="Total">{usd(p.paid)}</td>
+        <td data-label="Store">
+          <div className="storecell">
+            {p.store && <span className="small">{p.store}</span>}
+            {!readOnly && <button type="button" className="mini" onClick={() => setOpen({ k: 'edit', id: p.id })}>Edit</button>}
+          </div>
+        </td>
+        <td className="small" data-label="Bought on">{dateText(p.date)}</td>
+      </tr>
+      {editing?.id === p.id && (
+        <tr className="pformrow">
+          <td colSpan={6}>
+            <PurchaseForm initial={formFrom(p)} named={!isGone} purchases={purchases} onSave={saveEdit(p, !isGone)} onDelete={remove(p)} onCancel={() => setOpen(null)} />
+          </td>
+        </tr>
+      )}
+    </Fragment>
+  );
+
+  const table = (rows: PricedLine[], more: Purchase[]) => (
+    <div className="tablewrap stack">
+      <table className="fixed">
+        <colgroup>
+          <col style={{ width: '32%' }} />
+          <col style={{ width: '9%' }} />
+          <col style={{ width: '8%' }} />
+          <col style={{ width: '8%' }} />
+          <col style={{ width: '19%' }} />
+          <col style={{ width: '24%' }} />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th className="num">Qty</th>
+            <th className="num">Each</th>
+            <th className="num">Total</th>
+            <th>Store</th>
+            <th>Needed at</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const st = steps[stepIndex.get(r.step) ?? 0];
+            const s = sum(r);
+            const status = statusText(s);
+            const adding = open?.k === 'new' && open.item === r.item;
+            const mine = editing && s.purchases.some((p) => p.id === editing.id) ? editing : undefined;
+            return (
+              <Fragment key={r.item}>
+                <tr className={`${s.status === 'bought' ? 'done' : ''} ${adding || mine ? 'hasform' : ''}`}>
+                  <td className="name">
+                    <strong className="small">{r.name}</strong>
+                    <div className="muted small">{r.for ?? details?.[r.item]?.spec}</div>
+                    <div className="tags">
+                      {r.catalog && <PriceStatus status={r.catalog.priceStatus} checked={r.catalog.checked} />}
+                      {r.item !== r.asked && <span className="tag">swapped</span>}
+                    </div>
+                    {status && <div className="pstatus">{status}</div>}
+                    <PurchaseRows list={s.purchases} onOpen={(p) => !readOnly && setOpen({ k: 'edit', id: p.id })} />
+                    {!readOnly && <SwapSelect line={r} onSwap={(asked, to) => setRecipe(swapItem(project.recipe, asked, to))} />}
+                  </td>
+                  <td className="num" data-label="Qty">{r.qty} {r.unit}</td>
+                  <td className="num" data-label="Each">{usd(r.price)}</td>
+                  <td className="num" data-label="Total">{usd(r.total)}</td>
+                  <td data-label="Store">
+                    <div className="storecell">
+                      <BuyButton item={r.catalog} compact />
+                      {!readOnly && (
+                        <button type="button" className={`boughtbtn${s.status === 'bought' ? ' quiet' : ''}`} onClick={() => setOpen(adding ? null : { k: 'new', item: r.item })}>
+                          {s.status === 'bought' ? 'Add' : 'Bought'}
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                  <td className="small" data-label="Needed at">
+                    <a href={`#build/${r.step}`}>{(stepIndex.get(r.step) ?? 0) + 1}. {st?.title}</a>
+                  </td>
+                </tr>
+                {(adding || mine) && !readOnly && (
+                  <tr className="pformrow">
+                    <td colSpan={6}>
+                      {mine ? (
+                        <PurchaseForm
+                          key={mine.id}
+                          initial={{ ...formFrom(mine), item: mine.item ?? r.item }}
+                          line={r}
+                          purchases={purchases}
+                          onSave={saveEdit(mine, true)}
+                          onDelete={remove(mine)}
+                          onCancel={() => setOpen(null)}
+                        />
+                      ) : (
+                        <PurchaseForm key={r.item} initial={formDefaults(s, today())} line={r} purchases={purchases} onSave={saveNew(s)} onCancel={() => setOpen(null)} />
+                      )}
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            );
+          })}
+          {more.map((p) => extraRow(p, false))}
+        </tbody>
+      </table>
+    </div>
+  );
 
   return (
     <main className="page">
       <h1>Budget</h1>
       <p className="lede">
         Everything this build needs, priced, in the order you buy it. Quantities come from the modules: board counts from the cut
-        list, wire from the length of every run.
-        {import.meta.env.DEV && (
-          <>
-            {' '}Prices come from <code>data/catalog.csv</code>. What you bought lives in <code>data/purchases.csv</code>. The Mark
-            bought button does that for you while <code>npm run dev</code> runs.
-          </>
-        )}
+        list, wire from the length of every run. Mark what you buy. Purchases stay in this browser, with this build; download a CSV
+        or the build file to keep a copy.
       </p>
 
       <div className="filters">
+        <input
+          type="search"
+          className="search"
+          placeholder="Find an item"
+          aria-label="Find"
+          value={view.find}
+          maxLength={80}
+          onChange={(e) => setView({ ...view, find: e.target.value })}
+        />
+        <div role="group" aria-label="Show">
+          {SHOWS.map(([id, label]) => (
+            <button key={id} type="button" className={view.show === id ? 'active' : ''} onClick={() => setView({ ...view, show: id })}>{label}</button>
+          ))}
+        </div>
         <div role="group" aria-label="Now or later">
           <button type="button" className={!later ? 'active' : ''} onClick={() => setLater(false)}>This build</button>
           <button type="button" className={later ? 'active' : ''} onClick={() => setLater(true)}>Bought later</button>
@@ -57,6 +308,15 @@ export function BudgetPage({ project, setRecipe, readOnly = false }: { project: 
         </div>
       </div>
 
+      {!readOnly && (
+        <div className="pextra">
+          <button type="button" onClick={() => setOpen(open?.k === 'extra' ? null : { k: 'extra' })}>Add something not on the list</button>
+          {open?.k === 'extra' && (
+            <PurchaseForm key="extra" initial={extraDefaults(firstPhase, today())} named purchases={purchases} onSave={saveExtra} onCancel={() => setOpen(null)} />
+          )}
+        </div>
+      )}
+
       <dl className="totals">
         <div><dt>Planned</dt><dd>{usd(planned)}</dd></div>
         {!later && <div><dt>Plus {project.recipe.contingency}% spare</dt><dd>{usd(planned + totals.contingency)}</dd></div>}
@@ -64,11 +324,18 @@ export function BudgetPage({ project, setRecipe, readOnly = false }: { project: 
         <div><dt>Items bought</dt><dd>{bought.length} of {shown.length}</dd></div>
       </dl>
 
-      {groups.map(([name, rows]) => (
+      {groups.map(([name, g]) => (
         <section key={name}>
           <h2>
-            {name} <span className="subtotal">{usd(rows.reduce((s, r) => s + r.total, 0))}</span>
+            {name} <span className="subtotal">{usd(g.lines.reduce((s, r) => s + r.total, 0))}</span>
           </h2>
+          {table(g.lines, g.extras)}
+        </section>
+      ))}
+
+      {gone.length > 0 && (
+        <section>
+          <h2>No longer in the plan</h2>
           <div className="tablewrap stack">
             <table className="fixed">
               <colgroup>
@@ -79,52 +346,13 @@ export function BudgetPage({ project, setRecipe, readOnly = false }: { project: 
                 <col style={{ width: '19%' }} />
                 <col style={{ width: '24%' }} />
               </colgroup>
-              <thead>
-                <tr>
-                  <th>Item</th>
-                  <th className="num">Qty</th>
-                  <th className="num">Each</th>
-                  <th className="num">Total</th>
-                  <th>Store</th>
-                  <th>Needed at</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => {
-                  const st = steps[stepIndex.get(r.step) ?? 0];
-                  const status = r.purchase?.status ?? 'planned';
-                  return (
-                    <tr key={r.item} className={status === 'bought' ? 'done' : ''}>
-                      <td className="name">
-                        <strong className="small">{r.name}</strong>
-                        <div className="muted small">{r.for ?? details?.[r.item]?.spec}</div>
-                        <div className="tags">
-                          {r.catalog && <PriceStatus status={r.catalog.priceStatus} checked={r.catalog.checked} />}
-                          {r.item !== r.asked && <span className="tag">swapped</span>}
-                        </div>
-                        {!readOnly && <SwapSelect line={r} onSwap={(asked, to) => setRecipe(swapItem(project.recipe, asked, to))} />}
-                      </td>
-                      <td className="num" data-label="Qty">{r.qty} {r.unit}</td>
-                      <td className="num" data-label="Each">{usd(r.price)}</td>
-                      <td className="num" data-label="Total">{usd(r.total)}</td>
-                      <td data-label="Store">
-                        <div className="storecell">
-                          <BuyButton item={r.catalog} compact />
-                          {/* purchases are written by the dev server, so this only shows when running locally; a shared build never writes them */}
-                          {import.meta.env.DEV && !readOnly ? <PurchaseControl line={r} /> : r.purchase?.status === 'bought' && <span className="tag bought">bought</span>}
-                        </div>
-                      </td>
-                      <td className="small" data-label="Needed at">
-                        <a href={`#build/${r.step}`}>{(stepIndex.get(r.step) ?? 0) + 1}. {st?.title}</a>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
+              <tbody>{gone.map((p) => extraRow(p, true))}</tbody>
             </table>
           </div>
         </section>
-      ))}
+      )}
+
+      <UndoBar snap={undo.snap} onUndo={undo.undo} />
     </main>
   );
 }

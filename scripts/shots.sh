@@ -33,6 +33,8 @@ shot cutlist cutlist 1400,1300
 # The Wiring page of the family build (the default build is the family sample)
 shot wiring wiring 1400,1600
 shot budget budget 1400,1300
+# Budget of the family build with purchases: one full, one partial, one other option, one extra
+SEED=scripts/shots-purchases.json SIZE=1400x1300 node scripts/shot3d.mjs budget-purchases=budget
 shot sources sources 1400,1800
 shot setup setup 1400,2400
 shot explore explore 1400,1300
@@ -50,4 +52,7 @@ SIZE=390x844 node scripts/shot3d.mjs \
   wiring-phone=wiring sources-phone=sources || status=1
 # A build with a 120V air conditioner and an inverter-charger: shore power in Charging and a 120 V section
 SEED=scripts/shots-shore.json SIZE=390x1600 node scripts/shot3d.mjs wiring-shore-phone=wiring || status=1
+# Budget with purchases, and with the Bought form open on the first line (Save must show, no sideways scroll)
+SEED=scripts/shots-purchases.json SIZE=390x1600 node scripts/shot3d.mjs budget-purchases-phone=budget || status=1
+SEED=scripts/shots-purchases.json SIZE=390x844 node scripts/shot3d.mjs 'budget-form-phone=budget!click:button.boughtbtn' || status=1
 exit $status
