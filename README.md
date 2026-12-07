@@ -57,7 +57,7 @@ alone, and a PR that needs more room stops and opens an issue for the owner inst
 - **Build**: every step in order, grouped by phase. The 3D view shows the van as it is after
   that step, with the step's parts outlined. Click a part, wire or pipe to see what it is, what
   it costs and which step builds it. Arrow keys move between steps. "Under the van" shows the
-  backing plates. Links: `#build/<step>/<view>`.
+  backing plates. Links: `#build/<step>/<view>`; Back and Forward walk the steps.
 - **Setup**: a first-time visitor starts on a "Pick your van" step, then sees the full page. Pick a sample, a van, and a module per slot. Each option shows how the whole build's
   price changes with it. Open a module's options to change its dimensions. Copy the build as JSON, or
   paste one in to load it. Your build is saved in this browser.
