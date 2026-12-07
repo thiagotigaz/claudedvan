@@ -656,22 +656,57 @@ details.vanmake[open] > summary { margin-bottom: 4px; }
 
 /* compare */
 .compare { display: grid; gap: 10px; }
-.cmp-pickers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.cmp-pick { display: grid; gap: 2px; font-size: 12px; min-width: 0; }
-.cmp-pick select { width: 100%; font-size: 14px; }
-.cmp-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+/* --n is how many builds are shown (2 or 3). The grid is a label column and n equal columns; min-width: 0 lets long names wrap. */
+.compare { --label: 190px; }
+.cmp-head { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: var(--label) repeat(var(--n), minmax(0, 1fr)); gap: 8px; padding: 8px 0; background: var(--surface); border-bottom: 1px solid var(--line); }
+.cmp-colhead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: center; min-width: 0; }
+.cmp-colhead select { width: 100%; min-width: 0; font-size: 14px; }
+.cmp-chip { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 600; }
+.cmp-chip.btn { border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+.cmp-chip.btn[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+.cmp-remove { min-width: 28px; height: 28px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; }
+.cmp-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.cmp-differ { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; }
+.cmp-sec { display: grid; gap: 4px; min-width: 0; }
+.cmp-title { margin: 8px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.cmp-fold { display: flex; gap: 8px; align-items: baseline; width: 100%; padding: 6px 0; border: 0; background: transparent; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.cmp-fold .cmp-count { margin-left: auto; text-transform: none; letter-spacing: 0; }
+.cmp-row { display: grid; grid-template-columns: var(--label) repeat(var(--n), minmax(0, 1fr)); gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.cmp-row.diff { background: color-mix(in srgb, var(--now-fill) 35%, transparent); box-shadow: inset 3px 0 0 var(--now); }
+.cmp-label { min-width: 0; padding-left: 8px; font-weight: 500; overflow-wrap: anywhere; }
+.cmp-cell { min-width: 0; display: grid; gap: 2px; align-content: start; overflow-wrap: anywhere; }
+.cmp-cell.none { color: var(--muted); }
+.cmp-cell.st-fail { color: var(--fail); }
+.cmp-cell.st-warn { color: var(--warn); }
+.cmp-letter { display: none; }
+.cmp-same { margin: 0; padding: 4px 8px; font-size: 13px; }
+.cmp-delta { color: var(--muted); font-size: 12px; }
+.cmp-listing summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+.cmp-list { display: grid; gap: 2px; margin: 4px 0 0; padding-left: 16px; }
+.cmp-maps { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 16px; }
 .cmp-maps > div { min-width: 0; display: grid; gap: 4px; align-content: start; justify-items: center; }
 .cmp-maps .lm { width: 100%; max-width: 400px; }
-.cmp-maps h3 { font-size: 13px; margin: 0; overflow-wrap: anywhere; }
-.cmp-table th[scope='row'] { font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--ink); font-weight: 500; width: 26%; }
-.cmp-table td { width: 37%; font-size: 13px; overflow-wrap: anywhere; }
-.cmp-table tr.cmp-group th { background: var(--bg); color: var(--muted); }
-.cmp-table tr.diff th[scope='row'] { box-shadow: inset 3px 0 0 var(--now); }
-.cmp-table tr.diff td { background: color-mix(in srgb, var(--now-fill) 35%, transparent); }
-.cmp-delta { color: var(--muted); font-size: 12px; }
-.cmp-list { display: grid; gap: 2px; }
-.cmp-list.fail { color: var(--fail); }
-.cmp-list.warn { color: var(--warn); }
+.cmp-maps h4 { font-size: 13px; margin: 0; overflow-wrap: anywhere; }
+.cmp-maps.one { grid-template-columns: minmax(0, 1fr); }
+.cmp-chips { display: flex; gap: 8px; justify-content: center; }
+@media (max-width: 639px) {
+  /* phone: the letters and selects stay at the top; each label gets its own line, the values share equal columns underneath */
+  .cmp-head { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+  .cmp-corner { display: none; }
+  .cmp-colhead { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'chip remove' 'select select'; row-gap: 4px; }
+  .cmp-colhead .cmp-chip { grid-area: chip; justify-self: start; }
+  .cmp-colhead .cmp-remove { grid-area: remove; justify-self: end; min-width: 44px; height: 44px; }
+  .cmp-colhead select { grid-area: select; }
+  .cmp-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); row-gap: 2px; }
+  .cmp-label { grid-column: 1 / -1; padding-left: 8px; color: var(--muted); font-size: 12px; }
+  /* "Only in this build": each build on its own full-width line */
+  .cmp-row.only { grid-template-columns: minmax(0, 1fr); }
+  .cmp-row.only .cmp-label { display: none; }
+  .cmp-row.only .cmp-letter { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-right: 6px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 600; }
+  .cmp-row.only .cmp-cell { display: block; }
+  .cmp-fold { min-height: 44px; align-items: center; }
+  .cmp-chip.btn { min-width: 44px; height: 44px; border-radius: 22px; }
+}
 
 @media (max-width: 900px) {
   .setupgrid { grid-template-columns: 1fr; }
@@ -679,7 +714,7 @@ details.vanmake[open] > summary { margin-bottom: 4px; }
   .setupmap .lm-svg { max-width: 480px; margin: 0 auto; }
 }
 @media (max-width: 640px) {
-  .cmp-maps, .cmp-pickers { grid-template-columns: 1fr; }
+  .cmp-maps { grid-template-columns: 1fr; }
   .option .oblurb, .option .ofacts { grid-column: 1 / 4; }
   .setuphead .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .setuphead .totals dd { font-size: 16px; }
@@ -785,7 +820,7 @@ button.danger { border-color: var(--fail); color: var(--fail); }
 
 /* ---------- phone touch targets (spec 3.1): 16px fields so iOS does not zoom on focus, 44px taps ---------- */
 @media (max-width: 700px) {
-  /* !important: .swap, .cmp-pick select, .json, .purchase input and the rest each set their own smaller size */
+  /* !important: .swap, .cmp-colhead select, .json, .purchase input and the rest each set their own smaller size */
   input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not(.titleinput),
   select,
   textarea { font-size: 16px !important; }

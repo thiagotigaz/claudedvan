@@ -1,0 +1,74 @@
+{
+  "camper-workbench.builds": {
+    "v": 1,
+    "active": "shot-family",
+    "builds": [
+      {
+        "id": "shot-family",
+        "createdAt": "2026-11-02T15:00:00.000Z",
+        "updatedAt": "2026-12-01T18:30:00.000Z",
+        "from": { "kind": "sample", "id": "family-four-transit" },
+        "recipe": {
+          "id": "family-four-transit",
+          "name": "Family of four, Transit",
+          "van": "transit-148-hr",
+          "modules": {
+            "floor": "floor-foam-ply", "walls": "walls-ply", "vent": "maxxfan", "seats": "bench-fold", "bed": "bunk-over-bed",
+            "underbed": "slab-drawers", "water": "wheel-well-tanks", "galley": "galley-build", "bathroom": "toilet-cabinet",
+            "storage": "overhead-cabinets", "climate": "roof-ac-12v", "heat": "diesel-heater", "media": "ceiling-tv",
+            "power": "lifepo4-12v", "solar": "solar-rigid", "electrical": "electrical-star", "audio": "sound-dsp", "plumbing": "pex-roughin"
+          },
+          "values": { "galley-build.start": "over", "galley-build.length": 56, "galley-build.stove": "portable", "galley-build.fridge": "upright", "toilet-cabinet.length": 21 },
+          "contingency": 12
+        }
+      },
+      {
+        "id": "shot-couple",
+        "createdAt": "2026-11-20T10:00:00.000Z",
+        "updatedAt": "2026-11-28T09:15:00.000Z",
+        "from": { "kind": "sample", "id": "couple-sprinter" },
+        "recipe": {
+          "id": "couple-sprinter",
+          "name": "Couple, Sprinter",
+          "van": "sprinter-144-hr",
+          "modules": {
+            "floor": "floor-foam-ply", "walls": "walls-ply", "vent": "maxxfan", "bed": "platform-bed", "underbed": "open-garage",
+            "galley": "galley-later", "electrical": "electrical-star", "plumbing": "pex-roughin"
+          },
+          "values": { "platform-bed.flareDepth": 2 },
+          "contingency": 12
+        }
+      },
+      {
+        "id": "shot-bench",
+        "createdAt": "2026-11-25T12:00:00.000Z",
+        "updatedAt": "2026-11-29T12:00:00.000Z",
+        "from": { "kind": "copy" },
+        "recipe": {
+          "id": "family-four-transit",
+          "name": "Family of four, bathroom by the bench",
+          "van": "transit-148-hr",
+          "modules": {
+            "floor": "floor-foam-ply", "walls": "walls-ply", "vent": "maxxfan", "seats": "bench-fold", "bed": "bunk-over-bed",
+            "underbed": "slab-drawers", "water": "wheel-well-tanks", "galley": "galley-build", "bathroom": "toilet-cabinet",
+            "storage": "overhead-cabinets", "climate": "roof-ac-12v", "heat": "diesel-heater", "media": "ceiling-tv",
+            "power": "lifepo4-12v", "solar": "solar-rigid", "electrical": "electrical-star", "audio": "sound-dsp", "plumbing": "pex-roughin"
+          },
+          "values": { "galley-build.start": "over", "galley-build.length": 56, "galley-build.stove": "portable", "galley-build.fridge": "upright", "toilet-cabinet.length": 21, "toilet-cabinet.position": "front" },
+          "contingency": 12
+        }
+      }
+    ]
+  },
+  "camper-workbench.setup.open": "share",
+  "camper-workbench.setup.mode": "compare",
+  "camper-workbench.compare": {
+    "v": 1,
+    "cols": [
+      { "kind": "current", "id": "current" },
+      { "kind": "saved", "id": "shot-couple" },
+      { "kind": "saved", "id": "shot-bench" }
+    ],
+    "differ": true
+  }
+}
