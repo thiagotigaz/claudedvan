@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { compose, withModule } from '../engine/compose';
 import type { Recipe } from '../engine/types';
 import { recipeById } from '../recipes';
-import { overlaps, placeTank, TANK_MODELS, TANK_PAD } from './water';
+import { GAL_PER_PERSON_DAY, overlaps, placeTank, TANK_MODELS, TANK_PAD } from './water';
 
 const family = recipeById('family-four-transit')!;
 const withTanks = (values: Recipe['values'] = {}): Recipe => ({ ...withModule(family, 'water', 'wheel-well-tanks'), values: { ...family.values, ...values } });
@@ -86,6 +86,14 @@ describe('ready-made tanks over the wheel wells', () => {
   it('a plain tank stands ahead of the wheel well, not on it', () => {
     const t = placeTank(p, 1, 'rect-20');
     expect(t.outer.d0).toBeGreaterThan(p.g.well.d1);
+  });
+
+  it('reports the gallons its tanks hold, the same sum the fresh water check uses', () => {
+    expect(p.facts.freshGal).toBe(48);
+    expect(p.facts.greyGal).toBeTypeOf('number');
+    const fresh = p.checks.find((c) => c.id === 'tank-fresh')!;
+    expect(fresh.detail).toBe(`About ${Math.round((48 / (GAL_PER_PERSON_DAY * 4)) * 10) / 10} days for four at 2 gal each a day.`);
+    expect(GAL_PER_PERSON_DAY).toBe(2);
   });
 
   it('balances the two sides when both tanks match', () => {

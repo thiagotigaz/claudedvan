@@ -448,6 +448,18 @@ export interface Whole {
   solids: Solid[];
 }
 
+/** Numbers a build reports for comparing, beside its checks. */
+export interface Facts {
+  /** gallons the fresh tanks hold */
+  freshGal?: number;
+  /** gallons the grey tanks hold */
+  greyGal?: number;
+  /** days from a full battery with these loads and this charging; Infinity when charging keeps up */
+  powerDays?: number;
+  /** what the battery gives from full, watt-hours */
+  usableWh?: number;
+}
+
 /** What a module adds to the build. Every list is optional. */
 export interface Contribution {
   steps?: Step[];
@@ -473,8 +485,10 @@ export interface Contribution {
   bay?: BayItem[];
   /** the power system's parts and their ratings, for the circuits (wiring-and-safety §5.3) */
   power?: PowerPart[];
+  /** numbers this module reports for comparing builds; no two modules set the same key */
+  facts?: Facts;
   /** runs once every module has contributed, for checks that need the whole build (the energy budget, what fits the bay) */
-  settle?: (all: Whole) => Pick<Contribution, 'checks' | 'solids'>;
+  settle?: (all: Whole) => Pick<Contribution, 'checks' | 'solids' | 'facts'>;
 }
 
 export interface Ctx {

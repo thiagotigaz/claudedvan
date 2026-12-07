@@ -193,7 +193,10 @@ on the real van and change it on the Setup page or in the profile file.
 - `loads` it draws from the battery each day, for the energy budget; a battery bank sums them in
   `settle`, which runs once every module has contributed. A load with `acW` runs through the
   inverter: a bank leaves it out of the daily energy when its inverter is too small or missing, and
-  the `inverter-size` check says so.
+  the `inverter-size` check says so,
+- `facts`: numbers it reports for comparing builds (`freshGal`, `greyGal`, `powerDays`,
+  `usableWh`), from `build` or from `settle`; `compose` merges them into `Project.facts`, `{}` when
+  no module reports any.
 
 Modules talk to each other through fixtures. The bed, galley and fan ask for a USB socket, a fridge
 feed or a water stub at a point. The electrical and plumbing modules route a run to every one of them.

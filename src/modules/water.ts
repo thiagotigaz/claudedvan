@@ -4,6 +4,8 @@ import { fmtIn } from '../model/format';
 import { WELL_SIDE } from '../model/params';
 
 export const WATER_LB = 8.34;
+/** What one person uses in a day, for how long the fresh tank lasts. */
+export const GAL_PER_PERSON_DAY = 2;
 /** Closed-cell foam the tank stands on. */
 export const TANK_PAD = 0.5;
 /** Gap to the wall panel and under the bed. */
@@ -123,6 +125,8 @@ export const WHEEL_WELL_TANKS = defineModule({
     // the first fresh tank is `tank`: every water line starts there
     const fresh = tanks.filter((t) => t.use === 'fresh');
     const grey = tanks.filter((t) => t.use === 'grey');
+    const freshGal = fresh.reduce((a, t) => a + t.model.gal, 0);
+    const greyGal = grey.reduce((a, t) => a + t.model.gal, 0);
     type T = (typeof tanks)[number];
     const idOf = (t: T) => (t.use === 'fresh' ? (fresh.indexOf(t) === 0 ? 'tank' : 'tank-2') : grey.indexOf(t) === 0 ? 'grey-tank' : 'grey-tank-2');
     const nameOf = (t: T) => `${t.side === 'driver' ? 'Driver' : 'Passenger'}-side ${t.use} tank`;
@@ -248,8 +252,7 @@ export const WHEEL_WELL_TANKS = defineModule({
       }
     }
     if (fresh.length) {
-      const freshGal = fresh.reduce((a, t) => a + t.model.gal, 0);
-      checks.push({ id: 'tank-fresh', label: 'Fresh water', value: gal(freshGal), status: freshGal >= 10 ? 'ok' : 'warn', detail: `About ${Math.round((freshGal / 8) * 10) / 10} days for four at 2 gal each a day.` });
+      checks.push({ id: 'tank-fresh', label: 'Fresh water', value: gal(freshGal), status: freshGal >= 10 ? 'ok' : 'warn', detail: `About ${Math.round((freshGal / (GAL_PER_PERSON_DAY * 4)) * 10) / 10} days for four at 2 gal each a day.` });
     }
     const lb = (s: -1 | 1) => tanks.find((t) => t.s === s)?.fullLb ?? 0;
     const diff = Math.abs(lb(-1) - lb(1));
@@ -355,6 +358,7 @@ export const WHEEL_WELL_TANKS = defineModule({
       parts,
       bom,
       checks,
+      facts: { freshGal, greyGal },
       loads: [],
       anchors,
       // the bed module declares this one too; only add it when there is no bed

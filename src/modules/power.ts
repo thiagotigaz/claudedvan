@@ -487,6 +487,7 @@ export const LIFEPO4_12V = defineModule({
           : bayCheck(bay, pack, `${what} and ${pack.placed.length - n} other parts`, hint, bayPlace(ctx));
         return {
           solids,
+          facts: { powerDays: b.days, usableWh: usableAh * VOLTS },
           checks: [
             fit,
             ...energyChecks(b, runs, { battery: `${n > 1 ? `${n} x ${batt.ah} Ah` : `One ${batt.ah} Ah battery`} of LiFePO4, at ${Math.round(LFP_USABLE * 100)}%,`, sunHours: v.sunHours, driveHours: v.driveHours, alternator: `${dcdcA} A DC-DC` }),
@@ -594,7 +595,7 @@ export const POWER_STATION = defineModule({
         ];
         if (solarW) checks.push({ id: 'station-solar', group: 'electrical', label: 'Solar the station can take', value: `${solarW} of ${st.solarMax} W`, status: solarW <= st.solarMax ? 'ok' : 'warn', detail: `Its built-in charge controller takes up to ${st.solarMax} W. Wire the panels to match its input voltage.` });
         if (ac) checks.push({ id: 'station-ac', group: 'electrical', label: 'Air conditioner on a power station', value: 'not enough', status: 'warn', detail: `A 12V air conditioner draws about ${Math.round(ac.watts / VOLTS)} A through a 4 AWG cable. A power station's 12V port gives about 10 A. Pick the lithium battery bank instead.` });
-        return { solids, checks };
+        return { solids, checks, facts: { powerDays: b.days, usableWh: usableAh * VOLTS } };
       },
     };
   },
