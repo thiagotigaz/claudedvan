@@ -88,6 +88,30 @@ describe('TV sizes', () => {
     const old = compose({ ...family, values: { ...family.values, 'ceiling-tv.size': 32 } });
     expect(old.bom.some((l) => l.item === 'tv-12v-32')).toBe(true);
   });
+
+  it('runs the 32" and 40" sets on 10 AWG so the branch stays under the 3% drop, and the 24" on 14 AWG', () => {
+    for (const [size, cable] of [['24', 'wire-14-2'], ['32', 'wire-10-2'], ['40', 'wire-10-2']] as const) {
+      const p = compose({ ...family, values: { ...family.values, 'ceiling-tv.size': size } });
+      expect(p.fixtures.find((f) => f.id === 'tv-power')?.cable, size).toBe(cable);
+      expect(p.checks.find((c) => c.id === 'voltage-drop')?.detail ?? '', size).not.toMatch(/TV power/);
+    }
+  });
+
+  it('lists a curtain the folded screen passes over, and does not count it as a clash', () => {
+    const bathFront = RECIPES.find((r) => r.id === 'family-bath-front-transit')!;
+    const base = compose(bathFront);
+    const curtain = base.solids.find((s) => s.part === 'curtain')!;
+    expect(curtain).toBeDefined();
+    // the screen's mount sits at `shell.length - gapToSeat`: read the shell length off the TV, drawn at `at - 0.75`
+    const tv = base.solids.find((s) => s.part === 'tv')!;
+    const shellLength = tv.d0 + 0.75 + 8;
+    // put the fold (which starts 1" behind the mount) over the middle of the curtain
+    const gap = shellLength - ((curtain.d0 + curtain.d1) / 2 - 5);
+    expect(gap).toBeGreaterThanOrEqual(2);
+    const c = check({ ...bathFront, values: { ...bathFront.values, 'ceiling-tv.gapToSeat': gap } }, 'tv-clear');
+    expect(c?.detail).toMatch(/folds over the curtain, which moves aside/);
+    expect(c?.detail).not.toMatch(/screen hits:[^.]*curtain/);
+  });
 });
 
 describe('full sound system', () => {
