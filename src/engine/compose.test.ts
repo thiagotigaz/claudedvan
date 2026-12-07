@@ -256,8 +256,8 @@ describe('what every powered fixture draws (WS-03)', () => {
       'Couple, Sprinter 144': 'b43d0169',
       'Couple, Transit 148': 'b6073032',
       'Family of four, ProMaster 159': 'f13507ca',
-      'Family of four, Transit 148': 'd717e2b0',
-      'Family of four, bathroom by the bench': '9900b5ac',
+      'Family of four, Transit 148': 'c9e6d25e',
+      'Family of four, bathroom by the bench': '8ac239b9',
     });
   });
 });

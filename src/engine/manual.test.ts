@@ -89,6 +89,14 @@ describe('TV sizes', () => {
     expect(old.bom.some((l) => l.item === 'tv-12v-32')).toBe(true);
   });
 
+  it('runs the 32" and 40" sets on 10 AWG so the branch stays under the 3% drop, and the 24" on 14 AWG', () => {
+    for (const [size, cable] of [['24', 'wire-14-2'], ['32', 'wire-10-2'], ['40', 'wire-10-2']] as const) {
+      const p = compose({ ...family, values: { ...family.values, 'ceiling-tv.size': size } });
+      expect(p.fixtures.find((f) => f.id === 'tv-power')?.cable, size).toBe(cable);
+      expect(p.checks.find((c) => c.id === 'voltage-drop')?.detail ?? '', size).not.toMatch(/TV power/);
+    }
+  });
+
   it('lists a curtain the folded screen passes over, and does not count it as a clash', () => {
     const bathFront = RECIPES.find((r) => r.id === 'family-bath-front-transit')!;
     const base = compose(bathFront);

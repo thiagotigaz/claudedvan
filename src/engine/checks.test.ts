@@ -98,11 +98,11 @@ describe('check groups and sources', () => {
 describe('check ids, values and statuses', () => {
   // Hashes of `id|value|status` for each sample build, taken before the checks were tagged.
   const baseline: Record<string, string> = {
-    'Family of four, Transit 148': '75 :: a12522e4',
+    'Family of four, Transit 148': '75 :: 93461599',
     'Bare bones weekender, Transit 148': '21 :: 3098cf22',
     'Family of four, ProMaster 159': '22 :: 4fdcc05',
     'Couple, Transit 148': '20 :: 6af74a39',
-    'Family of four, bathroom by the bench': '39 :: 9e754a97',
+    'Family of four, bathroom by the bench': '39 :: bb820dac',
     'Couple with a wet bath, power on the passenger side': '24 :: e99d46d7',
     'Couple, Sprinter 144': '18 :: 4c61bc24',
     'Couple, ProMaster 159': '18 :: 35b86b57',

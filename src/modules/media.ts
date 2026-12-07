@@ -57,7 +57,7 @@ export const CEILING_TV = defineModule({
     return {
       solids: b.out,
       loads: [{ id: 'tv', label: 'TV', watts: tv.watts, hoursPerDay: 2, step: 'tv' }],
-      fixtures: [{ id: 'tv-power', label: 'TV power, 12V', note: 'A 12V TV runs straight off the battery, no inverter.', system: 'dc', cable: 'wire-14-2', draw: { amps: tv.watts / 12, source: 'estimate', note: `The ${size}" set's average watts at 12 V; one reviewer measured a 40" at about 6.65 A while bright, so the peak may be higher.`, drop: 3 }, step: 'layout', x: 5, h: H, d: at + 2 }],
+      fixtures: [{ id: 'tv-power', label: 'TV power, 12V', note: 'A 12V TV runs straight off the battery, no inverter.', system: 'dc', cable: tv.watts >= 40 ? 'wire-10-2' : 'wire-14-2', draw: { amps: tv.watts / 12, source: 'estimate', note: `The ${size}" set's average watts at 12 V; one reviewer measured a 40" at about 6.65 A while bright, so the peak may be higher.`, drop: 3 }, step: 'layout', x: 5, h: H, d: at + 2 }],
       checks: [
         { id: 'tv-clear', label: 'TV folds up clear of the ceiling', value: clash.length ? 'blocked' : 'clear', status: clash.length ? 'fail' : 'ok', detail: clash.length ? `Folded up, the screen hits: ${[...new Set(clash.map((s) => s.part))].join(', ')}. Move the TV or the other part.${softNote}` : `Folded flat it covers ${fmtIn(fold.d0)} to ${fmtIn(fold.d1)} on the ceiling.${softNote}` },
         ...(ctx.has('bed') ? [{ id: 'tv-distance', label: 'TV distance from the beds', value: fmtIn(fromBed), status: (fromBed <= 120 ? 'ok' : 'warn') as 'ok' | 'warn', detail: `From the middle of the beds. A ${size}" screen is comfortable up to about ${fmtIn(size * 4)}.` }] : []),
