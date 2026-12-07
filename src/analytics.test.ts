@@ -36,6 +36,10 @@ describe('cleanUrl', () => {
   it('drops a share hash, which carries the whole build', () => {
     expect(cleanUrl('https://claudedvan.com/#share/eyJ2IjoxLCJuYW1lIjoiTXkgdmFuIn0')).toBe('https://claudedvan.com/#setup');
   });
+  it('drops a v2 share hash too, with its swaps and finishes', () => {
+    const payload = Buffer.from(JSON.stringify({ v: 2, name: 'My van', swaps: {}, finishes: {} }), 'utf8').toString('base64url');
+    expect(cleanUrl(`https://claudedvan.com/#share/${payload}`)).toBe('https://claudedvan.com/#setup');
+  });
   it('keeps the page and the step of a build hash, not the view, the selection or the instruction', () => {
     expect(cleanUrl('https://claudedvan.com/#build/rough-wire/aisle/run-dc-12%2Fmain/3')).toBe('https://claudedvan.com/#build/rough-wire');
     expect(cleanUrl('https://claudedvan.com/#build')).toBe('https://claudedvan.com/#build');

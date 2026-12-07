@@ -12,7 +12,7 @@ import {
   type Purchase, type PurchasesStore,
 } from './purchases/store';
 import { compose } from './engine/compose';
-import { decodeShare, SHARE_PREFIX } from './engine/share';
+import { decodeShare, droppedLine, SHARE_PREFIX } from './engine/share';
 import { SetupIntro } from './components/SetupIntro';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import type { Recipe } from './engine/types';
@@ -94,10 +94,10 @@ const readBuilds = (): BuildsStore => withTabActive(loadBuilds(local() ?? { getI
 const readPurchases = () => loadPurchases(local() ?? { getItem: () => null, setItem: () => {} });
 
 /** A share link in the address bar, read without touching anything. */
-function readShare(hash: string): { shared: Recipe | null; error: string | null } {
-  if (!hash.startsWith(SHARE_PREFIX)) return { shared: null, error: null };
+function readShare(hash: string): { shared: Recipe | null; error: string | null; dropped: string | null } {
+  if (!hash.startsWith(SHARE_PREFIX)) return { shared: null, error: null, dropped: null };
   const d = decodeShare(hash);
-  return d.ok ? { shared: d.recipe, error: null } : { shared: null, error: d.error };
+  return d.ok ? { shared: d.recipe, error: null, dropped: droppedLine(d) } : { shared: null, error: d.error, dropped: null };
 }
 
 /** Swap the long share hash for #setup, so a reload or another page's own hash writes don't read it again. */
@@ -155,6 +155,10 @@ export function App() {
   const [first] = useState(() => readShare(window.location.hash));
   const [shared, setShared] = useState<Recipe | null>(first.shared);
   const [shareError, setShareError] = useState<string | null>(first.error);
+  // What a link held that this version doesn't know, tied to the build it came with: it shows only
+  // while that build is the one on view, so every way of leaving it clears the line too.
+  const [droppedNote, setDroppedNote] = useState<{ recipe: Recipe; line: string } | null>(first.shared && first.dropped ? { recipe: first.shared, line: first.dropped } : null);
+  const dropped = droppedNote && droppedNote.recipe === shared ? droppedNote.line : null;
   const viewing = shared ?? recipe;
   const project = useMemo(() => compose(viewing), [viewing]);
   // a shared build is read-only: the pages disable their edit controls, and this is the safety net
@@ -420,7 +424,10 @@ export function App() {
       setMoreOpen(false);
       if (window.location.hash.startsWith(SHARE_PREFIX)) {
         const r = readShare(window.location.hash);
-        if (r.shared) setShared(r.shared);
+        if (r.shared) {
+          setShared(r.shared);
+          setDroppedNote(r.dropped ? { recipe: r.shared, line: r.dropped } : null);
+        }
         track('shared_build_opened', { valid: r.shared ? 'yes' : 'no' });
         setShareError(r.error);
         clearShareHash();
@@ -485,7 +492,7 @@ export function App() {
       </header>
       {shared && (
         <div className="sharebanner" role="status">
-          <span><strong>You are looking at {fromCard ? (fromCard.kind === 'gallery' ? 'a gallery build' : 'a sample build') : 'a shared build'}</strong> <em>· {shared.name}</em></span>
+          <span><strong>You are looking at {fromCard ? (fromCard.kind === 'gallery' ? 'a gallery build' : 'a sample build') : 'a shared build'}</strong> <em>· {shared.name}</em>{dropped && <><br /><em>{dropped}</em></>}</span>
           <button type="button" onClick={keepShared} title="Adds it as a new build. Your build stays saved.">{fromCard ? 'Start from this build' : 'Use this build'}</button>
           <button type="button" onClick={() => setShared(null)}>Back to my build</button>
         </div>

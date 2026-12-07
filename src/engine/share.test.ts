@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { compose } from './compose';
-import { MAX_PAYLOAD, decodeShare, shareHash } from './share';
+import { CATALOG } from './catalog';
+import { MAX_PAYLOAD, SHARE_PREFIX, decodeShare, droppedLine, shareHash } from './share';
 import { RECIPES } from '../recipes';
-import type { Recipe } from './types';
+import { MATERIALS } from '../finishes';
+import { vanById } from '../vans';
+import { FINISH_GROUPS, type Recipe } from './types';
 
 const family = RECIPES[0];
 
@@ -51,7 +54,7 @@ describe('share link round trip', () => {
     expect(hash.slice('#share/'.length)).toMatch(/^[A-Za-z0-9_-]+$/);
   });
 
-  it('starts fresh: its own id, nothing done, no swaps', () => {
+  it('starts fresh: its own id, nothing done, no unknown swaps', () => {
     const back = roundTrip({ ...family, done: ['wall-panels'], swaps: { a: 'b' } });
     expect(back.id).toBe('shared');
     expect(back.done).toEqual([]);
@@ -61,6 +64,177 @@ describe('share link round trip', () => {
   it('composes without problems', () => {
     const back = roundTrip(family);
     expect(compose(back).problems).toEqual([]);
+  });
+});
+
+describe('frozen v1 links', () => {
+  // frozen v1 fixtures: never regenerate. Made from `main` before share links went to v2; links
+  // like these live for years and must open the same build forever.
+  const FROZEN_V1: Record<string, string> = {
+    'family-four-transit':
+      '#share/eyJ2IjoxLCJuYW1lIjoiRmFtaWx5IG9mIGZvdXIsIFRyYW5zaXQgMTQ4IiwidmFuIjoidHJhbnNpdC0xNDgtaHIiLCJtb2R1bGVzIjp7ImZsb29yIjoiZmxvb3ItZm9hbS1wbHkiLCJ3YWxscyI6IndhbGxzLXBseSIsInZlbnQiOiJtYXh4ZmFuIiwic2VhdHMiOiJiZW5jaC1mb2xkIiwiYmVkIjoiYnVuay1vdmVyLWJlZCIsInVuZGVyYmVkIjoic2xhYi1kcmF3ZXJzIiwid2F0ZXIiOiJ3aGVlbC13ZWxsLXRhbmtzIiwiZ2FsbGV5IjoiZ2FsbGV5LWJ1aWxkIiwiYmF0aHJvb20iOiJ0b2lsZXQtY2FiaW5ldCIsInN0b3JhZ2UiOiJvdmVyaGVhZC1jYWJpbmV0cyIsImNsaW1hdGUiOiJyb29mLWFjLTEydiIsImhlYXQiOiJkaWVzZWwtaGVhdGVyIiwibWVkaWEiOiJjZWlsaW5nLXR2IiwicG93ZXIiOiJsaWZlcG80LTEydiIsInNvbGFyIjoic29sYXItcmlnaWQiLCJlbGVjdHJpY2FsIjoiZWxlY3RyaWNhbC1zdGFyIiwiYXVkaW8iOiJzb3VuZC1kc3AiLCJwbHVtYmluZyI6InBleC1yb3VnaGluIn0sInZhbHVlcyI6eyJjZWlsaW5nLXR2LnNpemUiOiI0MCIsImNlaWxpbmctdHYuZHJvcCI6NSwic291bmQtZHNwLmhlaWdodCI6NjAsImdhbGxleS1idWlsZC5zdGFydCI6Im92ZXIiLCJnYWxsZXktYnVpbGQubGVuZ3RoIjo1NiwiZ2FsbGV5LWJ1aWxkLnN0b3ZlIjoicG9ydGFibGUiLCJnYWxsZXktYnVpbGQuZnJpZGdlIjoidXByaWdodCIsInRvaWxldC1jYWJpbmV0Lmxlbmd0aCI6MjEsInRvaWxldC1jYWJpbmV0LnRvaWxldCI6ImNhc3NldHRlIiwibGlmZXBvNC0xMnYuZGNkYyI6IjUwIiwibGlmZXBvNC0xMnYucGxhY2UiOiJjdXBib2FyZCIsImxpZmVwbzQtMTJ2LmludmVydGVyIjoiMTAwMCIsImxpZmVwbzQtMTJ2LmNvdW50IjoyLCJzb2xhci1yaWdpZC5jb3VudCI6M30sImNvbnRpbmdlbmN5IjoxMn0',
+    'bare-bones-transit':
+      '#share/eyJ2IjoxLCJuYW1lIjoiQmFyZSBib25lcyB3ZWVrZW5kZXIsIFRyYW5zaXQgMTQ4IiwidmFuIjoidHJhbnNpdC0xNDgtaHIiLCJtb2R1bGVzIjp7ImZsb29yIjoiZmxvb3ItcGx5LW9ubHkiLCJ3YWxscyI6IndhbGxzLXBseSIsInZlbnQiOiJtYXh4ZmFuIiwiYmVkIjoiYnVuay1vdmVyLWJlZCIsInVuZGVyYmVkIjoib3Blbi1nYXJhZ2UiLCJlbGVjdHJpY2FsIjoiZWxlY3RyaWNhbC1zdGFyIn0sInZhbHVlcyI6eyJ3YWxscy1wbHkuaW5zdWxhdGlvbiI6Indvb2wifSwiY29udGluZ2VuY3kiOjEyfQ',
+    'couple-transit':
+      '#share/eyJ2IjoxLCJuYW1lIjoiQ291cGxlLCBUcmFuc2l0IDE0OCIsInZhbiI6InRyYW5zaXQtMTQ4LWhyIiwibW9kdWxlcyI6eyJmbG9vciI6ImZsb29yLWZvYW0tcGx5Iiwid2FsbHMiOiJ3YWxscy1wbHkiLCJ2ZW50IjoibWF4eGZhbiIsImJlZCI6InBsYXRmb3JtLWJlZCIsInVuZGVyYmVkIjoib3Blbi1nYXJhZ2UiLCJnYWxsZXkiOiJnYWxsZXktbGF0ZXIiLCJlbGVjdHJpY2FsIjoiZWxlY3RyaWNhbC1zdGFyIiwicGx1bWJpbmciOiJwZXgtcm91Z2hpbiJ9LCJ2YWx1ZXMiOnt9LCJjb250aW5nZW5jeSI6MTJ9',
+  };
+
+  for (const [id, hash] of Object.entries(FROZEN_V1)) {
+    it(`${id}: decodes to the same recipe as before`, () => {
+      const r = RECIPES.find((x) => x.id === id)!;
+      expect(r).toBeDefined();
+      expect(decodeShare(hash)).toEqual({
+        ok: true,
+        recipe: { id: 'shared', name: r.name, blurb: '', van: r.van, modules: r.modules, values: r.values, contingency: r.contingency, swaps: {}, done: [] },
+      });
+    });
+  }
+});
+
+describe('share link version 2', () => {
+  const payloadOf = (hash: string) => JSON.parse(Buffer.from(hash.slice(SHARE_PREFIX.length), 'base64url').toString('utf8')) as Record<string, unknown>;
+  const decoded = (hash: string) => {
+    const d = decodeShare(hash);
+    if (!d.ok) throw new Error(d.error);
+    return d;
+  };
+
+  // a small seeded generator, so a failure repeats
+  let seed = 188;
+  const rnd = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  };
+  const pick = <T,>(xs: readonly T[]) => xs[Math.floor(rnd() * xs.length)];
+
+  /** A valid finish for every group, the exterior included. */
+  const finishesFor = (vanId: string): Record<string, string> =>
+    Object.fromEntries(
+      FINISH_GROUPS.map((g) => {
+        if (g.id === 'exterior') return [g.id, `factory/${vanById(vanId).paints?.[0]?.code ?? 'YZ'}`];
+        const m = pick((['paint', 'stain', 'clear', 'natural'] as const).filter((id) => MATERIALS[id].fits.includes(g.id)));
+        return [g.id, m === 'paint' ? pick(['paint/#2f4f4f', 'paint/#f2efe6']) : m === 'stain' ? 'stain/walnut' : m];
+      }),
+    );
+
+  /** Up to `n` valid swaps: two different catalog items in the same non-empty group. */
+  const swapsFor = (n: number): Record<string, string> => {
+    const groups = new Map<string, string[]>();
+    for (const c of CATALOG) if (c.group !== '') groups.set(c.group, [...(groups.get(c.group) ?? []), c.id]);
+    const out: Record<string, string> = {};
+    for (const ids of groups.values()) {
+      if (ids.length < 2) continue;
+      const from = pick(ids);
+      out[from] = pick(ids.filter((x) => x !== from));
+      if (Object.keys(out).length >= n) break;
+    }
+    return out;
+  };
+
+  for (const r of RECIPES) {
+    it(`${r.name}: random finishes and swaps come back the same`, () => {
+      const finishes = finishesFor(r.van);
+      const swaps = swapsFor(10);
+      expect(Object.keys(swaps).length).toBe(10);
+      const d = decoded(shareHash({ ...r, finishes, swaps }));
+      expect(d.recipe.finishes).toEqual(finishes);
+      expect(d.recipe.swaps).toEqual(swaps);
+      expect(d.recipe.modules).toEqual(r.modules);
+      expect(d.recipe.values).toEqual(r.values);
+      expect(d.recipe.name).toBe(r.name);
+      expect(d.droppedSwaps).toBeUndefined();
+      expect(d.droppedFinishes).toBeUndefined();
+    });
+
+    it(`${r.name}: with 7 group finishes and 10 swaps the link stays under 4,000 characters`, () => {
+      const finishes = finishesFor(r.van);
+      expect(Object.keys(finishes)).toHaveLength(7);
+      const hash = shareHash({ ...r, finishes, swaps: swapsFor(10) });
+      expect(hash.length).toBeLessThan(4000);
+    });
+  }
+
+  it('writes v 2, and leaves swaps and finishes out when they are empty', () => {
+    for (const r of [family, { ...family, swaps: {}, finishes: {} }, { ...family, swaps: undefined, finishes: undefined }]) {
+      const p = payloadOf(shareHash(r));
+      expect(p.v).toBe(2);
+      expect('swaps' in p).toBe(false);
+      expect('finishes' in p).toBe(false);
+    }
+    const swaps = swapsFor(1);
+    const withBoth = payloadOf(shareHash({ ...family, swaps, finishes: { walls: 'natural' } }));
+    expect(withBoth.swaps).toEqual(swaps);
+    expect(withBoth.finishes).toEqual({ walls: 'natural' });
+    const onlySwaps = payloadOf(shareHash({ ...family, swaps, finishes: {} }));
+    expect('finishes' in onlySwaps).toBe(false);
+  });
+
+  it('never writes done, and starts fresh with its own id and nothing done', () => {
+    const hash = shareHash({ ...family, done: ['wall-panels'], swaps: swapsFor(2), finishes: { walls: 'natural' } });
+    expect('done' in payloadOf(hash)).toBe(false);
+    const back = decoded(hash).recipe;
+    expect(back.id).toBe('shared');
+    expect(back.done).toEqual([]);
+  });
+
+  it('ignores a done typed into a payload', () => {
+    const d = decoded(link({ ...good, v: 2, done: ['wall-panels', 'floor'] }));
+    expect(d.recipe.done).toEqual([]);
+    expect(decodeShare(link({ ...good, v: 2, done: 'not a list' })).ok).toBe(true);
+  });
+
+  it('drops a swap it does not know and counts it', () => {
+    const [[from, to]] = Object.entries(swapsFor(1));
+    // one good swap, one with parts that are not in the catalog, one with a stand-in that is not
+    const d = decoded(link({ ...good, v: 2, swaps: { [from]: to, 'no-such-part': 'also-no-such-part', 'another-missing-part': from } }));
+    expect(d.recipe.swaps).toEqual({ [from]: to });
+    expect(d.droppedSwaps).toBe(2);
+    expect(d.droppedFinishes).toBeUndefined();
+  });
+
+  it('drops a colour it does not know and counts it', () => {
+    const d = decoded(link({ ...good, v: 2, finishes: { walls: 'paint/#2f4f4f', ceiling: 'paint/zzz', 'cabinet-boxes': 'stain/zzz' } }));
+    expect(d.recipe.finishes).toEqual({ walls: 'paint/#2f4f4f' });
+    expect(d.droppedFinishes).toBe(2);
+    expect(d.droppedSwaps).toBeUndefined();
+  });
+
+  it('still refuses an unknown module in a v2 link', () => {
+    const d = decodeShare(link({ ...good, v: 2, modules: { floor: 'no-such-module' }, swaps: {}, finishes: {} }));
+    expect(d.ok).toBe(false);
+  });
+
+  it('refuses swaps or finishes that are not lists', () => {
+    expect(decodeShare(link({ ...good, v: 2, swaps: [] })).ok).toBe(false);
+    expect(decodeShare(link({ ...good, v: 2, finishes: 'natural' })).ok).toBe(false);
+  });
+
+  it('says a newer version made a link with v above 2', () => {
+    const d = decodeShare(link({ ...good, v: 3 }));
+    expect(d).toEqual({ ok: false, error: 'This link was made by a newer version of the workbench. Reload the page.' });
+    expect(decodeShare(link({ ...good, v: 99 })).ok).toBe(false);
+  });
+
+  it('ignores swaps and finishes in a v1 link, as v1 always did', () => {
+    const d = decoded(link({ ...good, swaps: { a: 'b' }, finishes: { walls: 'natural' } }));
+    expect(d.recipe.swaps).toEqual({});
+    expect(d.recipe.finishes).toBeUndefined();
+    expect(d.droppedSwaps).toBeUndefined();
+  });
+});
+
+describe('droppedLine', () => {
+  it('is null when nothing was dropped', () => {
+    expect(droppedLine({})).toBeNull();
+    expect(droppedLine({ droppedSwaps: 0, droppedFinishes: 0 })).toBeNull();
+  });
+
+  it('reads right for one and for several', () => {
+    expect(droppedLine({ droppedFinishes: 2, droppedSwaps: 1 })).toBe("2 colours and 1 part in this build aren't known here, so they use the defaults.");
+    expect(droppedLine({ droppedFinishes: 1 })).toBe("1 colour in this build isn't known here, so it uses the default.");
+    expect(droppedLine({ droppedSwaps: 1 })).toBe("1 part in this build isn't known here, so it uses the default.");
+    expect(droppedLine({ droppedSwaps: 3 })).toBe("3 parts in this build aren't known here, so they use the defaults.");
+    expect(droppedLine({ droppedFinishes: 1, droppedSwaps: 1 })).toBe("1 colour and 1 part in this build aren't known here, so they use the defaults.");
   });
 });
 
@@ -118,7 +292,9 @@ describe('share link rejection', () => {
   });
 
   it('rejects an unknown or missing version', () => {
-    rejects(link({ ...good, v: 2 }));
+    rejects(link({ ...good, v: 3 }));
+    rejects(link({ ...good, v: 0 }));
+    rejects(link({ ...good, v: 'x' }));
     rejects(link({ ...good, v: undefined }));
   });
 
