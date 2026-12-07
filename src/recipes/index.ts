@@ -5,7 +5,7 @@ export const RECIPES: Recipe[] = [
   {
     id: 'family-four-transit',
     name: 'Family of four, Transit 148',
-    blurb: 'Two adults on a fixed bed across the van, two kids on a bunk that lifts out of the way. A galley with a fridge and sink, overhead cabinets, a toilet cabinet, rooftop air conditioning, a ceiling TV and a sound system with a DSP amplifier. The 2nd-row bench folds flat. Cook outside on a slab at the rear doors too.',
+    blurb: 'Two adults on a fixed bed across the van, two kids on a bunk that lifts out of the way. A galley with a fridge and sink, overhead cabinets, a toilet cabinet with a portable Porta Potti (any showers are outside), rooftop air conditioning, a ceiling TV and a sound system with a DSP amplifier. The 2nd-row bench folds flat. Cook outside on a slab at the rear doors too.',
     van: 'transit-148-hr',
     modules: {
       floor: 'floor-foam-ply',
@@ -38,6 +38,8 @@ export const RECIPES: Recipe[] = [
       // an upright fridge is narrower along the counter than a chest, leaving a real sink cabinet
       'galley-build.fridge': 'upright',
       'toilet-cabinet.length': 21,
+      // the Porta Potti 565E, pinned so a change of the module default cannot move this build
+      'toilet-cabinet.toilet': 'cassette',
       'lifepo4-12v.dcdc': '50',
       'lifepo4-12v.place': 'cupboard',
       'lifepo4-12v.inverter': '1000',
@@ -127,6 +129,7 @@ export const RECIPES: Recipe[] = [
     values: {
       'toilet-cabinet.side': 'driver',
       'toilet-cabinet.position': 'front',
+      'toilet-cabinet.toilet': 'cassette',
       'galley-later.length': 30,
       'galley-later.gapToSeat': 26,
     },
