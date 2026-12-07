@@ -5,7 +5,7 @@ export const RECIPES: Recipe[] = [
   {
     id: 'family-four-transit',
     name: 'Family of four, Transit 148',
-    blurb: 'Two adults on a fixed bed across the van, two kids on a bunk that lifts out of the way. A galley with a fridge and sink, overhead cabinets, a toilet cabinet with a portable Porta Potti (any showers are outside), rooftop air conditioning, a ceiling TV and a sound system with a DSP amplifier. The 2nd-row bench folds flat. Cook outside on a slab at the rear doors too.',
+    blurb: 'Two adults on a fixed bed across the van, two kids on a bunk that lifts out of the way. A galley with a fridge and sink, overhead cabinets, a toilet cabinet with a portable Porta Potti (any showers are outside), rooftop air conditioning, a ceiling TV and a sound system with a DSP amplifier. The 2nd-row bench folds flat. Cook outside on a slab at the rear doors too. The van is shown in Oxford White (Ford YZ) as a sample colour: the owner has no van yet.',
     van: 'transit-148-hr',
     modules: {
       floor: 'floor-foam-ply',
@@ -51,6 +51,8 @@ export const RECIPES: Recipe[] = [
       'solar-rigid.count': 3,
     },
     contingency: 12,
+    // Oxford White (Ford YZ): a sample colour, not the owner's van (they have none yet)
+    finishes: { exterior: 'factory/YZ' },
   },
   {
     id: 'bare-bones-transit',

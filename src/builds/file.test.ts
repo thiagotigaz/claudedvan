@@ -112,7 +112,7 @@ describe('build files with finishes', () => {
   });
 
   it('opens a file from before finishes existed', () => {
-    const r = readBuildFile(fileText(oneBuildFile(full, day)));
+    const r = readBuildFile(fileText(oneBuildFile({ ...full, finishes: undefined }, day)));
     if (!r.ok) throw new Error(r.error);
     expect(r.recipes[0].finishes).toBeUndefined();
     expect(r.droppedFinishes).toBe(0);
