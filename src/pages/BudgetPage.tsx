@@ -2,6 +2,7 @@ import { Fragment, useMemo, useState } from 'react';
 import { purchaseRecordedParams, track } from '../analytics';
 import { CATALOG } from '../engine/catalog';
 import type { PricedLine, Project } from '../engine/compose';
+import { BACKUP_DAYS, backupDue, readBackups } from '../builds/file';
 import { PHASES, swapItem, type PhaseId, type Recipe } from '../engine/types';
 import { usd } from '../model/format';
 import { summarize, type LineSummary, type Summary } from '../purchases/summary';
@@ -28,6 +29,7 @@ import {
   type FormState,
   type Snapshot,
 } from '../components/Purchase';
+import { downloadBuildFile } from '../components/MyBuilds';
 import { useCatalogDetails } from '../components/useCatalogDetails';
 import { useStored } from '../components/useStored';
 
@@ -77,6 +79,15 @@ function cleanView(v: unknown): View {
   return { find: typeof o.find === 'string' ? o.find.slice(0, 80) : '', show: o.show === 'todo' || o.show === 'bought' ? o.show : 'all' };
 }
 
+/** `localStorage`, or a stand-in that holds nothing when the browser blocks it. */
+function browserStorage(): Pick<Storage, 'getItem' | 'setItem'> {
+  try {
+    return localStorage;
+  } catch {
+    return { getItem: () => null, setItem: () => undefined };
+  }
+}
+
 /** Ask the browser to keep this storage, once, on the first purchase saved here (spec open question 3). */
 function askToKeepStorage() {
   try {
@@ -99,14 +110,19 @@ export function BudgetPage({
   readOnly = false,
   purchases,
   setPurchases,
+  buildId,
 }: {
   project: Project;
   setRecipe: (r: Recipe) => void;
   readOnly?: boolean;
   purchases: Purchase[];
   setPurchases: (list: Purchase[]) => void;
+  /** the open build's id: its last download day is kept under it */
+  buildId: string;
 }) {
   const details = useCatalogDetails();
+  // when each build was last downloaded, for the reminder line
+  const [backups, setBackups] = useState(() => readBackups(browserStorage()));
   const [group, setGroup] = useState<Group>('step');
   const [later, setLater] = useState(false);
   const [stored, setView] = useStored<View>('camper-workbench.budget-view', { find: '', show: 'all' });
@@ -308,6 +324,21 @@ export function BudgetPage({
         list, wire from the length of every run. Mark what you buy. Purchases stay in this browser, with this build; download a CSV
         or the build file to keep a copy.
       </p>
+      {!readOnly && backupDue(backups, buildId, purchases.length, new Date()) && (
+        <p className="mb-note" role="status">
+          <span>This build's purchases haven't been downloaded in {BACKUP_DAYS} days. Download the build file to keep a copy.</span>
+          <button
+            type="button"
+            className="mini"
+            onClick={() => {
+              downloadBuildFile(project.recipe, buildId, purchases);
+              setBackups(readBackups(browserStorage()));
+            }}
+          >
+            Download
+          </button>
+        </p>
+      )}
 
       <dl className="totals budgettotals">
         <div><dt>Planned</dt><dd>{usd(whole.planned)}</dd></div>

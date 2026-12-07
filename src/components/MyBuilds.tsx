@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { track } from '../analytics';
-import { allBuildsFile, allBuildsFileName, fileText, fileTooBig, oneBuildFile, oneBuildFileName, openedMessage, readBuildFile } from '../builds/file';
+import { allBuildsFile, allBuildsFileName, fileText, fileTooBig, markBackedUp, oneBuildFile, oneBuildFileName, openedMessage, readBuildFile } from '../builds/file';
 import type { Removed } from '../builds/session';
 import type { BuildsStore } from '../builds/store';
 import { compose, type Project } from '../engine/compose';
 import type { Recipe } from '../engine/types';
 import { ago, usd } from '../model/format';
-import { forBuild, type PurchasesStore } from '../purchases/store';
+import { forBuild, type Purchase, type PurchasesStore } from '../purchases/store';
 import { vanById } from '../vans';
 import { VanPicker } from './VanPicker';
 
@@ -25,8 +25,8 @@ export interface MyBuildsApi {
   undo: () => void;
   /** "New build" on this van */
   create: (vanId: string) => void;
-  /** "Open a file": adds every build, or none and says why */
-  addFromFile: (recipes: Recipe[]) => string | null;
+  /** "Open a file": adds every build with its purchases, or none and says why */
+  addFromFile: (recipes: Recipe[], purchases: Purchase[][]) => string | null;
 }
 
 /** Save text as a file, through a Blob and an `<a download>`: nothing leaves the browser. */
@@ -41,6 +41,17 @@ function saveFile(name: string, text: string) {
   a.remove();
   // Safari may still be reading the Blob when click() returns
   window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** Download one build with its purchases, and note today as its backup day (the Budget reminder reads it). */
+export function downloadBuildFile(recipe: Recipe, id: string, purchases: Purchase[]) {
+  saveFile(oneBuildFileName(recipe.name), fileText(oneBuildFile(recipe, new Date(), purchases)));
+  try {
+    markBackedUp(localStorage, [id]);
+  } catch {
+    // no storage: the reminder keeps showing
+  }
+  track('build_file_downloaded', { count: 1 });
 }
 
 /** Each saved build composed once per version of its recipe, for its price here and in Compare builds. */
@@ -112,12 +123,15 @@ export function MyBuilds({ my, recipe, project, readOnly }: { my: MyBuildsApi; r
     }
   };
 
-  const downloadOne = (r: Recipe) => {
-    saveFile(oneBuildFileName(r.name), fileText(oneBuildFile(r)));
-    track('build_file_downloaded', { count: 1 });
-  };
+  const downloadOne = (r: Recipe, id: string) => downloadBuildFile(r, id, forBuild(my.purchases, id));
   const downloadAll = () => {
-    saveFile(allBuildsFileName(), fileText(allBuildsFile(store.builds.map((b) => b.recipe))));
+    const now = new Date();
+    saveFile(allBuildsFileName(now), fileText(allBuildsFile(store.builds.map((b) => b.recipe), now, store.builds.map((b) => forBuild(my.purchases, b.id)))));
+    try {
+      markBackedUp(localStorage, store.builds.map((b) => b.id), now);
+    } catch {
+      // no storage: the reminder keeps showing
+    }
     track('build_file_downloaded', { count: store.builds.length });
   };
 
@@ -141,7 +155,7 @@ export function MyBuilds({ my, recipe, project, readOnly }: { my: MyBuildsApi; r
     }
     const r = readBuildFile(text);
     if (!r.ok) return refuse(r.error);
-    const failed = my.addFromFile(r.recipes);
+    const failed = my.addFromFile(r.recipes, r.purchases);
     if (failed) return refuse(failed);
     setOpened({ text: openedMessage(r.recipes, r.droppedSwaps, r.droppedFinishes), bad: false });
     track('build_file_opened', { valid: 'yes', count: r.recipes.length });
@@ -196,6 +210,7 @@ export function MyBuilds({ my, recipe, project, readOnly }: { my: MyBuildsApi; r
           const price = prices.get(b.id);
           const van = vanById(b.recipe.van);
           const spent = spentOf(my.purchases, b.id);
+          const hasPurchases = forBuild(my.purchases, b.id).length > 0;
           return (
             <li key={b.id} className={`mb-row${on ? ' on' : ''}`} aria-current={on ? 'true' : undefined}>
               <div className="mb-main">
@@ -220,7 +235,8 @@ export function MyBuilds({ my, recipe, project, readOnly }: { my: MyBuildsApi; r
                 <div className="mb-actions">
                   {on ? <span className="mb-tag">Open now</span> : <button type="button" onClick={() => my.open(b.id)} disabled={readOnly}>Open</button>}
                   <button type="button" onClick={() => my.duplicate(b.id)} disabled={readOnly}>Duplicate</button>
-                  <button type="button" onClick={() => downloadOne(b.recipe)} title="Save this build as a file, finished steps and swapped parts included">Download</button>
+                  <button type="button" onClick={() => downloadOne(b.recipe, b.id)} title={hasPurchases ? 'Save this build as a file, finished steps, swapped parts and purchases included' : 'Save this build as a file, finished steps and swapped parts included'}>Download</button>
+                  {hasPurchases && <span className="muted">Includes purchases</span>}
                   <span title={last ? "The last build can't be deleted." : undefined}>
                     <button type="button" onClick={() => setConfirming(b.id)} disabled={readOnly || last}>Delete</button>
                   </span>
