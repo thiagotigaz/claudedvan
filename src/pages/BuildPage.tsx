@@ -15,6 +15,7 @@ import { toolById } from '../tools';
 import { formatBuildHash, parseBuildHash } from './buildHash';
 // Types only from the three.js side: a value import would pull three.js into the shell (PF-02 rule).
 import type { Controls, TagPoint } from '../scene/Build3D';
+import { BUTTON_STEP, wheelFactor, zoomBy } from '../scene/zoom';
 import type { Handlers } from '../scene/Scene';
 import { SYSTEM_LABEL, SYSTEM_TOKEN, useTokens } from '../scene/tokens';
 import { shellEnd } from '../scene/shellEnd';
@@ -155,6 +156,21 @@ export function BuildPage({
     el.addEventListener('touchmove', twoFingers, { passive: false });
     return () => el.removeEventListener('touchmove', twoFingers);
   }, [inline]);
+  // The wheel and a trackpad pinch zoom by how far they moved, not a fixed step per event (zoom.ts).
+  // Capture on the stage runs before OrbitControls' own wheel listener on the canvas, and stops it.
+  useEffect(() => {
+    const el = stageEl.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      const c = controls.current;
+      if (!c) return;
+      e.preventDefault();
+      e.stopPropagation();
+      zoomBy(c, wheelFactor(e));
+    };
+    el.addEventListener('wheel', onWheel, { capture: true, passive: false });
+    return () => el.removeEventListener('wheel', onWheel, { capture: true });
+  }, []);
   // "Two fingers to turn": shown for 3 s on the first touch of the 3D, once per browser
   useEffect(() => {
     if (!hint) return;
@@ -525,6 +541,10 @@ export function BuildPage({
             </button>
           )}
           {hint && <div className="turnhint">Two fingers to turn</div>}
+          <div className="zoombtns">
+            <button type="button" onClick={() => controls.current && zoomBy(controls.current, 1 / BUTTON_STEP)} aria-label="Zoom in">+</button>
+            <button type="button" onClick={() => controls.current && zoomBy(controls.current, BUTTON_STEP)} aria-label="Zoom out">−</button>
+          </div>
           <div className="sheet-tools">
             {(Object.keys(VIEWS) as ViewKey[]).map((k) => (
               <button key={k} type="button" className={view === k ? 'active' : ''} onClick={() => goTo(k)}>

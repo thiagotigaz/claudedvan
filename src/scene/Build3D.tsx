@@ -8,6 +8,7 @@ import { markTiming, orbitEnd, orbitFrame, orbitStart, trackOnce } from '../anal
 import { Box, CameraWatch, FirstFrame, FixtureMesh, LabelProjector, RunMesh, ShellLines, StillEdges, SurfaceMesh, V, type Handlers } from './Scene';
 import type { StillItem } from './stillEdges';
 import { KIND_TOKEN, SYSTEM_TOKEN } from './tokens';
+import { MAX_DISTANCE, MIN_DISTANCE, PAN_SPEED, PINCH_SPEED } from './zoom';
 
 /** The 3D half of the Build page: the canvas and everything in it. It is its own chunk (PF-04), so the
  *  step text can show before three.js has downloaded. `BuildPage` keeps the state and passes it in. */
@@ -107,7 +108,17 @@ export function Build3D({
       <directionalLight position={[60, 140, 80]} intensity={1.3} />
       <directionalLight position={[-80, 60, -120]} intensity={0.5} />
       <directionalLight position={[0, -120, 0]} intensity={0.4} />
-      <OrbitControls ref={controls} makeDefault target={target} enableDamping={false} touches={inline ? TOUCH_TWO_FINGERS : TOUCH_DEFAULT} onStart={onOrbitStart} onEnd={orbitEnd} />
+      <OrbitControls
+        ref={controls}
+        makeDefault
+        target={target}
+        enableDamping={false}
+        // the wheel is handled by the Build page (zoom.ts); pinch still goes through OrbitControls
+        zoomSpeed={PINCH_SPEED}
+        panSpeed={PAN_SPEED}
+        minDistance={MIN_DISTANCE}
+        maxDistance={MAX_DISTANCE}
+        touches={inline ? TOUCH_TWO_FINGERS : TOUCH_DEFAULT} onStart={onOrbitStart} onEnd={orbitEnd} />
       <CanvasTouchAction value={inline ? 'pan-y' : 'none'} />
       <FirstFrame />
       <FieldTimings stepIndex={stepRef} />
