@@ -23,7 +23,7 @@ import type { CardKind, ExploreCard } from './gallery/explore';
 // BuildPage has no three.js in it: the 3D is its own lazy chunk, which starts downloading when the Build page opens
 import { BuildPage, loadBuild3D } from './pages/BuildPage';
 
-// The six rarely-used pages are their own chunks; they are prefetched once the app is idle (see the effect in App)
+// The rarely-used pages are their own chunks; they are prefetched once the app is idle (see the effect in App)
 const loadDrawings = () => import('./pages/DrawingsPage');
 const loadCutList = () => import('./pages/CutListPage');
 const loadBudget = () => import('./pages/BudgetPage');
@@ -31,7 +31,8 @@ const loadTools = () => import('./pages/ToolsPage');
 const loadSources = () => import('./pages/SourcesPage');
 const loadParts = () => import('./pages/PartsPage');
 const loadWiring = () => import('./pages/WiringPage');
-const RARE = [loadDrawings, loadCutList, loadBudget, loadTools, loadSources, loadParts, loadWiring];
+const loadAbout = () => import('./pages/AboutPage');
+const RARE = [loadDrawings, loadCutList, loadBudget, loadTools, loadSources, loadParts, loadWiring, loadAbout];
 const DrawingsPage = lazy(() => loadDrawings().then((m) => ({ default: m.DrawingsPage })));
 const CutListPage = lazy(() => loadCutList().then((m) => ({ default: m.CutListPage })));
 const BudgetPage = lazy(() => loadBudget().then((m) => ({ default: m.BudgetPage })));
@@ -39,6 +40,7 @@ const ToolsPage = lazy(() => loadTools().then((m) => ({ default: m.ToolsPage }))
 const SourcesPage = lazy(() => loadSources().then((m) => ({ default: m.SourcesPage })));
 const PartsPage = lazy(() => loadParts().then((m) => ({ default: m.PartsPage })));
 const WiringPage = lazy(() => loadWiring().then((m) => ({ default: m.WiringPage })));
+const AboutPage = lazy(() => loadAbout().then((m) => ({ default: m.AboutPage })));
 
 const PAGES = [
   { id: 'build', label: 'Build' },
@@ -51,13 +53,14 @@ const PAGES = [
   { id: 'tools', label: 'Tools' },
   { id: 'sources', label: 'Sources' },
   { id: 'parts', label: 'Parts' },
+  { id: 'about', label: 'About' },
 ] as const;
 type PageId = (typeof PAGES)[number]['id'];
 
-// On a phone the nine links become four tabs and a "More" sheet (order as in the spec, not PAGES order)
+// On a phone the page links become four tabs and a "More" sheet (order as in the spec, not PAGES order)
 const pageById = (id: PageId) => PAGES.find((p) => p.id === id)!;
 const PHONE_TABS = (['build', 'setup', 'explore', 'budget'] as const).map(pageById);
-const MORE = (['drawings', 'wiring', 'cutlist', 'tools', 'parts', 'sources'] as const).map(pageById);
+const MORE = (['drawings', 'wiring', 'cutlist', 'tools', 'parts', 'sources', 'about'] as const).map(pageById);
 
 const fromHash = (intro = false): PageId => {
   const id = window.location.hash.replace('#', '').split('/')[0];
@@ -551,6 +554,7 @@ export function App() {
         {page === 'sources' && <SourcesPage />}
         {page === 'parts' && <PartsPage project={project} />}
         {page === 'wiring' && <WiringPage project={project} />}
+        {page === 'about' && <AboutPage />}
       </Suspense>
       </ErrorBoundary>
     </div>
