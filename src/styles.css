@@ -308,7 +308,7 @@ tr.done td { opacity: 0.6; }
   /* each piece and offcut is its own container, so its label can degrade by the width it really has:
      full length, then the whole-inch number, then nothing, and never half a glyph */
   .board .cut, .board .off { container-type: inline-size; }
-  .boardlist { display: block; margin-top: 4px; font: 12px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+  .boardlist { display: block; margin-top: 4px; font: 12px var(--mono); color: var(--muted); }
   @container (max-width: 60px) {
     .lbl-full { display: none; }
     .lbl-num { display: inline; }
@@ -978,4 +978,56 @@ tr.pformrow td { padding-top: 0; }
   table.fixed tr.pformrow td { padding: 0 8px; }
   .pf-row > span:first-child { flex-basis: 44px; }
   .pf-qty input { width: 3.5em; flex-basis: 3.5em; }
+}
+
+/* About page */
+.about { gap: 28px; }
+.ab-ic { display: inline-flex; width: 20px; height: 20px; flex: none; }
+.ab-ic svg { width: 100%; height: 100%; }
+.ab-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; align-items: center; padding: 32px; border-radius: 16px; color: #fff;
+  background: radial-gradient(120% 140% at 0% 0%, #2f6bd8 0%, #1d3f86 45%, #18212b 100%); }
+.ab-kicker { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 600; color: #a9c4f5; }
+.ab-hero h1 { font-size: 40px; letter-spacing: -.02em; margin: 2px 0 8px; }
+.ab-tag { font-size: 19px; font-weight: 600; line-height: 1.35; }
+.ab-sub { color: #c9d6ea; margin-top: 10px; max-width: 46ch; }
+.ab-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.ab-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 10px; font-weight: 600; text-decoration: none;
+  color: #fff; border: 1px solid rgba(255, 255, 255, .35); }
+.ab-btn:hover { background: rgba(255, 255, 255, .1); }
+.ab-btn.primary { background: #fff; color: #1d3f86; border-color: #fff; }
+.ab-btn.primary:hover { background: #e8effc; }
+.ab-shot { width: 100%; height: auto; border-radius: 10px; box-shadow: 0 18px 40px rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .2); }
+.ab-features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.ab-feature { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 6px; align-content: start; }
+.ab-feature h3 { font-size: 15px; margin-top: 6px; }
+.ab-feature p { color: var(--muted); font-size: 14px; }
+.ab-chip { width: 40px; height: 40px; padding: 9px; border-radius: 10px; background: #e8effc; color: #2456a6; }
+.ab-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ab-link { display: flex; gap: 14px; align-items: flex-start; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  color: var(--ink); text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.ab-link:hover { border-color: #9db5dc; box-shadow: 0 6px 18px rgba(24, 33, 43, .08); transform: translateY(-1px); }
+.ab-logo { width: 44px; height: 44px; padding: 10px; border-radius: 12px; }
+.ab-logo.gh { background: #18212b; color: #fff; }
+.ab-logo.mc { background: #fdeee6; color: #d1420b; }
+.ab-logo.lc { background: #eef0fe; }
+.ab-logo.sc { background: #e8effc; color: #2456a6; }
+.ab-linktext { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.ab-linktext strong { font-size: 15px; }
+.ab-host { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.ab-desc { font-size: 14px; color: var(--muted); margin-top: 4px; }
+.ab-arrow { color: var(--muted); width: 18px; height: 18px; }
+.ab-link:hover .ab-arrow { color: var(--dim); }
+.ab-note { display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px; border-radius: 12px; background: #fff8e6; border: 1px solid #f0d58a; color: #5c4510; font-size: 14px; line-height: 1.5; }
+.ab-note > .ab-ic { color: #b7791f; margin-top: 1px; }
+.ab-foot { text-align: center; }
+@media (max-width: 900px) {
+  .ab-hero { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; gap: 22px; }
+  .ab-hero h1 { font-size: 32px; }
+  .ab-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .ab-features, .ab-links { grid-template-columns: minmax(0, 1fr); }
+  .ab-feature { grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; }
+  .ab-feature .ab-chip { grid-row: span 2; }
+  .ab-feature h3 { margin-top: 0; }
 }

@@ -10,7 +10,7 @@
  */
 
 const ID = 'G-HJXCJ7GF1F';
-const PAGES = ['build', 'setup', 'explore', 'drawings', 'cutlist', 'budget', 'tools', 'sources', 'parts', 'wiring'];
+const PAGES = ['build', 'setup', 'explore', 'drawings', 'cutlist', 'budget', 'tools', 'sources', 'parts', 'wiring', 'about'];
 
 type Param = string | number | boolean | undefined;
 type Params = Record<string, Param>;

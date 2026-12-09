@@ -36,6 +36,7 @@ shot budget budget 1400,1300
 # Budget of the family build with purchases: one full, one partial, one other option, one extra
 SEED=scripts/shots-purchases.json SIZE=1400x1300 node scripts/shot3d.mjs budget-purchases=budget
 shot sources sources 1400,1800
+shot about about 1400,1000
 shot setup setup 1400,2400
 shot explore explore 1400,1300
 # Setup with three saved builds and "My builds, share and save" open, at desktop and phone width
@@ -51,7 +52,7 @@ SIZE=390x844 node scripts/shot3d.mjs \
   build-strip-phone=build/strip/aisle build-posts-phone=build/posts/aisle setup-phone=setup explore-phone=explore \
   drawings-phone=drawings/side drawings-rear-phone=drawings/rear drawings-plan-phone=drawings/plan \
   drawings-corner-phone=drawings/corner drawings-floor-phone=drawings/floor cutlist-phone=cutlist budget-phone=budget tools-phone=tools parts-phone=parts \
-  wiring-phone=wiring sources-phone=sources || status=1
+  wiring-phone=wiring sources-phone=sources about-phone=about || status=1
 # A build with a 120V air conditioner and an inverter-charger: shore power in Charging and a 120 V section
 SEED=scripts/shots-shore.json SIZE=390x1600 node scripts/shot3d.mjs wiring-shore-phone=wiring || status=1
 # Budget with purchases, and with the Bought form open on the first line (Save must show, no sideways scroll)
