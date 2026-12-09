@@ -35,7 +35,7 @@ dependency moves it to `agent-ready`.
 Spec §4, §6, §7. Move Explore's `Card` and `useFacts` to `src/components/BuildCards.tsx`; Explore
 uses the new component, so it looks the same. Setup's `sample` fold becomes "Start from a build":
 the cards from `exploreCards()`, the van filter (shown only when the cards cover more than one
-van, default per §4), and the two buttons per card. "Look around" calls App's `openCard` (passed
+van, default per §4), and the two buttons per card (the card body is not a button, spec §11). "Look around" calls App's `openCard` (passed
 down like `pickSample`); "Start from this" calls `pickSample` for a sample, and an `addGallery`
 path for a gallery card. Remove `SamplePrice`. Tests: the default van filter (your van; All vans
 when no card is on it); which cards show for each van; a gallery card's "Start from this" adds a
@@ -45,8 +45,8 @@ gallery build. Shots: Setup at 1400 and 390, Explore unchanged.
 
 Spec §5, §6, §8. Remove `explore` from `PAGES`, `PHONE_TABS`, `MORE` and the analytics page list;
 `#explore` opens Setup with the first fold open and in view, then the hash becomes `#setup`.
-`openCard` stops writing `#explore`. The freed phone tab goes to the owner's pick (spec §11,
-question 1). Delete `ExplorePage.tsx` and its CSS; move the `.xcard` styles with the component.
+`openCard` stops writing `#explore`. The freed phone tab goes to Drawings (spec §8, §11).
+The phone tabs become Build, Setup, Drawings, Budget; Drawings leaves `MORE`. Delete `ExplorePage.tsx` and its CSS; move the `.xcard` styles with the component.
 Update My builds' guide text, README (Explore section, analytics rows, `src/pages/` and
 `src/gallery/` lines) and `scripts/shots.sh` (drop `explore` and `explore-phone`). If CB-05 (#217)
 has landed, move its "Compare with your build" link to the card's "Showing now" line. Tests:

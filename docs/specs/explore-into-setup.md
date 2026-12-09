@@ -1,6 +1,6 @@
 # Spec: Explore folds into Setup
 
-**Status:** Proposed — 2026-12-08, waiting for the owner. Decision record:
+**Status:** Approved by the owner — 2026-12-08 (all recommendations). Decision record:
 [ADR-0029](../adrs/0029-explore-into-setup.md). Tasks: [explore-into-setup-tasks.md](explore-into-setup-tasks.md).
 
 **In short.** Explore and Setup's "Start from a sample" fold list the same eight builds, because
@@ -95,7 +95,7 @@ README "Analytics" rows say where each is sent from now.
 
 ## 8. The freed phone tab
 
-The phone has four tabs: Build, Setup, Budget, and one now free. Options (owner picks, §11):
+The phone has four tabs: Build, Setup, Budget, and one now free. **Drawings takes it** (owner, 2026-12-08). The options were:
 
 | Option | For | Against |
 |---|---|---|
@@ -116,10 +116,12 @@ The phone has four tabs: Build, Setup, Budget, and one now free. Options (owner 
 - Explore returns as its own page with stage 3's public builds, or when the gallery outgrows the
   fold (ADR-0029).
 
-## 11. Open questions for the owner
+## 11. Owner's answers
 
-| # | Question | Recommendation |
+The owner took every recommendation on 2026-12-08.
+
+| # | Question | Decision |
 |---|---|---|
-| 1 | What takes the freed phone tab? | Drawings (§8). |
-| 2 | Should tapping a card's body preview it (Look around), or keep two buttons only? | Two buttons only: one tap, one clear result. |
-| 3 | Van filter default: your van, or All vans? | Your van: a shorter list, and the builds that fit. |
+| 1 | What takes the freed phone tab? | **Drawings** (§8). |
+| 2 | Should tapping a card's body preview it (Look around), or keep two buttons only? | **Two buttons only:** one tap, one clear result. The card body is not a button. |
+| 3 | Van filter default: your van, or All vans? | **Your van:** a shorter list, and the builds that fit. |

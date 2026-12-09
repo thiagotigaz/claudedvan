@@ -1,6 +1,6 @@
 # ADR-0029: Explore folds into Setup until the gallery has builds of its own
 
-**Status:** Proposed — 2026-12-08. Spec: [explore-into-setup.md](../specs/explore-into-setup.md).
+**Status:** Accepted — 2026-12-08. Spec: [explore-into-setup.md](../specs/explore-into-setup.md).
 
 ## Context
 
@@ -34,7 +34,7 @@ This supersedes decision 6 of the saved-builds spec. Nothing else in that spec c
 
 ## Consequences
 
-- A phone tab is freed. The owner picks what takes it (spec §8).
+- A phone tab is freed; Drawings takes it (owner, 2026-12-08, spec §8).
 - Setup's first fold gets heavier: each card composes its build for its numbers. It already
   composes every sample for its price, so the work is the same; it stays lazy, one card at a time.
 - The Explore page's chunk goes away; the card code moves into the shell (about 1 KB gzip, spec §7).
