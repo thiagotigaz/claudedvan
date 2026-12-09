@@ -33,6 +33,6 @@ write the superseding ADR in the same PR, or ask the owner.
 | [0024](0024-build-calendar.md) | The weekend calendar is worked out from the build every time; its settings ride on the recipe | Accepted |
 | [0025](0025-hot-water-and-propane.md) | Hot water and propane are swappable options; propane lives in one sealed, floor-vented locker | Accepted |
 | [0026](0026-compare-builds.md) | Compare builds is a read-only view over composed builds; numbers come from modules; a comparison shares as a list of share links | Accepted |
-| [0027](0027-build-how-to.md) | Build steps open into cited sub-steps; connections and inside views come from the model where it can say them; system layers are a view setting, not recipe data | Proposed |
+| [0027](0027-build-how-to.md) | Build steps open into cited sub-steps; connections and inside views come from the model where it can say them; system layers are a view setting, not recipe data | Accepted |
 | [0028](0028-moving-parts.md) | Modules declare moving parts closed, with a travel; views slide them without composing again; Setup gets a rear elevation from the solids | Accepted |
 | [0029](0029-explore-into-setup.md) | Explore folds into Setup's first fold until the gallery has builds of its own; `#explore` opens that fold | Accepted |

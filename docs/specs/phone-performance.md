@@ -172,7 +172,7 @@ JavaScript from our own site, gzip, what a page downloads before its content sho
 
 | Load | Today | Budget |
 |---|---|---|
-| Shell: main chunk and what it imports (every page) | 276 KB | ≤ 235 KB |
+| Shell: main chunk and what it imports (every page) | 276 KB | ≤ 235 KB (dropped 2026-12-09, #295: the owner's budget in `scripts/budget.json` is the limit) |
 | Build 3D chunk and what it imports beyond the shell | 263 KB (the whole Build chunk) | ≤ 258 KB |
 | Any lazy page chunk beyond the shell | — | ≤ 15 KB |
 | CSS | 8.4 KB | ≤ 12 KB |

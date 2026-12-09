@@ -1,6 +1,6 @@
 # ADR-0027: Build steps open into cited sub-steps, connections and inside views come from the model where it can say them, and system layers are a view setting
 
-**Status:** Proposed — 2026-12-07. Becomes Accepted when the owner approves the plan. Builds on
+**Status:** Accepted — 2026-12-09 (proposed 2026-12-07). Builds on
 ADR-0008 (sources), ADR-0010 (van numbers need a source), ADR-0016 (status in issues), ADR-0019
 (phone budgets) and ADR-0023 (rules are cited, not inspected). Spec:
 [`specs/build-how-to.md`](../specs/build-how-to.md). Tasks:

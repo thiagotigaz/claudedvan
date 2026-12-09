@@ -326,7 +326,8 @@ open. Floor plans side by side at one scale, as today.
 - **Opening:** like `#share/`: read on load and on `hashchange`, then the hash becomes `#compare`
   so a reload or analytics never sees the payload. The builds fill "From the link" columns in
   their order; your own builds and active build don't change. Each has "Save as my build", which
-  adds it the way "Use this build" does (`build_created`, source `compare`).
+  adds it to My builds (`build_created`, source `compare`) and **keeps your open build open**, so
+  column A doesn't change (owner, 2026-12-09). "Use this build" on a shared build still opens it.
 - **Copying:** "Share this comparison" copies the link the way Setup's share bar does, and says
   "Link copied. It holds the builds, not what you bought or finished."
 - **Length:** the family build's share link is 1,001 characters today (measured 2026-12-04), so

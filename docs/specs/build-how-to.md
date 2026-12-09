@@ -1,6 +1,6 @@
 # Spec: step-by-step "how to" for every build step
 
-**Status:** Draft, for owner approval. Decision record: [ADR-0027](../adrs/0027-build-how-to.md).
+**Status:** Approved by the owner — 2026-12-09 (all recommendations, §13). Decision record: [ADR-0027](../adrs/0027-build-how-to.md).
 Tasks: [build-how-to-tasks.md](build-how-to-tasks.md).
 
 ## 1. In short
@@ -408,13 +408,15 @@ detail: {
   - No new dependency and no image files for figures.
   - No new route: `#wiring` and `#build` only.
 
-## 13. Open questions for the owner
+## 13. Owner's answers
 
-| # | Question | Options | Recommended |
+The owner took every recommendation on 2026-12-09.
+
+| # | Question | Options | Decision |
 |---|---|---|---|
-| 1 | Which wire colour convention? | A. Red for positive and black for negative, plus a named colour per 12 V circuit group. B. Red and black only. C. Match what the maker's cable comes in (the catalog's wire rows). | **B** to start. It matches what the catalog sells; a colour per circuit needs a source for each and can come later. |
-| 2 | Who reviews torque values and the makers' figures? | A. The owner reads each cited page. B. mergecrew cites, the owner spot-checks the first group (HT-04). C. A licensed electrician reviews the electrical group before the app shows it. | **B**, with **C** for HT-04 and HT-10 if the owner knows an electrician. The app never invents a torque. |
-| 3 | Does tapping a part open a panel or a full page? | A. A panel over Build (a sheet on phones). B. A page with its own address. | **A.** Back closes it; no new route. |
+| 1 | Which wire colour convention? | A. Red for positive and black for negative, plus a named colour per 12 V circuit group. B. Red and black only. C. Match what the maker's cable comes in (the catalog's wire rows). | **B**, red and black only, to start. It matches what the catalog sells; a colour per circuit needs a source for each and can come later. |
+| 2 | Who reviews torque values and the makers' figures? | A. The owner reads each cited page. B. mergecrew cites, the owner spot-checks the first group (HT-04). C. A licensed electrician reviews the electrical group before the app shows it. | **B**: mergecrew cites every value; the owner spot-checks the first electrical group (HT-04). **C** for HT-04 and HT-10 if the owner finds an electrician. The app never invents a torque. |
+| 3 | Does tapping a part open a panel or a full page? | A. A panel over Build (a sheet on phones). B. A page with its own address. | **A**, a panel (a sheet on phones). Back closes it; no new route. |
 
 ## 14. Risks
 
