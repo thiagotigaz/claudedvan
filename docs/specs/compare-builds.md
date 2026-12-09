@@ -219,9 +219,9 @@ filter (`vanGroups`). Picking another van composes `{ ...recipe, van }` in memor
 | From | Opens with |
 |---|---|
 | Setup's "Compare builds" tab | the remembered columns |
-| The address `#compare` | the remembered columns; Setup's tab shows Compare. Switching Setup's mode writes `#compare` or `#setup`, so Back works. |
+| The address `#compare` | the remembered columns; Setup's tab shows Compare. Switching Setup's mode writes `#compare` or `#setup`, so Back works. The address alone sets the mode, so `camper-workbench.setup.mode` is no longer kept. |
 | My builds: "Compare builds" under the list, next to "New build" (not on each row, see #122) | A your build, B your most recently changed other build |
-| Explore: "Compare with your build" in an opened card's note | A your build, B that card's build |
+| Explore: "Compare with your build" in an opened card's note | A your build, B that card's build. It leaves the card's preview first, so A is the build you own, not the card. |
 | A comparison link (§9) | the link's builds |
 
 ## 8. Screens

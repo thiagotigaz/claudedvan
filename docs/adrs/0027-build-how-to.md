@@ -35,7 +35,8 @@ Two things make this risky:
    `figure`, `connect`, `wait`, `system`) on `HowStep`. A step with none of them shows exactly what
    it shows today. A module without detail falls back to the flat `how`.
 2. **Connections and inside views are generated from the model where it can say them** (ends from
-   `Run` and `PowerPart`, gauge, amps and fuse from `circuits()`, length from `Run.ft`) **and
+   `Branch.from`, the run's fixture and `PowerPart`, gauge, amps and fuse from `circuits()` as
+   `compose` stores it in `project.circuits`, length from `Run.ft`) **and
    hand-written, with a cite, only where it can't** (terminal names, torque, wire colour, lug
    type). A hand-written value never overrides a model number; a test checks every generated
    connection against `circuits()`.
@@ -46,12 +47,14 @@ Two things make this risky:
    the choice lives in `BuildPage` state, optionally in `localStorage`, and never in a recipe or a
    share link.
 5. **Authored content lives in a `detail` map next to each module's steps**, keyed by step id and
-   sub-step index. `src/modules/power.ts` keeps its steps and reads its detail from a data-only
-   `power-detail.ts`.
+   the index in the module's own `how` list, and merged before other modules, Ford's rules, the
+   finishes and the safety rules append their lines. `src/modules/power.ts` keeps its steps and
+   reads its detail from a data-only `power-detail.ts`.
 6. **Electrical first**, then roof and wall openings, then plumbing, propane and the rest. A
    coverage check lists the steps with no detail.
-7. **The sub-step view, the connection figure and the inside view are lazy chunks** of at most
-   15 KB gzip each (ADR-0019), drawn as HTML and SVG with no new dependency and no image files.
+7. **The sub-step view, the connection figure and the inside view are lazy chunks**, aiming for
+   15 KB gzip each and within the `lazy` size budget (ADR-0019), drawn as HTML and SVG with no
+   new dependency and no image files.
 8. **No new route.** Sub-steps extend the Build address; links to and from the Wiring page use
    `#build` and `#wiring`.
 9. **No change to wire sizing.** `circuits()` stays as it is.

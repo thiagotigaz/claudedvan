@@ -11,8 +11,11 @@ plan, each task becomes a GitHub issue in a milestone "Print binder", under one 
 - **No new dependency.** The browser prints; no PDF library (ADR-0022).
 - **Legibility is the acceptance test.** Nothing on paper under 8 pt (spec §3.5).
 - **Screens don't change** unless the task says so. Print rules go in `src/print.css` (imported
-  once in `src/main.tsx`) or in the binder's own components, not in `styles.css`, so they don't
-  conflict with the Mobile web tasks.
+  once in `src/main.tsx`) or in the binder's own components. In `styles.css` only a screen rule
+  that must not reach paper changes, by becoming `@media screen and (…)` (PB-01: the dark theme
+  and the phone `max-width` rules). The Wiring page's existing `@media print` block in
+  `styles.css` stays where it is. The `css` size budget is tight: if the binder tasks together
+  would pass it, shrink or stop and open an issue for the owner (never edit `scripts/budget.json`).
 - **Print check:** from PB-03 on, run `npm run binder` with the dev server running. It must pass.
   Open `.shots/binder-*.pdf` and look at the pages you changed. Put the section PNGs you changed
   and the page count, before and after, in the PR.
@@ -142,9 +145,9 @@ Spec §3.3 "Shopping list by store".
 
 Spec §3.3 "Cut list" and "Tools".
 
-- `src/print/CutSection.tsx`: boards at the catalog's `Length In` for each stock (10 ft if
-  none), `packBoards` as on the Cut list page, one ☐ per board, the board count matching the
-  shopping list; then the parts tables. Reuse the cut bar from the Cut list page (MW-08's
+- `src/print/CutSection.tsx`: boards at the catalog's `Length In` for each stock (96 in, 8 ft,
+  if none, as `compose` buys), `packBoards` as on the Cut list page, one ☐ per board, the board
+  count matching the shopping list; then the parts tables. Reuse the cut bar from the Cut list page (MW-08's
   short-piece rule) instead of a second copy.
 - `src/print/ToolsSection.tsx`: every group and tool from `toolsFor(project)`, owned ticks from
   `camper-workbench.tools.owned`, the totals.
@@ -163,8 +166,8 @@ Spec §3.3 "Wiring and plumbing runs".
   negative), totals per cable or hose with the shopping line's quantity. Tests: every run and
   every fixture appears once; lengths match `run.ft`.
 - `src/print/RunsSection.tsx`, inches with `fmtIn`.
-- **Done when:** the family build's 35 runs and 34 ends print, grouped by system, `npm run binder`
-  passes.
+- **Done when:** every run and end of the family build prints (39 runs and 37 ends on
+  2026-12-09), grouped by system, `npm run binder` passes.
 
 ## PB-07 Steps, without pictures
 
@@ -176,22 +179,31 @@ Spec §3.3 "Steps". The picture slot is empty until PB-09.
   buttons), the check box, the buy list.
 - The Steps choice: all, not done yet (`recipe.done`), one phase.
 - A **Print steps** link in the Build page's step panel to `#print/steps`.
-- **Done when:** the family build prints 60 steps in 6 phases, each phase on a new page, no
-  step title alone at the bottom of a page; "Not done yet" with three steps marked done prints
-  57; `npm run binder` passes.
+- **Done when:** the family build prints all its steps (64 on 2026-12-09) in 6 phases, each phase
+  on a new page, no step title alone at the bottom of a page; "Not done yet" with three steps
+  marked done prints three fewer; `npm run binder` passes.
 
 ## PB-08 Move the step scene out of the Build page
 
 ADR-0022 consequence. No visible change.
 
-- `src/scene/views.ts`: the camera positions (`VIEWS` in `BuildPage.tsx`).
-- `src/scene/StepScene.tsx`: what the 3D draws for a step (solids, surfaces, runs, fixtures,
-  shell), its visibility and highlight rules, given `project`, the step, and the Build page's
-  toggles.
+PF-04 already moved the `<Canvas>` into `src/scene/Build3D.tsx`; what is left in
+`BuildPage.tsx` is the camera views, what a step shows and its labels. The shell and the new pure
+files never import `three`, `@react-three/*` or `src/scene/Scene.tsx` (PF-02).
+
+- `src/scene/views.ts`: the camera positions (`VIEWS` and `VIEW_KEYS` in `BuildPage.tsx`).
+- `src/scene/stepParts.ts` (pure): what the 3D draws for a step (solids, surfaces, runs,
+  fixtures, anchors) and its visibility and highlight rules, given `project`, the step, and the
+  Build page's toggles.
 - `src/scene/stepLabels.ts`: the label list the Build page builds today (`labels`, the
   `spot`/`want` rules, the grouping of runs past 8), as a pure function with tests (the layout
   step's labels name real parts; the wires step groups runs by system).
-- `BuildPage.tsx` uses all three.
+- `src/scene/StepMeshes.tsx`: the meshes part of `Build3D` (shell lines, boxes and `StillEdges`,
+  surfaces, runs, fixtures, anchors, `LabelProjector`); `Build3D` keeps the `<Canvas>`, lights
+  and `OrbitControls` and renders it. It stays in the lazy build-3d chunk.
+- `src/scene/stack.ts` (pure): the tag stacking loop of `LabelProjector` (`Scene.tsx`) as
+  `stackTags(tags, gap)`, so PB-09 stacks printed tags the same way.
+- `BuildPage.tsx` uses all of these.
 - **Done when:** `npm run shots` Build PNGs are the same as before (put a few side by side in the
   PR), tests pass, `BuildPage.tsx` is shorter by the moved code.
 
@@ -201,8 +213,8 @@ Spec §3.6.
 
 - `src/print/StepPictures.tsx`, loaded with `lazy()` only when pictures are on: one hidden
   `<Canvas>` at 1600 × 900 px, `dpr` 1, `preserveDrawingBuffer`, `frameloop="demand"`. For each
-  step in range: set the scene (`StepScene`, the step's view from `src/scene/views.ts`), wait two
-  frames, `canvas.toBlob('image/jpeg', 0.85)`, record each label's projected position as a
+  step in range: set the scene (`StepMeshes` with `stepParts`, the step's view from
+  `src/scene/views.ts`), wait two frames, `canvas.toBlob('image/jpeg', 0.85)`, record each label's projected position as a
   percentage of the image (labels off the image are dropped), then the next step. Keep blob URLs
   by step id; revoke them on leaving; redo only when the build changes.
 - The step page shows the `<img>` at 7.25" × 4.1" with the tags laid over it as HTML at 9 pt,
@@ -232,7 +244,8 @@ Spec §3.3 "Drawings", §3.5.
 - `src/print/DrawingsSection.tsx`: the five views, one per page; off with the reason for builds
   without the bunk bed.
 - **Done when:** `npm run binder` shows no SMALL or OVERLAP in drawings for the family build; the
-  side view prints at 1:17 with labels about 10 pt; a grayscale look at the side page
+  PR gives each view's computed scale and boost (spec §3.5 expected about 1:17 for Side, labels
+  about 10 pt, from the bounds of 2026-12-03); a grayscale look at the side page
   (`filter: grayscale(1)`) still tells lumber from plywood; the Drawings page on screen is
   unchanged in `npm run shots`. If a boost makes labels collide, fix the view (spec §3.5), not
   the size.

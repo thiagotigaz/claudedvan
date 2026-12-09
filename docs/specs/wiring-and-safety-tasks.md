@@ -45,14 +45,18 @@ none yet (2026-12-03).
 | WS-05 | Electrical checks | WS-01, WS-04 | mergecrew |
 | WS-06 | Catalog rows: safety kit and the missing electrical parts | — | mergecrew |
 | WS-07 | Modules buy what the circuits need; fuse sizes in the steps | WS-05, WS-06, FB-06 (#67) | mergecrew |
-| WS-08 | Safety rules on steps, the safety kit and the Safety checks | WS-01, WS-06 | mergecrew |
-| WS-09 | Checks by group, with source links, on Setup, Drawings and Build | WS-05, WS-08, MW-03 (#129), MW-05 (#131), PF-04 (#172) | mergecrew |
+| WS-08 | Safety rules on steps, the safety kit and the Safety checks: split into WS-08a, b, c | WS-08a, WS-08b, WS-08c | — |
+| WS-08a | Safety rules on steps (`SAFETY_RULES`, `applySafety`) | WS-01, WS-06 | mergecrew |
+| WS-08b | The `safety-kit` step: smoke alarm, CO alarm, extinguisher | WS-08a | mergecrew |
+| WS-08c | The Safety checks (group `safety`) | WS-08b | mergecrew |
+| WS-09 | Checks by group, with source links, on Setup, Drawings and Build | WS-05, WS-08c, MW-03 (#129), MW-05 (#131), PF-04 (#172) | mergecrew |
 | WS-10 | The Wiring page | WS-05, MW-02 (#128), MW-07 (#133) | mergecrew |
 | WS-11 | Wiring diagram and safety list in the print binder | WS-09, WS-10, PB-06 (#161), PB-07 (#162) | mergecrew |
-| WS-12 | Try it on a phone | WS-07 to WS-10 on dev | owner |
+| WS-12 | Try it on a phone | WS-07, WS-08c, WS-09, WS-10 on dev | owner |
 
-WS-01, WS-02, WS-03 and WS-06 can start at once. WS-08 can run alongside WS-04 to WS-07. WS-09 and
-WS-10 touch different pages. WS-03 and WS-07 touch modules that the family build fixes (#155) and
+WS-01, WS-02, WS-03 and WS-06 can start at once. WS-08 can run alongside WS-04 to WS-07; it is
+done as three PRs in order, WS-08a, WS-08b, WS-08c (one run of the whole task ran out of turns).
+WS-09 and WS-10 touch different pages. WS-03 and WS-07 touch modules that the family build fixes (#155) and
 finishes (#193) tasks also touch: the later PR rebases, and neither changes the other's lines.
 
 ---
@@ -256,6 +260,17 @@ their steps; a `b-power-connect` shot shows the fuse list.
 
 Spec §7. **Depends on:** WS-01, WS-06. **Who:** mergecrew.
 
+**Split into three tasks** (owner, 2026-12-07), one PR each, in this order; each issue lists its
+own steps and tests, taken from the text below:
+
+- **WS-08a**, safety rules on steps: `SAFETY_RULES` and `applySafety` (spec §7.1, §7.4). Depends
+  on WS-01, WS-06.
+- **WS-08b**, the `safety-kit` step: smoke alarm, CO alarm, extinguisher (spec §7.2), and the
+  alarm lines of `heat.ts`, `hotwater.ts` and `galley.ts` moved to it. Depends on WS-08a.
+- **WS-08c**, the Safety checks, group `safety` (spec §7.3). Depends on WS-08b.
+
+Tasks that waited on WS-08 (WS-09, WS-12) wait on WS-08c.
+
 **May touch:** `src/safety/rules.ts` (new), `src/safety/apply.ts` (new), `src/safety/safety.test.ts`
 (new), `src/engine/compose.ts` (call `applySafety` after `applyManual`), `src/modules/heat.ts`
 (`coAlarm` moves to `src/safety/`, same part id and catalog item), `src/modules/hotwater.ts`,
@@ -285,7 +300,7 @@ build made to break it; every cite has an `https://` URL; every module in every 
 
 ### WS-09: Checks by group, with source links, on Setup, Drawings and Build
 
-Spec §8.3, §8.4. **Depends on:** WS-05, WS-08, MW-03 (#129), MW-05 (#131), PF-04 (#172). **Who:**
+Spec §8.3, §8.4. **Depends on:** WS-05, WS-08c, MW-03 (#129), MW-05 (#131), PF-04 (#172). **Who:**
 mergecrew.
 
 **May touch:** `src/pages/SetupPage.tsx` (the Checks fold), `src/pages/DrawingsPage.tsx` (its

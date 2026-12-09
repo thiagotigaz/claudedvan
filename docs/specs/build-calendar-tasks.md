@@ -60,7 +60,8 @@ Spec §5.1, §5.2, §5.3 (the rule only), §5.6, §5.7. **Depends on:** nothing.
 
 **May touch:** `src/calendar/dates.ts` (new), `src/calendar/plan.ts` (new),
 `src/calendar/plan.test.ts` (new), `src/calendar/dates.test.ts` (new), `src/engine/types.ts`
-(`CalendarSettings`, and `Step.helper?` and `Step.wait?` as typed fields with no values yet).
+(`CalendarSettings`, and `Step.helper?` and `Step.wait?` as typed fields with no values yet), and
+the numbers in the spec's §4 and §5.2 tables.
 
 **Do:**
 
@@ -70,15 +71,19 @@ Spec §5.1, §5.2, §5.3 (the rule only), §5.6, §5.7. **Depends on:** nothing.
 - `CalendarSettings` exactly as `Recipe.calendar` in spec §6.2 (the type only; `Recipe` itself
   changes in BC-03), and `DEFAULTS = { hours: 8, onlineDays: 14 }`.
 - `plan(project, settings, today)` returning `Plan` (§5.7): the first weekend (§5.1), packing
-  (§5.2), weekends with their own hours and 0 for off, `helper` collected, `wait` ending the
-  weekend (§5.3), `finish`, `done`, `noEstimate`, the 260-weekend stop.
+  (§5.2), weekends with their own hours and 0 for off, `helpers` (steps with `helper` text or the
+  `helper` tool), `wait` ending the weekend (§5.3), `finish`, `done`, `noEstimate`, the 260-weekend
+  stop.
 - `vsTarget(plan, target)`: weekends early or late, counted in working weekends (§5.6).
 - No visible change.
 
 **Tests (written first):** with made-up steps and with the family sample (`RECIPES[0]`):
 
-- the family build at 8 hours with nothing done gives 41 working weekends; at 16 hours, 19 (spec
-  §5.2 table);
+- the family build at 8 hours and at 16 hours with nothing done: the working-weekend counts are
+  pinned to what `plan()` measures (a probe on 2026-12-09 gave 43 and 21, for 64 steps and 283 h),
+  each at least `ceil(total hours ÷ hours a weekend)`. The spec's §4 and §5.2 tables were measured
+  on 2026-12-04 at 60 steps and 266 h: put the measured numbers in them in the same PR. Never
+  change `plan()` to match an old number;
 - `today` on a Wednesday starts on the next Saturday; on a Sunday, on the day before; a start
   date in the future wins over today;
 - a 10-hour step in 8-hour weekends is split 8 + 2 with `part` 1 of 2 and 2 of 2;
@@ -89,10 +94,12 @@ Spec §5.1, §5.2, §5.3 (the rule only), §5.6, §5.7. **Depends on:** nothing.
 - a step with `wait: { days: 1 }` ends its weekend, and the step after starts the next weekend;
   with `days: 10`, two weekends later;
 - a step with no `hours` is `noEstimate` and takes no time;
+- a step with the `helper` tool and one with `helper` text both land in `helpers`;
 - 1 hour a weekend on the family build stops at 260 with `tooLong`;
 - `vsTarget` says 2 late, 1 early, or 0.
 
-**Done when:** `npm test` passes; nothing outside `src/calendar/` and the types changed.
+**Done when:** `npm test` passes; nothing outside `src/calendar/`, the types and the spec's §4 and
+§5.2 tables changed.
 
 ---
 
@@ -101,7 +108,8 @@ Spec §5.1, §5.2, §5.3 (the rule only), §5.6, §5.7. **Depends on:** nothing.
 Spec §5.4, §5.5. **Depends on:** BC-01, PT-02 (#142). **Who:** mergecrew.
 
 **May touch:** `src/calendar/buy.ts` (new), `src/calendar/buy.test.ts` (new),
-`src/engine/stores.ts` (`WALK_IN_STORES`, `isWalkIn(link)`).
+`src/engine/stores.ts` (`WALK_IN_STORES`, `isWalkIn(link)`), `src/engine/tools.ts` and its test (the
+moved tool-cost rule), `src/pages/ToolsPage.tsx` (imports the moved rule only).
 
 **Do:**
 
@@ -109,11 +117,14 @@ Spec §5.4, §5.5. **Depends on:** BC-01, PT-02 (#142). **Who:** mergecrew.
   `PREFERRED_STORES`.
 - `buyLists(project, plan, settings, today, summary?, ownedTools?)`: per weekend, Buy this week
   and Order online (with the order date) from each line's step and its chosen option's link; tools
-  you don't have from `toolsFor`; `orderNow` (online orders due in the next 7 days or late, earliest
-  first). Lines of done steps and fully bought lines left out; part-bought lines with what's left
+  you don't have from `toolsFor`, by the Tools page's rule (move `inKit` and `toBuy` from
+  `ToolsPage.tsx` into `src/engine/tools.ts` so both count the same), on the weekend of the tool's
+  first step that isn't done, and `always` tools on the first weekend with work; `orderNow` (online
+  orders due in the next 7 days or late, earliest first). Lines of done steps and fully bought lines left out; part-bought lines with what's left
   (`summary` from PT-02). Without `summary`, every line counts as not bought.
 - `months(project, plan, settings, today, summary?, purchases?, ownedTools?)`: rows of §5.5
-  (To buy, Tools, Spent), from the earliest purchase month or this month to the finish month.
+  (To buy, Tools, Spent), from the earlier of this month and the first purchase's month to the
+  later of the finish month and the last purchase's month.
   Money rounded to cents at the end.
 
 **Tests** on the family sample: a Home Depot line is "Buy this week" on its step's weekend; an
@@ -164,8 +175,9 @@ Spec §7.1 (the page), §7.2 (without the buy lists and money), §7.3, §5.6, §
 **Depends on:** BC-01, BC-03, MW-02 (#128), MW-03 (#129). **Who:** mergecrew.
 
 **May touch:** `src/pages/CalendarPage.tsx` (new), `src/App.tsx` (the lazy page, `#calendar`,
-the tab and the More row), the More sheet component from MW-02, `src/styles.css`,
-`src/analytics.ts`, `scripts/shots.sh` (the Calendar at both widths, with a start date and one
+the tab and the More row: `PAGES`, and `MORE` for the More sheet, which MW-02 left inline in
+`App.tsx`), `src/styles.css`, `src/analytics.ts` (add `calendar` to its own `PAGES` list, so
+`routeOf` and `cleanUrl` keep `#calendar`), `scripts/shots.sh` (the Calendar at both widths, with a start date and one
 weekend off seeded), `README.md` (Analytics row; the pages list).
 
 **Do:**
@@ -250,27 +262,29 @@ and Save, and leaves the list; `npm test`, `typecheck` and `build` pass.
 
 Spec §5.3. **Depends on:** BC-01. **Who:** mergecrew (research for the waits).
 
-**May touch:** `src/modules/*.ts` (`helper` and `wait` on steps only), `src/engine/compose.test.ts`
-(the checks below), `src/pages/BuildPage.tsx` (one line under the hours: "Needs two people: …"),
+**May touch:** `src/modules/*.ts` and `src/engine/finishes.ts` (`helper`, `wait` and the `helper`
+tool on steps only), `src/engine/compose.test.ts` (the checks below), `src/pages/BuildPage.tsx` (one line under the hours: "Needs two people: …"),
 `README.md` (the step fields in "How it is built").
 
 **Do:**
 
-- `helper` on the steps where one person can't safely do it, with the reason: at least the wall
-  and ceiling panels, the bunk and its lift, the tanks, and lifting a roof fan or AC unit onto the
-  roof. List every step tagged in the PR.
+- `helper` on the steps where one person can't safely do it, with the reason. Every step that
+  already lists the `helper` tool gets a reason (8 family steps on 2026-12-09: `ac-hole`,
+  `rack-feet`, `ceiling-panels`, `bench`, `posts`, `cabinets`, `solar-panels`, `tv`); add the tool
+  and a reason where it is missing: at least the wall panels, the bunk and its lift, the tanks,
+  and lifting a roof fan onto the roof. List every step tagged in the PR.
 - `wait` only where a maker's data sheet or product page gives a cure time of a day or more
   before the next step loads or covers the work, with `ref` to that page. Look at least at the
   adhesives, sealants and finishes the build uses: Loctite PL Premium (`pl-premium`), the vinyl
   plank glue (`vinyl`), Dicor lap sealant (`dicor`), Sikaflex-252 (`flex-adhesive`), Titebond III
-  (`screws-glue`) and the polyurethane (`finish`; and FS-06's finish steps if they have landed).
+  (`screws-glue`) and the finish steps in `src/engine/finishes.ts` (`wall-finish`, `finish-parts`).
   No page found: no `wait`, and the PR says which were looked for.
 - The Build page shows the helper line and, for a wait, "Let it cure N days before the next step
   (maker's data sheet)".
 
 **Tests:** every `wait` in every module in every van has `days` of 1 or more, a `why`, and a `ref`
-starting with `https://`; every `helper` is 3 to 80 characters; the family build's plan at 8
-hours changes only where a wait ends a weekend (state the new weekend count in the PR).
+starting with `https://`; every `helper` is 3 to 80 characters; a step has `helper` text if and
+only if its `tools` include `helper`; the family build's plan at 8 hours changes only where a wait ends a weekend (state the new weekend count in the PR).
 
 **Done when:** `npm test` passes, and the build shot at the wall panels step shows the helper line
 legibly at both widths.

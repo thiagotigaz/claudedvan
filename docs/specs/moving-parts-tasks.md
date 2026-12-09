@@ -35,7 +35,7 @@ dependency moves it to `agent-ready`.
 | MP-04 | Setup map: Above and Rear doors tabs | MP-03 | mergecrew |
 | MP-05 | Setup map: Closed / Open switch that slides the drawers | MP-02, MP-04 | mergecrew |
 | MP-06 | Build 3D: tap a drawer to slide it; Open all / Close all | MP-02 | mergecrew |
-| MP-07 | Check: an open drawer hits nothing; aisle left beside it | MP-02 | mergecrew |
+| MP-07 | Check: an open drawer hits nothing; aisle left beside it | MP-02, #140 (the family builds' aisle drawers, owner picks the fix) | mergecrew |
 | MP-08 | Try it on a real iPhone and Android | MP-05, MP-06 | owner |
 
 Order: MP-01, then MP-02 and MP-03 in parallel, then MP-04, MP-06 and MP-07, then MP-05, then
@@ -43,9 +43,9 @@ MP-08.
 
 ### MP-01: Moving parts in the engine: `Solid.mover`, `Project.movers`, `placed()`
 
-Spec §4. Add `Solid.mover`, the `Mover` type and `Project.movers` to `src/engine/types.ts`; compose
-fills in `module`. Add `placed(solid, project, open)` in `src/engine/movers.ts`, where `open` is a
-fraction (0–1) or a map of mover id to fraction. Tests: a box with no mover never moves; a box with
+Spec §4. Add `Solid.mover` and the `Mover` type to `src/engine/types.ts`, and `Project.movers` to
+`Project` in `src/engine/compose.ts`; compose fills in `module`. Add `placed(solid, project, open)`
+in `src/engine/movers.ts`, where `open` is a fraction (0–1) or a map of mover id to fraction. Tests: a box with no mover never moves; a box with
 one moves by `fraction × travel` on each axis; an unknown mover id throws in tests. No module
 declares movers yet, so nothing on screen changes.
 
@@ -93,9 +93,16 @@ when a mover is built by this step. Then remove `compose`'s `open` option and `C
 
 ### MP-07: Check: an open drawer hits nothing; aisle left beside it
 
-Spec §8. One check per mover: fail when `placed(…, 1)` overlaps another solid present at the same
-step, naming it; for aisle drawers, an info line with the aisle left beside the open drawer, in
-inches. Tests with a sample where a drawer is made to hit the galley.
+Spec §8. **Depends on:** MP-02 and #140. Fully open, the aisle drawers of the family build (into the
+toilet cabinet) and of the bathroom-in-front build (into the galley) hit furniture, so #140 fixes
+those builds first and every sample still passes every check.
+
+The checks are made in `compose`, beside `doorCheck` and `fixtureClear`, not in a module's check
+list (the under-bed module composes before the galley and the bathroom). One check per mover: fail
+when `placed(…, 1)` overlaps another solid present at the same step, naming it; for drawers and the
+fridge tray that open into the aisle, an `ok` check whose value is the aisle left beside the open
+part, in inches (`Status` has no "info"). Tests with a sample where a drawer is made to hit the
+galley.
 
 ### MP-08: Try it on a real iPhone and Android (owner)
 
