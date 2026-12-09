@@ -122,14 +122,16 @@ totals.
 - The item name links to the store page, so a saved PDF opens the product.
 - A price that is an estimate prints "(estimate)" after it. Store subtotals in each heading;
   the grand total at the end matches the Budget's planned total.
-- Lines marked bought (`data/purchases.csv`, local only) print with the box ticked and "bought".
+- Lines bought, by the purchase tracker (`summarize(project, purchases)`, purchases kept in the
+  browser per ADR-0020), print with the box ticked and "bought"; part-bought lines print "part
+  bought".
 - Lines bought later (tanks, appliances) go in a last group, **Buy later**.
 
 **Cut list.**
 
 - **Boards to buy:** for each stock, the board diagrams at the length the shopping list buys
-  (the catalog item's `Length In`; 10 ft if it has none), packed the same way as the Cut list page
-  (`packBoards`). Each board is a full-width bar with its pieces and the offcut, and a ☐. The
+  (the catalog item's `Length In`; 96 in, 8 ft, if it has none, as `compose` buys), packed the
+  same way as the Cut list page (`packBoards`). Each board is a full-width bar with its pieces and the offcut, and a ☐. The
   heading says how many boards and of what length, and it matches the shopping list.
 - Then every part, by group, as on the Cut list page: ☐ · Part · Stock · Qty · Size · Notes ·
   Step.
@@ -243,8 +245,8 @@ own `K` by the outer value instead of replacing it.
 | Corner detail | 24 × 13 | 1:2.5 | 1.5 × 0.13 | 5.6 pt | 1.42 | 9.0 pt |
 | Floor | 13 × 4 | 1:1.5 | 1.3 × 0.075 | 4.7 pt | 1.71 | 10.5 pt |
 
-Sizes are the family build's bounds; other builds differ by a few inches, so the scale and boost
-are computed, not fixed. If a boost makes labels collide, the fix goes in the view (more room for
+Sizes are the family build's bounds on 2026-12-03; other builds differ by a few inches, so the
+scale and boost are computed, not fixed. If a boost makes labels collide, the fix goes in the view (more room for
 the callout column, or raising the 1.3" and 1.4" notes in Side to 1.5", which brings its boost
 to 1.26), never a smaller print size. Views are not split across pages.
 
@@ -293,8 +295,8 @@ A small print stylesheet (`src/print.css`) for every page:
 ## 4. Checking it
 
 - `npm run binder` (dev server running) runs `scripts/print.mjs` through headless Chrome, the way
-  `npm run shots` does, for two sample builds: the family build (bunk bed, drawings, 60 steps)
-  and a couple build (platform bed, no drawings). For each, under print media at paper width, it:
+  `npm run shots` does, for two sample builds: the family build (bunk bed, drawings, 64 steps on
+  2026-12-09) and a couple build (platform bed, no drawings). For each, under print media at paper width, it:
   - prints `SMALL <section> "<text>" <pt>` for any text under 8 pt, measured from the rendered
     page (SVG text: font size × the SVG's scale on screen);
   - prints `OVERLAP <section> "<a>" "<b>"` for any two text boxes that overlap inside a drawing

@@ -42,13 +42,14 @@ whose dependencies are open is `blocked`; the PR that closes its last dependency
 | FS-07 | Builds, files and `checkRecipe` keep finishes | 3 | FS-01, FS-03 | mergecrew |
 | FS-08 | Share link v2: finishes and swapped parts | 3 | FS-07 | mergecrew |
 | FS-09 | "Colours and finishes" on Setup | 4 | FS-06, FS-07, MW-03 (#129) | mergecrew |
-| FS-10 | Real colours in the Build page's 3D | 5 | FS-06, FS-07, PF-04 (#172), PF-05 (#173) | mergecrew |
+| FS-10 | Real colours in the Build page's 3D | 5 | FS-06, FS-07, FS-09, PF-04 (#172), PF-05 (#173) | mergecrew |
 | FS-11 | The family sample in Oxford White | 1 | FS-07 | mergecrew |
 | FS-12 | Try it on a phone; GA4 dimensions | — | FS-08 to FS-11 on dev | owner |
 
 FS-01 and FS-03 can start at once. FS-04 and FS-05 run in parallel after FS-03. FS-07 can
 run alongside FS-04 to FS-06. FS-09 and FS-10 both read `Project.finishes` and touch different
-pages. FS-11 can land any time after FS-07.
+pages; FS-10 comes after FS-09 because its click panel reuses FS-09's `FinishPicker`. FS-11 can land
+any time after FS-07.
 
 ---
 
@@ -310,7 +311,8 @@ adds primer and paint on Budget; the size table is within the plan's budget.
 
 ### FS-10: Real colours in the Build page's 3D
 
-Spec §9. **Depends on:** FS-06, FS-07, PF-04 (#172), PF-05 (#173). **Who:** mergecrew.
+Spec §9. **Depends on:** FS-06, FS-07, FS-09 (its `FinishPicker`), PF-04 (#172), PF-05 (#173).
+**Who:** mergecrew.
 
 **May touch:** `src/scene/colors.ts` (new, pure), `src/scene/colors.test.ts` (new),
 `src/scene/Build3D.tsx` and `src/scene/Scene.tsx` (use it), `src/pages/BuildPage.tsx` (click panel:

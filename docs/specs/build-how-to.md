@@ -1,6 +1,6 @@
 # Spec: step-by-step "how to" for every build step
 
-**Status:** Draft, for owner approval. Decision record: [ADR-0027](../adrs/0027-build-how-to.md).
+**Status:** Approved by the owner — 2026-12-09 (all recommendations, §13). Decision record: [ADR-0027](../adrs/0027-build-how-to.md).
 Tasks: [build-how-to-tasks.md](build-how-to-tasks.md).
 
 ## 1. In short
@@ -49,13 +49,15 @@ content lives, and the order in which modules get content.
 | Click a part | `Handlers.click` calls `setSel(id)` and tracks `part_clicked`. `describe()` returns `Described`: `kind`, `title`, `spec?`, `note?`, `step?` and priced `lines`. A part's `PartInfo` is `name`, `note?`, `items?`. Clicking only names the part. | `src/pages/BuildPage.tsx`, `src/engine/describe.ts`, `src/engine/types.ts` |
 | Show panel | Four toggles in `<div className="layers">`: `seeThrough` ("See inside the walls"), `only` ("Only this step"), `showAnchors` ("All fastening points"), `open` ("Slab and drawer out"). | `src/pages/BuildPage.tsx` |
 | Systems | `RunSystem` is `dc`, `main`, `ac`, `spk`, `cold`, `hot`, `fill`. `Fixture` has `system`. Solids and `PartInfo` have no system. | `src/engine/types.ts` |
-| Circuits | `circuits()` returns `OneLine`. A `Branch` has `id` (the run id), `label`, `system` (`dc`, `ac`, `main`, `pv`), `from` (`fuse-block`, `busbar`, `ac-panel`, `ccp`, `pv`), `wire`, `gauge`, `oneWayFt`, `amps`, `fuse`, `fuseFrom`, `maxFuse`, `dropPct`, `step`. `Feed` has `label`, `amps?`, `fuse?`, `page?`, `where?`. `OneLine` has `charging`, `battery?`, `feeders`, `dc`, `ac?`, `notes`. | `src/electrical/circuits.ts` |
+| Circuits | `circuits(input: CircuitsInput)` returns `OneLine`; `compose` already calls it and stores the result as `project.circuits`, so readers use that and never call `circuits()` again. A `Branch` has `id` (the run id), `label`, `system` (`dc`, `ac`, `main`, `pv`), `from` (`fuse-block`, `busbar`, `ac-panel`, `ccp`, `pv`), `wire`, `gauge`, `oneWayFt`, `amps`, `fuse`, `fuseFrom`, `maxFuse`, `dropPct`, `step`. `Feed` has `label`, `amps?`, `fuse?`, `page?`, `where?`. `OneLine` has `charging`, `battery?`, `feeders`, `dc`, `ac?`, `notes`. | `src/electrical/circuits.ts` |
 | Power parts | `PowerPart` has `kind` (`battery`, `main-fuse`, `switch`, `shunt`, `busbar`, `fuse-block`, `dcdc`, `inverter`, `inverter-charger`, `shore-charger`, `solar-controller`, `pv-breaker`, `station`, `feeder`, `transfer`), `id`, `label`, `item?`, `amps?`, `fuse?`, `wire?`, `ft?`. | `src/engine/types.ts` |
-| Runs | `Run` has `id`, `system`, `label`, `from`, `to`, `step`, `pts`, `item`, `ft?`. | `src/engine/types.ts` |
+| Runs | `Run` has `id`, `system`, `label`, `from`, `to`, `step`, `pts`, `item`, `ft?`. `from` and `to` are display labels ("Electrical bay", the fixture's label), not part ids. A fixture's run id is `run-<fixture id>`. | `src/engine/types.ts`, `src/modules/electrical.ts` |
 | Sources | `Cite` is `name`, `section?`, `url`. `CITES` is the registry of named sources. `HowStep.cite` carries them. Prices and links follow ADR-0008; rules follow ADR-0023. | `src/engine/types.ts`, `docs/specs/wiring-and-safety.md` §8 |
-| Wiring page | Not built yet: WS-10 in [wiring-and-safety-tasks.md](wiring-and-safety-tasks.md), address `#wiring`, lazy chunk. The wiring spec leaves wire colours and terminal-by-terminal diagrams out (§2) and lists them under "Later" (§15). This spec is that follow-up. | `docs/specs/wiring-and-safety.md` |
+| Wiring page | WS-10 in [wiring-and-safety-tasks.md](wiring-and-safety-tasks.md): address `#wiring`, lazy chunk. Each row links "Pulled in: step" to `#build/<step>`, and the Build page links "Wiring diagram" to `#wiring` on `wires` and `power-connect`. The wiring spec leaves wire colours and terminal-by-terminal diagrams out (§2) and lists them under "Later" (§15). This spec is that follow-up. | `docs/specs/wiring-and-safety.md`, `src/pages/WiringPage.tsx`, `src/components/OneLine.tsx` |
 | Phone Build page | `.stepnav` is a fixed bar on phones (buttons 44 px high); selects are 16 px (MW-03). | `src/styles.css`, `src/pages/BuildPage.tsx` |
-| Size | Pages are budgeted per ADR-0019; a lazy chunk is at most 15 KB gzip. | `docs/adrs/0019-phone-performance.md` |
+| Build address | `#build/<step>/<view>/<sel>/<n>`, where `n` is the instruction, counted from 1. The Build page already moves through a step's instructions one at a time (`sub`, `goSub`, the arrow keys, Play and Read aloud). | `src/pages/buildHash.ts` (`parseBuildHash`, `formatBuildHash`), `src/pages/BuildPage.tsx` |
+| Voice-over | Read aloud plays only clips recorded by `npm run voice`, keyed by the instruction's text. A changed `how` line stays silent until the owner records it again. | `src/components/speak.ts` |
+| Size | Pages are budgeted per ADR-0019. The phone-performance plan aims for 15 KB gzip per lazy page chunk (§4.1); the enforced limit is the `lazy` budget, 25 KB gzip, in `scripts/budget.json`, which only the owner changes. | `docs/specs/phone-performance.md`, `scripts/budget.json` |
 
 What stays: `how` as the list every module already writes, `show` and `view`, `check` and `tools`
 on `Step`, `circuits()` as the one source of wire size, amps and fuse, and the Show panel's four
@@ -97,9 +99,11 @@ Rules:
 - **`how` stays the fallback.** A step whose sub-steps have none of the new fields shows exactly
   what it shows today: the numbered list, `check`, `tools`. The new sub-step view (§10) only
   appears for a step with at least one authored field. Nothing extra is shown for the rest.
-- **The step-level fields stay.** `Step.tools` is the union the "Buy for this step" and tool lists
-  read. A sub-step's `tools` and `consumables` narrow it; they never add a catalog item the step
-  does not already list. A test enforces this.
+- **The step-level fields stay.** `Step.tools` is the union the tool lists read. A sub-step's
+  `tools` narrow it and never add a tool the step does not list. A sub-step's `consumables` and
+  catalog `parts` must be bought somewhere in this build (`project.bom`, any step), so no
+  sub-step adds a catalog item the build doesn't buy. Example: the fan's primer is `rust-primer`,
+  which the base module buys in step `clean`. A test enforces both.
 - **A sub-step names parts by id only.** Names, specs and prices come from `PartInfo` and the
   catalog (ADR-0008). Never a price or a number typed into text that the model can compute.
 - **`parts` ids that don't exist in the build are dropped silently**, like `needs` ids from
@@ -145,8 +149,8 @@ terminal: '+ post' }` to `{ part: 'class-t', terminal: 'input stud' }`.
 
 | What | From |
 |---|---|
-| The two ends' parts, and which exist in this build | `Run.from` and `Run.to`; `PowerPart.kind` and `id` for the bay |
-| Gauge, amps, fuse, voltage drop of a branch | `circuits()` `Branch` (`gauge`, `amps`, `fuse`, `dropPct`) matched by `Branch.id` = `Run.id` |
+| The two ends' parts, and which exist in this build | The source end from `Branch.from` (`fuse-block`, `busbar`, `ac-panel`, `ccp`, `pv`), mapped to the `PowerPart` id; the far end from the run id (`run-<fixture id>` names the fixture; `run-main` ends at the van's charging point). `PowerPart.kind` and `id` for the bay. Not `Run.from` and `Run.to`: those are display labels. A build with no power module still has its dc branches and the `run-main` feeder; it only lacks the battery bank's links. |
+| Gauge, amps, fuse, voltage drop of a branch | `project.circuits` `Branch` (`gauge`, `amps`, `fuse`, `dropPct`) matched by `Branch.id` = `Run.id` |
 | Length | `Run.ft` (= `Branch.oneWayFt`), never recomputed (the same rule `circuits()` follows) |
 | Feeders between busbar and fuse block, inverter, DC-DC, controller | `OneLine.feeders`; ratings from `PowerPart` |
 | The battery bank's main fuse, switch and shunt | `OneLine.battery` |
@@ -197,7 +201,8 @@ mergeable alone.
 2. **Roof and wall openings:** the roof fan (the worked example in §9), then the other holes: vents,
    windows, the shore inlet, cable glands.
 3. **Plumbing, propane and the rest:** water, hot water, propane locker, heater, then every
-   remaining module.
+   remaining module. Propane content (HT-12b) waits for the Propane slot and locker (HW-04,
+   HW-05) and the safety rules and kit (WS-08a, WS-08b), which change the same steps.
 
 **The rule for a module without content:** its steps keep today's flat `how` text, `check` and
 `tools`; the sub-step view isn't offered; `buildDetailCoverage()` (HT-13) lists every step with no
@@ -257,7 +262,8 @@ export type SystemId =
 
 - **Reuse `RunSystem`** for runs and map it: `dc` and `main` to `dc`; `ac` to `ac`; `cold` and
   `fill` to `plumbing-fresh`; `hot` to `plumbing-hot`; `spk` to `dc`. One pure function
-  `systemOfRun(run)`.
+  `systemOfRun(run)`. No `RunSystem` is grey, so `plumbing-grey` comes only from part tags
+  (below).
 - **Add a part-level tag**: `Solid.system?: SystemId` and `PartInfo.system?: SystemId`, set by
   modules for the parts they place. An untagged solid is `structure`.
 - **Steps** take the system of their module by default (`Step.system?`, overridable per sub-step
@@ -313,9 +319,10 @@ become sub-steps:
    holes, one per corner.
 3. *Cut with a jigsaw and a metal blade, from the roof.* 3D from above; a 2D template of the cut,
    drawn once, cited. Tools: `jigsaw`, `metal-blades`, `ladder`.
-4. *File the edge, prime it, let it dry.* Tools: `deburr`. Parts: primer, which the module's `bom`
-   does not list yet; HT-11 asks the owner before adding a catalog row. A `wait` with the drying
-   time from the primer's label, cited. No time invented.
+4. *File the edge, prime it, let it dry.* Tools: `deburr`. Consumable: `rust-primer`, already in
+   the catalog ("Bare edges of every hole you drill") and bought by the base module in step
+   `clean` (`src/modules/base.ts`), so no new catalog row is needed. A `wait` with the drying time
+   from the primer's label, cited. No time invented.
 5. *Seal and fasten.* 2D layer figure: butyl tape under the flange, screws, lap sealant over every
    screw and the flange edge. Consumables: `butyl-tape`, `dicor` (both already in the module's
    `bom`). Tool: `caulk-gun`.
@@ -341,11 +348,12 @@ side panel.
 **Links both ways.**
 
 - **Build to Wiring:** a "Wiring diagram" link on the `wires` and `power-connect` steps (WS-10
-  adds it); HT-14 makes it open on the row for the connection the sub-step makes.
-- **Wiring to Build:** a "Do this step" link on each Wiring page row, to the step and sub-step
-  that makes the connection (`Branch.step`).
-- Both use the existing `#wiring` and `#build` routes; the sub-step is part of the step address
-  (`#build/<step>/<n>`), not a new route.
+  added it, to `#wiring`); HT-14 makes it open on the row for the connection the sub-step makes.
+- **Wiring to Build:** each Wiring row links "Pulled in: step" to `#build/<step>` (WS-10,
+  `src/components/OneLine.tsx`); HT-14 turns it into a "Do this step" link to the step and
+  sub-step that makes the connection (`Branch.step`).
+- Both use the existing `#wiring` and `#build` routes; the sub-step is already part of the Build
+  address (`#build/<step>/<view>/<sel>/<n>`, built with `formatBuildHash`), not a new route.
 
 ## 11. Storage per module
 
@@ -361,21 +369,31 @@ detail: {
 }
 ```
 
-- Keyed by **step id and sub-step index**, so changing prose doesn't lose the figure. A test fails
-  if a key names a step or index that doesn't exist.
-- **`compose` merges** `detail` into the matching `HowStep`s. The generated parts (§4) are added
-  after, so hand-written values never override a model number; a conflict fails a test.
+- Keyed by **step id and sub-step index**, so changing prose doesn't lose the figure. The index
+  is the 0-based place in the `how` list the module itself returns. A module whose list depends
+  on its options (`power-connect` has a different number of lines per build) works out its
+  indices in its own `build`. A test fails if a key names a step or index that doesn't exist.
+- **`compose` merges** `detail` into the module's own `HowStep`s right after it pushes that
+  module's steps, **before** other modules' `extend` lines, Ford's rules (`applyManual`), the
+  finishes and the safety rules (`applySafety`, WS-08a) are appended. Those lines come after the
+  module's own, so they never shift an index. The merge is generic (HT-01), so every content
+  task uses it. The generated parts (§4) are added after, so hand-written values never override
+  a model number; a conflict fails a test.
+- **Keep the `how` texts.** Read aloud plays recorded clips keyed by text, so a changed line goes
+  silent until the owner runs `npm run voice`. Content goes into the new fields; a task that must
+  change a line lists it in its PR.
 - **Every figure and every number has a cite.** A figure with no `cite` fails the test.
-- **`src/modules/power.ts`** is about 590 lines and carries the most electrical detail. HT-04
+- **`src/modules/power.ts`** is about 600 lines and carries the most electrical detail. HT-04
   splits the new content into `src/modules/power-detail.ts` (data only, no logic) and leaves the
   steps where they are, so the step diff stays small. It is tested with the existing module
   tests and `src/engine/compose.test.ts`, which composes every module in every van.
 
 ## 12. Size, analytics, tests, non-goals
 
-- **Size.** The sub-step view, the figure component and the inside view are one lazy chunk, at
-  most 15 KB gzip each (ADR-0019). Every PR pastes the `npm run build` size table. Figures are
-  inline SVG or HTML, no images.
+- **Size.** The sub-step view, the figure component and the inside view are lazy chunks, aiming
+  for 15 KB gzip each (the phone-performance target) and never over the `lazy` budget of 25 KB
+  gzip in `scripts/budget.json` (ADR-0019; only the owner changes the budget). Every PR pastes the
+  `npm run build` size table. Figures are inline SVG or HTML, no images.
 - **Analytics.** A README Analytics row for every new event, as in the Compare tasks: for example
   `substep_next` (`step_id`, `index`), `inside_opened` (`part_id`), `system_layer` (`system`,
   `on`). No prices, names or recipe contents.
@@ -390,13 +408,15 @@ detail: {
   - No new dependency and no image files for figures.
   - No new route: `#wiring` and `#build` only.
 
-## 13. Open questions for the owner
+## 13. Owner's answers
 
-| # | Question | Options | Recommended |
+The owner took every recommendation on 2026-12-09.
+
+| # | Question | Options | Decision |
 |---|---|---|---|
-| 1 | Which wire colour convention? | A. Red for positive and black for negative, plus a named colour per 12 V circuit group. B. Red and black only. C. Match what the maker's cable comes in (the catalog's wire rows). | **B** to start. It matches what the catalog sells; a colour per circuit needs a source for each and can come later. |
-| 2 | Who reviews torque values and the makers' figures? | A. The owner reads each cited page. B. mergecrew cites, the owner spot-checks the first group (HT-04). C. A licensed electrician reviews the electrical group before the app shows it. | **B**, with **C** for HT-04 and HT-10 if the owner knows an electrician. The app never invents a torque. |
-| 3 | Does tapping a part open a panel or a full page? | A. A panel over Build (a sheet on phones). B. A page with its own address. | **A.** Back closes it; no new route. |
+| 1 | Which wire colour convention? | A. Red for positive and black for negative, plus a named colour per 12 V circuit group. B. Red and black only. C. Match what the maker's cable comes in (the catalog's wire rows). | **B**, red and black only, to start. It matches what the catalog sells; a colour per circuit needs a source for each and can come later. |
+| 2 | Who reviews torque values and the makers' figures? | A. The owner reads each cited page. B. mergecrew cites, the owner spot-checks the first group (HT-04). C. A licensed electrician reviews the electrical group before the app shows it. | **B**: mergecrew cites every value; the owner spot-checks the first electrical group (HT-04). **C** for HT-04 and HT-10 if the owner finds an electrician. The app never invents a torque. |
+| 3 | Does tapping a part open a panel or a full page? | A. A panel over Build (a sheet on phones). B. A page with its own address. | **A**, a panel (a sheet on phones). Back closes it; no new route. |
 
 ## 14. Risks
 
@@ -405,7 +425,7 @@ detail: {
 | A torque or terminal name is wrong | Every value has a `Cite`; none is written without one; the owner spot-checks (§13, question 2); wording rule of §5 |
 | Hand-written and generated numbers disagree | The merge never overrides the model; a test fails on a conflict; every connection is checked against `circuits()` |
 | Too much content at once | Content is per module, in the §6 order, with a coverage list; a module with none falls back |
-| The phone sub-step view is too heavy | A lazy chunk within 15 KB; figures are HTML or SVG; the phone shot at 390 px is the acceptance test |
+| The phone sub-step view is too heavy | A lazy chunk aiming for 15 KB, within the 25 KB `lazy` budget; figures are HTML or SVG; the phone shot at 390 px is the acceptance test |
 | Layers confuse the Show panel | They combine by one stated rule (§8); the four existing toggles keep their meaning |
 | Copyright of maker's manuals | Cite page numbers and use our own words and our own figures; copy no tables or drawings |
 

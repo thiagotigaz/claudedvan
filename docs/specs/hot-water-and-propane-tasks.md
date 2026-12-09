@@ -48,14 +48,15 @@ owner has no van yet (2026-12-03).
 | HW-05 | Propane appliances use the locker; the camp stove gets the propane alarm | HW-04 | mergecrew |
 | HW-06 | Induction plate on the galley counter | HW-01 | mergecrew |
 | HW-07 | A propane sample build | HW-05 | mergecrew |
-| HW-08 | The family build: hot water and inverter as the owner picks | HW-11, FB-06 (#67), FB-07 (#68), FB-10 (#90) | mergecrew |
-| HW-09 | Try it on a phone | HW-06, HW-07, HW-08 deployed | owner |
-| HW-10 | Family build: 120V or propane hot water, 2,000 or 3,000 W, side by side | HW-02, HW-05, FB-06 (#67) | mergecrew |
-| HW-11 | Pick the family build's hot water and inverter | HW-10 | owner |
+| HW-08 | The family build: 120V hot water and a 2,000 W inverter (owner's pick, 2026-12-07) | FB-06 (#67), FB-07 (#68), FB-10 (#90) | mergecrew |
+| HW-09 | Try it on a phone: the 120V hot water and the inverter | HW-08 deployed | owner |
+| HW-10 | Not needed: the owner picked 120V and 2,000 W on 2026-12-07 (spec, scope change) | — | — |
+| HW-11 | Not needed: see HW-10 | — | — |
 
 **Order.** HW-01, HW-03 and HW-04 start at once. HW-02 and HW-06 follow HW-01; HW-05 follows HW-04;
-HW-07 follows HW-05. HW-10 compares the family build's options once HW-02, HW-05 and FB-06 are in; the owner picks in HW-11; HW-08 then sets the pick. HW-01 and HW-08 edit
-`src/modules/power.ts` or the family recipe, which FB-06 and FB-07 also edit; HW-05 and HW-06 edit
+HW-07 follows HW-05. HW-08 sets the owner's pick of 2026-12-07 (120V tank, 2,000 W inverter; spec,
+scope change), so it no longer waits on HW-10 and HW-11. HW-03 to HW-07 are options for other
+campers; the family build uses none of them. HW-01 and HW-08 edit `src/modules/power.ts` or the family recipe, which FB-06 and FB-07 also edit; HW-05 and HW-06 edit
 `src/modules/galley.ts`, which FB-10 also edits; HW-04 edits `src/scene/Scene.tsx`, which FB-01
 (#92), MW-04 (#130) and FS-10 (#190) also edit. Whichever lands second rebases; keep each edit to
 its own lines.
@@ -298,7 +299,9 @@ Spec §6.7. **Depends on:** HW-05. **Who:** mergecrew.
 
 ### HW-08: The family build: hot water and inverter as the owner picks
 
-Spec §6.8, §11. **Depends on:** HW-11, FB-06 (#67), FB-07 (#68), FB-10 (#90). **Who:** mergecrew.
+Spec §6.8, §11. **Depends on:** FB-06 (#67), FB-07 (#68), FB-10 (#90). **Who:** mergecrew. The owner
+picked 120V-2000 on 2026-12-07 (spec, scope change), so this task sets that variant with no HW-10
+or HW-11, and the camp stove's CO alarm comes from the safety kit (WS-08b), not HW-05.
 
 **May touch:** `src/recipes/index.ts` (`family-four-transit` only),
 `docs/adrs/0012-owner-family-build.md`, `src/engine/compose.test.ts`.
@@ -324,19 +327,22 @@ the hot line starts at the heater and reaches the sink.
 
 ### HW-09: Try it on a phone (owner)
 
-**Depends on:** HW-06, HW-07 and HW-08 deployed. **Who:** owner. **May touch:** nothing; problems go
-in new issues.
+**Depends on:** HW-08 deployed. **Who:** owner. **May touch:** nothing; problems go in new issues.
 
-**Do:** on a phone, open the family build: Setup (Hot water, Propane, Galley stove), the checks,
-Budget's hot water lines, the Build steps `hot-water` and the plumbing step. Open the propane
-sample and walk its four propane steps. Swap the family build to the propane water heater and
-back.
+**Do:** on a phone, open the family build: Setup (Hot water, and the 2,000 W inverter under
+Batteries and charging), the checks (`inverter-size` and the water heater's), Budget's hot water
+lines, the Build steps `hot-water`, `wh-relief-hole` and the plumbing step. Swap the inverter to
+1,000 W: `inverter-size` warns and names the water heater; swap back. The propane, shower and
+induction options get their own phone check if a later plan brings them into a build.
 
 **Done when:** each problem found is a `bug` issue in the milestone with a screenshot.
 
 ---
 
 ### HW-10: Family build: 120V or propane hot water, 2,000 or 3,000 W, side by side
+
+Not needed: the owner picked 120V-2000 on 2026-12-07 (spec, scope change). Kept here as the plan
+was approved.
 
 Spec §6.8, §11. **Depends on:** HW-02, HW-05, FB-06 (#67). **Who:** mergecrew.
 
@@ -358,6 +364,8 @@ and the spec if a number in it is wrong. No change to the family recipe.
 ---
 
 ### HW-11: Pick the family build's hot water and inverter (owner)
+
+Not needed: see HW-10.
 
 **Depends on:** HW-10. **Who:** owner.
 

@@ -219,9 +219,9 @@ filter (`vanGroups`). Picking another van composes `{ ...recipe, van }` in memor
 | From | Opens with |
 |---|---|
 | Setup's "Compare builds" tab | the remembered columns |
-| The address `#compare` | the remembered columns; Setup's tab shows Compare. Switching Setup's mode writes `#compare` or `#setup`, so Back works. |
+| The address `#compare` | the remembered columns; Setup's tab shows Compare. Switching Setup's mode writes `#compare` or `#setup`, so Back works. The address alone sets the mode, so `camper-workbench.setup.mode` is no longer kept. |
 | My builds: "Compare builds" under the list, next to "New build" (not on each row, see #122) | A your build, B your most recently changed other build |
-| Explore: "Compare with your build" in an opened card's note | A your build, B that card's build |
+| Explore: "Compare with your build" in an opened card's note | A your build, B that card's build. It leaves the card's preview first, so A is the build you own, not the card. |
 | A comparison link (§9) | the link's builds |
 
 ## 8. Screens
@@ -326,7 +326,8 @@ open. Floor plans side by side at one scale, as today.
 - **Opening:** like `#share/`: read on load and on `hashchange`, then the hash becomes `#compare`
   so a reload or analytics never sees the payload. The builds fill "From the link" columns in
   their order; your own builds and active build don't change. Each has "Save as my build", which
-  adds it the way "Use this build" does (`build_created`, source `compare`).
+  adds it to My builds (`build_created`, source `compare`) and **keeps your open build open**, so
+  column A doesn't change (owner, 2026-12-09). "Use this build" on a shared build still opens it.
 - **Copying:** "Share this comparison" copies the link the way Setup's share bar does, and says
   "Link copied. It holds the builds, not what you bought or finished."
 - **Length:** the family build's share link is 1,001 characters today (measured 2026-12-04), so

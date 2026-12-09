@@ -25,7 +25,12 @@ dependency moves it to `agent-ready`.
   `-phone.png` (390 px) shots, and put the before and after in the PR. No sideways scroll at
   390 px; selects 16 px and buttons 44 px on phones (MW-03).
 - **Size** (ADR-0019, spec §12): paste the `npm run build` size table before and after. Each new
-  view is a lazy chunk of at most 15 KB gzip.
+  view is a lazy chunk aiming for 15 KB gzip and never over the `lazy` budget (25 KB) in
+  `scripts/budget.json`. Never edit `scripts/budget.json`; if a chunk goes over, shrink it or stop
+  and open an issue for the owner.
+- **Keep the `how` texts.** Read aloud plays recorded clips keyed by text
+  (`src/components/speak.ts`), so a changed line goes silent until the owner runs
+  `npm run voice`. Put content in the new fields; list any changed line in the PR.
 - **Analytics:** each new event or param gets its README Analytics row in the same PR. No prices,
   names or recipe contents.
 - **Checks:** `npm test`, `npm run typecheck` and `npm run build` pass, locally and in CI.
@@ -36,10 +41,10 @@ dependency moves it to `agent-ready`.
 
 | Id | Title | Depends on | Who |
 |---|---|---|---|
-| HT-01 | Sub-step model: extended `HowStep` and the fallback | — | mergecrew |
+| HT-01 | Sub-step model: extended `HowStep`, the `detail` merge and the fallback | — | mergecrew |
 | HT-02 | Sub-step view: one at a time, phone layout, parts and tools, the check | HT-01, MW-03 (#129) | mergecrew |
-| HT-03 | Electrical connections generated from `circuits()` and `Run` | HT-01 | mergecrew |
-| HT-04 | Cited content for `power-connect` and `power-mount` | HT-01, HT-03 | mergecrew |
+| HT-03 | Electrical connections generated from `project.circuits` | HT-01 | mergecrew |
+| HT-04 | Cited content for `power-connect` and `power-mount` | HT-01, HT-03, WS-08a (#357) | mergecrew |
 | HT-05 | "Before power on" checks | HT-04 | mergecrew |
 | HT-06 | A 2D connection figure component | HT-02, HT-03 | mergecrew |
 | HT-07 | Click a part to open its inside: power cupboard and fuse block | HT-03, HT-06 | mergecrew |
@@ -47,9 +52,10 @@ dependency moves it to `agent-ready`.
 | HT-09 | Layer toggles on step text and lists | HT-02, HT-08 | mergecrew |
 | HT-10 | Solar, AC and fuse block content | HT-04, HT-06 | mergecrew |
 | HT-11 | Roof and wall openings: the fan example | HT-02, HT-06 | mergecrew |
-| HT-12 | Plumbing and propane content | HT-02, HT-06 | mergecrew |
-| HT-13 | The remaining modules, with a coverage check | HT-10, HT-11, HT-12 | mergecrew |
-| HT-14 | Two-way links with the Wiring page | HT-04, WS-10 | mergecrew |
+| HT-12 | Water and hot water content (the 120V heater included) | HT-02, HT-06 | mergecrew |
+| HT-12b | Propane content | HT-02, HT-06, HW-04 (#240), HW-05 (#241), WS-08a (#357), WS-08b (#358) | mergecrew |
+| HT-13 | The remaining modules, with a coverage check | HT-10, HT-11, HT-12, HT-12b | mergecrew |
+| HT-14 | Two-way links with the Wiring page | HT-04, WS-10 (#233) | mergecrew |
 | HT-15 | Try it on a phone | HT-02 to HT-14 on dev | owner |
 
 HT-01 starts first. After it, HT-02, HT-03 and HT-08 can run in parallel. HT-04 to HT-07 follow
@@ -59,14 +65,31 @@ both add to the power content (in `src/modules/power-detail.ts`, so the steps do
 later PR rebases. HT-14 waits for WS-10 (the Wiring page, in
 [wiring-and-safety-tasks.md](wiring-and-safety-tasks.md)); every other task can ship before it.
 
+Other plans touch the same steps:
+
+- **WS-08a** (#357) appends cited safety lines to `power-mount`, `power-connect`, the propane
+  steps and `heater-holes` with `applySafety`, after `applyManual`. HT-04 waits for it and never
+  restates those rules; it reuses their `CITES` ids. The `detail` merge runs before those lines
+  are added (spec §11), so they never shift an index.
+- **WS-08b** (#358) moves the propane and CO alarm lines into a new `safety-kit` step, and HW-04
+  and HW-05 (#240, #241) change the propane parts, so the propane content is its own task,
+  HT-12b, after them.
+- **WS-08c** (#359) adds `Check`s. HT-05's `prePowerChecks` are sub-step checks, never pushed to
+  `project.checks`.
+- **MP-06** (#370) replaces the "Slab and drawer out" toggle (`open`) with Open all / Close all
+  and makes a tap on a moving part slide it. HT-07 and HT-08 follow what it leaves. The power
+  cupboard is not a moving part, so tapping it still opens its inside.
+
 ---
 
 ### HT-01: Sub-step model: extended `HowStep` and the fallback
 
-Spec §3. **Depends on:** nothing. **Who:** mergecrew.
+Spec §3, §11. **Depends on:** nothing. **Who:** mergecrew.
 
-**May touch:** `src/engine/types.ts` (`HowStep`, `Figure`, `Connection`, `Terminal`, `SystemId`),
-`src/howto/model.ts` (new), `src/howto/model.test.ts` (new), `src/engine/compose.test.ts`.
+**May touch:** `src/engine/types.ts` (`HowStep`, `Figure`, `Connection`, `Terminal`, `SystemId`,
+`Contribution.detail`), `src/howto/model.ts` (new), `src/howto/model.test.ts` (new),
+`src/howto/detail.ts` (new), `src/howto/detail.test.ts` (new), `src/engine/compose.ts` (call the
+merge), `src/engine/compose.test.ts`.
 
 **Do:**
 
@@ -75,12 +98,19 @@ Spec §3. **Depends on:** nothing. **Who:** mergecrew.
   in §3, §4, §8 and §9.
 - `hasDetail(step)`: true when any sub-step of the step has a field beyond `text`, `show`, `view`
   and `cite`. Pure, in `src/howto/model.ts`.
-- `subStepTools(step, i)` and similar helpers that keep a sub-step's tools and consumables inside
-  the step's `tools` and `needs`.
+- A helper that reports a sub-step tool that isn't in `Step.tools`, and a `consumables` or
+  catalog `parts` id the build never buys (`project.bom`, any step; spec §3). 3D part ids not in
+  the build are dropped silently.
+- `Contribution.detail` (spec §11) and `mergeDetail` in `src/howto/detail.ts`, called in
+  `compose` right after a module's steps are pushed, before `extend`, `applyManual`, the finishes
+  and `applySafety` add their lines. A key naming a step the module didn't return, or an index
+  past its list, is reported as a compose problem. Every content task uses this merge.
 - No module, page or step text changes.
 
 **Tests:** every module composes in every van with no change; `hasDetail` is false for every step
-today; a sub-step listing a tool that isn't in `Step.tools` is reported by the helper.
+today; a sub-step listing a tool that isn't in `Step.tools` is reported by the helper, and
+`rust-primer` is accepted on the family sample's `fan` step; a detail key naming a missing step
+or index is reported; lines added by `extend` stay after the module's own, untouched.
 
 **Done when:** `npm test` and `npm run typecheck` pass and the app looks the same.
 
@@ -103,20 +133,21 @@ Spec §3, §10. **Depends on:** HT-01, MW-03 (#129). **Who:** mergecrew.
 - On desktop the sub-step list sits beside the 3D, the current one highlighted. The sub-step's
   `show` and `view` drive the 3D through `spot()`.
 - A step with no detail shows exactly what it shows today.
-- `progress.ts`: next, back and "where am I" as pure functions; the address carries the index
-  (`#build/<step>/<n>`).
+- `progress.ts`: next, back and "where am I" as pure functions; the address already carries the
+  index (`#build/<step>/<view>/<sel>/<n>`, `n` from 1, `src/pages/buildHash.ts`). Build on the
+  page's existing `sub`, `goSub`, arrow keys, Play and Read aloud rather than a second copy.
 - Analytics: `substep_next` with `step_id` and `index`.
 
 **Tests,** first: `progress.ts` boundaries (first, last, out-of-range index in the address); a step
 with no detail renders the same list as before.
 
 **Done when:** a test step with detail shows one sub-step at a time at 390 px with no sideways
-scroll, and every existing step is unchanged in the shots. The size table shows the chunk at most
-15 KB gzip.
+scroll, and every existing step is unchanged in the shots. The size table shows the chunk aiming
+for 15 KB gzip and within the `lazy` budget.
 
 ---
 
-### HT-03: Electrical connections generated from `circuits()` and `Run`
+### HT-03: Electrical connections generated from `project.circuits`
 
 Spec §4. **Depends on:** HT-01. **Who:** mergecrew.
 
@@ -124,18 +155,21 @@ Spec §4. **Depends on:** HT-01. **Who:** mergecrew.
 
 **Do:**
 
-- `connectionsOf(project)`: for each `Branch` of `circuits(project)`, a `Connection` whose ends come
-  from `Run.from` and `Run.to` and the `PowerPart` kinds, whose gauge, amps and fuse come from the
-  `Branch`, and whose length is `Run.ft`. For feeders and the battery bank, from `OneLine.feeders`
-  and `OneLine.battery`.
+- `connectionsOf(project)`: for each `Branch` of `project.circuits` (the `OneLine` that `compose`
+  already stores; `circuits()` takes a `CircuitsInput`, so don't call it again), a `Connection`
+  whose source end comes from `Branch.from` mapped to a `PowerPart` id and whose far end is the
+  fixture named by the run id (`run-<fixture id>`), whose gauge, amps and fuse come from the
+  `Branch`, and whose length is `Run.ft`. `Run.from` and `Run.to` are display labels, not part
+  ids. For feeders and the battery bank, from `OneLine.feeders` and `OneLine.battery`.
 - Each connection carries its `run` and `branch` ids and the `order` the model can say: the
   battery's plus last, fuses after the wires.
 - Terminal names, torque, colour and lug stay empty. Hand-written content fills them (HT-04).
-- Reads `circuits()`; never changes it.
+- Reads `project.circuits`; never changes `circuits()`.
 
 **Tests,** first, over every sample in every van: each connection names a `Branch` and a `Run`
 that exist; gauge, fuse and length equal the `Branch` and the `Run`; no `Branch` is missing a
-connection; a build with no power module returns an empty list.
+connection; a build with no power module (7 of the 8 samples on 2026-12-09) still gets one
+connection per dc branch and the `run-main` feeder, and no battery-bank links.
 
 **Done when:** `npm test` passes; no existing check or total changes.
 
@@ -143,21 +177,21 @@ connection; a build with no power module returns an empty list.
 
 ### HT-04: Cited content for `power-connect` and `power-mount`
 
-Spec §4, §11. **Depends on:** HT-01, HT-03. **Who:** mergecrew.
+Spec §4, §11. **Depends on:** HT-01, HT-03, WS-08a (#357). **Who:** mergecrew.
 
-**May touch:** `src/modules/power-detail.ts` (new, data only), `src/modules/power.ts` (read the
-`detail` map and merge it; the steps stay), `src/engine/compose.ts` (merge a module's `detail`
-into the matching `HowStep`s, generated connections after), `src/engine/types.ts` (`CITES` entries
-for the makers' manuals), `src/howto/detail.ts` (new), `src/howto/detail.test.ts` (new),
-`src/engine/compose.test.ts`.
+**May touch:** `src/modules/power-detail.ts` (new, data only), `src/modules/power.ts` (return the
+`detail` map with its steps; the steps stay), `src/engine/compose.ts` (append the generated
+connections after the merge), `src/engine/types.ts` (`CITES` entries for the makers' manuals),
+`src/howto/detail.ts`, `src/howto/detail.test.ts`, `src/engine/compose.test.ts`.
 
 **Do:**
 
 - The `detail` map of §11 for the `power-connect` and `power-mount` steps: terminal names, torque
   values, lug types and the connecting order, from the manuals of the parts the module places.
   Every value has a `Cite`; a value that can't be sourced is left out and listed in the PR.
-- `compose` merges `detail` into `HowStep`s and appends the generated connections of HT-03. A
-  hand-written value never overrides a model number; a conflict fails the test.
+- HT-01's merge puts `detail` into the module's own `HowStep`s; this task appends the generated
+  connections of HT-03. A hand-written value never overrides a model number; a conflict fails the
+  test. The safety lines WS-08a adds to these steps are not restated.
 - The first power-up sequence: every fuse out, then in one at a time.
 - Wire colour waits for the owner's answer (spec §13, question 1).
 
@@ -165,7 +199,8 @@ for the makers' manuals), `src/howto/detail.ts` (new), `src/howto/detail.test.ts
 without a `Cite` fails; a conflict with `circuits()` fails; the module composes in every van.
 
 **Done when:** the `power-connect` step shows its sub-steps with terminals, torque and order in
-the sub-step view (HT-02), and `npm test` passes. The owner spot-checks the cited values (spec §13,
+the sub-step view (HT-02; HT-02 is not a dependency, so whichever of the two merges second posts
+the shot), and `npm test` passes. The owner spot-checks the cited values (spec §13,
 question 2).
 
 ---
@@ -214,8 +249,9 @@ Spec §4, §9. **Depends on:** HT-02, HT-03. **Who:** mergecrew.
 **Tests,** first: `layout.ts` puts no two boxes on top of each other for the power cupboard on
 every sample; every connection appears once.
 
-**Done when:** the `power-connect` figure is readable at 390 px in the phone shot, and the size
-table shows the chunk at most 15 KB gzip.
+**Done when:** the `power-connect` figure is readable at 390 px in the phone shot (it needs
+HT-04's content, which is not a dependency, so whichever of the two merges second posts the
+shot), and the size table shows the chunk aiming for 15 KB gzip and within the `lazy` budget.
 
 ---
 
@@ -225,8 +261,9 @@ Spec §7. **Depends on:** HT-03, HT-06. **Who:** mergecrew.
 
 **May touch:** `src/engine/describe.ts` (`Inside`), `src/engine/types.ts` (`PartInfo.inside`),
 `src/howto/inside.ts` (new), `src/howto/inside.test.ts` (new), `src/components/InsideView.tsx`
-(new, lazy), `src/pages/BuildPage.tsx`, `src/modules/power.ts` (mark the cupboard and fuse block as
-openable), `README.md` (Analytics row).
+(new, lazy), `src/pages/BuildPage.tsx`, `src/modules/underbed.ts` (mark the `power-cupboard` as
+openable: its solid and `PartInfo` live there), `src/modules/power.ts` (mark the `fuse-block` as
+openable: `bayBoxes` packs it and its `PartInfo` is there), `README.md` (Analytics row).
 
 **Do:**
 
@@ -251,8 +288,8 @@ Spec §8. **Depends on:** HT-01. **Who:** mergecrew.
 
 **May touch:** `src/howto/systems.ts` (new), `src/howto/systems.test.ts` (new),
 `src/engine/types.ts` (`Solid.system?`, `PartInfo.system?`, `Step.system?`),
-`src/pages/BuildPage.tsx` (the Systems group in the Show panel and the 3D fade), `src/styles.css`,
-`README.md` (Analytics row).
+`src/pages/BuildPage.tsx` (the Systems group in the Show panel), `src/scene/Build3D.tsx` (the
+fade: each solid's opacity is set there), `src/styles.css`, `README.md` (Analytics row).
 
 **Do:**
 
@@ -261,12 +298,14 @@ Spec §8. **Depends on:** HT-01. **Who:** mergecrew.
   file); an untagged solid is `structure`. If that touches too many modules, tag electrical and
   plumbing first and file the rest.
 - A "Systems" toggle group in the Show panel. A system switched off fades; "Only this system"
-  hides. It combines with `seeThrough`, `only`, `showAnchors` and `open` by the rule in §8.
+  hides. It combines with `seeThrough`, `only`, `showAnchors` and `open` by the rule in §8 (or
+  with Open all / Close all, if MP-06 has replaced `open`).
 - State in `BuildPage`, optionally in `localStorage` (ids only). Never in a recipe or a link.
 - Analytics: `system_layer` with `system` and `on`.
 
-**Tests,** first: every `RunSystem` maps to a `SystemId`; `systemsPresent` lists none for a build
-with no plumbing; the state helper never reaches `Recipe`.
+**Tests,** first: every `RunSystem` maps to a `SystemId` (no `RunSystem` is grey, so
+`plumbing-grey` only comes from part tags); `systemsPresent` lists none for a build with no
+plumbing; the state helper never reaches `Recipe`.
 
 **Done when:** switching 12 V off fades the wires and the cupboard in the family sample; the four
 old toggles behave as before.
@@ -278,7 +317,9 @@ old toggles behave as before.
 Spec §8. **Depends on:** HT-02, HT-08. **Who:** mergecrew.
 
 **May touch:** `src/howto/filter.ts` (new), `src/howto/filter.test.ts` (new),
-`src/pages/BuildPage.tsx`, `src/components/SubSteps.tsx`, `src/components/Buy.tsx`.
+`src/pages/BuildPage.tsx` (the "Buy for this step" list, `stepLines`),
+`src/components/SubSteps.tsx`.
+`src/components/Buy.tsx` only renders the lines (`LineRow`, `BuyButton`) and needs no change.
 
 **Do:**
 
@@ -290,8 +331,9 @@ Spec §8. **Depends on:** HT-02, HT-08. **Who:** mergecrew.
 **Tests,** first: filtering never removes a line from the project's totals; a step with no tags
 returns unchanged; "all systems on" returns the step unchanged.
 
-**Done when:** with only 12 V on, the `power-connect` step lists no plumbing lines, and totals are
-unchanged.
+**Done when:** on a step that mixes systems (the family sample's `hot-water` step: hot-water
+plumbing and a 120V outlet), turning Hot water off hides its plumbing lines in "Buy for this
+step", and the totals are unchanged.
 
 ---
 
@@ -300,7 +342,8 @@ unchanged.
 Spec §4, §6 (group 1). **Depends on:** HT-04, HT-06. **Who:** mergecrew.
 
 **May touch:** `src/modules/power-detail.ts`, `src/modules/solar.ts`, `src/modules/electrical.ts`,
-`src/modules/power.ts` (the `detail` hook only), `src/engine/types.ts` (`CITES`),
+`src/modules/climate.ts` (`ac-finish`), `src/modules/power.ts` (the `detail` hook only),
+`src/engine/types.ts` (`CITES`),
 `src/howto/detail.test.ts`.
 
 **Do:**
@@ -312,7 +355,8 @@ Spec §4, §6 (group 1). **Depends on:** HT-04, HT-06. **Who:** mergecrew.
 
 **Tests:** as HT-04, over these steps.
 
-**Done when:** every electrical step with a `Branch` has sub-steps, or is listed in the PR as
+**Done when:** every electrical step with a `Branch` (every `Branch.step` is `wires` today) and
+the solar, AC and fuse-block lines named above have sub-steps, or are listed in the PR as
 missing a source. The owner spot-checks (spec §13, question 2).
 
 ---
@@ -329,43 +373,71 @@ figures as data), `src/howto/figures.test.ts` (new), `src/engine/types.ts` (`CIT
 - The `fan` step as the six sub-steps of §9: view, tools, consumables, checks, the primer wait and
   the layer figure of the seal, each cited. The existing four `how` lines and the `check` stay the
   source of the text.
-- A primer is not in the module's `bom`; ask the owner before adding a catalog row (the task does
-  not edit `data/*.csv` without that answer).
+- The primer is `rust-primer`, already in the catalog and bought by the base module in step
+  `clean` (`src/modules/base.ts`); no catalog row is added. The drying time comes from its label,
+  cited.
 - The same pattern for other holes the modules place (shore inlet and cable glands where they have
   steps).
 
-**Tests:** every figure has a `Cite`; every named tool and consumable is in the step's `tools` or
-`bom`; the module composes in every van.
+**Tests:** every figure has a `Cite`; every named tool is in the step's `tools` and every
+consumable is bought somewhere in the build (`project.bom`); the module composes in every van.
 
 **Done when:** the fan step walks through six sub-steps at 390 px, each with its picture, and the
 catalog is unchanged.
 
 ---
 
-### HT-12: Plumbing and propane content
+### HT-12: Water and hot water content (the 120V heater included)
 
-Spec §6 (group 3), §9. **Depends on:** HT-02, HT-06. **Who:** mergecrew.
+Spec §6 (group 3), §9. **Depends on:** HT-02, HT-06. **Who:** mergecrew. Propane is HT-12b.
 
 **May touch:** `src/modules/water.ts`, `src/modules/plumbing.ts`, `src/modules/hotwater.ts`,
-`src/modules/galley.ts`, `src/howto/figures.ts`, `src/engine/types.ts` (`CITES`).
+`src/modules/galley.ts`, `src/modules/bathroom.ts`, `src/modules/base.ts` (the water lines and
+checks only), `src/howto/figures.ts`, `src/engine/types.ts` (`CITES`).
 
 **Do:**
 
-- Authored sub-steps for the fresh, grey and hot water runs, the water heater and its propane
-  line, and the propane cylinder and regulator, each with its picture kind from §9 and a cite for
-  every rule or number.
-- The leak-test and "soapy water" checks the modules already carry become the sub-step's `check`.
+- Authored sub-steps for the fresh, grey and hot water runs and the 120V water heater
+  (`water-heater-120v`: `wh-relief-hole` and `hot-water`, cited from its maker's installation
+  manual, the URL in [hot-water-and-propane.md](hot-water-and-propane.md)), and the water side of
+  the propane heater, each with its picture kind from §9 and a cite for every rule or number.
+- The pressure-test and drip checks the modules already carry become the sub-step's `check`.
 - No number or standard is invented; a missing source is listed in the PR.
 
-**Tests:** as HT-11, plus `water.test.ts` unchanged.
+**Tests:** as HT-11, plus `water.test.ts` and `hotwater.test.ts` unchanged.
 
-**Done when:** the plumbing and propane steps with content open as sub-steps; the rest fall back.
+**Done when:** the water and hot water steps with content open as sub-steps; the rest fall back.
+
+---
+
+### HT-12b: Propane content
+
+Spec §6 (group 3), §9. **Depends on:** HT-02, HT-06, HW-04 (#240), HW-05 (#241), WS-08a (#357),
+WS-08b (#358). **Who:** mergecrew.
+
+**May touch:** `src/modules/hotwater.ts`, `src/modules/galley.ts`, the propane module HW-04 adds,
+`src/howto/figures.ts`, `src/engine/types.ts` (`CITES`).
+
+**Do:**
+
+- Read what HW-04, HW-05, WS-08a and WS-08b left: the propane steps (locker, cylinder, regulator,
+  line), the propane lines `applySafety` adds and the alarm in the `safety-kit` step. Don't
+  restate those rules; reuse their `CITES` ids.
+- Authored sub-steps for the locker and its floor vent, the cylinder and regulator, the line to
+  each appliance and the leak test, with the picture kinds of §9.
+- The "soapy water" check becomes the sub-step's `check`. Every number has a `Cite`; a value with
+  no source is left out and listed in the PR.
+
+**Tests:** as HT-11; `hotwater.test.ts` and `compose.test.ts` pass unchanged.
+
+**Done when:** the propane steps open as sub-steps with a picture each; steps without content fall
+back to today's list.
 
 ---
 
 ### HT-13: The remaining modules, with a coverage check
 
-Spec §6, §11. **Depends on:** HT-10, HT-11, HT-12. **Who:** mergecrew.
+Spec §6, §11. **Depends on:** HT-10, HT-11, HT-12, HT-12b. **Who:** mergecrew.
 
 **May touch:** every file in `src/modules/` that has steps without detail, `src/howto/coverage.ts`
 (new), `src/howto/coverage.test.ts` (new).
@@ -386,17 +458,18 @@ Spec §6, §11. **Depends on:** HT-10, HT-11, HT-12. **Who:** mergecrew.
 
 ### HT-14: Two-way links with the Wiring page
 
-Spec §10. **Depends on:** HT-04, WS-10. **Who:** mergecrew.
+Spec §10. **Depends on:** HT-04, WS-10 (#233). **Who:** mergecrew.
 
 **May touch:** `src/pages/BuildPage.tsx`, `src/pages/WiringPage.tsx` (created by WS-10),
 `src/howto/links.ts` (new), `src/howto/links.test.ts` (new).
 
 **Do:**
 
-- WS-10 adds a "Wiring diagram" link on the `wires` and `power-connect` steps; make it open
-  `#wiring` on the row for the connection the current sub-step makes.
-- A "Do this step" link on each Wiring row, to `#build/<step>/<n>` from `Branch.step` and the
-  connection's sub-step.
+- WS-10 added a "Wiring diagram" link to `#wiring` on the `wires` and `power-connect` steps;
+  make it open the Wiring page on the row for the connection the current sub-step makes.
+- WS-10 also links each Wiring row's "Pulled in: step" to `#build/<step>`
+  (`src/components/OneLine.tsx`); turn it into "Do this step", to the connection's sub-step,
+  built with `formatBuildHash` (`#build/<step>/<view>/<sel>/<n>`) from `Branch.step`.
 - `links.ts`: pure address building and parsing for both directions.
 
 **Tests,** first: every `Branch.step` in every sample resolves to a step that exists; an

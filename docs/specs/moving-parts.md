@@ -74,6 +74,8 @@ interface Mover {
   ref?: string;
   note?: string;
 }
+
+// src/engine/compose.ts
 interface Project { /* … */ movers: Mover[] }
 ```
 
@@ -86,7 +88,7 @@ interface Project { /* … */ movers: Mover[] }
   length from `slideFor` (`source: 'design'`, the note names the slide). The kitchen slab keeps
   `slab.travel`. A part whose slide is unknown uses `estimate` with a note. The 0.75 goes.
 - `compose`'s `open` option and `Ctx.open` are removed once the Build page no longer uses them
-  (MP-05). Until then they keep working, so each task merges on its own.
+  (MP-06). Until then they keep working, so each task merges on its own.
 - A helper `placed(solid, project, open)` returns the box shifted by its mover's travel ×
   fraction. `layout()`, the rear elevation (§5), checks (§8) and the 3D all use it.
 
@@ -146,12 +148,15 @@ differ.
 
 ## 8. A check: open drawers hit nothing
 
-A check per mover, in the module's check list, using `placed(…, 1)`:
+A check per mover, using `placed(…, 1)`. The checks are made in `compose`, beside `doorCheck` and
+`fixtureClear`, not in the module's check list: the under-bed module composes before the galley and
+the bathroom (`SLOTS` order in `src/engine/types.ts`), so it never sees what its drawers would hit.
 
 - **Fail** when the fully open part hits another solid that is there at the same step (the galley,
   the bench, the bathroom, a post), naming what it hits.
-- **Info**: for drawers that open into the aisle, how much aisle is left beside the open drawer,
-  in inches. A number to read, not judged (no sourced minimum yet).
+- **Aisle left**: for drawers and trays that open into the aisle, an `ok` check whose value is how
+  much aisle is left beside the open part, in inches. A number to read, not judged (no sourced
+  minimum yet). `Status` has only `ok`, `warn` and `fail`, so there is no separate "info" kind.
 
 ## 9. Phones, speed, analytics
 
@@ -161,8 +166,9 @@ A check per mover, in the module's check list, using `placed(…, 1)`:
   3 KB gzip. Paste the `npm run build` table before and after.
 - **Draw calls.** Closed and still, the 3D draws no more calls than today (`npm run perf`).
 - **Analytics** (README rows in the same PR): `setup_view_changed` (`view`: `above` or `rear`),
-  `setup_open_toggled` (`state`), `part_slid` (`mover_kind`: `drawer`, `slab`; `state`; `via`:
-  `tap` or `all`). No ids of the build, no prices.
+  `setup_open_toggled` (`state`), `part_slid` (`mover_kind`: `drawer` for drawers and the chest
+  fridge's tray, `slab` for the kitchen slab; `state`; `via`: `tap` or `all`). No ids of the build,
+  no prices.
 
 ## 10. Later, not in this plan
 

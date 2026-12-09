@@ -11,6 +11,16 @@ that feeds a built-in cooktop or a through-the-wall water heater, with the code'
 checks. A propane sample build shows how it works. The camp stove stays, with a propane and CO
 alarm because it burns propane inside.
 
+**Scope change, 2026-12-07 (owner).** The family build gets 120V hot water for the galley sink
+only: the 2.5 gal 120V tank under the sink on a 2,000 W inverter (the 120V-2000 variant of §6.8).
+No propane in the family build, no rear shower (a shower, if ever, would be a portable heater hung
+outside the van), a Porta Potti 565E and no black tank (ADR-0012). The owner picked this directly,
+so the side-by-side comparison (HW-10) and the pick (HW-11) are not needed. The camp stove stays,
+and its CO alarm comes from the wiring-and-safety plan's safety kit (WS-08b) rather than HW-05. The
+shower (HW-03), the Propane slot, locker and appliances (HW-04, HW-05), the induction plate (HW-06)
+and the propane sample build (HW-07) stay in this spec as options for other campers; the family
+build uses none of them.
+
 The family build fixes plan left this open (decision D6, answered 2026-12-03: "none now, plan it
 separately"; [family-build-fixes.md §5](family-build-fixes.md#5-galley-is-cramped-90)). FB-10
 (#90) gives the galley about 56" of counter, reaching back over the driver tank, and no water
@@ -293,6 +303,9 @@ VEVOR diesel heater. It must pass every check (`compose.test.ts` "passes every c
 gallery entry (that is the owner's, README "Adding a gallery build").
 
 ### 6.8 The family build (HW-08, after HW-10 and HW-11)
+
+*Superseded on 2026-12-07 by the scope change at the top: the owner picked 120V-2000 without the
+comparison, so HW-08 sets it with no HW-10 or HW-11. The text below is the plan as approved.*
 
 The owner wants hot water but hasn't chosen between 120V and propane, or between a 2,000 and a
 3,000 W inverter (§11). So the family build changes in three steps:

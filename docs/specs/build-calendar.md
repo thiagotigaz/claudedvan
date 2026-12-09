@@ -150,6 +150,10 @@ wait?: { days: number; why: string; ref: string };
 
 - **Helper** is a reason in words, a design judgement like the step text. It doesn't change the
   plan; the weekend says "Bring a helper: wall panels (4 × 8 ft panels go up overhead)".
+- A step needs a helper when it lists the `helper` tool (`src/tools/index.ts`, already on several
+  family steps); `helper` is the reason. The two are kept in step (BC-07): a step has `helper`
+  text if and only if its `tools` include `helper`. The planner counts a step as needing a helper
+  when it has either.
 - **Wait** is a number, so it follows ADR-0010: `ref` is the maker's data sheet or label page that
   gives the cure time. No source, no `wait`. Waits shorter than a day are already inside the
   step's hours and are not modelled.
@@ -173,16 +177,20 @@ where that step starts. For each line:
   part-bought line shows what's left ("2 of 5 sheets bought, 3 to buy").
 - **Order now**, at the top of the page: every online line, for any weekend, whose order date is
   in the next 7 days or already past, earliest first.
-- **Tools you don't have:** each tool from `toolsFor` that isn't on the shopping list, isn't
-  ticked in `camper-workbench.tools.owned`, and is first used by a step in the weekend, with its
-  default option's price and store. The same in-store or online rule gives its date.
+- **Tools you don't have:** each tool from `toolsFor` that still costs something by the Tools
+  page's rule (not owned in `camper-workbench.tools.owned`, not a person, not on the shopping list,
+  not stood in for by another tool, not in a kit still to buy), on the weekend of its first step
+  that isn't done, with its default option's price and store. A tool used by no step (`always`)
+  goes on the first weekend with work. The same in-store or online rule gives its date.
 - Lines marked `later` follow the same rule at their step; they show the "later" tag Budget uses.
 - The in-store list of stores is one exported constant, `WALK_IN_STORES`, in
   `src/engine/stores.ts`, so a later plan can add a store without touching the calendar.
 
 ### 5.5 Money by month
 
-One row per month, from the month of the earliest purchase (or this month) to the finish month:
+One row per month, from the earlier of this month and the month of the earliest purchase, to
+the later of the finish month and the month of the latest purchase (so a purchase dated after the
+finish still has its row):
 
 | Column | Meaning |
 |---|---|
@@ -269,7 +277,10 @@ calendar?: {
 - `sanitizeRecipe` keeps a well-formed `calendar` and drops each bad field on its own.
 - `checkRecipe` (files, pasted JSON) does the same: a bad calendar field is **dropped, never
   refuses a build**. Dates must be real calendar dates; `weekends` keys must be Saturdays; at most
-  104 entries; no `__proto__`, `constructor` or `prototype` keys.
+  104 entries; no `__proto__`, `constructor` or `prototype` keys. The one exception is the rule
+  `checkRecipe` already has: a `__proto__`, `constructor` or `prototype` key anywhere in a build
+  file, the calendar included, still refuses the file. "Dropped" is for well-formed JSON with bad
+  values.
 - Saving prunes `weekends` entries before this weekend, so the map never grows past two years.
 - Defaults are not written: a build whose settings are all defaults has no `calendar`.
 - Size: a calendar with 104 weekends set is under 3 KB of JSON; the recipe limit is 64 KB.
