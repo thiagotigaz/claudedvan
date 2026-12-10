@@ -1,6 +1,6 @@
 # Spec: a drawn wiring diagram on the Wiring page
 
-**Status:** Draft, waiting for the owner's approval. Decision record:
+**Status:** Approved by the owner — 2026-12-09 (all recommendations). Decision record:
 [ADR-0030](../adrs/0030-wiring-diagram-drawing.md). Tasks: [wiring-diagram-tasks.md](wiring-diagram-tasks.md).
 Builds on [wiring-and-safety.md](wiring-and-safety.md) §5 (the one-line model) and §9 (the Wiring page).
 
@@ -223,7 +223,9 @@ issue gets a note to keep the drawing on one page.
 | Odd builds make odd drawings | Shots of four builds: the family build, the couple build, the shore build (`scripts/shots-shore.json`) and a build with a power station. |
 | A hand layout grows into a graph library | No dependency; the flow order is fixed by the system's shape (sources → battery → busbar → loads), so rows suffice. If a build ever needs more, that is a new plan. |
 
-## 10. Decisions for the owner
+## 10. Decisions
+
+The owner took every recommendation on 2026-12-09: 1A, 2A, 3A, 4A.
 
 | # | Question | Options | Recommendation |
 |---|---|---|---|

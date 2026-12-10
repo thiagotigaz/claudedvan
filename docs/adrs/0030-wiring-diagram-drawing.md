@@ -1,6 +1,6 @@
 # ADR-0030: The Wiring page gets a computed drawing of the parts above its cards, in screen pixels
 
-**Status:** Proposed — 2026-12-09. Spec: [wiring-diagram.md](../specs/wiring-diagram.md). Amends
+**Status:** Accepted — 2026-12-09. Spec: [wiring-diagram.md](../specs/wiring-diagram.md). Amends
 ADR-0023's "The diagram is HTML on its own page".
 
 ## Context
