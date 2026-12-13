@@ -212,7 +212,8 @@ on the real van and change it on the Setup page or in the profile file.
   closed travel in inches. `compose` fills in `module` and collects them in `Project.movers`;
   `placed(solid, project, open)` in `src/engine/movers.ts` shifts a box by `fraction × travel`. A
   duplicate id, a bad step, an unknown mover tag or a mover with no solid goes into `problems` through
-  `moverProblems`.
+  `moverProblems`. The kitchen slab, every drawer and a chest fridge's tray are movers, drawn
+  closed; `compose(r, { open: true })` shifts each by its full travel.
 
 Modules talk to each other through fixtures. The bed, galley and fan ask for a USB socket, a fridge
 feed or a water stub at a point. The electrical and plumbing modules route a run to every one of them.
