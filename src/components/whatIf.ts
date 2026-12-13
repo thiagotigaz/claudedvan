@@ -42,7 +42,7 @@ export function summarize(p: Project): Summary {
 }
 
 /** What changes prices, steps and checks; the name, blurb, spare money and finished steps do not. */
-export const recipeKey = (r: Recipe) => JSON.stringify([r.van, r.modules, r.values, r.swaps ?? {}]);
+export const recipeKey = (r: Recipe) => JSON.stringify([r.van, r.modules, r.values, r.swaps ?? {}, r.finishes ?? {}]);
 
 // Builds composed earlier, by key. Flipping an option and back, or comparing, costs nothing the second time.
 const cache = new Map<string, Summary>();

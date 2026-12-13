@@ -1,7 +1,8 @@
 /** What differs between two or three builds, as sections of rows (compare-builds spec §6). Pure logic: no React, no DOM. */
 import { groupSlots } from '../components/slotGroups';
 import { valuesFor, type Project } from '../engine/compose';
-import type { ParamDef, Recipe, Value } from '../engine/types';
+import { FINISH_GROUPS, type FinishGroupId, type ParamDef, type Recipe, type Value } from '../engine/types';
+import { formatFinish, resolveFinish, type ResolvedFinish } from '../finishes/resolve';
 import { fmtIn, usd } from '../model/format';
 import { vanById } from '../vans';
 import { moneyDelta, row, type Cell, type Row, type Section } from './rows';
@@ -159,7 +160,47 @@ function checks(builds: Build[]): Section {
   return { id: 'checks', name: 'Checks', rows };
 }
 
-/** The sections of the comparison after "Cost by phase": only-in, parts, options, store parts, shopping lines, checks. */
+/** One finish row. `undefined` in `fs` is "not set"; `null` is a build with no part here. `same` compares material and colour, not the label. */
+function finishRow(id: string, label: string, fs: (ResolvedFinish | undefined | null)[], builds: Build[]): Row {
+  const cells: Cell[] = fs.map((f, i) => {
+    if (f === null) return { text: '—' };
+    if (!f) return { text: 'Not set' };
+    const paint = f.material === 'factory' ? builds[i].project.van.paints?.find((p) => p.code === f.colour) : undefined;
+    return { text: f.label, ...(f.hex ? { swatch: f.hex } : {}), ...(paint?.hexSource === 'estimate' ? { approx: true } : {}) };
+  });
+  const keys = fs.map((f) => (f ? formatFinish({ material: f.material, colour: f.colour }) : ''));
+  return { id, label, cells, same: keys.every((k) => k === keys[0]) };
+}
+
+function finishes(builds: Build[]): Section {
+  // per build: the group of each tagged part
+  const groupOf = builds.map((b) => {
+    const m = new Map<string, FinishGroupId>();
+    for (const s of [...b.project.solids, ...b.project.surfaces]) if (s.finish && !m.has(s.part)) m.set(s.part, s.finish);
+    return m;
+  });
+  const rows: Row[] = [];
+  for (const g of FINISH_GROUPS) {
+    if (!groupOf.some((m) => [...m.values()].includes(g.id))) continue;
+    const fs = builds.map((b, i) =>
+      [...groupOf[i].values()].includes(g.id)
+        ? resolveFinish({ finishes: b.recipe.finishes, group: g.id, paints: b.project.van.paints }).finish
+        : null,
+    );
+    rows.push(finishRow(`finishes:${g.id}`, g.name, fs, builds));
+    const overrides = new Set<string>();
+    builds.forEach((b, i) => {
+      for (const [part, f] of b.project.finishes) if (f.from === 'part' && groupOf[i].get(part) === g.id) overrides.add(part);
+    });
+    for (const part of overrides) {
+      const name = builds.map((b) => b.project.info[part]?.name).find(Boolean) ?? part;
+      rows.push(finishRow(`finishes:${g.id}:${part}`, `${g.name} · ${name}`, builds.map((b, i) => (groupOf[i].has(part) ? b.project.finishes.get(part) : null)), builds));
+    }
+  }
+  return { id: 'finishes', name: 'Colours and finishes', rows };
+}
+
+/** The sections of the comparison after "Cost by phase": only-in, parts, options, store parts, shopping lines, checks, colours and finishes. */
 export function compareBuilds(builds: Build[]): Section[] {
-  return [onlyIn(builds), parts(builds), options(builds), storeParts(builds), shoppingLines(builds), checks(builds)];
+  return [onlyIn(builds), parts(builds), options(builds), storeParts(builds), shoppingLines(builds), checks(builds), finishes(builds)];
 }

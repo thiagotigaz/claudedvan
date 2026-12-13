@@ -700,6 +700,8 @@ details.vanmake[open] > summary { margin-bottom: 4px; }
 .cmp-label { min-width: 0; padding-left: 8px; font-weight: 500; overflow-wrap: anywhere; }
 .cmp-cell { min-width: 0; display: grid; gap: 2px; align-content: start; overflow-wrap: anywhere; }
 .cmp-cell.none { color: var(--muted); }
+.cmp-line { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.cmp-swatch { display: inline-block; flex: none; width: 20px; height: 20px; border: 1px solid var(--muted); border-radius: 4px; vertical-align: middle; margin-right: 2px; }
 .cmp-cell.st-fail { color: var(--fail); }
 .cmp-cell.st-warn { color: var(--warn); }
 .cmp-letter { display: none; }

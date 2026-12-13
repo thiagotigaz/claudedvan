@@ -59,7 +59,11 @@ function CellView({ cell, delta, letter, list }: { cell: Cell; delta: number | u
   return (
     <div className={cls} role="cell">
       <span className="cmp-letter" aria-hidden="true">{letter}</span>
-      <span className={cell.money !== undefined ? 'mono' : undefined}>{cell.text}</span>
+      <span className={cell.swatch ? 'cmp-line' : cell.money !== undefined ? 'mono' : undefined}>
+        {cell.swatch && <span className="cmp-swatch" style={{ background: cell.swatch }} aria-hidden="true" />}
+        {cell.swatch ? <span>{cell.text}</span> : cell.text}
+      </span>
+      {cell.approx && <small className="muted">approximate colour</small>}
       {!!delta && <span className="cmp-delta mono">{signed(delta)}</span>}
       {list && !!cell.list?.length && (
         <details className="cmp-listing">
@@ -93,7 +97,7 @@ function SectionView({ s, differ, open, onToggle }: { s: Section; differ: boolea
   }
   const count = s.rows.filter((r) => !r.same).length;
   return (
-    <section className="cmp-sec">
+    <section className={`cmp-sec cmp-sec-${s.id}`}>
       <h3 className="cmp-title">
         <button type="button" className="cmp-fold" aria-expanded={open} onClick={onToggle}>
           <span>{s.name}</span>
