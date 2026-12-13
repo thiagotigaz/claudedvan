@@ -98,13 +98,14 @@ merge), `src/engine/compose.test.ts`.
   in §3, §4, §8 and §9.
 - `hasDetail(step)`: true when any sub-step of the step has a field beyond `text`, `show`, `view`
   and `cite`. Pure, in `src/howto/model.ts`.
-- A helper that reports a sub-step tool that isn't in `Step.tools`, and a `consumables` or
-  catalog `parts` id the build never buys (`project.bom`, any step; spec §3). 3D part ids not in
-  the build are dropped silently.
+- `subStepProblems(step, project)` in `src/howto/model.ts`: reports a sub-step tool that isn't in
+  `Step.tools`, and a `consumables` or catalog `parts` id the build never buys (`project.bom`,
+  any module, any step; spec §3). 3D part ids not in the catalog are dropped silently.
 - `Contribution.detail` (spec §11) and `mergeDetail` in `src/howto/detail.ts`, called in
   `compose` right after a module's steps are pushed, before `extend`, `applyManual`, the finishes
-  and `applySafety` add their lines. A key naming a step the module didn't return, or an index
-  past its list, is reported as a compose problem. Every content task uses this merge.
+  and `applySafety` add their lines. The merge and its problem reporting are here: a key naming a
+  step the module didn't return, or an index past its list, is reported as a compose problem.
+  Every content task uses this merge.
 - No module, page or step text changes.
 
 **Tests:** every module composes in every van with no change; `hasDetail` is false for every step
@@ -112,7 +113,9 @@ today; a sub-step listing a tool that isn't in `Step.tools` is reported by the h
 `rust-primer` is accepted on the family sample's `fan` step; a detail key naming a missing step
 or index is reported; lines added by `extend` stay after the module's own, untouched.
 
-**Done when:** `npm test` and `npm run typecheck` pass and the app looks the same.
+**Done when:** `npm test` and `npm run typecheck` pass and the app looks the same; composed
+output is unchanged (no pinned hash or snapshot re-pinned); the size table shows no change to
+`shell` or `build-3d`.
 
 ---
 
@@ -182,7 +185,7 @@ Spec §4, §11. **Depends on:** HT-01, HT-03, WS-08a (#357). **Who:** mergecrew.
 **May touch:** `src/modules/power-detail.ts` (new, data only), `src/modules/power.ts` (return the
 `detail` map with its steps; the steps stay), `src/engine/compose.ts` (append the generated
 connections after the merge), `src/engine/types.ts` (`CITES` entries for the makers' manuals),
-`src/howto/detail.ts`, `src/howto/detail.test.ts`, `src/engine/compose.test.ts`.
+`src/engine/compose.test.ts`.
 
 **Do:**
 
@@ -195,8 +198,7 @@ connections after the merge), `src/engine/types.ts` (`CITES` entries for the mak
 - The first power-up sequence: every fuse out, then in one at a time.
 - Wire colour waits for the owner's answer (spec §13, question 1).
 
-**Tests,** first: a key naming a step or index that doesn't exist fails; a torque or terminal
-without a `Cite` fails; a conflict with `circuits()` fails; the module composes in every van.
+**Tests,** first: a torque or terminal without a `Cite` fails; a conflict with `circuits()` fails; the module composes in every van.
 
 **Done when:** the `power-connect` step shows its sub-steps with terminals, torque and order in
 the sub-step view (HT-02; HT-02 is not a dependency, so whichever of the two merges second posts

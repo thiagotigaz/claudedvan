@@ -101,9 +101,10 @@ Rules:
   appears for a step with at least one authored field. Nothing extra is shown for the rest.
 - **The step-level fields stay.** `Step.tools` is the union the tool lists read. A sub-step's
   `tools` narrow it and never add a tool the step does not list. A sub-step's `consumables` and
-  catalog `parts` must be bought somewhere in this build (`project.bom`, any step), so no
-  sub-step adds a catalog item the build doesn't buy. Example: the fan's primer is `rust-primer`,
-  which the base module buys in step `clean`. A test enforces both.
+  catalog `parts` may be anything the build buys, in any module and any step (`project.bom`),
+  not only the `bom` of the sub-step's own module. No sub-step adds a catalog item the build
+  doesn't buy. Example: the fan's primer is `rust-primer`, which the base module buys in step
+  `clean`. A test enforces both (`subStepProblems` in `src/howto/model.ts`).
 - **A sub-step names parts by id only.** Names, specs and prices come from `PartInfo` and the
   catalog (ADR-0008). Never a price or a number typed into text that the model can compute.
 - **`parts` ids that don't exist in the build are dropped silently**, like `needs` ids from
@@ -377,7 +378,9 @@ detail: {
   module's steps, **before** other modules' `extend` lines, Ford's rules (`applyManual`), the
   finishes and the safety rules (`applySafety`, WS-08a) are appended. Those lines come after the
   module's own, so they never shift an index. The merge is generic (HT-01), so every content
-  task uses it. The generated parts (§4) are added after, so hand-written values never override
+  task uses it. The merge is `mergeDetail` in `src/howto/detail.ts`, called from the module loop
+  in `compose` right after the module's steps are pushed. It reports a problem for a key that
+  names a missing step or an index past the list; HT-04 does not add it. The generated parts (§4) are added after, so hand-written values never override
   a model number; a conflict fails a test.
 - **Keep the `how` texts.** Read aloud plays recorded clips keyed by text, so a changed line goes
   silent until the owner runs `npm run voice`. Content goes into the new fields; a task that must
