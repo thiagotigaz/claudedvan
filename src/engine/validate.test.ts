@@ -165,7 +165,9 @@ describe('checkRecipe refuses', () => {
 describe('checkRecipe with finishes', () => {
   const paints = vanById(family.van).paints ?? [];
   const code = paints[0].code;
-  const otherVan = 'sprinter-144-hr';
+  // A van with no paint list. Ram ProMaster has none yet (docs/vans/promaster-paints.md); pick another
+  // maker's van here if it gets one.
+  const otherVan = 'promaster-136-hr';
   const finishes = { 'cabinet-fronts': 'paint/navy', walls: 'natural', exterior: `factory/${code}` };
   const drop = { unknownSwaps: 'drop' } as const;
 

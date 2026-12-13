@@ -1,4 +1,5 @@
 import type { VanProfile } from '../engine/types';
+import { MERCEDES_SPRINTER_PAINTS } from './paints';
 
 /**
  * Mercedes-Benz Sprinter 144" wheelbase, high roof, cargo van with 4x4 (2019 to 2022, part-time, low range) or AWD (2023 and later,
@@ -21,6 +22,7 @@ export const sprinter144hr4x4: VanProfile = {
   make: 'Mercedes-Benz',
   wheelbase: 144,
   roof: 'High roof 4x4/AWD',
+  paints: MERCEDES_SPRINTER_PAINTS,
   name: 'Mercedes-Benz Sprinter 144 high roof 4x4/AWD',
   blurb: 'Cargo van (VS30, 2019 and later) with four-wheel drive: the part-time 4x4 with low range on 2019 to 2022 V6 diesels, and the full-time AWD on 2023 and later four-cylinder diesels. 144\" wheelbase, high roof, single rear wheel. It is the same body as the 2WD 144 high roof, so every interior number is copied from that profile, and a four-wheel-drive floor may sit higher off the ground but no figure for it was found: the floor height here is the 2WD value. Payload is lower than the 2WD van (about 3,781 lb against 4,134 lb on a 2500, 2023 and later, dealer pages) and is not a profile value. Every number is an estimate, and half of them are guesses.',
   params: {
