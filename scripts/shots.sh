@@ -38,7 +38,6 @@ SEED=scripts/shots-purchases.json SIZE=1400x1300 node scripts/shot3d.mjs budget-
 shot sources sources 1400,1800
 shot about about 1400,1000
 shot setup setup 1400,2400
-shot explore explore 1400,1300
 # Setup with three saved builds and "My builds, share and save" open, at desktop and phone width
 SEED=scripts/shots-builds.json SIZE=1400x1600 node scripts/shot3d.mjs setup-builds=setup
 SEED=scripts/shots-builds.json SIZE=390x2000 node scripts/shot3d.mjs setup-builds-phone=setup
@@ -53,7 +52,7 @@ SEED=scripts/shots-compare-finish.json SIZE=1400x1600 node scripts/shot3d.mjs co
 # that is kept until the end so the shots above are still taken.
 status=0
 SIZE=390x844 node scripts/shot3d.mjs \
-  build-strip-phone=build/strip/aisle build-posts-phone=build/posts/aisle setup-phone=setup explore-phone=explore \
+  build-strip-phone=build/strip/aisle build-posts-phone=build/posts/aisle setup-phone=setup \
   drawings-phone=drawings/side drawings-rear-phone=drawings/rear drawings-plan-phone=drawings/plan \
   drawings-corner-phone=drawings/corner drawings-floor-phone=drawings/floor cutlist-phone=cutlist budget-phone=budget tools-phone=tools parts-phone=parts \
   wiring-phone=wiring sources-phone=sources about-phone=about || status=1

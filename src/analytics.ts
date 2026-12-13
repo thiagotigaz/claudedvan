@@ -10,7 +10,7 @@
  */
 
 const ID = 'G-HJXCJ7GF1F';
-const PAGES = ['build', 'setup', 'explore', 'drawings', 'cutlist', 'budget', 'tools', 'sources', 'parts', 'wiring', 'about'];
+const PAGES = ['build', 'setup', 'drawings', 'cutlist', 'budget', 'tools', 'sources', 'parts', 'wiring', 'about'];
 
 type Param = string | number | boolean | undefined;
 type Params = Record<string, Param>;
@@ -38,6 +38,8 @@ export function routeOf(hash: string): { page: string; step?: string } {
   const [id, step] = hash.replace(/^#/, '').split('/');
   if (id === 'share') return { page: 'setup' };
   if (id === '3d') return { page: 'build' };
+  // an old Explore link opens Setup's cards
+  if (id === 'explore') return { page: 'setup' };
   if (!PAGES.includes(id)) return { page: '' };
   return id === 'build' && step && /^[a-z0-9-]{1,60}$/.test(step) ? { page: id, step } : { page: id };
 }
