@@ -1,38 +1,46 @@
-/** Dates here are local-time `YYYY-MM-DD` strings, with no time zone in them. */
-
-const SHAPE = /^\d{4}-\d{2}-\d{2}$/;
+/**
+ * Local calendar dates as `YYYY-MM-DD` strings. The arithmetic runs on UTC midnights built from
+ * the parsed parts, so a daylight-saving change never moves a day. No React, no DOM.
+ */
 
 const pad = (n: number, w = 2) => String(n).padStart(w, '0');
+const FORMAT = /^\d{4}-\d{2}-\d{2}$/;
 
-/** A local date from a `YYYY-MM-DD` string (the month and day may overflow, as in `new Date`). */
-function at(s: string, plusDays = 0): Date {
-  const d = new Date(2000, 0, 1);
-  // setFullYear, because `new Date(y, ...)` reads years 0 to 99 as 1900 to 1999
-  d.setFullYear(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)) + plusDays);
-  return d;
-}
+const parts = (s: string): [number, number, number] => {
+  const [y, m, d] = s.split('-').map(Number);
+  return [y, m, d];
+};
+const utc = (s: string) => {
+  const [y, m, d] = parts(s);
+  return Date.UTC(y, m - 1, d);
+};
+const fromUtc = (ms: number) => {
+  const d = new Date(ms);
+  return `${pad(d.getUTCFullYear(), 4)}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+};
 
-const fmt = (d: Date) => `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+/** The local date of `d` (now unless given). */
+export const today = (d: Date = new Date()): string =>
+  `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-/** A real calendar date: `2026-02-30` is not. */
-export function isRealDate(s: unknown): s is string {
-  if (typeof s !== 'string' || !SHAPE.test(s)) return false;
-  return fmt(at(s)) === s;
-}
+/** True for a well-formed date that exists on the calendar (not 2027-02-29). */
+export const isRealDate = (s: string): boolean => {
+  if (typeof s !== 'string' || !FORMAT.test(s)) return false;
+  return fromUtc(utc(s)) === s;
+};
 
-/** A real date that falls on a Saturday. */
-export function isSaturday(s: unknown): s is string {
-  return isRealDate(s) && at(s).getDay() === 6;
-}
+export const isSaturday = (s: string): boolean => new Date(utc(s)).getUTCDay() === 6;
 
-/** The date `n` days later (or earlier, when `n` is negative). */
-export function addDays(date: string, n: number): string {
-  return fmt(at(date, n));
-}
+/** `s` plus `n` whole days (`n` may be negative). */
+export const addDays = (s: string, n: number): string => fromUtc(utc(s) + n * 86_400_000);
 
-/** The date if it is a Saturday, the day before if it is a Sunday, else the next Saturday. */
-export function saturdayOf(date: string): string {
-  const day = at(date).getDay();
-  if (day === 6) return date;
-  return addDays(date, day === 0 ? -1 : 6 - day);
-}
+/** The weekend's Saturday: the date if Saturday, the day before if Sunday, else the next Saturday. */
+export const saturdayOf = (s: string): string => {
+  const dow = new Date(utc(s)).getUTCDay();
+  if (dow === 6) return s;
+  if (dow === 0) return addDays(s, -1);
+  return addDays(s, 6 - dow);
+};
+
+/** Whole days from `a` to `b`: positive when `b` is later. */
+export const daysBetween = (a: string, b: string): number => Math.round((utc(b) - utc(a)) / 86_400_000);

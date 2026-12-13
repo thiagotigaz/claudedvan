@@ -17,7 +17,7 @@ describe('dates', () => {
     expect(isRealDate('2027-13-01')).toBe(false);
     expect(isRealDate('2027-1-2')).toBe(false);
     expect(isRealDate('2027-01-02T00:00')).toBe(false);
-    expect(isRealDate(20270102)).toBe(false);
+    expect(isRealDate(20270102 as unknown as string)).toBe(false);
   });
 
   it('knows a Saturday', () => {

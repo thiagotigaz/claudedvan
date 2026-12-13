@@ -21,10 +21,10 @@ const inHalves = (x: unknown, min: number): x is number =>
 export function cleanCalendar(raw: unknown): CalendarSettings | undefined {
   if (!isPlainObject(raw)) return undefined;
   const out: CalendarSettings = {};
-  if (isRealDate(raw.start)) out.start = raw.start;
+  if (typeof raw.start === 'string' && isRealDate(raw.start)) out.start = raw.start;
   if (inHalves(raw.hours, 1)) out.hours = raw.hours;
   if (typeof raw.onlineDays === 'number' && Number.isInteger(raw.onlineDays) && raw.onlineDays >= 0 && raw.onlineDays <= 90) out.onlineDays = raw.onlineDays;
-  if (isRealDate(raw.target)) out.target = raw.target;
+  if (typeof raw.target === 'string' && isRealDate(raw.target)) out.target = raw.target;
   if (isPlainObject(raw.weekends)) {
     const weekends: Record<string, number> = {};
     let kept = 0;
