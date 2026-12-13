@@ -14,6 +14,8 @@ export interface Branch {
   label: string;
   system: 'dc' | 'ac' | 'main' | 'pv';
   from: 'fuse-block' | 'busbar' | 'ac-panel' | 'ccp' | 'pv';
+  /** what a feeder reaches; set for the feeders, not for fuse block circuits or 120 V branches */
+  to?: 'fuse-block' | 'inverter' | 'cupboard' | 'dcdc' | 'mppt' | 'appliance' | 'amp';
   /** catalog item */
   wire: string;
   /** "14 AWG" */
@@ -130,6 +132,7 @@ export function circuits(input: CircuitsInput): OneLine {
     let system: Branch['system'];
     let from: Branch['from'];
     let list: Branch[];
+    let to: Branch['to'];
     // what the run carries when its fixture states no draw, and the part that fuses it
     let amps = fixture?.draw?.amps;
     const ampsSource: Branch['ampsSource'] = fixture?.draw?.source ?? 'estimate';
@@ -138,12 +141,14 @@ export function circuits(input: CircuitsInput): OneLine {
     if (run.system === 'dc' && wire.use === 'pv') {
       system = 'pv';
       from = 'pv';
+      to = 'mppt';
       list = feeders;
       makerFuse ??= part(power, 'pv-breaker')?.fuse;
     } else if (run.system === 'dc' && run.item === 'amp-kit-8awg') {
       // the amplifier's feeder, recognised from its run: the sound module publishes no power part
       system = 'dc';
       from = 'busbar';
+      to = 'amp';
       list = feeders;
     } else if (run.system === 'dc') {
       system = 'dc';
@@ -159,16 +164,19 @@ export function circuits(input: CircuitsInput): OneLine {
       if (run.id === 'run-main') {
         // the charging pair to CCP2 or the starter battery, carrying what the DC-DC charger takes
         from = 'ccp';
+        to = 'dcdc';
         amps ??= dcdc?.amps ?? (dcdc?.watts ? Math.round(dcdc.watts / VOLTS) : undefined);
         makerFuse ??= dcdc?.fuse;
       } else if (run.id === 'run-cupboard') {
         // the battery pair to the bay: what the inverter pulls at full power, through its own 150 A fuse
         from = 'busbar';
+        to = 'cupboard';
         amps ??= inverter?.watts ? Math.ceil(inverter.watts / (VOLTS * INVERTER_EFFICIENCY)) : (battery?.bmsAmps ?? undefined);
         makerFuse ??= power.find((p) => p.kind === 'feeder' && p.id === 'cupboard-fuse')?.fuse;
       } else {
         // a 12V appliance on its own heavy cable, such as the 12V air conditioner
         from = 'busbar';
+        to = 'appliance';
         makerFuse ??= power.find((p) => p.kind === 'feeder' && p.wire === run.item)?.fuse;
       }
     } else {
@@ -182,6 +190,7 @@ export function circuits(input: CircuitsInput): OneLine {
       label: fixture?.label ?? run.label,
       system,
       from,
+      ...(to ? { to } : {}),
       wire: wire.item,
       gauge: wire.gauge,
       oneWayFt: run.ft,
