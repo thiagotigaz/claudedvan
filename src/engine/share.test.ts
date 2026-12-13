@@ -90,6 +90,9 @@ describe('frozen v1 links', () => {
         const { hotwater: _hotwater, ...frozenModules } = modules;
         modules = frozenModules;
         values = { ...values, 'lifepo4-12v.inverter': '1000' };
+        // #140 made the passenger-side aisle opening a cupboard. The frozen link has no `slab-drawers.aisle`,
+        // so it keeps opening the two aisle drawers it always had.
+        delete values['slab-drawers.aisle'];
       }
       expect(decodeShare(hash)).toEqual({
         ok: true,

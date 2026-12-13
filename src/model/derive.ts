@@ -148,6 +148,8 @@ export function derive(p: Params) {
     dividerX: -cT / 2,
     carcassT: cT,
     innerW,
+    /** which aisle openings are a cupboard with a door instead of a drawer, indexed like `boxXs` (driver, passenger) */
+    cupboard: [p.powerCupboard > 0 || p.aisleCupboardDriver > 0, p.aisleCupboardPassenger > 0] as [boolean, boolean],
   };
 
   // ---------------- lower bed ----------------
