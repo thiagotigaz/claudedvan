@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { builtMovers, easeToward, fraction, isTap, moverKind, moverProblems, openChecks, placed, setAllMovers, smooth, TAP_SLOP, toggleMover } from './movers';
+import { builtMovers, easeToward, fraction, isTap, moverKind, moverProblems, openChecks, placed, planShift, rearShift, setAllMovers, smooth, TAP_SLOP, toggleMover } from './movers';
 import { describe as describePart } from './describe';
 import { compose, withModule } from './compose';
 import { RECIPES } from '../recipes';
@@ -76,6 +76,30 @@ describe('placed', () => {
 
   it('throws on an unknown mover id', () => {
     expect(() => placed(solid({ mover: 'nope' }), project, 1)).toThrow('Unknown mover "nope"');
+  });
+});
+
+describe('planShift and rearShift', () => {
+  const travel = { x: 10, h: 20, d: 40 };
+
+  it('are zero when closed, with no negative zero', () => {
+    expect(planShift(travel, 0)).toEqual([0, 0]);
+    expect(rearShift(travel, 0)).toEqual([0, 0]);
+    expect(Object.is(planShift({ d: 5 }, 0)[1], 0)).toBe(true);
+    expect(Object.is(rearShift({ x: 5 }, 1)[1], 0)).toBe(true);
+  });
+
+  it('are exactly the travel when open: +d and +h go up the page, so y is negative', () => {
+    expect(planShift(travel, 1)).toEqual([10, -40]);
+    expect(rearShift(travel, 1)).toEqual([10, -20]);
+    expect(planShift({ d: -20 }, 1)).toEqual([0, 20]); // out the rear doors, down the page
+  });
+
+  it('scale with the fraction and leave out an axis the travel omits', () => {
+    expect(planShift(travel, 0.5)).toEqual([5, -20]);
+    expect(rearShift({ x: 4 }, 0.5)).toEqual([2, 0]);
+    expect(planShift({ h: 9 }, 1)).toEqual([0, 0]);
+    expect(rearShift({ d: 9 }, 1)).toEqual([0, 0]);
   });
 });
 

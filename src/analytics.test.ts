@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildsBucket, cleanUrl, orbitParams, purchaseRecordedParams, routeOf, sendMode, slidParams, timingParams, viewChangedParams, viewportClass, wiringViewedParams } from './analytics';
+import { buildsBucket, cleanUrl, orbitParams, purchaseRecordedParams, routeOf, sendMode, setupOpenToggledParams, slidParams, timingParams, viewChangedParams, viewportClass, wiringViewedParams } from './analytics';
 
 // analytics.ts keeps its state once turned on, so each test loads a fresh copy
 const load = async () => {
@@ -76,6 +76,14 @@ describe('viewChangedParams', () => {
   it('is the view and nothing else', () => {
     expect(viewChangedParams('rear')).toEqual({ view: 'rear' });
     expect(viewChangedParams('above')).toEqual({ view: 'above' });
+  });
+});
+
+describe('setupOpenToggledParams', () => {
+  it('is the state and nothing else', () => {
+    expect(setupOpenToggledParams('open')).toEqual({ state: 'open' });
+    expect(setupOpenToggledParams('closed')).toEqual({ state: 'closed' });
+    expect(Object.keys(setupOpenToggledParams('open'))).toEqual(['state']);
   });
 });
 
