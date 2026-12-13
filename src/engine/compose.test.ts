@@ -86,8 +86,9 @@ describe('every module in every van', () => {
         it(`${m.id} in ${van.id}`, () => {
           const r = { ...withModule(family, slot.id, m.id), van: van.id };
           expect(compose(r).problems).toEqual([]);
-          // and with every moving part pulled out
-          expect(compose(r, { open: true }).problems).toEqual([]);
+          // and every moving part can be placed fully out
+          const p = compose(r);
+          for (const s of p.solids) expect(() => placed(s, p, 1), s.part).not.toThrow();
         });
       }
     }
@@ -164,7 +165,9 @@ describe('build order', () => {
 });
 
 describe('geometry', () => {
-  const p = compose(family, { t: 1, open: true });
+  // every moving part pulled out, read through `placed`
+  const shut = compose(family, { t: 1 });
+  const p = { ...shut, solids: shut.solids.map((s) => placed(s, shut, 1)) };
 
   it('gives every box a real volume and keeps it under the roof', () => {
     for (const s of p.solids) {
@@ -705,9 +708,8 @@ describe('slide-out parts are movers drawn closed', () => {
   /** Every box with a mover has one, every mover has a box, and open is the closed boxes shifted by their travel. */
   const expectMoversConsistent = (r: Recipe) => {
     const closed = compose(r);
-    const open = compose(r, { open: true });
+    const open = { ...closed, solids: closed.solids.map((s) => placed(s, closed, 1)) };
     expect(closed.problems).toEqual([]);
-    expect(open.problems).toEqual([]);
     const ids = new Set(closed.movers.map((m) => m.id));
     for (const s of closed.solids) if (s.mover !== undefined) expect(ids.has(s.mover), `${s.part} -> ${s.mover}`).toBe(true);
     for (const m of closed.movers) {
@@ -717,7 +719,6 @@ describe('slide-out parts are movers drawn closed', () => {
     }
     expect(open.solids).toHaveLength(closed.solids.length);
     closed.solids.forEach((s, i) => {
-      if (s.part === 'cabinet-door') return; // a hinged door still reads ctx.open in its module (MP-06)
       expect(open.solids[i]).toEqual(placed(s, closed, 1));
       if (s.mover === undefined) expect(open.solids[i]).toEqual(s);
     });

@@ -158,6 +158,7 @@ records everything again.
 | `part_clicked` | A part, wire or pipe is clicked in 3D | `part_id`, `step_id` |
 | `voice_played`, `voice_paused` | Play or pause with Read aloud on | `step_id` |
 | `slider_used` | The bunk slider moves, once per step | `step_id` |
+| `part_slid` | A moving part is tapped in 3D, or "Open all" / "Close all" is pressed (one event for each part that changed) | `mover_kind` (`slab` for the slab, `drawer` for drawers and the fridge tray), `state` (`open` or `closed`, where it is going), `via` (`tap` or `all`) |
 | `purchase_recorded` | A new purchase is saved on Budget (not an edit or a delete) | `kind` (`plan`, `other` or `extra`), `partial` (`yes` or `no`). No money, name, store or note is sent |
 | `compare_opened` | The Compare tab is shown | `source` (`tab`), `builds` (`2` or `3`) |
 | `compare_changed` | A choice in Compare changes | `what` (`build`, `added`, `removed` or `differences`), `build` (`A`, `B` or `C`), `kind` (where a picked build comes from: `current`, `saved` or `sample`), `on` (`yes` or `no`, for `differences`). No build name, id or JSON is sent |
@@ -213,7 +214,9 @@ on the real van and change it on the Setup page or in the profile file.
   `placed(solid, project, open)` in `src/engine/movers.ts` shifts a box by `fraction × travel`. A
   duplicate id, a bad step, an unknown mover tag or a mover with no solid goes into `problems` through
   `moverProblems`. The kitchen slab, every drawer and a chest fridge's tray are movers, drawn
-  closed; `compose(r, { open: true })` shifts each by its full travel. `compose` also adds the checks
+  closed; `compose(r, { open: true })` shifts each by its full travel. On Build, tapping one slides
+  it (`BuildPage` keeps a fraction per mover, not saved, and `Build3D` moves each mover's group);
+  `placed(s, project, 1)` gives its open box in tests. `compose` also adds the checks
   `open-<mover id>` (the fully open part hits no furniture) and, for parts that open into the aisle,
   `aisle-<mover id>` (the clear width beside it, a number to read, never a fail).
 

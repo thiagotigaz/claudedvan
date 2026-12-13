@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compose, withModule } from '../engine/compose';
+import { placed } from '../engine/movers';
 import { RECIPES, recipeById } from '../recipes';
 import type { Recipe, Solid } from '../engine/types';
 
@@ -98,7 +99,9 @@ describe('family samples with the drawers open', () => {
     it(`${id}: no aisle drawer hits the galley or the bathroom`, () => {
       const r = recipeById(id)!;
       expect(r.values['slab-drawers.aisle']).not.toBe('drawers');
-      const p = compose(r, { open: true });
+      const shut = compose(r);
+      // the drawers pulled all the way out
+      const p = { ...shut, solids: shut.solids.map((s) => placed(s, shut, 1)) };
       const drawers = p.solids.filter((s) => s.part === 'drawer' || s.part === 'drawer-front');
       const others = p.solids.filter((s) => /galley|bath|toilet|shower/.test(s.module ?? ''));
       expect(others.length).toBeGreaterThan(0);

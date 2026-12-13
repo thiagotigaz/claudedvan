@@ -11,7 +11,7 @@ import { applyFinishes, FINISH_MODULE } from './finishes';
 import type { ResolvedFinish } from '../finishes/resolve';
 import { doorCheck, fixtureClear } from './layout';
 import { applyManual, placeZones } from './manual';
-import { moverProblems, openChecks, placed } from './movers';
+import { moverProblems, openChecks } from './movers';
 import {
   PHASES, SLOTS, howOf,
   type Anchor, type AnchorType, type BayItem, type BomLine, type Charge, type Check, type Contribution, type Ctx, type Facts, type Fixture, type FloorHole, type Load, type ModuleDef, type Mover, type ParamDefs,
@@ -124,7 +124,7 @@ export interface Project {
 const phaseIdx = (ph: PhaseId) => PHASES.findIndex((x) => x.id === ph);
 
 /** Turn a recipe into everything the pages show: dimensions, geometry, ordered steps, priced parts. */
-export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {}): Project {
+export function compose(recipe: Recipe, opts: { t?: number } = {}): Project {
   const van = vanById(recipe.van);
   const vv = valuesFor(van.id, van.params, recipe.values) as Record<keyof typeof van.params, number>;
   const problems: string[] = [];
@@ -177,7 +177,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   // what later modules see as taking up space: not layout marks, and not things a later step
   // covers up (floor deadener under the foam), which are flat on the steel
   const inTheWay: Solid[] = [];
-  const ctx: Ctx = { p, g, t: opts.t ?? 0, open: opts.open ?? false, has, fixtures, solids: inTheWay, noDrill: placeZones(van.manual, p).map((z) => z.at) };
+  const ctx: Ctx = { p, g, t: opts.t ?? 0, has, fixtures, solids: inTheWay, noDrill: placeZones(van.manual, p).map((z) => z.at) };
 
   // ---- collect every module's contribution ----
   const steps: Step[] = [];
@@ -344,9 +344,6 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
     const c = item(l.item);
     if (c && !l.later) byModule.set(l.module, (byModule.get(l.module) ?? 0) + l.qty * c.price);
   }
-
-  // the Build page's "Slab and drawer out" checkbox: every moving part fully out (until MP-06 gives each its own fraction)
-  if (opts.open) for (let i = 0; i < solids.length; i++) solids[i] = placed(solids[i], { movers }, 1);
 
   return {
     recipe, van, modules, p, g, steps, stepIndex, solids, surfaces, runs, fixtures, movers, anchors, holes, anchorTypes, bom, parts, info, checks, loads, power, circuits: oneLine, charges, facts, problems, finishes,

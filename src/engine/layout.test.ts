@@ -66,7 +66,7 @@ describe('electrical bay and wire chase', () => {
 describe('water from a tank on either side', () => {
   // the wet bath build, with the plumbing rebuilt from moved fixtures
   const p = compose(recipeById('couple-wetbath-transit')!);
-  const ctx = (fixtures: Fixture[]): Ctx => ({ p: p.p, g: p.g, t: 0, open: false, has: (slot) => p.modules.find((m) => m.slot === slot)?.def.id, fixtures, solids: [] });
+  const ctx = (fixtures: Fixture[]): Ctx => ({ p: p.p, g: p.g, t: 0, has: (slot) => p.modules.find((m) => m.slot === slot)?.def.id, fixtures, solids: [] });
   const values = { rinse: 'yes', low: 8 } as unknown as Parameters<typeof PEX_ROUGHIN.build>[1];
   const galleyIds = new Set(['tank', 'sink-cold', 'sink-hot', 'pump']);
   const mirror = (f: Fixture) => ({ ...f, x: -f.x });
