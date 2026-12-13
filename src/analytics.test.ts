@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildsBucket, cleanUrl, orbitParams, purchaseRecordedParams, routeOf, sendMode, timingParams, viewportClass, wiringViewedParams } from './analytics';
+import { buildsBucket, cleanUrl, orbitParams, purchaseRecordedParams, routeOf, sendMode, slidParams, timingParams, viewportClass, wiringViewedParams } from './analytics';
 
 // analytics.ts keeps its state once turned on, so each test loads a fresh copy
 const load = async () => {
@@ -245,6 +245,14 @@ describe('orbitParams', () => {
   it('is null without a duration', () => {
     expect(orbitParams(10, 0, 100, 1)).toBeNull();
     expect(orbitParams(10, -5, 100, 1)).toBeNull();
+  });
+});
+
+describe('slidParams', () => {
+  it('is exactly mover_kind, state and via', () => {
+    expect(slidParams('slab', 'open', 'tap')).toEqual({ mover_kind: 'slab', state: 'open', via: 'tap' });
+    expect(slidParams('drawer', 'closed', 'all')).toEqual({ mover_kind: 'drawer', state: 'closed', via: 'all' });
+    expect(Object.keys(slidParams('drawer', 'open', 'tap')).sort()).toEqual(['mover_kind', 'state', 'via']);
   });
 });
 

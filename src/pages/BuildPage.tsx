@@ -10,7 +10,8 @@ import { NO_PURCHASES, type Purchase } from '../purchases/store';
 import { summarize } from '../purchases/summary';
 import { useMedia } from '../components/useMedia';
 import { say, stopSpeaking } from '../components/speak';
-import { markTiming, track, trackOnce } from '../analytics';
+import { markTiming, slidParams, track, trackOnce } from '../analytics';
+import { builtMovers, moverKind, setAllMovers, toggleMover } from '../engine/movers';
 import { toolById } from '../tools';
 import { formatBuildHash, parseBuildHash } from './buildHash';
 // Types only from the three.js side: a value import would pull three.js into the shell (PF-02 rule).
@@ -82,8 +83,9 @@ export function BuildPage({
   const onSwap = readOnly ? undefined : swap;
   const get = useTokens();
   const [t, setT] = useState(0);
-  const [open, setOpen] = useState(false);
-  const project = useMemo(() => compose(recipe, { t, open }), [recipe, t, open]);
+  const project = useMemo(() => compose(recipe, { t }), [recipe, t]);
+  // how far open each moving part is, by mover id: 0 closed, 1 out. Not saved; a new visit starts closed.
+  const [fractions, setFractions] = useState<Record<string, number>>({});
   const { steps, stepIndex, g, p } = project;
   const summary = useMemo(() => summarize(project, purchases), [project, purchases]);
   // #build/<step>/<view>/<selected>/<instruction>, so any moment can be linked and screenshotted
@@ -352,7 +354,23 @@ export function BuildPage({
   const visible = (s: string, until?: string) => (only ? idx(s) === cur : idx(s) <= cur && (!until || cur < idx(until)));
   const now = (s: string) => idx(s) === cur;
 
+  // a moving part can be moved from the step that builds it on
+  const built = (s: string) => idx(s) <= cur;
+  const anyMover = builtMovers(project.movers, built).length > 0;
+  const slide = (moverId: string) => {
+    const r = toggleMover(fractions, project.movers, moverId, built);
+    if (!r) return;
+    setFractions(r.fractions);
+    track('part_slid', slidParams(moverKind(r.mover), r.state, 'tap'));
+  };
+  const slideAll = (to: 0 | 1) => {
+    const r = setAllMovers(fractions, project.movers, built, to);
+    setFractions(r.fractions);
+    for (const m of r.changed) track('part_slid', slidParams(moverKind(m), to === 1 ? 'open' : 'closed', 'all'));
+  };
+
   const handlers: Handlers = {
+    slide,
     over: (id) => (e: ThreeEvent<PointerEvent | MouseEvent>) => {
       e.stopPropagation();
       setHover(id);
@@ -520,6 +538,8 @@ export function BuildPage({
               onPointerMissed={() => setSel(null)}
               handlers={handlers}
               shown={shown}
+              movers={project.movers}
+              fractions={fractions}
               surfaces={surfaces}
               runs={runs}
               fixtures={fixtures}
@@ -624,6 +644,7 @@ export function BuildPage({
             </div>
             <h3>{selected.title}</h3>
             {selected.spec && <p className="small spec">{selected.spec}</p>}
+            {selected.slide && <p className="small spec">{selected.slide}</p>}
             {selected.note && <p className="sub">{selected.note}</p>}
             {selected.lines.length > 0 ? (
               <div className="linelist">
@@ -745,8 +766,14 @@ export function BuildPage({
             <label><input type="checkbox" checked={seeThrough} onChange={(e) => setSeeThrough(e.target.checked)} /> See inside the walls</label>
             <label><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} /> Only this step</label>
             <label><input type="checkbox" checked={showAnchors} onChange={(e) => setShowAnchors(e.target.checked)} /> All fastening points</label>
-            <label><input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} /> Slab and drawer out</label>
           </div>
+          {/* only once a slab or drawer is built; tapping one in the 3D view slides just that one */}
+          {anyMover && (
+            <div className="movers" role="group" aria-label="Slab and drawers">
+              <button type="button" onClick={() => slideAll(1)}>Open all</button>
+              <button type="button" onClick={() => slideAll(0)}>Close all</button>
+            </div>
+          )}
           {/* only a bed with something that moves gets the slider */}
           {project.solids.some((s) => s.move) && (
             <div className="slider">

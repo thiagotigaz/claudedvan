@@ -134,7 +134,7 @@ describe('galley side', () => {
   it('leaves the tank to a water module that already placed one', () => {
     const p = compose(galley('galley-build'));
     const tank = { id: 'tank', label: 'Fresh water tank', system: 'cold' as const, step: 'layout', x: -30, h: 20, d: 45 };
-    const ctx: Ctx = { p: p.p, g: p.g, t: 0, open: false, has: (slot) => p.recipe.modules[slot], fixtures: [tank], solids: [] };
+    const ctx: Ctx = { p: p.p, g: p.g, t: 0, has: (slot) => p.recipe.modules[slot], fixtures: [tank], solids: [] };
     const values = Object.fromEntries(Object.entries(GALLEY_BUILD.params).map(([k, d]) => [k, d.value]));
     const c = GALLEY_BUILD.build(ctx, values as never);
     expect(c.fixtures?.some((f) => f.id === 'tank')).toBe(false);

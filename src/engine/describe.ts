@@ -2,6 +2,8 @@ import type { PricedLine, Project } from './compose';
 import { item } from './catalog';
 import { MATERIALS, type BuyRole } from '../finishes/materials';
 import type { ResolvedFinish } from '../finishes/resolve';
+import type { Mover } from './types';
+import { fmtIn } from '../model/format';
 
 /** The catalog items each finish product is bought as (quarts or gallons; the clear coat is the `finish` pack). */
 const ROLE_ITEMS: Record<BuyRole, string[]> = {
@@ -19,10 +21,23 @@ export interface Described {
   /** qty, stock and size, or cable and length */
   spec?: string;
   note?: string;
+  /** for a part that slides with a mover: how far it comes out and where that comes from */
+  slide?: string;
   /** the step it is built in */
   step?: string;
   /** priced lines from this build's shopping list */
   lines: { line: PricedLine; share?: string }[];
+}
+
+/** How far a moving part comes out, and the source of that number: `Slides out 22" (design: 22" locking slides)`. */
+export function slideLine(m: Mover): string {
+  const t = m.travel;
+  const by = Math.hypot(t.x ?? 0, t.h ?? 0, t.d ?? 0);
+  const vertical = Math.abs(t.h ?? 0) > Math.abs(t.x ?? 0) && Math.abs(t.h ?? 0) > Math.abs(t.d ?? 0);
+  const out = `${vertical ? 'Moves' : 'Slides out'} ${fmtIn(by)}`;
+  // the first clause of the note, without a trailing "(catalog-id)"
+  const why = (m.note?.split(';')[0] ?? m.ref)?.replace(/\.$/, '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+  return `${out} (${m.source}${why ? `: ${why}` : ''})`;
 }
 
 /** Everything the app knows about a clicked thing: what it is, when it is built, what it costs. */
@@ -66,8 +81,11 @@ export function describe(project: Project, id: string): Described | null {
   // the finish products this part's finish buys, as they appear on this build's shopping list
   const finishItems = finish ? MATERIALS[finish.material].buys.flatMap((b) => ROLE_ITEMS[b.role]) : [];
   const itemIds = [...new Set([...(inf?.items ?? []), ...rows.flatMap((r) => (r.item ? [r.item] : [])), ...finishItems])];
+  const moverId = solids.find((s) => s.part === id && s.mover !== undefined)?.mover;
+  const mover = moverId === undefined ? undefined : project.movers.find((m) => m.id === moverId);
   return {
     kind: 'part',
+    slide: mover ? slideLine(mover) : undefined,
     finish,
     title: inf?.name ?? rows[0]?.name ?? id,
     spec: rows.map((r) => `${r.qty}× ${r.stock} ${r.size}`).join(' · ') || undefined,

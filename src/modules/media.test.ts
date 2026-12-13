@@ -194,7 +194,7 @@ describe('tv-view on a build', () => {
     const extra = { part: 'shelf', kind: 'lumber' as const, step: 'layout', x0: -p.g.lower.half, x1: p.g.lower.half, h0: p.g.lower.mattressTop + 6, h1: p.g.lower.mattressTop + 40, d0: mid, d1: mid + 2 };
     // a module can add it: compose runs every settle over all solids, so use a probe module on the same ceiling-tv settle
     const tvModule = p.modules.find((m) => m.def.id === 'ceiling-tv')!.def;
-    const settled = tvModule.build({ p: p.p, g: p.g, t: 0, open: false, has: (slot) => base.modules[slot], fixtures: [], solids: [] }, { size: '24', gapToSeat: 8 } as never).settle!({ loads: [], charges: [], bay: undefined as never, solids: [...p.solids, extra] });
+    const settled = tvModule.build({ p: p.p, g: p.g, t: 0, has: (slot) => base.modules[slot], fixtures: [], solids: [] }, { size: '24', gapToSeat: 8 } as never).settle!({ loads: [], charges: [], bay: undefined as never, solids: [...p.solids, extra] });
     const c = settled.checks!.find((x) => x.id === 'tv-view')!;
     expect(c.status).toBe('fail');
     expect(c.detail).toContain('the shelf');
