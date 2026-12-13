@@ -2,8 +2,8 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { ThreeEvent } from '@react-three/fiber';
 import { compose } from '../engine/compose';
 import { describe } from '../engine/describe';
-import { howOf, PHASES, swapItem, type Recipe, type RunSystem, type ViewKey } from '../engine/types';
-import { fmtIn, usd } from '../model/format';
+import { howOf, PHASES, swapItem, type Recipe, type ViewKey } from '../engine/types';
+import { usd } from '../model/format';
 import { LayoutTable } from './LayoutTable';
 import { LineRow } from '../components/Buy';
 import { NO_PURCHASES, type Purchase } from '../purchases/store';
@@ -15,29 +15,19 @@ import { builtMovers, moverKind, setAllMovers, toggleMover } from '../engine/mov
 import { toolById } from '../tools';
 import { formatBuildHash, parseBuildHash } from './buildHash';
 // Types only from the three.js side: a value import would pull three.js into the shell (PF-02 rule).
-import type { Controls, TagPoint } from '../scene/Build3D';
+import type { Controls } from '../scene/Build3D';
 import { BUTTON_STEP, wheelFactor, zoomBy } from '../scene/zoom';
 import type { Handlers } from '../scene/Scene';
 import { SYSTEM_LABEL, SYSTEM_TOKEN, useTokens } from '../scene/tokens';
 import { shellEnd } from '../scene/shellEnd';
+import { VIEWS, VIEW_KEYS } from '../scene/views';
+import { stepParts } from '../scene/stepParts';
+import { stepLabels } from '../scene/stepLabels';
 
 /** The 3D chunk (three.js, the canvas and the scene). `App` starts this download as soon as the Build
  *  page opens, so it overlaps the first render; the step text does not wait for it. */
 export const loadBuild3D = () => import('../scene/Build3D');
 const Build3D = lazy(() => loadBuild3D().then((m) => ({ default: m.Build3D })));
-
-/** Model coordinates for a name tag (x across, h up, d along the van); Build3D converts them (ADR-0004). */
-const pt = (x: number, h: number, d: number) => ({ x, h, d });
-
-const VIEWS: Record<ViewKey, { label: string; pos: (L: number) => [number, number, number] }> = {
-  aisle: { label: 'Aisle', pos: (L) => [125, 105, -(L / 2 + 165)] },
-  rear: { label: 'Rear doors', pos: () => [-75, 90, 150] },
-  side: { label: 'Side', pos: (L) => [255, 55, -L / 2] },
-  top: { label: 'Above', pos: (L) => [0, 290, -L / 2 + 1] },
-  under: { label: 'Under the van', pos: (L) => [120, -175, -L / 2 + 70] },
-};
-
-const VIEW_KEYS = Object.keys(VIEWS) as ViewKey[];
 
 /** How you got to a step, for analytics. */
 type StepVia = 'arrow' | 'key' | 'picker' | 'link' | 'play';
@@ -351,8 +341,6 @@ export function BuildPage({
   });
 
   const idx = (s: string) => stepIndex.get(s) ?? Infinity;
-  const visible = (s: string, until?: string) => (only ? idx(s) === cur : idx(s) <= cur && (!until || cur < idx(until)));
-  const now = (s: string) => idx(s) === cur;
 
   // a moving part can be moved from the step that builds it on
   const built = (s: string) => idx(s) <= cur;
@@ -385,33 +373,13 @@ export function BuildPage({
 
   // what the current instruction points at
   const show = sub !== null ? subs[sub]?.show : undefined;
-  const spot = (id: string, kind: 'part' | 'run' | 'fixture' | 'anchor', extra?: string) =>
-    !!show?.some(
-      (tok) =>
-        tok === id ||
-        (tok.endsWith('*') && id.startsWith(tok.slice(0, -1))) ||
-        (tok === '@fixtures' && kind === 'fixture') ||
-        (tok === '@runs' && kind === 'run') ||
-        (tok.startsWith('@runs:') && kind === 'run' && extra === tok.slice(6)) ||
-        (tok.startsWith('@anchors:') && kind === 'anchor' && extra === tok.slice(9)),
-    );
+  // what the step shows: the boxes, surfaces, runs, fixtures and fastening points (scene/stepParts.ts)
+  const parts = stepParts(project, cur, { only, seeThrough, showAnchors, cam, show });
+  const { now, spot, shown, surfaces, runs, fixtures, anchors, anchorColor } = parts;
   const hot = (id: string) => id === sel || id === hover;
-  // wall layers on the camera's side, and the ceiling from above, step aside so you can see in
-  const inTheWay = (s: (typeof project.solids)[number]) =>
-    (s.layer === 'wall' && cam.side !== 0 && Math.sign(s.x0 + s.x1) === cam.side) || (s.layer === 'ceiling' && cam.above);
-  // once the panels are on, what is inside the walls is hidden unless you ask to see it
-  const panelsAt = Math.min(...project.surfaces.filter((s) => s.kind === 'panel').map((s) => idx(s.step)));
-  const closed = cur >= panelsAt && !seeThrough && !only;
-  const shown = project.solids.filter((s) => visible(s.step, s.until) && !inTheWay(s) && !(closed && s.layer));
-  const surfaces = project.surfaces.filter((s) => visible(s.step) && !(closed && s.kind === 'insul'));
-  const runs = closed ? [] : project.runs.filter((r) => visible(r.step));
-  const fixtures = project.fixtures.filter((f) => visible(f.step) && !(closed && f.system !== 'dc' && f.system !== 'ac' && f.system !== 'spk'));
-  // fastening points of this step always; earlier ones when asked
-  const anchors = project.anchors.filter((a) => (showAnchors ? visible(a.step) : now(a.step) || (visible(a.step) && spot(a.type, 'anchor', a.type))));
   // things that drop in: everything new in this step, or what the current instruction points at
   const appearFor = (id: string, step: string, kind: 'part' | 'run' | 'fixture', extra?: string) =>
     appear.t0 && step === stepId && (appear.sub === null || spot(id, kind, extra)) ? appear.t0 : undefined;
-  const anchorColor = new Map(project.anchorTypes.map((a) => [a.type, a.color]));
 
   const selected = sel ? describe(project, sel) : null;
   const hovered = hover && hover !== sel ? describe(project, hover) : null;
@@ -436,43 +404,7 @@ export function BuildPage({
   const systems = [...new Set(runs.map((r) => r.system))];
 
   // ---- name tags in 3D: what the current instruction points at, or what this step adds ----
-  const stepIds = new Set(stepThings.map((x) => x.id));
-  const tagAll = sub === null && stepIds.size <= 12;
-  const want = (id: string, kind: 'part' | 'run' | 'fixture' | 'anchor', extra?: string) => (show ? spot(id, kind, extra) : tagAll && stepIds.has(id));
-  const labels: TagPoint[] = [];
-  const nameOf = (id: string) => describe(project, id)?.title ?? id;
-  const clusters = new Map<string, { x0: number; x1: number; top: number; d0: number; d1: number; part: string }>();
-  for (const s of shown) {
-    if (!want(s.part, 'part')) continue;
-    const cx = (s.x0 + s.x1) / 2;
-    const key = `${s.part}:${Math.abs(cx) > 6 ? Math.sign(cx) : 0}`;
-    const c = clusters.get(key);
-    if (c) Object.assign(c, { x0: Math.min(c.x0, s.x0), x1: Math.max(c.x1, s.x1), top: Math.max(c.top, s.h1), d0: Math.min(c.d0, s.d0), d1: Math.max(c.d1, s.d1) });
-    else clusters.set(key, { x0: s.x0, x1: s.x1, top: s.h1, d0: s.d0, d1: s.d1, part: s.part });
-  }
-  for (const [key, c] of clusters) labels.push({ key, at: pt((c.x0 + c.x1) / 2, c.top + 3, (c.d0 + c.d1) / 2), text: nameOf(c.part) });
-  const seenSurf = new Set<string>();
-  for (const s of surfaces) {
-    const key = `${s.part}:${s.side}`;
-    if (!want(s.part, 'part') || seenSurf.has(key)) continue;
-    seenSurf.add(key);
-    const h = s.side === 0 ? H + s.offset : (s.h0 + s.h1) / 2;
-    labels.push({ key, at: pt(s.side * (g.halfAt(Math.min(h, H)) + s.offset), h, (s.d0 + s.d1) / 2), text: nameOf(s.part) });
-  }
-  const litRuns = runs.filter((r) => want(r.id, 'run', r.system));
-  if (litRuns.length <= 8) for (const r of litRuns) labels.push({ key: r.id, at: pt(...r.pts[Math.floor(r.pts.length / 2)]), text: r.label, sub: r.ft ? `${r.ft} ft` : undefined });
-  else
-    for (const sys of new Set(litRuns.map((r) => r.system))) {
-      const list = litRuns.filter((r) => r.system === sys);
-      labels.push({ key: `sys:${sys}`, at: pt(...list[0].pts[Math.floor(list[0].pts.length / 2)]), text: `${SYSTEM_LABEL[sys as RunSystem]} runs`, sub: `${list.length} of them` });
-    }
-  if (show) {
-    for (const f of fixtures.filter((x) => spot(x.id, 'fixture'))) labels.push({ key: f.id, at: pt(f.x, f.h + 3, f.d), text: f.label, sub: stepId === 'layout' ? `${fmtIn(f.h + g.floor.top)} up` : undefined });
-    for (const t of project.anchorTypes.filter((a) => spot(a.type, 'anchor', a.type))) {
-      const list = anchors.filter((a) => a.type === t.type);
-      if (list.length) labels.push({ key: `a:${t.type}`, at: pt(list[0].x, list[0].h + 3, list[0].d), text: t.label, sub: `${list.length} of them` });
-    }
-  }
+  const labels = stepLabels(project, parts, { stepId, show, sub, stepThings });
 
   return (
     <div className="build">

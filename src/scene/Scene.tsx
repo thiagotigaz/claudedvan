@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { pageReady } from '../analytics';
 import type { Geo } from '../model/derive';
 import { groupStillEdges, type StillItem } from './stillEdges';
+import { stackTags } from './stack';
 import type { Fixture, Mover, Pt, Run, Solid, Surface } from '../engine/types';
 import { easeToward, isTap, smooth } from '../engine/movers';
 
@@ -245,21 +246,7 @@ export function LabelProjector({ items, els, leaders }: { items: { key: string; 
       tags.push({ el, x, y, w: el.offsetWidth, h, top: y - h });
     }
     // top to bottom: a tag that lands on one already placed moves down below it
-    tags.sort((a, b) => a.top - b.top);
-    for (let i = 0; i < tags.length; i++) {
-      const t = tags[i];
-      for (let moved = true; moved; ) {
-        moved = false;
-        for (let j = 0; j < i; j++) {
-          const o = tags[j];
-          const across = Math.abs(t.x - o.x) < (t.w + o.w) / 2 + TAG_GAP;
-          if (across && t.top < o.top + o.h + TAG_GAP && o.top < t.top + t.h + TAG_GAP) {
-            t.top = o.top + o.h + TAG_GAP;
-            moved = true;
-          }
-        }
-      }
-    }
+    stackTags(tags, TAG_GAP);
     let d = '';
     for (const el of off) el.style.visibility = 'hidden';
     for (const t of tags) {
