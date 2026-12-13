@@ -62,13 +62,23 @@ describe('folding 2nd-row bench', () => {
     expect(bare.solids.filter((s) => s.part === 'bench').every((s) => s.module === 'base')).toBe(true);
   });
 
-  it('drills no holes on the factory anchors, and holes over the tank when it needs new ones', () => {
-    expect(compose(family).holes.some((h) => h.step === 'bench-holes')).toBe(false);
-    const r = { ...family, values: { ...family.values, 'bench-fold.anchors': 'drill' } };
-    const p = compose(r);
-    expect(p.holes.filter((h) => h.step === 'bench-holes')).toHaveLength(4);
-    expect(p.steps.some((s) => s.id === 'bench-holes' && s.phase === 'floor')).toBe(true);
-    expect(p.problems).toEqual([]);
+  it('bolts the bench through the floor on a cargo van, and drills nothing on the factory anchors', () => {
+    const bathFront = RECIPES.find((r) => r.id === 'family-bath-front-transit')!;
+    for (const r of [family, bathFront]) {
+      const p = compose(r);
+      expect(p.holes.filter((h) => h.step === 'bench-holes'), r.id).toHaveLength(4);
+      expect(p.steps.some((s) => s.id === 'bench-holes' && s.phase === 'floor'), r.id).toBe(true);
+      expect(p.bom.some((l) => l.item === 'bench-hardware'), r.id).toBe(true);
+      expect(p.problems, r.id).toEqual([]);
+      expect(check(r, 'no-drill-floor')?.status, r.id).toBe('ok');
+
+      const f = { ...r, values: { ...r.values, 'bench-fold.anchors': 'factory' } };
+      const q = compose(f);
+      expect(q.holes.some((h) => h.step === 'bench-holes'), r.id).toBe(false);
+      expect(q.steps.some((s) => s.id === 'bench-holes'), r.id).toBe(false);
+      expect(q.bom.some((l) => l.item === 'bench-hardware'), r.id).toBe(false);
+      expect(check(f, 'no-drill-floor')?.status, r.id).toBe('ok');
+    }
   });
 
   it('says what is in the way when it folds flat, and clears when it folds short', () => {
