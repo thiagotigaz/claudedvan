@@ -73,16 +73,16 @@ The owner picked this idea on 2026-12-04:
 | Print binder (planned, epic #167) | `#print`, Steps choice "All · Not done yet · One phase", kept in `camper-workbench.binder` | `docs/specs/print-binder.md`, PB-02 (#157), PB-07 (#162) |
 | Phone navigation (planned) | Four tabs (Build, Setup, Explore, Budget) and a More sheet | `docs/specs/mobile-web.md` §3.1, MW-02 (#128) |
 
-Measured on 2026-12-04 with `compose` on every sample (a throwaway probe, not committed):
+Measured on 2026-12-13 with `compose` on every sample (a throwaway probe, not committed):
 
 | Sample | Steps | Hours (sum of `step.hours`) | Longest step |
 |---|---|---|---|
-| Family of four, Transit 148 | 60 | 266 | 10 h (insulate, wires, wall panels, cabinets) |
-| Family, bathroom in front, Transit | 44 | 203 | 10 h |
-| Family of four, ProMaster | 35 | 157 | 10 h |
-| Couple, wet bath, Transit | 32 | 147 | 14 h (bathroom) |
-| Bare bones, Transit | 31 | 143 | 10 h |
-| Couple, Transit / Sprinter / ProMaster | 28 | 127 | 10 h |
+| Family of four, Transit 148 | 65 | 285 | 11.5 h (finish the parts) |
+| Family, bathroom in front, Transit | 47 | 213.5 | 10 h |
+| Family of four, ProMaster | 37 | 162.5 | 10 h |
+| Couple, wet bath, Transit | 34 | 151.5 | 14 h (bathroom) |
+| Bare bones, Transit | 33 | 148 | 10 h |
+| Couple, Transit / Sprinter / ProMaster | 30 | 130 | 10 h |
 
 Every step of the family build has `hours`. In four other samples the `galley` step has 0 hours.
 Of the family build's 123 shopping lines, 44 link to Home Depot or Lowe's, 34 to Amazon, 2 have no
@@ -118,18 +118,19 @@ Steps are never reordered. A step that waits on a cure (§5.3) ends its weekend 
 later step could have filled it. That keeps the plan the same order as the Build page, the voice
 and the binder.
 
-With the family build (266 hours) and no weekends off, this gives (probe, 2026-12-04):
+With the family build (285 hours) and no weekends off, this gives (probe, 2026-12-13; the 8 and 16
+hour rows are pinned by `src/calendar/plan.test.ts`):
 
 | Hours a weekend | Weekends with work | Hours used of those weekends |
 |---|---|---|
-| 4 | 79 | 84% |
-| 6 | 56 | 79% |
-| **8** | **41** | 81% |
-| 10 | 32 | 83% |
-| 12 | 29 | 76% |
-| 16 | 19 | 88% |
+| 4 | 83 | 86% |
+| 6 | 61 | 78% |
+| **8** | **44** | 81% |
+| 10 | 36 | 79% |
+| 12 | 31 | 77% |
+| 16 | 21 | 85% |
 
-At 8 hours, 41 working weekends plus about 11 off is one year, which is the owner's plan.
+At 8 hours, 44 working weekends plus about 8 off is one year, which is the owner's plan.
 
 **What "done" does.** Steps marked done are left out and listed at the top as "Done: 12 steps, 54
 hours". The calendar doesn't know half a step: a step that spanned two weekends and isn't marked
