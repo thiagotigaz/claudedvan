@@ -84,6 +84,11 @@ export function purchaseRecordedParams(kind: 'plan' | 'other' | 'extra', partial
   return { kind, partial: partial ? 'yes' : 'no' };
 }
 
+/** The params of `purchases_file`: which action, and for an import whether the file was accepted. No file contents, names or money. */
+export function purchasesFileParams(action: 'export' | 'list' | 'import', valid?: boolean): { action: string; valid?: 'yes' | 'no' } {
+  return valid === undefined ? { action } : { action, valid: valid ? 'yes' : 'no' };
+}
+
 /** The params of `compare_changed`: which change, the column letter, the kind of build and the switch. No build names, ids or recipes. */
 export function compareChangedParams(
   what: 'build' | 'added' | 'removed' | 'differences' | 'van',

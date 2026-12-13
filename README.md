@@ -167,6 +167,7 @@ records everything again.
 | `setup_view_changed` | The Above / Rear doors tab on the Setup map is changed | `view` (`above` or `rear`) |
 | `setup_open_toggled` | The Closed / Open switch on the Setup map is changed | `state` (`open` or `closed`, where it is going) |
 | `purchase_recorded` | A new purchase is saved on Budget (not an edit or a delete) | `kind` (`plan`, `other` or `extra`), `partial` (`yes` or `no`). No money, name, store or note is sent |
+| `purchases_file` | A CSV is downloaded, the shopping list is downloaded, or a CSV is imported on Budget | `action` (`export`, `list` or `import`), `valid` (`yes` or `no`, import only). No file contents, names or money are sent |
 | `compare_opened` | Compare is shown | `source` (`tab`, `address` for `#compare`, `my_builds` or `explore`, for the buttons in My builds and on an opened card), `builds` (`2` or `3`) |
 | `compare_changed` | A choice in Compare changes | `what` (`build`, `added`, `removed`, `differences` or `van`), `build` (`A`, `B` or `C`), `kind` (where a picked build comes from: `current`, `saved`, `sample` or `gallery`), `on` (`yes` or `no`, for `differences`), `van_id` (the van picked in a column, for `van`). No build name, build id or JSON is sent |
 | `buy_link_clicked` | A store link is clicked | `item_id`, `store`, `page`, `step_id` on Build |
@@ -325,6 +326,10 @@ boxes: Apache-2.0 consent and nothing private in the name. Building the URL is
 `data/catalog.csv` holds the prices and links. Keep the column names; the app reads them by header.
 When you buy something, add a row to `data/purchases.csv` with its `Id`, `bought` and what you
 paid. The Budget page updates on save.
+
+On Budget, "Download CSV" and "Download shopping list" save your purchases or the list as a spreadsheet
+file, and "Import CSV" reads one back. The old `Id,Status,Actual USD,Notes` file still imports: its
+`bought` rows become purchases.
 
 ## Safety rules built into the design
 
