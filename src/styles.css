@@ -763,8 +763,8 @@ details.vanmake[open] > summary { margin-bottom: 4px; }
   .cmp-colhead .cmp-chip { grid-area: chip; justify-self: start; }
   .cmp-colhead .cmp-remove { grid-area: remove; justify-self: end; min-width: 44px; height: 44px; }
   .cmp-colhead select { grid-area: select; }
-  .cmp-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); row-gap: 2px; }
-  .cmp-label { grid-column: 1 / -1; padding-left: 8px; color: var(--muted); font-size: 12px; }
+  .cmp-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); row-gap: 2px; padding-left: 8px; }
+  .cmp-label { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
   /* "Only in this build": each build on its own full-width line */
   .cmp-row.only { grid-template-columns: minmax(0, 1fr); }
   .cmp-row.only .cmp-label { display: none; }

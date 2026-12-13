@@ -83,7 +83,7 @@ export function buildFacts(project: Project): BuildFacts {
   return f;
 }
 
-const money = (n: number): Cell => ({ text: usd(n), money: n });
+const money = (n: number): Cell => ({ text: usd(n), money: n, mono: true });
 const moneyRow = (id: string, label: string, cells: Cell[]) => row(id, label, cells, moneyDelta(cells));
 
 /** Each column's count less the first column's; the first has none, nor has a column with no count. */
