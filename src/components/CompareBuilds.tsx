@@ -59,7 +59,7 @@ function CellView({ cell, delta, letter, list }: { cell: Cell; delta: number | u
   return (
     <div className={cls} role="cell">
       <span className="cmp-letter" aria-hidden="true">{letter}</span>
-      <span className={cell.swatch ? 'cmp-line' : cell.money !== undefined ? 'mono' : undefined}>
+      <span className={cell.swatch ? 'cmp-line' : cell.mono ? 'mono' : undefined}>
         {cell.swatch && <span className="cmp-swatch" style={{ background: cell.swatch }} aria-hidden="true" />}
         {cell.swatch ? <span>{cell.text}</span> : cell.text}
       </span>

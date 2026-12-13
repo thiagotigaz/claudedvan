@@ -8,6 +8,8 @@ export interface Cell {
   status?: Status;
   /** dollars, when the cell is a price (the view can show a difference against the first build) */
   money?: number;
+  /** the text is itself a formatted amount, so the view sets it in the mono font */
+  mono?: boolean;
   /** the build has nothing here (an empty slot) */
   none?: boolean;
   /** lines folded under the cell: the names only in this build, the shopping lines not in every build */
