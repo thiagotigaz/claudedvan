@@ -62,6 +62,17 @@ export function addCopy(store: BuildsStore, id: string, deps?: StoreDeps): Build
   return addBuild(store, { ...structuredClone(b.recipe), name: `Copy of ${b.recipe.name}` }, { kind: 'copy' }, deps);
 }
 
+/**
+ * "Save as a new build" under a Compare column on another van: the column's recipe (already on its
+ * van) as a new build named "<name> on <van>". The open build stays open: `active` is put back.
+ * `id` is the new build's id (it is at the top of the list).
+ */
+export function addCompared(store: BuildsStore, recipe: Recipe, deps?: StoreDeps): { ok: true; store: BuildsStore; id: string } | { ok: false; error: BuildsError } {
+  const r = addBuild(store, { ...structuredClone(recipe), name: `${recipe.name} on ${vanById(recipe.van).name}` }, { kind: 'copy' }, deps);
+  if (!r.ok) return r;
+  return { ok: true, store: { ...r.store, active: store.active }, id: r.store.builds[0].id };
+}
+
 /** A build just deleted, kept so Undo can put it back where it was. */
 export interface Removed {
   build: SavedBuild;

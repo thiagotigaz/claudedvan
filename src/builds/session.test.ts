@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Recipe } from '../engine/types';
 import { RECIPES } from '../recipes';
+import { vanById } from '../vans';
 import {
-  TAB_ACTIVE_KEY, addCopy, addGallery, addNew, addSample, addShared, editActive, isBuildsChange, isFirstVisit, readTabActive, removeForUndo, restoreRemoved,
+  TAB_ACTIVE_KEY, addCompared, addCopy, addGallery, addNew, addSample, addShared, editActive, isBuildsChange, isFirstVisit, readTabActive, removeForUndo, restoreRemoved,
   saveUnlessIntro, withTabActive, writeTabActive,
 } from './session';
 import { BUILDS_KEY, MAX_BUILDS, RECIPE_KEY, activeBuild, addBuild, loadBuilds, type BuildsStore, type StoreDeps } from './store';
@@ -164,6 +165,24 @@ describe('"Start from this build" on a gallery build', () => {
     expect(activeBuild(next).recipe).not.toBe(picked);
     expect(activeBuild(next).from).toEqual({ kind: 'gallery', id: 'a-gallery-build' });
     expect(next.builds.some((b) => b.recipe.name === 'Our van')).toBe(true);
+  });
+});
+
+describe('"Save as a new build" in Compare', () => {
+  it('adds one build named "<name> on <van>", from a copy, and keeps the open build open', () => {
+    const deps = makeDeps();
+    const store = loadBuilds(fakeStorage({ [RECIPE_KEY]: JSON.stringify({ ...first, name: 'Our van' }) }), first, deps);
+    const onOther: Recipe = { ...structuredClone(second), name: 'Our van', van: 'sprinter-144-hr' };
+
+    const r = addCompared(store, onOther, deps);
+    if (!r.ok) throw new Error(r.error.message);
+    expect(r.store.builds).toHaveLength(2);
+    expect(r.store.active).toBe(store.active);
+    expect(r.store.builds[0].id).toBe(r.id);
+    expect(r.store.builds[0].from).toEqual({ kind: 'copy' });
+    expect(r.store.builds[0].recipe.van).toBe('sprinter-144-hr');
+    expect(r.store.builds[0].recipe.name).toBe(`Our van on ${vanById('sprinter-144-hr').name}`);
+    expect(r.store.builds[0].recipe).not.toBe(onOther);
   });
 });
 

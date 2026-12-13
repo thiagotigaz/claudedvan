@@ -722,6 +722,12 @@ details.vanmake[open] > summary { margin-bottom: 4px; }
 .cmp-chip { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 600; }
 .cmp-chip.btn { border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
 .cmp-chip.btn[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+/* a column on another van: the "on <van>" note and "Save as a new build" under its header */
+.cmp-on { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; min-width: 0; font-size: 12px; overflow-wrap: anywhere; }
+.cmp-save { padding: 4px 10px; font-size: 13px; }
+/* the Van row's picker; 16px so a phone doesn't zoom in on it */
+.cmp-van { width: 100%; min-width: 0; font-size: 16px; }
+.xcompare { margin-left: 6px; }
 .cmp-remove { min-width: 28px; height: 28px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; }
 .cmp-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
 .cmp-differ { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; }
@@ -765,6 +771,7 @@ details.vanmake[open] > summary { margin-bottom: 4px; }
   .cmp-row.only .cmp-letter { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-right: 6px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 600; }
   .cmp-row.only .cmp-cell { display: block; }
   .cmp-fold { min-height: 44px; align-items: center; }
+  .cmp-save { min-height: 44px; }
   .cmp-chip.btn { min-width: 44px; height: 44px; border-radius: 22px; }
 }
 

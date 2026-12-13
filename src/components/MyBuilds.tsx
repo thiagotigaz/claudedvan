@@ -27,6 +27,8 @@ export interface MyBuildsApi {
   create: (vanId: string) => void;
   /** "Open a file": adds every build with its purchases, or none and says why */
   addFromFile: (recipes: Recipe[], purchases: Purchase[][]) => string | null;
+  /** Compare's \"Save as a new build\": a recipe on another van, added as a build while the open one stays open; the new id, or null */
+  saveCompared: (recipe: Recipe) => string | null;
 }
 
 /** Save text as a file, through a Blob and an `<a download>`: nothing leaves the browser. */
@@ -97,7 +99,7 @@ const short = (name: string) => (name.length > NAME_MAX ? `${name.slice(0, NAME_
  * and "Open a file" and "Download all". Everything that changes the builds is disabled while a
  * shared build is previewed; downloads still work.
  */
-export function MyBuilds({ my, recipe, project, readOnly }: { my: MyBuildsApi; recipe: Recipe; project: Project; readOnly: boolean }) {
+export function MyBuilds({ my, recipe, project, readOnly, onCompare }: { my: MyBuildsApi; recipe: Recipe; project: Project; readOnly: boolean; onCompare?: () => void }) {
   const { store } = my;
   const [confirming, setConfirming] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
@@ -166,6 +168,7 @@ export function MyBuilds({ my, recipe, project, readOnly }: { my: MyBuildsApi; r
       <div className="mb-head">
         <h3>My builds <span className="muted">· {store.builds.length}</span></h3>
         <button type="button" onClick={() => setPicking((v) => !v)} disabled={readOnly} aria-expanded={picking}>New build</button>
+        {onCompare && store.builds.length >= 2 && <button type="button" onClick={onCompare}>Compare builds</button>}
       </div>
       {!my.saving ? (
         <p className="mb-note fail" role="alert">

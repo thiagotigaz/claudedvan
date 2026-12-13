@@ -61,13 +61,12 @@
     ]
   },
   "camper-workbench.setup.open": "share",
-  "camper-workbench.setup.mode": "compare",
   "camper-workbench.compare": {
     "v": 1,
     "cols": [
       { "kind": "current", "id": "current" },
       { "kind": "saved", "id": "shot-couple" },
-      { "kind": "saved", "id": "shot-bench" }
+      { "kind": "current", "id": "current", "van": "sprinter-144-hr" }
     ],
     "differ": true
   }

@@ -1,6 +1,7 @@
 import { lazy, memo, Suspense, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { track } from '../analytics';
-import type { PickOption } from '../components/CompareBuilds';
+import type { CompareEntry, PickOption } from '../components/CompareBuilds';
+import { galleryOptions, recentOther } from '../compare/picks';
 import { Card, keyOf } from '../components/BuildCards';
 import { Fold, type FoldDef } from '../components/Fold';
 import { useStored } from '../components/useStored';
@@ -14,6 +15,7 @@ import { ahPerDay } from '../engine/energy';
 import { choicesFor, sanitizeRecipe, valuesFor, withModule, type Project } from '../engine/compose';
 import { shareHash } from '../engine/share';
 import { ALL_VANS, defaultVan, exploreCards, vansOf, type CardKind, type ExploreCard } from '../gallery/explore';
+import { GALLERY } from '../gallery';
 import { galleryIssue } from '../gallery/submit';
 import { SLOTS, type ParamDef, type Recipe, type Value } from '../engine/types';
 import { refHost, usd } from '../model/format';
@@ -34,6 +36,8 @@ export interface CardsApi {
   keep: () => void;
   /** the card being looked at, if any */
   viewing: { kind: CardKind; id: string } | null;
+  /** stop looking at the card's build (before Compare opens, which shows it as a column) */
+  leave: () => void;
 }
 
 function ParamInput({ k, def, value, changed, onChange, readOnly = false }: { k: string; def: ParamDef; value: Value; changed: boolean; onChange: (v: Value | undefined) => void; readOnly?: boolean }) {
@@ -249,10 +253,32 @@ function useMedia(query: string) {
   return on;
 }
 
+/** `compare` when the address is `#compare` (or `#compare/…`), else the Plan mode. */
+function modeOfHash(): 'pick' | 'compare' {
+  return window.location.hash.replace('#', '').split('/')[0] === 'compare' ? 'compare' : 'pick';
+}
+
 export function SetupPage({ recipe, setRecipe, cards, focus = 0, project, my, readOnly = false }: { recipe: Recipe; setRecipe: (r: Recipe) => void; cards: CardsApi; focus?: number; project: Project; my: MyBuildsApi; readOnly?: boolean }) {
   const [json, setJson] = useState('');
   const [msg, setMsg] = useState('');
-  const [mode, setMode] = useStored<'pick' | 'compare'>('camper-workbench.setup.mode', 'pick');
+  // Plan or Compare follows the address: `#compare` is Compare, anything else is Plan. The tabs push the hash, so Back works.
+  const [mode, setModeState] = useState<'pick' | 'compare'>(modeOfHash);
+  useEffect(() => {
+    const onHash = () => setModeState(modeOfHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  // how Compare was opened, and with which columns when a button did it; read when Compare mounts
+  const [entry, setEntry] = useState<CompareEntry>(() => ({ source: modeOfHash() === 'compare' ? 'address' : 'tab' }));
+  const openCompare = (e: CompareEntry) => {
+    setEntry(e);
+    if (modeOfHash() !== 'compare') history.pushState(null, '', '#compare');
+    setModeState('compare');
+  };
+  const openPlan = () => {
+    if (modeOfHash() === 'compare') history.pushState(null, '', '#setup');
+    setModeState('pick');
+  };
   // the one section that is open, and the one part open inside it
   const [openFold, setOpenFold] = useStored<string>('camper-workbench.setup.open', 'sample');
   const [openSlot, setOpenSlot] = useState<string | null>(null);
@@ -300,7 +326,19 @@ export function SetupPage({ recipe, setRecipe, cards, focus = 0, project, my, re
     () => my.store.builds.filter((b) => b.recipe !== recipe).map((b) => ({ kind: 'saved', id: b.id, name: b.recipe.name, recipe: b.recipe, group: 'Your other builds' })),
     [my.store.builds, recipe],
   );
-  const builds = useMemo<PickOption[]>(() => [{ kind: 'current', id: 'current', name: recipe.name, recipe }, ...saved, ...samples], [recipe, saved, samples]);
+  // the Gallery group: none at all while the gallery is empty
+  const gallery = useMemo(() => galleryOptions(GALLERY), []);
+  const builds = useMemo<PickOption[]>(() => [{ kind: 'current', id: 'current', name: recipe.name, recipe }, ...saved, ...samples, ...gallery], [recipe, saved, samples, gallery]);
+  // My builds' "Compare builds": the open build and the one changed most recently before it
+  const compareBuilds = () => {
+    const other = recentOther(my.store.builds.filter((b) => b.recipe !== recipe), my.store.active);
+    openCompare({ source: 'my_builds', cols: [{ kind: 'current', id: 'current' }, ...(other ? [other] : [])] });
+  };
+  // a card's "Compare with your build": leave the preview, then your build and the card side by side
+  const compareCard = (card: ExploreCard) => {
+    cards.leave();
+    openCompare({ source: 'explore', cols: [{ kind: 'current', id: 'current' }, { kind: card.kind, id: card.id }] });
+  };
 
   const total = project.totals.now;
   const van = project.van;
@@ -343,7 +381,6 @@ export function SetupPage({ recipe, setRecipe, cards, focus = 0, project, my, re
   // An old #explore link (App bumps `focus`): open the cards' fold and bring it into view, on load and on a hashchange while here
   useEffect(() => {
     if (!focus) return;
-    setMode('pick');
     setOpenFold('sample');
     scrollTo('fold-sample');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -471,6 +508,7 @@ export function SetupPage({ recipe, setRecipe, cards, focus = 0, project, my, re
                     onStart={startFrom}
                     startDisabled={readOnly && !viewed}
                     startTitle={readOnly && !viewed ? 'Go back to your build first.' : undefined}
+                    onCompare={viewed ? () => compareCard(c) : undefined}
                   />
                 );
               })}
@@ -575,7 +613,7 @@ export function SetupPage({ recipe, setRecipe, cards, focus = 0, project, my, re
       guide: 'Every build you start is kept here. Open one to work on it; every page shows the open one. Download saves a build as a file, finished steps and swapped parts included; Open a file adds it here or in another browser. Below, copy a link anyone can open, submit the build to the gallery, or copy the JSON and paste one to load it. A link carries the build, its colours and swapped parts. Your finished steps stay here.',
       body: (
         <>
-          <MyBuilds my={my} recipe={recipe} project={project} readOnly={readOnly} />
+          <MyBuilds my={my} recipe={recipe} project={project} readOnly={readOnly} onCompare={compareBuilds} />
           <div className="sharebar">
             <button type="button" onClick={copyLink}>Copy share link</button>
             <button type="button" onClick={submitGallery} disabled={readOnly} title={readOnly ? 'Use this build first, then submit it from your own builds.' : 'Opens a new GitHub issue with this build\'s share link.'}>Submit to the gallery</button>
@@ -610,14 +648,14 @@ export function SetupPage({ recipe, setRecipe, cards, focus = 0, project, my, re
           <div><dt>Steps</dt><dd>{project.steps.length}</dd></div>
         </dl>
         <div className="modebar" role="tablist" aria-label="Setup mode">
-          <button type="button" role="tab" aria-selected={mode === 'pick'} className={mode === 'pick' ? 'active' : ''} onClick={() => setMode('pick')}>Plan the build</button>
-          <button type="button" role="tab" aria-selected={mode === 'compare'} className={mode === 'compare' ? 'active' : ''} onClick={() => setMode('compare')}>Compare builds</button>
+          <button type="button" role="tab" aria-selected={mode === 'pick'} className={mode === 'pick' ? 'active' : ''} onClick={openPlan}>Plan the build</button>
+          <button type="button" role="tab" aria-selected={mode === 'compare'} className={mode === 'compare' ? 'active' : ''} onClick={() => openCompare({ source: 'tab' })}>Compare builds</button>
         </div>
       </div>
 
       {mode === 'compare' ? (
         <Suspense fallback={<p className="muted">Working out the builds…</p>}>
-          <CompareBuilds options={builds} project={project} />
+          <CompareBuilds options={builds} project={project} entry={entry} onSave={my.saveCompared} />
         </Suspense>
       ) : (
         <div className="setupgrid">

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pageReady, setBuildsCount, track, trackPage } from './analytics';
 import {
-  addCopy, addGallery, addNew, addSample, addShared, editActive, isBuildsChange, isFirstVisit, readTabActive, removeForUndo, restoreRemoved,
+  addCompared, addCopy, addGallery, addNew, addSample, addShared, editActive, isBuildsChange, isFirstVisit, readTabActive, removeForUndo, restoreRemoved,
   saveUnlessIntro, withTabActive, writeTabActive, type Removed,
 } from './builds/session';
 import { addFileBuilds } from './builds/file';
@@ -61,7 +61,8 @@ const pageById = (id: PageId) => PAGES.find((p) => p.id === id)!;
 const PHONE_TABS = (['build', 'setup', 'drawings', 'budget'] as const).map(pageById);
 const MORE = (['wiring', 'cutlist', 'tools', 'parts', 'sources', 'about'] as const).map(pageById);
 
-const fromHash = (intro = false): PageId => pageFromHash(window.location.hash, intro);
+// `#compare` is Setup's Compare mode (SetupPage follows the hash), so it opens Setup
+const fromHash = (intro = false): PageId => (window.location.hash.replace('#', '').split('/')[0] === 'compare' ? 'setup' : pageFromHash(window.location.hash, intro));
 
 /** `localStorage`, or null where even reading the property throws (storage blocked). */
 function local(): Storage | null {
@@ -235,6 +236,15 @@ export function App() {
     if (previewing) return;
     settle();
     if (apply(addNew(latest.current, vanId, RECIPES), "Couldn't add the build.")) track('build_created', { source: 'new' });
+  };
+  // "Save as a new build" under a Compare column on another van: adds it, keeps the open build open. Returns the new id.
+  const saveCompared = (recipe: Recipe): string | null => {
+    if (previewing) return null;
+    settle();
+    const r = addCompared(latest.current, recipe);
+    if (!apply(r, "Couldn't add the build.")) return null;
+    track('build_created', { source: 'compare' });
+    return r.ok ? r.id : null;
   };
   // Purchases, by build id. They are written in the handlers below, never in an effect, so a load
   // (the first one, or another tab's change) never writes. The ref keeps the latest store for
@@ -557,11 +567,11 @@ export function App() {
         <SetupPage
           recipe={viewing}
           setRecipe={edit}
-          cards={{ open: openCard, start: startCard, keep: keepShared, viewing: fromCard }}
+          cards={{ open: openCard, start: startCard, keep: keepShared, viewing: fromCard, leave: () => setShared(null) }}
           focus={cardsFocus}
           project={project}
           readOnly={previewing}
-          my={{ store, purchases: purchasesStore, removed, saving: saving && purchasesSaving, open: openBuild, duplicate: copyBuild, remove: deleteBuild, undo: undoDelete, create: newBuild, addFromFile }}
+          my={{ store, purchases: purchasesStore, removed, saving: saving && purchasesSaving, open: openBuild, duplicate: copyBuild, remove: deleteBuild, undo: undoDelete, create: newBuild, addFromFile, saveCompared }}
         />
       )}
       <Suspense fallback={<p className="pageloading muted">Loading…</p>}>
