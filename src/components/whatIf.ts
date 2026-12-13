@@ -58,6 +58,17 @@ export function summaryOf(r: Recipe, project?: Project): Summary {
 }
 
 /**
+ * The build with one group's finish swapped for `finish` (a string `formatFinish` made, valid for
+ * its material: an invalid one is ignored when composing and would price as the old finish).
+ */
+export const priceWithFinish = (recipe: Recipe, group: string, finish: string | undefined): Summary => {
+  const finishes = { ...recipe.finishes };
+  if (finish === undefined) delete finishes[group];
+  else finishes[group] = finish;
+  return summaryOf({ ...recipe, finishes });
+};
+
+/**
  * The build as it is, and the build with each alternative in each slot: `slot:module`, and
  * `slot:` for leaving an optional slot empty. The options already picked reuse the build itself.
  */

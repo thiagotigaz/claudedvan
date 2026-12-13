@@ -68,9 +68,12 @@ export function SideView({ g, t, layers }: ViewProps) {
       {/* ---- lower bed ---- */}
       {layers.drawers && (
         <>
-          {/* front bay: a drawer that opens into the aisle */}
-          <Rect x={drawers.d0} y={drawers.boxBottom} w={drawers.len} h={drawers.boxH} kind="drawer" part="drawer" />
-          <Rect x={drawers.d1} y={0.25} w={drawers.frontT} h={lower.beamBottom - 0.5} kind="ply" part="drawer-front" />
+          {/* front bay: a drawer that opens into the aisle, or a door where this side is a cupboard (the view faces the driver side) */}
+          {!drawers.cupboard[0] && <Rect x={drawers.d0} y={drawers.boxBottom} w={drawers.len} h={drawers.boxH} kind="drawer" part="drawer" />}
+          <Rect
+            x={drawers.d1} y={0.25} w={drawers.frontT} h={lower.beamBottom - 0.5} kind="ply"
+            part={drawers.cupboard[0] ? (p.powerCupboard > 0 ? 'cupboard-door' : 'aisle-cupboard-door') : 'drawer-front'}
+          />
           <Rect x={partition.d0} y={0} w={partition.d1 - partition.d0} h={lower.beamBottom} kind="ply" part="partition" />
           {/* rear bay: slab with the stove stowed on it, fixed shelf above */}
           <Rect x={shelf.d0} y={shelf.bottom} w={shelf.d1 - shelf.d0} h={shelf.top - shelf.bottom} kind="ply" part="shelf" />
@@ -140,8 +143,8 @@ export function SideView({ g, t, layers }: ViewProps) {
               </Text>
               <Text x={(shelf.d0 + shelf.d1) / 2} y={(shelf.top + lower.ledger.bottom) / 2} anchor="middle" size={1.4} cls="note">open shelf, from rear</Text>
               <Text x={slab.d0 + 1.5 + STOVE.d + 1} y={slab.top + STOVE.h / 2} size={1.3} cls="note">stove</Text>
-              <Text x={(drawers.d0 + drawers.d1) / 2} y={drawers.boxBottom + drawers.boxH / 2 + 1.2} anchor="middle" size={1.4} cls="note">drawer</Text>
-              <Text x={(drawers.d0 + drawers.d1) / 2} y={drawers.boxBottom + drawers.boxH / 2 - 1.2} anchor="middle" size={1.4} cls="note">opens to aisle →</Text>
+              <Text x={(drawers.d0 + drawers.d1) / 2} y={drawers.boxBottom + drawers.boxH / 2 + 1.2} anchor="middle" size={1.4} cls="note">{drawers.cupboard[0] ? 'cupboard door' : 'drawer'}</Text>
+              <Text x={(drawers.d0 + drawers.d1) / 2} y={drawers.boxBottom + drawers.boxH / 2 - 1.2} anchor="middle" size={1.4} cls="note">{drawers.cupboard[0] ? 'hinged, opens to aisle →' : 'opens to aisle →'}</Text>
             </>
           )}
           <Text x={-1.6} y={(lower.mattressTop + stretcher.bottom) / 2 + 6.5} anchor="middle" cls="note" rotate={-90}>rear door</Text>

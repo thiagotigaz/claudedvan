@@ -44,6 +44,10 @@ export interface Params {
   baySide: number;
   /** 1 when the batteries and inverter go in a cupboard under the bed (the driver-side aisle drawer space), 0 when they go in the wall bay */
   powerCupboard: number;
+  /** 1 when the driver-side aisle opening under the bed is a cupboard with a hinged door, not a drawer */
+  aisleCupboardDriver: number;
+  /** 1 when the passenger-side aisle opening under the bed is a cupboard with a hinged door, not a drawer */
+  aisleCupboardPassenger: number;
   /** which wall the wire chase runs on: -1 driver, 1 passenger, 0 both */
   chaseSide: number;
   // wall and ceiling build-up: furring plus panel

@@ -52,6 +52,8 @@ export const RECIPES: Recipe[] = [
       // two 300 Ah batteries: one gives only 6.6 of 8 h of AC (spec family-build-fixes §2, D2 = A)
       'lifepo4-12v.count': 2,
       'solar-rigid.count': 3,
+      // owner decision 2026-12-09 (#140): the passenger-side aisle drawer hits the toilet cabinet when open, and the driver side is already the power cupboard
+      'slab-drawers.aisle': 'passenger-cupboard',
     },
     contingency: 12,
     // Oxford White (Ford YZ): a sample colour, not the owner's van (they have none yet)
@@ -142,6 +144,8 @@ export const RECIPES: Recipe[] = [
       'toilet-cabinet.toilet': 'cassette',
       'galley-later.length': 30,
       'galley-later.gapToSeat': 26,
+      // owner decision 2026-12-09 (#140): the driver-side aisle drawer hits the galley when open
+      'slab-drawers.aisle': 'driver-cupboard',
     },
     contingency: 12,
   },

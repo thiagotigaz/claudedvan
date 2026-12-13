@@ -42,6 +42,8 @@ shot explore explore 1400,1300
 # Setup with three saved builds and "My builds, share and save" open, at desktop and phone width
 SEED=scripts/shots-builds.json SIZE=1400x1600 node scripts/shot3d.mjs setup-builds=setup
 SEED=scripts/shots-builds.json SIZE=390x2000 node scripts/shot3d.mjs setup-builds-phone=setup
+# Setup with "Colours and finishes" open on a build with finishes set, at desktop width
+SEED=scripts/shots-finish.json SIZE=1400x1600 node scripts/shot3d.mjs 'setup-finishes=setup!click:#fold-finishes .fold-head button'
 # Compare builds with three builds (family, couple, family with the bathroom by the bench): three columns and three floor plans
 SEED=scripts/shots-compare.json SIZE=1400x1600 node scripts/shot3d.mjs compare=setup
 # Compare builds, Colours and finishes: the family build with navy fronts and a factory van paint against the plain one
@@ -65,4 +67,6 @@ SEED=scripts/shots-compare.json SIZE=390x1800 node scripts/shot3d.mjs compare-ph
 SEED=scripts/shots-compare.json SIZE=390x844 node scripts/shot3d.mjs 'compare-scrolled-phone=setup!click:.cmp-fold' || status=1
 # The same at phone width with the Colours and finishes fold open: both swatches readable, no sideways scroll
 SEED=scripts/shots-compare-finish.json SIZE=390x844 node scripts/shot3d.mjs 'compare-finish-phone=setup!click:.cmp-sec-finishes .cmp-fold' || status=1
+# Setup with "Colours and finishes" open at phone width: every group readable, 44 px swatches, no sideways scroll
+SEED=scripts/shots-finish.json SIZE=390x2000 node scripts/shot3d.mjs 'setup-finishes-phone=setup!click:#fold-finishes .fold-head button' || status=1
 exit $status

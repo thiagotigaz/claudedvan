@@ -100,7 +100,8 @@ describe('check ids, values and statuses', () => {
   const baseline: Record<string, string> = {
     // The two family builds were re-hashed when their TV dropped 5" (ceiling-tv.drop): tv-view is now ok, tv-head 5" lower.
     // Re-hashed by HW-08: the family build gained the 120V hot water (wh-fit, wh-freeze and more) and the 2,000 W inverter (inverter-size).
-    'Family of four, Transit 148': '79 :: d465380d',
+    // Re-hashed by #140: the passenger-side aisle opening is a cupboard, so with the power cupboard on the driver side no drawer is left and `drawer-slides` is gone.
+    'Family of four, Transit 148': '78 :: e09dbd97',
     'Bare bones weekender, Transit 148': '21 :: 9f36d3fb',
     'Family of four, ProMaster 159': '22 :: 53610df2',
     'Couple, Transit 148': '20 :: d0720c23',
