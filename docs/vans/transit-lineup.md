@@ -14,8 +14,18 @@ number is re-checked against a Ford document.
 - Before any profile uses a number from here, someone must open the cited PDF in a browser and
   confirm the cell. That is the plan's "open each cited URL" step; it could not be done for Ford
   URLs in this session.
-- **No Ford body builders layout book (by model year) was found or opened.** It is the preferred
-  source (MISSION.md), so every dimension below is provisional.
+- **Re-check, 2026-12-13.** The matrix was tried again. Still not opened: S1, S2, S6 and S7 (Ford's
+  hosts), S3 (the 2020 brochure; too large for the fetch tool). Ford's upfit publications page
+  returned 403, and its Wayback copy is a script shell with no PDF links. A 2020 Transit Body
+  Builders Layout Book on a Ford-linked document host (`madocumentupload.marketingassociates.com`,
+  text seen in search results) was also too large for the fetch tool, so only its excerpts were seen
+  (dimension labels, no table values). **No cell in this file was re-checked against a whole Ford
+  document**, so no row's confidence changed.
+- **Ford's Transit Body Builder Layout Book (MY2020 rev. 2020-12-28, and the MY2021 book) was read
+  by the owner for PR #44** (`docs/vans/transit-130-lr.md`, `docs/vans/transit-ford-manuals.md`).
+  It backs the four low roof cargo figures in the 130" and 148" low roof profiles (cargo height,
+  gap between the wheelhouses, rear door width, sliding door width, p. 19). It was not checked
+  against the matrix cells here. The matrix is still provisional for every other year and body.
 - Confidence words follow ADR-0010: `spec` (published by Ford), `estimate` (dealer, trade press,
   builder or forum; the kind is named in brackets), `unverified` (no source found, no number given).
   `measured` is for the owner only and appears nowhere here.
@@ -168,8 +178,10 @@ sold 2015–2026": model years 2016–2019 and 2021–2024 have no readable Ford
 **Model-year coverage.** Covered by a Ford excerpt: 2015 (S25, S26), 2025 (S1), 2027 (S6, context
 only). Partial: 2020 (S3 brochure: its excerpted columns are "T-150 SRW, 130"" and Regular lengths
 219.9" and 217.8"; no 130" high roof seen). 2019 has one upfitter blog [S29] whose truncated excerpt
-shows only low-roof 130" codes. **2016–2018, 2021–2024: no readable table.** The Ford body builders
-layout book was searched for again and not found.
+shows only low-roof 130" codes. **2016–2018, 2021–2024: no readable table.** The 2020 and 2021 Ford
+body builders layout books were read for PR #44 (low roof cargo figures; see the profiles); their
+lineup columns were not re-checked against this finding, and no 130" high roof column is recorded
+from them here.
 
 **Result.** No profile, research doc or `src/vans/` change was made. The id `transit-130-hr` is
 intentionally unused. If a Ford document later shows a US 130" high roof for a 2015 or later model
@@ -221,8 +233,12 @@ Ford documents first, as MISSION.md asks. All Ford URLs gave "403" to the tool; 
 - AWD ride height and floor height difference.
 - Alternator output and engine pairing, by year (sources disagree).
 - Exact exterior roof height per roof and body type in Ford's current tables.
-- The Ford body builders layout book, by model year. Find it (Ford Fleet / Ford Truck Body
-  Builders Layout Book) and open it before writing `docs/vans/transit-148-hr.md`.
+- The Ford body builders layout book for model years other than 2020 and 2021. Searched on
+  2026-12-13: Ford's publications page (403, no PDF links in the Wayback copy) and a document host
+  that carries Ford BBAS PDFs (search excerpts only; files too large to open). Earlier years'
+  Transit books (2016–2019) appear on that host as search results but were not opened.
+- AWD floor height, alternator by year and drive type per row: searched again with no Ford
+  document opened. Still not found.
 - Which Ford passenger-van roof and length pairs exist (P2, P3) in 2026 and 2027.
 
 ## Differences from the plan
