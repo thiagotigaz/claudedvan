@@ -101,11 +101,13 @@ describe('check ids, values and statuses', () => {
     // The two family builds were re-hashed when their TV dropped 5" (ceiling-tv.drop): tv-view is now ok, tv-head 5" lower.
     // Re-hashed by HW-08: the family build gained the 120V hot water (wh-fit, wh-freeze and more) and the 2,000 W inverter (inverter-size).
     // Re-hashed by #140: the passenger-side aisle opening is a cupboard, so with the power cupboard on the driver side no drawer is left and `drawer-slides` is gone.
-    'Family of four, Transit 148': '78 :: e09dbd97',
+    // Re-hashed by MP-07: compose adds `open-<mover>` for every mover (and `aisle-<mover>` for the ones that open into the aisle): the slab here.
+    'Family of four, Transit 148': '79 :: f3fdf4a1',
     'Bare bones weekender, Transit 148': '21 :: 9f36d3fb',
     'Family of four, ProMaster 159': '22 :: 53610df2',
     'Couple, Transit 148': '20 :: d0720c23',
-    'Family of four, bathroom by the bench': '40 :: bbf4e59a',
+    // Also MP-07: open-slab, open-underbed-drawer-passenger and aisle-underbed-drawer-passenger.
+    'Family of four, bathroom by the bench': '43 :: 39fafd1',
     'Couple with a wet bath, power on the passenger side': '24 :: 14428218',
     'Couple, Sprinter 144': '18 :: 10293092',
     'Couple, ProMaster 159': '18 :: cb6943e9',

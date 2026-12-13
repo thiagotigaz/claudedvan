@@ -286,6 +286,7 @@ describe('what every powered fixture draws (WS-03)', () => {
     // Re-recorded by HW-08: the family build gained the 120V hot water and the 2,000 W inverter. The other samples did not change.
     // Re-recorded by the aisle cupboards (#140): in the two family builds that hit a cabinet the aisle drawer became a
     // cupboard with a door, so their shopping list and drawers step changed. The other samples did not.
+    // Re-recorded by MP-07: the two family builds, the only samples with movers, gained the open-* and aisle-* checks.
     expect(out).toEqual({
       'Bare bones weekender, Transit 148': '62fd2751',
       'Couple with a wet bath, power on the passenger side': 'd9df39c1',
@@ -293,8 +294,8 @@ describe('what every powered fixture draws (WS-03)', () => {
       'Couple, Sprinter 144': '3a36af56',
       'Couple, Transit 148': '30b135fd',
       'Family of four, ProMaster 159': '1265f4f2',
-      'Family of four, Transit 148': '9bb4967e',
-      'Family of four, bathroom by the bench': 'c7523746',
+      'Family of four, Transit 148': '349612b6',
+      'Family of four, bathroom by the bench': 'b6fcc0aa',
     });
   });
 });

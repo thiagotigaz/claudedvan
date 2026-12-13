@@ -149,15 +149,21 @@ differ.
 
 ## 8. A check: open drawers hit nothing
 
-A check per mover, using `placed(…, 1)`. The checks are made in `compose`, beside `doorCheck` and
-`fixtureClear`, not in the module's check list: the under-bed module composes before the galley and
-the bathroom (`SLOTS` order in `src/engine/types.ts`), so it never sees what its drawers would hit.
+A check per mover, using `placed(…, 1)`. `openChecks` in `src/engine/movers.ts` makes them, and
+`compose` calls it beside `doorCheck` and `fixtureClear`. They are not a module check: the under-bed
+module composes before the galley and the bathroom (`SLOTS` order in `src/engine/types.ts`), so its
+module never sees what its drawers would hit.
 
-- **Fail** when the fully open part hits another solid that is there at the same step (the galley,
-  the bench, the bathroom, a post), naming what it hits.
-- **Aisle left**: for drawers and trays that open into the aisle, an `ok` check whose value is how
-  much aisle is left beside the open part, in inches. A number to read, not judged (no sourced
-  minimum yet). `Status` has only `ok`, `warn` and `fail`, so there is no separate "info" kind.
+- **Fail** (`open-<mover id>`, "… opens clear") when a box of the fully open part overlaps, by more
+  than 1/16", furniture built in the finished build (no `until`; kinds `ply`, `lumber`, `drawer`,
+  `metal`, `future`; not a layer, a mark or the base), naming what it hits and by how many inches.
+  Not counted: the mover's own boxes, boxes of other movers (checked closed), a box the part already
+  overlaps closed (its carcass and slides), and soft parts (the curtain).
+- **Aisle left** (`aisle-<mover id>`): for drawers and trays that open into the aisle (x travel, or d
+  travel towards the cab), an `ok` check whose value is how much aisle is left beside the open part,
+  in inches: from its side to the nearest other furniture or to the wall, over the depth and height
+  the open part takes beyond its closed place. A number to read, not judged (no sourced minimum
+  yet). `Status` has only `ok`, `warn` and `fail`, so there is no separate "info" kind.
 
 ## 9. Phones, speed, analytics
 

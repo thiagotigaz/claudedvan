@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { builtMovers, easeToward, fraction, isTap, moverKind, moverProblems, placed, setAllMovers, smooth, TAP_SLOP, toggleMover } from './movers';
+import { builtMovers, easeToward, fraction, isTap, moverKind, moverProblems, openChecks, placed, setAllMovers, smooth, TAP_SLOP, toggleMover } from './movers';
 import { describe as describePart } from './describe';
 import { compose, withModule } from './compose';
 import { RECIPES } from '../recipes';
-import type { Recipe } from './types';
-import type { Mover, Solid } from './types';
+import type { Mover, Recipe, Solid } from './types';
 
 const solid = (over: Partial<Solid> = {}): Solid => ({
   part: 'Door', kind: 'ply', step: 's1', x0: 1, x1: 2, h0: 10, h1: 20, d0: 30, d1: 40, ...over,
@@ -106,6 +105,123 @@ describe('moverProblems', () => {
     const out = moverProblems([mover()], [solid()], steps);
     expect(out).toHaveLength(1);
     expect(out[0]).toContain('door');
+  });
+});
+
+describe('openChecks', () => {
+  const steps = new Set(['s1']);
+  // a drawer on the driver side (x < 0) that slides 20" towards the cab: d 10..30 closed, 30..50 open
+  const drawer = mover({ id: 'dr', label: 'Drawer, driver side', travel: { d: 20 } });
+  const box = solid({ part: 'drawer', mover: 'dr', x0: -20, x1: -10, h0: 5, h1: 15, d0: 10, d1: 30 });
+  // a carcass beside the aisle that the open drawer reaches 4" into (d 46..50)
+  const wall = (over: Partial<Solid> = {}) => solid({ part: 'galley-carcass', module: 'galley', x0: -22, x1: -5, h0: 0, h1: 36, d0: 46, d1: 60, ...over });
+  const run = (solids: Solid[], movers = [drawer], halfAt?: (h: number) => number) => openChecks(movers, solids, steps, halfAt);
+  const open = (solids: Solid[]) => run(solids).find((c) => c.id === 'open-dr')!;
+
+  it('makes one check per mover, with its id, label and group', () => {
+    const out = run([box]);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ id: 'open-dr', label: 'Drawer, driver side opens clear', status: 'ok', value: 'clear', group: 'fit' });
+  });
+
+  it('fails when the open drawer hits furniture, naming it and how far', () => {
+    const c = open([box, wall()]);
+    expect(c.status).toBe('fail');
+    expect(c.value).toContain('galley-carcass');
+    expect(c.detail).toContain('galley-carcass by 4"');
+  });
+
+  it('is ok when the furniture is clear of the open drawer', () => {
+    expect(open([box, wall({ d0: 51 })]).status).toBe('ok');
+    expect(open([box, wall({ x0: 0, x1: 20 })]).status).toBe('ok');
+  });
+
+  it('ignores a curtain in the way', () => {
+    expect(open([box, wall({ part: 'curtain', kind: 'future' })]).status).toBe('ok');
+  });
+
+  it('ignores the carcass the drawer slides in, which it overlaps closed', () => {
+    expect(open([box, wall({ part: 'carcass', h1: 20, d0: 20 })]).status).toBe('ok');
+  });
+
+  it('ignores boxes of other movers, solids built later, layers, the base and non-furniture', () => {
+    expect(open([box, wall({ mover: 'other' })]).status).toBe('ok');
+    expect(open([box, wall({ until: 's2' })]).status).toBe('ok');
+    expect(open([box, wall({ layer: 'wall' })]).status).toBe('ok');
+    expect(open([box, wall({ module: 'base' })]).status).toBe('ok');
+    expect(open([box, wall({ kind: 'mark' })]).status).toBe('ok');
+  });
+
+  it('ignores an overlap of 1/16" or less', () => {
+    expect(open([box, wall({ d0: 50 - 1 / 16 })]).status).toBe('ok');
+    expect(open([box, wall({ d0: 50 - 1 / 8 })]).status).toBe('fail');
+  });
+
+  it('skips a mover with no box, or whose step is not in the build', () => {
+    expect(run([solid()])).toEqual([]);
+    expect(openChecks([mover({ ...drawer, step: 'gone' })], [box], steps)).toEqual([]);
+  });
+
+  describe('aisle', () => {
+    const aisle = (solids: Solid[], halfAt?: (h: number) => number, movers = [drawer]) => run(solids, movers, halfAt).find((c) => c.id === 'aisle-dr');
+
+    it('is the width from the open drawer across to the wall', () => {
+      const c = aisle([box], () => 30)!;
+      expect(c.value).toBe('40"'); // from x -10 to the passenger wall at 30
+      expect(c.status).toBe('ok');
+      expect(c.label).toContain('Aisle');
+    });
+
+    it('stops at the nearest furniture over the strip the open drawer takes', () => {
+      // x 5..25 across the aisle, over d 30..50 and h 5..15: 15" from x -10
+      expect(aisle([box, solid({ part: 'bench', x0: 5, x1: 25, h0: 0, h1: 30, d0: 40, d1: 60 })], () => 30)!.value).toBe('15"');
+      // the same bench past the open drawer's end, or under its height, is not beside it
+      expect(aisle([box, solid({ part: 'bench', x0: 5, x1: 25, h0: 0, h1: 30, d0: 50, d1: 60 })], () => 30)!.value).toBe('40"');
+      expect(aisle([box, solid({ part: 'bench', x0: 5, x1: 25, h0: 15, h1: 30, d0: 40, d1: 60 })], () => 30)!.value).toBe('40"');
+    });
+
+    it('ignores a curtain and the mover itself, and takes the narrowest wall over its height', () => {
+      expect(aisle([box, solid({ part: 'curtain', x0: 5, x1: 25, h0: 0, h1: 30, d0: 40, d1: 60 })], (h) => 40 - h)!.value).toBe('35"'); // half width 25 at h 15, from x -10
+    });
+
+    it('measures a part that opens sideways from its leading edge', () => {
+      const tray = mover({ id: 'tray', label: 'Fridge tray', travel: { x: 12 } });
+      const tb = solid({ part: 'fridge-tray', mover: 'tray', x0: 5, x1: 15, h0: 5, h1: 15, d0: 10, d1: 30 });
+      expect(openChecks([tray], [tb], steps, () => 30).find((c) => c.id === 'aisle-tray')!.value).toBe('3"'); // open x 17..27, wall 30
+    });
+
+    it('is left out for a part that opens out the rear, and without a wall or furniture to measure to', () => {
+      const slab = mover({ id: 'slab', label: 'Slab', travel: { d: -20 } });
+      const sb = solid({ part: 'slab', mover: 'slab', x0: -20, x1: -10, h0: 5, h1: 15, d0: 10, d1: 30 });
+      expect(openChecks([slab], [sb], steps, () => 30).map((c) => c.id)).toEqual(['open-slab']);
+      expect(aisle([box])).toBeUndefined();
+    });
+  });
+
+  describe('in the family build', () => {
+    const family = RECIPES[0];
+    // the driver aisle drawer (the power in a bay, the cupboard on the passenger side), a galley of this length
+    const build = (length: number): Recipe => ({
+      ...family,
+      values: { ...family.values, 'lifepo4-12v.place': 'bay', 'slab-drawers.aisle': 'passenger-cupboard', 'galley-build.start': 'over', 'galley-build.length': length },
+    });
+    const drawerOf = (p: ReturnType<typeof compose>) => p.movers.find((m) => m.id.startsWith('underbed-drawer'))!;
+
+    it('is ok with the galley 3" clear of where the drawer ends, and fails, naming the galley, 3" over', () => {
+      const p = compose(build(56));
+      const m = drawerOf(p);
+      expect(m).toBeDefined();
+      const openEnd = Math.max(...p.solids.filter((s) => s.mover === m.id).map((s) => placed(s, p, 1).d1));
+      const galleyStart = Math.min(...p.solids.filter((s) => s.part === 'galley-carcass').map((s) => s.d0));
+      // the counter ends at the same place whatever its length, so a longer one starts further back
+      const startingAt = (d: number) => compose(build(56 + galleyStart - d));
+      const clear = startingAt(openEnd + 3);
+      expect(clear.checks.find((c) => c.id === `open-${m.id}`)?.status).toBe('ok');
+      expect(clear.checks.find((c) => c.id === `aisle-${m.id}`)?.status).toBe('ok');
+      const hit = startingAt(openEnd - 3).checks.find((c) => c.id === `open-${m.id}`)!;
+      expect(hit.status).toBe('fail');
+      expect(hit.detail).toContain('galley-carcass');
+    });
   });
 });
 

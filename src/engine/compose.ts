@@ -11,7 +11,7 @@ import { applyFinishes, FINISH_MODULE } from './finishes';
 import type { ResolvedFinish } from '../finishes/resolve';
 import { doorCheck, fixtureClear } from './layout';
 import { applyManual, placeZones } from './manual';
-import { moverProblems } from './movers';
+import { moverProblems, openChecks } from './movers';
 import {
   PHASES, SLOTS, howOf,
   type Anchor, type AnchorType, type BayItem, type BomLine, type Charge, type Check, type Contribution, type Ctx, type Facts, type Fixture, type FloorHole, type Load, type ModuleDef, type Mover, type ParamDefs,
@@ -253,6 +253,8 @@ export function compose(recipe: Recipe, opts: { t?: number } = {}): Project {
   checks.push(doorCheck(g, fixtures, solids));
   // ---- no wall fixture inside or right over another module's furniture ----
   checks.push(fixtureClear(fixtures, solids));
+  // ---- every drawer and tray opened all the way hits nothing, and the aisle left beside it ----
+  checks.push(...openChecks(movers, solids, new Set(steps.map((s) => s.id)), g.halfAt));
 
   // ---- what the van maker's manual says: rules on steps, floor zones over the fuel tank ----
   const manual = applyManual(van.manual, p, g, steps, holes);
