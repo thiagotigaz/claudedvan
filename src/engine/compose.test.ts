@@ -290,6 +290,8 @@ describe('what every powered fixture draws (WS-03)', () => {
     // Re-recorded by the cargo-van bench: the two family builds with a bench bolt it through the floor, so they gained
     // the bench-holes step and the bench-hardware line. The other samples did not.
     // Re-recorded by WS-08a: the safety rules add instructions (with their sources) to the steps; the bom and the checks did not change.
+    // Re-recorded for #316 (finish prices and coverage read from store pages): the paint and clear coat coverage is now the maker's,
+    // so the two family builds that finish parts buy different numbers of cans. The other samples did not change.
     expect(out).toEqual({
       'Bare bones weekender, Transit 148': '97e45731',
       'Couple with a wet bath, power on the passenger side': 'e87df64d',
@@ -297,8 +299,8 @@ describe('what every powered fixture draws (WS-03)', () => {
       'Couple, Sprinter 144': '7b6c174e',
       'Couple, Transit 148': '6dcf81a9',
       'Family of four, ProMaster 159': 'fd289eba',
-      'Family of four, Transit 148': '6d829df6',
-      'Family of four, bathroom by the bench': '8a3a039c',
+      'Family of four, Transit 148': 'bd409ad8',
+      'Family of four, bathroom by the bench': 'dccf65c5',
     });
   });
 });

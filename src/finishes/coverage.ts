@@ -20,6 +20,9 @@ export interface FinishCoverage {
 }
 
 const KILZ_PAGE = 'https://www.kilz.com/primer/kilz-2';
+const BEHR_PAGE = 'https://www.behr.com/consumer/products/interior-paint/premium-plus-interior/premium-plus-interior-eggshell-enamel';
+const CLEAR_PAGE =
+  'https://www.lowes.com/pd/Varathane-Water-Based-Crystal-Clear-Ultimate-Polyurethane-Interior-Wood-Protection-Fast-Dry-Time-Easy-Clean-Up-Satin-Quart-2-Pack/9181681';
 const STAIN_PAGE = 'https://www.homedepot.com/p/Varathane-1-qt-Natural-Premium-Fast-Dry-Interior-Wood-Stain-271147/203946652';
 
 const waste: NumDef = { value: 0.1, source: 'design', label: 'Waste', note: 'Spills, cutting in and the tray. A tenth extra.' };
@@ -57,10 +60,11 @@ export const FINISH_COVERAGE = {
     group: 'finish-paint-quart',
     item: 'paint-quart',
     coverage: {
-      value: 100,
-      source: 'estimate',
+      value: 62.5,
+      source: 'spec',
       label: 'Paint, one quart',
-      note: 'A guess: a quarter of the 400 sq ft per gallon Home Depot gives on another colour of the same Behr paint. Not read on the default item page.',
+      note: 'Behr says Premium Plus eggshell covers 250 to 400 sq ft per gallon on its page. This is the low end, a quarter of 250.',
+      ref: BEHR_PAGE,
     },
     coats: coats(2, 'Two coats of paint over primer.'),
     waste,
@@ -69,10 +73,11 @@ export const FINISH_COVERAGE = {
     group: 'finish-paint-gallon',
     item: 'paint-gallon',
     coverage: {
-      value: 400,
-      source: 'estimate',
+      value: 250,
+      source: 'spec',
       label: 'Paint, one gallon',
-      note: 'A guess: Home Depot gives up to 400 sq ft per gallon on another colour of the same Behr paint. Not read on the default item page.',
+      note: 'Behr says Premium Plus eggshell covers 250 to 400 sq ft per gallon on its page. This is the low end.',
+      ref: BEHR_PAGE,
     },
     coats: coats(2, 'Two coats of paint over primer.'),
     waste,
@@ -94,10 +99,11 @@ export const FINISH_COVERAGE = {
     group: 'finish-clear',
     item: 'finish',
     coverage: {
-      value: 250,
-      source: 'estimate',
+      value: 200,
+      source: 'spec',
       label: 'Clear coat, 2 quarts',
-      note: 'A guess of about 125 sq ft per quart. The coverage was not read on the Varathane page.',
+      note: 'Varathane gives 100 to 125 sq ft per quart (up to 125 on the Lowe\'s page). This is the low end, 100 per quart, for the 2-quart pack.',
+      ref: CLEAR_PAGE,
     },
     coats: coats(2, 'Two coats of clear on bare wood. A guess.'),
     waste,
