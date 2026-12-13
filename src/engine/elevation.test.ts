@@ -3,22 +3,17 @@ import { compose, type Project } from './compose';
 import { elevation } from './elevation';
 import { layout } from './layout';
 import { RECIPES } from '../recipes';
-import type { Mover, Solid } from './types';
+import type { Mover } from './types';
 
 const family = RECIPES[0];
 const withUnderbed = (id: string) => compose({ ...family, modules: { ...family.modules, underbed: id } });
 const area = (p: Project, id: string, open: Parameters<typeof elevation>[2] = 0) => elevation(p, 'rear', open).areas.find((a) => a.id === id)!;
 
-/** The family build with one solid of the under-bed made to slide, by `travel`. */
-function withMover(travel: Mover['travel'], pick: (p: Project) => Solid) {
+/** The family build, whose under-bed has the real 'slab' mover, with that mover's travel replaced. */
+function withSlabTravel(travel: Mover['travel']): Project {
   const p = compose(family);
-  const target = pick(p);
-  const module = p.modules.find((m) => m.slot === 'underbed')!.def.id;
-  const solids = p.solids.map((s) => (s === target ? { ...s, mover: 'slab' } : s));
-  const movers: Mover[] = [{ id: 'slab', label: 'Slab', module, step: target.step, travel, source: 'estimate' }];
-  return { p: { ...p, solids, movers } as Project, target };
+  return { ...p, movers: p.movers.map((m) => (m.id === 'slab' ? { ...m, travel } : m)) } as Project;
 }
-const underbedBox = (p: Project) => p.solids.find((s) => s.module === p.modules.find((m) => m.slot === 'underbed')!.def.id && (s.kind === 'ply' || s.kind === 'drawer') && s.h0 < 30)!;
 
 describe('elevation from the rear', () => {
   it('every sample has a shell, an area, and nothing wider than the van', () => {
@@ -82,22 +77,23 @@ describe('elevation from the rear', () => {
   });
 
   it('a slab that slides out comes in front of the carcass face, and sorts last', () => {
-    const { p, target } = withMover({ d: 0 }, underbedBox);
-    const travel = { d: -(target.d1 - p.g.zone.d0 + 10) };
-    const q = { ...p, movers: [{ ...p.movers[0], travel }] } as Project;
+    const q = compose(family);
     const closed = area(q, 'underbed', 0);
     const open = area(q, 'underbed', 1);
+    // the slab, its fascia and the stove all slide with the one mover
     const slab = open.boxes.filter((b) => b.mover === 'slab');
-    expect(slab).toHaveLength(1);
-    expect(slab[0].d0).toBeLessThan(p.g.zone.d0);
-    expect(open.boxes[open.boxes.length - 1]).toBe(slab[0]);
-    // closed, it is where the solid is
-    expect(closed.boxes.find((b) => b.mover === 'slab')!.d0).toBeCloseTo(target.d0);
+    expect(slab.length).toBeGreaterThan(0);
+    for (const b of slab) expect(b.d0).toBeLessThan(q.g.zone.d0);
+    expect(open.boxes[open.boxes.length - 1].mover).toBe('slab');
+    // closed, the slab is where the solid is
+    const solid = q.solids.find((s) => s.mover === 'slab' && s.part === 'slab')!;
+    expect(solid).toBeDefined();
+    expect(closed.boxes.filter((b) => b.mover === 'slab').map((b) => b.d0)).toContain(solid.d0);
     expect(JSON.stringify(area(q, 'underbed', { slab: 0 }))).toBe(JSON.stringify(closed));
   });
 
   it('a box with x travel moves sideways by its travel', () => {
-    const { p } = withMover({ x: 5 }, underbedBox);
+    const p = withSlabTravel({ x: 5 });
     const closed = area(p, 'underbed', 0).boxes.find((b) => b.mover === 'slab')!;
     const open = area(p, 'underbed', 1).boxes.find((b) => b.mover === 'slab')!;
     expect(open.x0 - closed.x0).toBeCloseTo(5);
