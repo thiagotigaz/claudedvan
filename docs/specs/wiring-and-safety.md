@@ -404,9 +404,9 @@ Group `safety`. Existing checks keep their ids.
 | `two-ways-out` | `safety-kit` | a bed | Show everyone, the kids too, how to open the sliding door and the rear doors from inside in the dark; keep the aisle clear at night. | N-ESC |
 | `lp-low` | the propane appliance's step | propane | The propane detector goes 4" to 20" off the floor, near the appliance, not within 12" of a door or window. | M-LP |
 | `lp-locker` | the propane appliance's step | propane | The cylinder never rides inside the living space; it goes in a locker sealed from the inside and vented at its floor to the outside. | N-LPC |
-| `exhaust-6in` | `heater-holes` | a fuel heater | Nothing that opens into the van within 6" of the exhaust outlet; seal every hole through the floor. | N-EXH, M-HEAT |
+| `exhaust-6in` | `heater-holes`, `combi-holes` | a fuel heater | Nothing that opens into the van within 6" of the exhaust outlet; seal every hole through the floor. | N-EXH, M-HEAT |
 | `bench-docs` | `bench` | a bench module | Keep the bench maker's test documents for the seat, belts and anchors with the van's papers. | F-207, F-209, F-210 |
-| `holes-from-below` | `post-holes`, `bench-holes`, `heater-holes` | the step exists | Look underneath before opening any hole; seal every hole and put a steel plate under every bolt. (The steps already say the first part; this adds the source.) | F-BEMM pp. 148, 162; N-EXH |
+| `holes-from-below` | every step that drills through the floor (`holeSteps`) | the step exists | Look underneath before opening any hole; seal every hole and put a steel plate under every bolt. (The steps already say the first part; this adds the source.) | F-BEMM pp. 148, 162; N-EXH |
 
 ## 8. Check groups and sources on screen
 

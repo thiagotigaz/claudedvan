@@ -11,6 +11,8 @@ import { applyFinishes, FINISH_MODULE } from './finishes';
 import type { ResolvedFinish } from '../finishes/resolve';
 import { doorCheck, fixtureClear } from './layout';
 import { applyManual, placeZones } from './manual';
+import { applySafety } from '../safety/apply';
+import { buildFacts } from '../safety/rules';
 import { moverProblems, openChecks } from './movers';
 import {
   PHASES, SLOTS, howOf,
@@ -259,6 +261,8 @@ export function compose(recipe: Recipe, opts: { t?: number } = {}): Project {
   // ---- what the van maker's manual says: rules on steps, floor zones over the fuel tank ----
   const manual = applyManual(van.manual, p, g, steps, holes);
   extensions.push(...manual.extend);
+  // ---- what the safety rules say: rules on steps, each with its source (wiring-and-safety §7.1) ----
+  extensions.push(...applySafety(buildFacts({ oneLine, power, lines, solids, holes }), steps).extend);
   solids.push(...manual.solids);
   Object.assign(info, manual.info);
   checks.push(...manual.checks);

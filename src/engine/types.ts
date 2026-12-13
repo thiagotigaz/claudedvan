@@ -154,9 +154,24 @@ export type FinishGroupId = (typeof FINISH_GROUPS)[number]['id'];
 const NFPA_URL = 'https://docinfofiles.nfpa.org/files/AboutTheCodes/1192/1192_A2025_REC_AAA_PIResponses.pdf';
 const ecfr = (n: number) => `https://www.ecfr.gov/current/title-49/subtitle-B/chapter-V/part-571/subpart-B/section-571.${n}`;
 const NFPA = 'NFPA 1192 (2021)';
+const ABYC_URL = 'https://law.resource.org/pub/us/cfr/ibr/inc/ansi/abyc.e-11.2003.pdf';
 
-/** The sources the checks name, by the ids of docs/specs/wiring-and-safety.md §4.2. */
+/** The sources the checks and the safety rules name, by the ids of docs/specs/wiring-and-safety.md §4.2. */
 export const CITES = {
+  'N-ESC': { name: NFPA, section: '6.4.1.1–6.4.1.4, 6.4.2, 6.4.4, 6.4.5', url: NFPA_URL },
+  'A-SW': { name: 'ABYC E-11 (2003)', section: '11.7.1.2.1–11.7.1.2.3', url: ABYC_URL },
+  'M-SMOKE': {
+    name: 'BRK/First Alert FG250RV manual', section: 'install',
+    url: "https://forestriverinc.com/files/Component-Manuals/Safety/BRK%20-%20Smoke%20Detector%20Model%20FG250RV%20User's%20Manual.pdf",
+  },
+  'M-LFP1': {
+    name: 'Victron Lithium Smart battery manual', section: '4.4, 4.5.1, 4.7.3',
+    url: 'https://www.victronenergy.com/media/pg/Lithium_Battery_Smart/en/installation.html',
+  },
+  'M-LFP2': {
+    name: 'LiTime LiFePO4 manual', section: 'install',
+    url: 'https://au.litime.com/pages/litime-12v-50ah-lifepo4-battery-use-manual',
+  },
   'N-CO': { name: NFPA, section: '6.1.2', url: NFPA_URL },
   'N-LP': { name: NFPA, section: '6.1.3.1', url: NFPA_URL },
   'N-LPC': { name: NFPA, section: '5.2.5.1, 5.2.5.3, 5.2.6.2, 5.2.7.1, 5.2.9', url: NFPA_URL },
