@@ -47,6 +47,17 @@ describe('circuits() on the family build', () => {
     expect(p.circuits.charging.alternator).toMatchObject({ label: 'Ford CCP2', amps: 175, page: 'pp. 130–131' });
   });
 
+  it('says what each feeder reaches', () => {
+    expect(p.circuits.feeders.find((b) => b.id === 'run-main')?.to).toBe('dcdc');
+    expect(p.circuits.feeders.find((b) => b.system === 'pv')?.to).toBe('mppt');
+    const cupboard = compose({ ...family, values: { ...family.values, 'lifepo4-12v.place': 'cupboard' } });
+    expect(cupboard.circuits.feeders.find((b) => b.id === 'run-cupboard')?.to).toBe('cupboard');
+  });
+
+  it('leaves `to` off the fuse block circuits and the 120 V branches', () => {
+    for (const b of [...p.circuits.dc, ...(p.circuits.ac?.branches ?? [])]) expect('to' in b, b.id).toBe(false);
+  });
+
   it('has the battery and its main fuse', () => {
     expect(p.circuits.battery).toMatchObject({ mainFuse: 300, switch: true, shunt: true });
     expect(p.circuits.battery!.ah).toBeGreaterThan(0);
@@ -146,6 +157,14 @@ describe('circuits() with no power module', () => {
   });
 });
 
+describe('circuits() on every sample', () => {
+  for (const r of RECIPES) {
+    it(`${r.id} gives every feeder a \`to\``, () => {
+      for (const b of compose(r).circuits.feeders) expect(b.to, b.id).toBeDefined();
+    });
+  }
+});
+
 describe('circuits() on every van and every module', () => {
   for (const van of VANS) {
     for (const m of MODULES) {
@@ -156,6 +175,7 @@ describe('circuits() on every van and every module', () => {
           expect(Number.isFinite(b.dropPct), b.id).toBe(true);
           expect(b.fuse, b.id).toBeGreaterThan(0);
         }
+        for (const b of p.circuits.feeders) expect(b.to, b.id).toBeDefined();
       });
     }
   }
