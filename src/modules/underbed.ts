@@ -14,14 +14,30 @@ export const SLAB_DRAWERS = defineModule({
   id: 'slab-drawers',
   slot: 'underbed',
   name: 'Kitchen slab and two drawers',
-  blurb: 'A slide-out slab at the rear doors to cook on outside, with the stove stowed on it. Two drawers open into the aisle. All in a plywood carcass between the wheel wells.',
+  blurb: 'A slide-out slab at the rear doors to cook on outside, with the stove stowed on it. Two drawers open into the aisle, or a cupboard with a hinged door on a side where a drawer would hit a cabinet. All in a plywood carcass between the wheel wells.',
   requires: ['bed'],
   params: {
     slabLength: { value: 26, source: 'design', label: 'Slab length, also how far it pulls out', note: 'Also sets where the middle bed beam lands.', step: 0.5 },
     slabTop: { value: 4.5, source: 'design', label: 'Slab top above the floor', note: 'Add the floor height above the ground for the cooking height.', step: 0.25 },
     stoveBay: { value: 7, source: 'design', label: 'Clear height above the slab', step: 0.25 },
+    aisle: {
+      kind: 'choice', value: 'drawers', label: 'Aisle openings',
+      choices: [
+        { id: 'drawers', label: 'Two drawers' },
+        { id: 'passenger-cupboard', label: 'Passenger side a cupboard with a door' },
+        { id: 'driver-cupboard', label: 'Driver side a cupboard with a door' },
+        { id: 'both-cupboards', label: 'Both sides cupboards with doors' },
+      ],
+      note: 'A drawer pulled out into the aisle can hit the galley or the toilet cabinet. A cupboard with a hinged door has no drawer to pull out. A power cupboard under the bed always takes the driver side.',
+    },
   },
-  resolve: (v) => ({ ...v }),
+  resolve: (v) => ({
+    slabLength: v.slabLength,
+    slabTop: v.slabTop,
+    stoveBay: v.stoveBay,
+    aisleCupboardDriver: v.aisle === 'driver-cupboard' || v.aisle === 'both-cupboards' ? 1 : 0,
+    aisleCupboardPassenger: v.aisle === 'passenger-cupboard' || v.aisle === 'both-cupboards' ? 1 : 0,
+  }),
   build: ({ g, open, has }) => {
     const { zone, lower, drawers, slab, shelf, partition } = g;
     const cT = drawers.carcassT;
@@ -48,14 +64,27 @@ export const SLAB_DRAWERS = defineModule({
 
     // with a power cupboard, the driver-side aisle drawer space is the cupboard: no drawer there
     const cup = g.p.powerCupboard > 0;
+    // the other aisle openings that are a cupboard with a hinged door because the build asks for it (the owner's pick, or a drawer that would hit a cabinet)
+    const aisleDoor = [!cup && g.p.aisleCupboardDriver > 0, g.p.aisleCupboardPassenger > 0];
+    const cups = drawers.cupboard;
+    const nDrawers = cups.filter((c) => !c).length;
+    const nDoors = cups.filter(Boolean).length;
+    const sideName = ['driver', 'passenger'];
     b.at('drawers');
     const out = open ? drawers.len * 0.75 : 0;
+    const outIdx = [0, 1].find((i) => !cups[i]);
     drawers.boxXs.forEach((x, i) => {
-      if (cup && i === 0) return;
-      const o = i === (cup ? 1 : 0) ? out : 0; // only one drawer comes out, so both states show
+      const fx = i === 0 ? -drawers.innerW / 2 : drawers.dividerX + cT;
+      if (cups[i]) {
+        if (aisleDoor[i]) {
+          b.as({ finish: 'cabinet-fronts' });
+          b.add('aisle-cupboard-door', 'ply', fx, fx + drawers.opening, 0.25, lower.beamBottom - 0.25, drawers.d1, drawers.d1 + drawers.frontT);
+        }
+        return;
+      }
+      const o = i === outIdx ? out : 0; // only one drawer comes out, so both states show
       b.as({});
       b.add('drawer', 'drawer', x, x + drawers.boxW, drawers.boxBottom, drawers.boxTop, drawers.d0 + o, drawers.d1 + o);
-      const fx = i === 0 ? -drawers.innerW / 2 : drawers.dividerX + cT;
       b.as({ finish: 'cabinet-fronts' });
       b.add('drawer-front', 'ply', fx, fx + drawers.opening, 0.25, lower.beamBottom - 0.25, drawers.d1 + o, drawers.d1 + drawers.frontT + o);
     });
@@ -71,7 +100,11 @@ export const SLAB_DRAWERS = defineModule({
     const parts: PartRow[] = g.parts
       .filter((x) => x.group === 'Under the bed')
       .map((x) => ({ ...x, step: ['slab', 'slab-fascia'].includes(x.id) ? 'slab' : ['drawer', 'drawer-front'].includes(x.id) ? 'drawers' : x.id === 'slides' ? 'slab' : 'carcass' }))
-      .map((x) => (cup && ['drawer', 'drawer-front'].includes(x.id) ? { ...x, qty: Math.max(0, x.qty - 1) } : x));
+      .map((x) => (nDoors > 0 && (['drawer', 'drawer-front'].includes(x.id) || (x.id === 'slides' && x.name === 'Drawer slides')) ? { ...x, qty: Math.max(0, x.qty - nDoors) } : x))
+      .filter((x) => x.qty > 0 || nDoors === 0);
+    for (const i of [0, 1]) {
+      if (aisleDoor[i]) parts.push({ id: 'aisle-cupboard-door', group: 'Under the bed', name: `Aisle cupboard door, ${sideName[i]} side`, stock: STOCK.carcassPly.name, qty: 1, size: `${fmtIn(drawers.opening)} x ${fmtIn(lower.beamBottom - 0.5)}`, step: 'drawers', note: 'Two hinges and a push latch.' });
+    }
     if (cup) parts.push({ id: 'cupboard-door', group: 'Under the bed', name: 'Power cupboard door', stock: STOCK.carcassPly.name, qty: 1, size: `${fmtIn(drawers.opening)} x ${fmtIn(lower.beamBottom - 0.5)}`, step: 'drawers', note: 'Vented top and bottom, held shut by a push latch.' });
     // above the bed recess, where there is a wall panel to hold them; both on the passenger side, away from water
     const sockH = lower.flare.top + 3;
@@ -88,13 +121,15 @@ export const SLAB_DRAWERS = defineModule({
       parts,
       checks: [
         ...g.checks.filter((c) => SLAB_CHECKS.has(c.id)),
-        {
-          id: 'drawer-slides',
-          label: 'Drawer slides as long as the drawers',
-          value: `${fmtIn(drawers.slideLen)} drawers`,
-          status: drawers.slideLen <= 24 ? 'ok' : 'warn',
-          detail: drawers.slideLen <= 24 ? 'The 22" slides fit these drawers.' : `The drawers are ${fmtIn(drawers.len)} long; swap the 22" slides for ${fmtIn(drawers.slideLen)} ones.`,
-        },
+        ...(nDrawers > 0
+          ? [{
+              id: 'drawer-slides',
+              label: 'Drawer slides as long as the drawers',
+              value: `${fmtIn(drawers.slideLen)} drawers`,
+              status: drawers.slideLen <= 24 ? 'ok' : 'warn',
+              detail: drawers.slideLen <= 24 ? 'The 22" slides fit these drawers.' : `The drawers are ${fmtIn(drawers.len)} long; swap the 22" slides for ${fmtIn(drawers.slideLen)} ones.`,
+            } as Check]
+          : []),
       ],
       extend: [{ step: 'layout', how: [{ text: `Mark the two sides of the under-bed carcass, ${fmtIn(g.under.half)} each side of the center line, against the wheel wells or the water tanks.`, show: ['mark-carcass'], view: 'top' }] }],
       bom: [
@@ -103,10 +138,15 @@ export const SLAB_DRAWERS = defineModule({
         { item: 'kreg-screws', qty: 1, step: 'carcass' },
         { item: 'l-brackets', qty: 1, step: 'carcass', for: 'carcass to the floor plywood' },
         { item: 'slides-26', qty: 1, step: 'slab', for: 'kitchen slab' },
-        { item: 'slides-22', qty: cup ? 1 : 2, step: 'drawers', for: cup ? 'the passenger-side aisle drawer' : 'two aisle drawers' },
-        { item: 'ply-half', qty: 2, step: 'drawers', for: cup ? 'the drawer box, the rear shelf and the cupboard lining' : 'drawer boxes and the rear shelf' },
+        ...(nDrawers > 0 ? [{ item: 'slides-22', qty: nDrawers, step: 'drawers', for: nDrawers === 1 ? `the ${sideName[outIdx ?? 1]}-side aisle drawer` : 'two aisle drawers' }] : []),
+        { item: 'ply-half', qty: nDrawers === 2 ? 2 : 1, step: 'drawers', for: nDrawers === 2 ? 'drawer boxes and the rear shelf' : nDrawers === 1 ? 'the drawer box, the rear shelf and the cupboard lining' : 'the rear shelf and the cupboard lining' },
         { item: 'magnets', qty: 30, step: 'drawers', for: 'printed catches' },
-        ...(cup ? [{ item: 'push-latch', qty: 1, step: 'drawers', for: 'the power cupboard door' }] : []),
+        ...(nDoors > 0
+          ? [
+              { item: 'hinge-concealed', qty: Math.ceil((nDoors * 2) / 10), step: 'drawers', for: `${nDoors * 2} hinges for ${nDoors === 1 ? 'the cupboard door' : 'two cupboard doors'}` },
+              { item: 'push-latch', qty: nDoors, step: 'drawers', for: nDoors === 1 ? (cup ? 'the power cupboard door' : 'the aisle cupboard door') : 'the cupboard doors' },
+            ]
+          : []),
       ],
       steps: [
         {
@@ -135,11 +175,19 @@ export const SLAB_DRAWERS = defineModule({
         {
           id: 'drawers', phase: 'furniture', order: 85, view: 'aisle', hours: 8, needs: ['carcass', 'deck'],
           tools: ['track-saw', 'table-saw', 'pocket-hole-jig', 'clamps'],
-          title: cup ? 'Aisle drawer and power cupboard door' : 'Two aisle drawers',
+          title: nDoors === 0 ? 'Two aisle drawers' : nDrawers === 0 ? 'Aisle cupboard doors' : cup && nDoors === 1 ? 'Aisle drawer and power cupboard door' : nDrawers === 1 ? 'Aisle drawer and cupboard door' : 'Aisle drawers and cupboard doors',
           how: [
-            { text: `${cup ? 'One box' : 'Boxes'} ${fmtIn(drawers.boxW)} wide, ${fmtIn(drawers.len)} long, ${fmtIn(drawers.boxH)} tall in 1/2" plywood, pocket screwed and glued.`, show: ['drawer'] },
-            { text: 'Locking slides, so they stay shut on hills.', show: ['drawer'] },
-            { text: 'Fronts in 3/4" birch, flush with the carcass.', show: ['drawer-front'] },
+            ...(nDrawers > 0
+              ? [
+                  { text: `${nDrawers === 1 ? 'One box' : 'Boxes'} ${fmtIn(drawers.boxW)} wide, ${fmtIn(drawers.len)} long, ${fmtIn(drawers.boxH)} tall in 1/2" plywood, pocket screwed and glued.`, show: ['drawer'] },
+                  { text: 'Locking slides, so they stay shut on hills.', show: ['drawer'] },
+                  { text: 'Fronts in 3/4" birch, flush with the carcass.', show: ['drawer-front'] },
+                ]
+              : []),
+            ...[0, 1].filter((i) => aisleDoor[i]).map((i) => ({
+              text: `The ${sideName[i]}-side opening has no drawer: it is a cupboard, ${fmtIn(drawers.opening)} wide and ${fmtIn(drawers.len)} deep, so a drawer pulled out there cannot hit a cabinet in the aisle. Hang a 3/4" birch door on it with two hinges and add a push latch so it stays shut on hills.`,
+              show: ['aisle-cupboard-door'],
+            })),
             ...(cup
               ? [{ text: `The driver-side opening has no drawer: it is the power cupboard, ${fmtIn(drawers.opening)} wide and ${fmtIn(drawers.len)} deep. Hang a 3/4" birch door on it with two hinges, drill a row of 1/2" vent holes along the top and the bottom edge, and add a push latch so it stays shut on hills.`, show: ['cupboard-door', 'power-cupboard'] }]
               : []),
@@ -154,9 +202,18 @@ export const SLAB_DRAWERS = defineModule({
         partition: { name: 'Cross partition', items: ['ply-birch-3-4'] },
         slab: { name: 'Kitchen slab', items: ['ply-birch-3-4', 'slides-26'] },
         drawer: { name: 'Drawer box', items: ['ply-half', 'slides-22'] },
+        ...(aisleDoor[0] || aisleDoor[1]
+          ? {
+              'aisle-cupboard-door': {
+                name: 'Aisle cupboard door',
+                note: `Hinged, with a push latch. Opens into the aisle on the ${aisleDoor[0] && aisleDoor[1] ? 'driver and passenger sides' : aisleDoor[0] ? 'driver side' : 'passenger side'}.`,
+                items: ['ply-birch-3-4', 'hinge-concealed', 'push-latch'],
+              },
+            }
+          : {}),
         ...(cup
           ? {
-              'cupboard-door': { name: 'Power cupboard door', note: 'Vented, with a push latch. Opens into the aisle on the driver side.', items: ['ply-birch-3-4', 'push-latch'] },
+              'cupboard-door': { name: 'Power cupboard door', note: 'Vented, with a push latch. Opens into the aisle on the driver side.', items: ['ply-birch-3-4', 'hinge-concealed', 'push-latch'] },
               'power-cupboard': { name: 'Power cupboard', note: 'The driver-side aisle drawer space: batteries, inverter and the main fuse and switch live here.' },
             }
           : {}),
