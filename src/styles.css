@@ -846,8 +846,8 @@ button.danger { border-color: var(--fail); color: var(--fail); }
 .xcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; align-items: start; }
 .xcard { padding: 0; display: grid; min-width: 0; }
 .xcard.on { border-color: var(--now); box-shadow: inset 0 0 0 1px var(--now); }
-.xopen { display: grid; gap: 4px; align-content: start; text-align: left; padding: 12px 14px; border: 0; border-radius: 10px; background: transparent; min-width: 0; }
-.xopen:hover { background: var(--bg); }
+.xbody { display: grid; gap: 4px; align-content: start; text-align: left; padding: 12px 14px; min-width: 0; }
+.xactions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 12px; }
 .xkind { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--now); }
 .xname { font-size: 15px; overflow-wrap: anywhere; }
 .xvan { font-size: 13px; font-weight: 600; color: var(--muted); }

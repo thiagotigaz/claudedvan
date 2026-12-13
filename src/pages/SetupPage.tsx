@@ -1,6 +1,7 @@
 import { lazy, memo, Suspense, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { track } from '../analytics';
 import type { PickOption } from '../components/CompareBuilds';
+import { Card, keyOf } from '../components/BuildCards';
 import { Fold, type FoldDef } from '../components/Fold';
 import { useStored } from '../components/useStored';
 import { LayoutMap } from '../components/LayoutMap';
@@ -10,29 +11,29 @@ import { groupOf, groupSlots } from '../components/slotGroups';
 import { FinishPicker, groupsInBuild } from '../components/FinishPicker';
 import { recipeKey, whatIfs, type Summary } from '../components/whatIf';
 import { ahPerDay } from '../engine/energy';
-import { choicesFor, compose, sanitizeRecipe, valuesFor, withModule, type Project } from '../engine/compose';
+import { choicesFor, sanitizeRecipe, valuesFor, withModule, type Project } from '../engine/compose';
 import { shareHash } from '../engine/share';
+import { ALL_VANS, defaultVan, exploreCards, vansOf, type CardKind, type ExploreCard } from '../gallery/explore';
 import { galleryIssue } from '../gallery/submit';
 import { SLOTS, type ParamDef, type Recipe, type Value } from '../engine/types';
 import { refHost, usd } from '../model/format';
 import { purchasesFor } from '../purchases/store';
 import { RECIPES } from '../recipes';
-import { vanById } from '../vans';
+import { VANS, vanById, vanGroups } from '../vans';
 
 // Compare builds loads as its own chunk, when its tab opens
 const CompareBuilds = lazy(() => import('../components/CompareBuilds').then((m) => ({ default: m.CompareBuilds })));
 
-// Sample prices already worked out: a sample's price never changes
-const samplePrices = new Map<string, number>();
-
-/** A sample's price. It composes the sample, so it only runs when the "Start from a sample" section is open. */
-function SamplePrice({ recipe }: { recipe: Recipe }) {
-  let now = samplePrices.get(recipe.id);
-  if (now === undefined) {
-    now = compose(recipe).totals.now;
-    samplePrices.set(recipe.id, now);
-  }
-  return <span className="mono">{usd(now)}</span>;
+/** What Setup needs from App to show and start from the build cards, like `my` for My builds. */
+export interface CardsApi {
+  /** "Look around": show the card's build read-only */
+  open: (card: ExploreCard) => void;
+  /** "Start from this" on a card, while looking at your own build */
+  start: (card: ExploreCard) => void;
+  /** "Start from this" on the card being looked at: keeps it, as the banner does */
+  keep: () => void;
+  /** the card being looked at, if any */
+  viewing: { kind: CardKind; id: string } | null;
 }
 
 function ParamInput({ k, def, value, changed, onChange, readOnly = false }: { k: string; def: ParamDef; value: Value; changed: boolean; onChange: (v: Value | undefined) => void; readOnly?: boolean }) {
@@ -248,13 +249,15 @@ function useMedia(query: string) {
   return on;
 }
 
-export function SetupPage({ recipe, setRecipe, pickSample, project, my, readOnly = false }: { recipe: Recipe; setRecipe: (r: Recipe) => void; pickSample: (sample: Recipe) => void; project: Project; my: MyBuildsApi; readOnly?: boolean }) {
+export function SetupPage({ recipe, setRecipe, cards, project, my, readOnly = false }: { recipe: Recipe; setRecipe: (r: Recipe) => void; cards: CardsApi; project: Project; my: MyBuildsApi; readOnly?: boolean }) {
   const [json, setJson] = useState('');
   const [msg, setMsg] = useState('');
   const [mode, setMode] = useStored<'pick' | 'compare'>('camper-workbench.setup.mode', 'pick');
   // the one section that is open, and the one part open inside it
   const [openFold, setOpenFold] = useStored<string>('camper-workbench.setup.open', 'sample');
   const [openSlot, setOpenSlot] = useState<string | null>(null);
+  // the van filter on the cards: set once from the build on view when the page opens, not saved
+  const [vanFilter, setVanFilter] = useState(() => defaultVan(exploreCards(ALL_VANS), recipe.van));
   const wide = useMedia('(min-width: 901px)');
   const [mapShown, setMapShown] = useState(false);
   const mapOpen = wide || mapShown;
@@ -305,6 +308,25 @@ export function SetupPage({ recipe, setRecipe, pickSample, project, my, readOnly
   const estimates = Object.entries(van.params).filter(([, d]) => d.source === 'estimate');
   const sample = RECIPES.find((r) => r.id === recipe.id);
   const changedCount = Object.keys(recipe.values).filter((k) => sample?.values[k] !== recipe.values[k]).length;
+  const cardList = exploreCards(vanFilter);
+  const showFilter = vansOf(exploreCards(ALL_VANS)).length > 1;
+  const pickVan = (id: string) => {
+    setVanFilter(id);
+    track('explore_filtered', { van_id: id });
+  };
+  const lookAround = (card: ExploreCard) => {
+    cards.open(card);
+    track('gallery_build_opened', { build_id: card.id, kind: card.kind });
+  };
+  const isViewed = (card: ExploreCard) => cards.viewing?.kind === card.kind && cards.viewing.id === card.id;
+  // while looking at a build, only the card being looked at can start: it keeps the build, as the banner does
+  const startFrom = (card: ExploreCard) => {
+    if (readOnly) {
+      if (!isViewed(card)) return;
+      cards.keep();
+    } else cards.start(card);
+    if (card.kind === 'sample') track('sample_selected', { sample_id: card.id });
+  };
   const groups = groupSlots();
   const fails = project.checks.filter((c) => c.status === 'fail').length;
   const warns = project.checks.filter((c) => c.status === 'warn').length;
@@ -405,23 +427,48 @@ export function SetupPage({ recipe, setRecipe, pickSample, project, my, readOnly
   const folds: FoldDef[] = [
     {
       id: 'sample',
-      title: 'Start from a sample',
+      title: 'Start from a build',
       summary: sample ? `${sample.name}${changedCount ? ` · ${plural(changedCount, 'change')}` : ''}` : 'Your own build',
-      guide: 'Pick the build closest to what you want. It starts a new build with its van and every part, and your current build stays saved. Change anything after.',
+      guide: 'Pick the build closest to what you want. "Start from this" starts a new build with its van and every part, and your current build stays saved. "Look around" shows it on every page without changing yours. Change anything after.',
       body: (
         <>
-          <div className="samples">
-            {samples.map(({ recipe: r }) => (
-              <button key={r.id} type="button" className={`sample${r.id === recipe.id ? ' on' : ''}`} disabled={readOnly} onClick={() => {
-                  pickSample(r);
-                  track('sample_selected', { sample_id: r.id });
-                }} title={r.blurb}>
-                <strong>{r.name}</strong>
-                <span className="blurb">{r.blurb}</span>
-                <SamplePrice recipe={r} />
-              </button>
-            ))}
-          </div>
+          {showFilter && (
+            <label className="xfilter" style={{ marginBottom: 10 }}>
+              <span>Van</span>
+              <select value={vanFilter} onChange={(e) => pickVan(e.target.value)}>
+                <option value={ALL_VANS}>All vans</option>
+                {vanGroups(VANS).map((m) => (
+                  <optgroup key={m.make} label={m.make}>
+                    {m.wheelbases.flatMap((w) => w.vans).map((v) => (
+                      <option key={v.id} value={v.id}>{v.name}</option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          )}
+          {cardList.length === 0 ? (
+            <p className="xempty muted">No builds for this van yet. Submit yours with "Submit to the gallery" under My builds, share and save.</p>
+          ) : (
+            <div className="xcards">
+              {cardList.map((c) => {
+                const viewed = isViewed(c);
+                return (
+                  <Card
+                    key={keyOf(c)}
+                    card={c}
+                    page="setup"
+                    open={viewed}
+                    current={c.kind === 'sample' && c.id === recipe.id}
+                    onOpen={lookAround}
+                    onStart={startFrom}
+                    startDisabled={readOnly && !viewed}
+                    startTitle={readOnly && !viewed ? 'Go back to your build first.' : undefined}
+                  />
+                );
+              })}
+            </div>
+          )}
           {sample && changedCount > 0 && (
             <p className="sub">
               {changedCount} {changedCount === 1 ? 'value differs' : 'values differ'} from the sample.{' '}
