@@ -1,5 +1,5 @@
-import { Fragment, useMemo, useState } from 'react';
-import { purchaseRecordedParams, track } from '../analytics';
+import { Fragment, useMemo, useRef, useState } from 'react';
+import { purchaseRecordedParams, purchasesFileParams, track } from '../analytics';
 import { CATALOG } from '../engine/catalog';
 import type { PricedLine, Project } from '../engine/compose';
 import { BACKUP_DAYS, backupDue, readBackups } from '../builds/file';
@@ -7,6 +7,7 @@ import { PHASES, swapItem, type PhaseId, type Recipe } from '../engine/types';
 import { usd } from '../model/format';
 import { summarize, type LineSummary, type Summary } from '../purchases/summary';
 import type { Purchase } from '../purchases/store';
+import { MAX_CSV_BYTES, csvFileName, purchasesCsv, readPurchasesCsv, shoppingListCsv } from '../purchases/csv';
 import { BuyButton, PriceStatus, SwapSelect } from '../components/Buy';
 import {
   PurchaseForm,
@@ -31,6 +32,7 @@ import {
 } from '../components/Purchase';
 import { downloadBuildFile } from '../components/MyBuilds';
 import { useCatalogDetails } from '../components/useCatalogDetails';
+import { useMedia } from '../components/useMedia';
 import { useStored } from '../components/useStored';
 
 type Group = 'step' | 'category';
@@ -88,6 +90,18 @@ function browserStorage(): Pick<Storage, 'getItem' | 'setItem'> {
   }
 }
 
+/** Hand a CSV to the browser as a file to save. */
+function saveCsv(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
 /** Ask the browser to keep this storage, once, on the first purchase saved here (spec open question 3). */
 function askToKeepStorage() {
   try {
@@ -128,6 +142,11 @@ export function BudgetPage({
   const [stored, setView] = useStored<View>('camper-workbench.budget-view', { find: '', show: 'all' });
   const view = cleanView(stored);
   const [open, setOpen] = useState<Open>(null);
+  const phone = useMedia('(max-width: 640px)');
+  // the "CSV ▾" menu on phones, and what the last import said when it was refused
+  const [csvMenu, setCsvMenu] = useState(false);
+  const [csvNotice, setCsvNotice] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
   const { bom, steps, stepIndex, totals } = project;
   const summary = useMemo(() => summarize(project, purchases), [project, purchases]);
   const undo = useUndoBar((s) => {
@@ -193,6 +212,47 @@ export function BudgetPage({
   const remove = (p: Purchase) => () => {
     commit({ kind: 'remove', id: p.id }, 'Deleted');
   };
+
+  const download = (action: 'export' | 'list') => {
+    setCsvMenu(false);
+    const name = csvFileName(project.recipe.name, action === 'export' ? 'purchases' : 'shopping-list', today());
+    saveCsv(name, action === 'export' ? purchasesCsv(project, purchases) : shoppingListCsv(project, summary));
+    track('purchases_file', purchasesFileParams(action));
+  };
+  /** Read the chosen file; a bad one says why, a good one asks once and then shows the Undo bar. */
+  const importFile = async (file: File | undefined) => {
+    if (!file) return;
+    setCsvNotice('');
+    // one byte past the limit is enough for the reader to say "too big"
+    const text = await file.slice(0, MAX_CSV_BYTES + 1).text();
+    const r = readPurchasesCsv(text, project, purchases);
+    track('purchases_file', purchasesFileParams('import', r.ok));
+    if (!r.ok) return setCsvNotice(r.error);
+    const total = r.added + r.replaced;
+    if (total === 0) return setCsvNotice('There are no purchases in that file.');
+    if (!window.confirm(`Add ${total} purchases to “${project.recipe.name}”? ${r.replaced} of them replace ones already here.`)) return;
+    setPurchases(r.purchases);
+    undo.start({ label: 'Saved', list: purchases });
+    setOpen(null);
+  };
+  const csvButtons = (
+    <>
+      <button type="button" style={phone ? { minHeight: 44 } : undefined} onClick={() => download('export')}>Download CSV</button>
+      <button type="button" style={phone ? { minHeight: 44 } : undefined} onClick={() => download('list')}>Download shopping list</button>
+      {!readOnly && (
+        <button
+          type="button"
+          style={phone ? { minHeight: 44 } : undefined}
+          onClick={() => {
+            setCsvMenu(false);
+            fileInput.current?.click();
+          }}
+        >
+          Import CSV
+        </button>
+      )}
+    </>
+  );
 
   const editing = open?.k === 'edit' ? purchases.find((p) => p.id === open.id) : undefined;
   const firstPhase = PHASES.find((ph) => steps.some((st) => st.phase === ph.id && !project.recipe.done?.includes(st.id)))?.id ?? PHASES[0].id;
@@ -379,14 +439,40 @@ export function BudgetPage({
         </div>
       </div>
 
-      {!readOnly && (
-        <div className="pextra">
-          <button type="button" onClick={() => setOpen(open?.k === 'extra' ? null : { k: 'extra' })}>Add something not on the list</button>
-          {open?.k === 'extra' && (
-            <PurchaseForm key="extra" initial={extraDefaults(firstPhase, today())} named purchases={purchases} onSave={saveExtra} onCancel={() => setOpen(null)} />
+      <div className="pextra">
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {!readOnly && <button type="button" onClick={() => setOpen(open?.k === 'extra' ? null : { k: 'extra' })}>Add something not on the list</button>}
+          {phone ? (
+            <button type="button" style={{ minHeight: 44 }} aria-haspopup="true" aria-expanded={csvMenu} onClick={() => setCsvMenu(!csvMenu)}>CSV ▾</button>
+          ) : (
+            csvButtons
           )}
         </div>
-      )}
+        {phone && csvMenu && (
+          <div role="group" aria-label="CSV" style={{ display: 'grid', gap: 8 }}>
+            {csvButtons}
+          </div>
+        )}
+        {!readOnly && (
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".csv,text/csv"
+            aria-label="Import CSV"
+            hidden
+            onChange={(e) => {
+              const input = e.currentTarget;
+              void importFile(input.files?.[0]).finally(() => {
+                input.value = '';
+              });
+            }}
+          />
+        )}
+        {csvNotice && <p className="small" role="alert">{csvNotice}</p>}
+        {!readOnly && open?.k === 'extra' && (
+          <PurchaseForm key="extra" initial={extraDefaults(firstPhase, today())} named purchases={purchases} onSave={saveExtra} onCancel={() => setOpen(null)} />
+        )}
+      </div>
 
       {group === 'step' && (
         <div className="phasetable">
