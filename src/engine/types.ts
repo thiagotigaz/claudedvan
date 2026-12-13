@@ -516,8 +516,6 @@ export interface Ctx {
   g: Geo;
   /** bunk position, 0 sleep to 1 raised */
   t: number;
-  /** slab and drawers pulled out */
-  open: boolean;
   /** which module fills a slot, if any */
   has: (slot: SlotId) => string | undefined;
   /** fixtures added by modules earlier in the slot order: what the wiring and plumbing must reach */

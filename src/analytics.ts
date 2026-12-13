@@ -192,6 +192,11 @@ export function orbitParams(frames: number, ms: number, draws: number, stepIndex
   return { fps: Math.round((frames * 1000) / ms), draws: Math.round(draws), step_index: Math.round(stepIndex) };
 }
 
+/** The params of `part_slid`: what kind of part moved, where it is going, and how it was asked. Nothing else. */
+export function slidParams(kind: 'slab' | 'drawer', state: 'open' | 'closed', via: 'tap' | 'all'): Params {
+  return { mover_kind: kind, state, via };
+}
+
 /** Send `orbit_fps` once per visit: how fast the 3D drew over the first 2 s of turning it. */
 export function trackOrbitFps(frames: number, ms: number, draws: number, stepIndex: number) {
   if (mode === 'off') return;

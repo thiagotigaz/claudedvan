@@ -114,14 +114,13 @@ export const OVERHEAD_CABINETS = defineModule({
         const backTop = g.halfAt(H) - Math.abs(xin);
         panels.push([len, v.depth], [len, Math.max(2, backTop)], [v.depth, v.height], [v.depth, v.height]);
         for (let j = 1; j < n; j++) panels.push([v.depth, v.height]);
-        // the front: doors, drawn flipped up when open, or a lip
+        // the front: doors (drawn shut; hinged parts do not move yet), or a lip
         if (v.doors === 'flip') {
           b.as({ finish: 'cabinet-fronts' });
           for (let j = 0; j < n; j++) {
             const q0 = run.d0 + (j * len) / n + 0.0625;
             const q1 = run.d0 + ((j + 1) * len) / n - 0.0625;
-            if (ctx.open) b.add('cabinet-door', 'drawer', xin, xin - s * (v.height - 0.5), H - 1.25, H - 1.25 + PLY_T, q0, q1);
-            else b.add('cabinet-door', 'drawer', xin, xin - s * PLY_T, bottom + 0.25, H - 0.25, q0, q1);
+            b.add('cabinet-door', 'drawer', xin, xin - s * PLY_T, bottom + 0.25, H - 0.25, q0, q1);
             panels.push([len / n, v.height - 0.5]);
           }
           b.as({ finish: 'cabinet-boxes' });

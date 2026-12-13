@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
 import * as THREE from 'three';
 import { pageReady } from '../analytics';
 import type { Geo } from '../model/derive';
 import { groupStillEdges, type StillItem } from './stillEdges';
-import type { Fixture, Pt, Run, Solid, Surface } from '../engine/types';
+import type { Fixture, Mover, Pt, Run, Solid, Surface } from '../engine/types';
+import { easeToward, isTap, smooth } from '../engine/movers';
 
 /** Three.js coordinates: x across (passenger +), y up, z toward the rear doors. So z = -d. */
 export const V = (x: number, h: number, d: number) => new THREE.Vector3(x, h, -d);
@@ -17,6 +18,42 @@ export interface Handlers {
   over: (id: string) => Pick;
   out: () => void;
   click: (id: string) => Pick;
+  /** a tap on a box that slides with this mover: flip it open or closed */
+  slide?: (moverId: string) => void;
+}
+
+const canHover = () => typeof matchMedia === 'function' && matchMedia('(hover: hover)').matches;
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Seconds a moving part takes to go all the way out or back. */
+const SLIDE_SECONDS = 0.4;
+
+/**
+ * The boxes of one moving part, drawn closed. The group moves by `travel × fraction`: it eases toward
+ * `target` (0 closed, 1 open) and asks for frames only while it is on the way. A mount does not animate.
+ */
+export function MoverGroup({ travel, target, children }: { travel: Mover['travel']; target: number; children: ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  const cur = useRef(target);
+  const invalidate = useThree((st) => st.invalidate);
+  const { x = 0, h = 0, d = 0 } = travel;
+  const place = (p: number) => ref.current?.position.copy(V(x, h, d)).multiplyScalar(smooth(p));
+  useLayoutEffect(() => {
+    place(cur.current);
+    invalidate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [x, h, d]);
+  useEffect(() => {
+    invalidate();
+  }, [target, invalidate]);
+  useFrame((_, delta) => {
+    if (cur.current === target) return;
+    // after an idle spell `delta` is the whole wait: cap it so the first frame doesn't jump to the end
+    cur.current = reducedMotion() ? target : easeToward(cur.current, target, Math.min(delta, 0.05), SLIDE_SECONDS);
+    place(cur.current);
+    if (cur.current !== target) invalidate();
+  });
+  return <group ref={ref}>{children}</group>;
 }
 
 /** 0 to 1 over `ms`, starting at `t0` (a performance.now() time), eased. Keeps frames coming while it runs. */
@@ -40,11 +77,31 @@ export function Box({ s, color, edge, width, opacity, h, appear, edges = true }:
   const c = V((s.x0 + s.x1) / 2, (s.h0 + s.h1) / 2, (s.d0 + s.d1) / 2);
   const see = opacity < 1;
   const ref = useRef<THREE.Mesh>(null);
+  const dom = useThree((st) => st.gl.domElement);
   useAppear(appear, 900, (e) => {
     if (ref.current) ref.current.position.y = c.y + (1 - e) * DROP;
   });
+  const over = h.over(s.part);
+  const click = h.click(s.part);
+  const slides = s.mover !== undefined && h.slide !== undefined;
   return (
-    <mesh ref={ref} position={c} onPointerOver={h.over(s.part)} onPointerOut={h.out} onClick={h.click(s.part)}>
+    <mesh
+      ref={ref}
+      position={c}
+      onPointerOver={(e) => {
+        over(e);
+        if (slides && canHover()) dom.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        h.out();
+        if (slides) dom.style.cursor = '';
+      }}
+      onClick={(e) => {
+        click(e);
+        // a drag that turned the model ends in a click too: only a tap slides
+        if (s.mover !== undefined && isTap(e.delta)) h.slide?.(s.mover);
+      }}
+    >
       <boxGeometry args={[s.x1 - s.x0, s.h1 - s.h0, s.d1 - s.d0]} />
       <meshStandardMaterial color={color} roughness={0.85} transparent={see} opacity={opacity} depthWrite={!see} />
       {edges && <Edges color={edge} lineWidth={width} transparent={see} opacity={see ? Math.min(1, opacity * 2.5) : 1} />}
