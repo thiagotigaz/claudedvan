@@ -11,7 +11,7 @@ import { applyFinishes, FINISH_MODULE } from './finishes';
 import type { ResolvedFinish } from '../finishes/resolve';
 import { doorCheck, fixtureClear } from './layout';
 import { applyManual, placeZones } from './manual';
-import { moverProblems } from './movers';
+import { moverProblems, placed } from './movers';
 import {
   PHASES, SLOTS, howOf,
   type Anchor, type AnchorType, type BayItem, type BomLine, type Charge, type Check, type Contribution, type Ctx, type Facts, type Fixture, type FloorHole, type Load, type ModuleDef, type Mover, type ParamDefs,
@@ -342,6 +342,9 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
     const c = item(l.item);
     if (c && !l.later) byModule.set(l.module, (byModule.get(l.module) ?? 0) + l.qty * c.price);
   }
+
+  // the Build page's "Slab and drawer out" checkbox: every moving part fully out (until MP-06 gives each its own fraction)
+  if (opts.open) for (let i = 0; i < solids.length; i++) solids[i] = placed(solids[i], { movers }, 1);
 
   return {
     recipe, van, modules, p, g, steps, stepIndex, solids, surfaces, runs, fixtures, movers, anchors, holes, anchorTypes, bom, parts, info, checks, loads, power, circuits: oneLine, charges, facts, problems, finishes,
