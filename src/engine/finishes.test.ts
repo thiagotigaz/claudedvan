@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compose, choicesFor, withModule, type Project } from './compose';
+import { item } from './catalog';
 import { applyFinishes, solidArea, surfaceArea, unitsFor } from './finishes';
 import { FINISH_COVERAGE } from '../finishes/coverage';
 import { MATERIALS } from '../finishes/materials';
@@ -107,11 +108,13 @@ describe('painted cabinet fronts', () => {
     for (const [role, quart] of [['primer', 'primer-quart'], ['paint', 'paint-quart']] as const) {
       const c = FINISH_COVERAGE[quart];
       const want = Math.ceil((area * c.coats.value * (1 + c.waste.value)) / c.coverage.value - 1e-9);
-      // quarts win while the need is under four of them; either way the cans cover it
+      // quarts win while they cost no more than one gallon; either way the cans cover it
+      // re-pinned for #316 (finish prices and coverage read from store pages): the gallon is now cheaper than three paint quarts or two primer quarts, so the cutoff is by price, not a fixed four
       const gallons = qty(p, quart.replace('quart', 'gallon'));
       const covered = qty(p, quart) * c.coverage.value + gallons * FINISH_COVERAGE[`${role}-gallon` as 'paint-gallon'].coverage.value;
       expect(covered, role).toBeGreaterThanOrEqual(area * c.coats.value * (1 + c.waste.value) - 1e-6);
-      if (want < 4) {
+      const gallonItem = FINISH_COVERAGE[`${role}-gallon` as 'paint-gallon'].item;
+      if (want * item(c.item)!.price <= item(gallonItem)!.price) {
         expect(qty(p, quart), role).toBe(want);
         expect(gallons, role).toBe(0);
       }
