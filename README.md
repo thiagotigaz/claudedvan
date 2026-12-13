@@ -58,7 +58,7 @@ alone, and a PR that needs more room stops and opens an issue for the owner inst
   that step, with the step's parts outlined. Click a part, wire or pipe to see what it is, what
   it costs and which step builds it. Arrow keys move between steps. "Under the van" shows the
   backing plates. Links: `#build/<step>/<view>`; Back and Forward walk the steps.
-- **Setup**: a first-time visitor starts on a "Pick your van" step, then sees the full page. Pick a sample, a van, and a module per slot. Each option shows how the whole build's
+- **Setup**: a first-time visitor starts on a "Pick your van" step, then sees the full page. Pick a sample, a van, and a module per slot, then the colours and finishes of the walls, cabinets and the rest (paint, stain, clear coat; the van's own paint for the outside). Each option shows how the whole build's
   price changes with it. Open a module's options to change its dimensions. Copy the build as JSON, or
   paste one in to load it. Your build is saved in this browser.
   **Compare builds:** the Compare tab shows two or three builds side by side (yours, your other
@@ -148,6 +148,7 @@ records everything again.
 | `explore_filtered` | The van filter on Explore changes | `van_id` (`all` for all vans) |
 | `gallery_submit_clicked` | "Submit to the gallery" is pressed on Setup | `van_id`, `link_in_body` (`no` when the link was too long and went to the clipboard) |
 | `module_changed` | A part of the build is swapped on Setup | `slot`, `from_option`, `to_option` |
+| `finish_changed` | A finish material is picked on Setup | `group`, `material` |
 | `setup_section_opened` | A Setup section opens | `section` |
 | `wiring_viewed` | A Wiring section is opened or its segment tapped | `section` (`12v`, `charging`, `120v`) |
 | `build_step_viewed` | You stop on a Build step for 1.5 s | `step_index`, `step_id`, `phase`, `method` (`arrow`, `key`, `picker`, `link` or `play`) |
