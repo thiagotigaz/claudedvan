@@ -50,6 +50,21 @@ describe('checkRecipe accepts', () => {
     expect(c.recipe.done).toEqual(['wall-panels', 'floor']);
   });
 
+  it('a calendar, keeping what is good and dropping a bad field without refusing the build', () => {
+    const calendar = { start: '2027-01-02', hours: 7.5, onlineDays: 21, target: '2027-10-02', weekends: { '2027-01-09': 0 } };
+    const kept = checkRecipe(json({ ...family, calendar }));
+    if (!kept.ok) throw new Error(kept.error);
+    expect(kept.recipe.calendar).toEqual(calendar);
+
+    const bad = checkRecipe(json({ ...family, calendar: { ...calendar, hours: 99, weekends: { '2027-01-03': 8 } } }));
+    if (!bad.ok) throw new Error(bad.error);
+    expect(bad.recipe.calendar).toEqual({ start: '2027-01-02', onlineDays: 21, target: '2027-10-02' });
+
+    const none = checkRecipe(json({ ...family, calendar: 'soon' }));
+    if (!none.ok) throw new Error(none.error);
+    expect(none.recipe).not.toHaveProperty('calendar');
+  });
+
   it('spare money at both ends of 0 to 100', () => {
     expect(checkRecipe(json({ ...family, contingency: 0 })).ok).toBe(true);
     expect(checkRecipe(json({ ...family, contingency: 100 })).ok).toBe(true);

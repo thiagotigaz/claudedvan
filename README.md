@@ -81,6 +81,9 @@ alone, and a PR that needs more room stops and opens an issue for the owner inst
   `v: 1`, so older files open with none), and "Open a file" stores them under the new build. A bad
   purchase refuses the whole file. Files up to 4 MB open. Budget reminds you to download a build
   with purchases once it has not been downloaded for 14 days (the day is kept in this browser).
+  A file also keeps the build's weekend calendar settings (an optional `calendar` field in the
+  build; the format is still `v: 1`, so older files open without it, and a bad field is dropped
+  rather than refusing the file). A share link never carries them.
   Code: `src/builds/file.ts`.
 - **Drawings**: dimensioned side, rear, top, corner and floor drawings of the lifting-bunk bed.
 - **Wiring**: the build's one-line diagram as a tree of 12 V, Charging and 120 V parts. Every
@@ -316,7 +319,7 @@ boxes: Apache-2.0 consent and nothing private in the name. Building the URL is
    "Use this build"). Or decode it in code: `decodeShare('#share/…')` from `src/engine/share.ts`.
 3. Write `src/gallery/<id>.ts` exporting a `GalleryBuild`: `{ id, recipe, credit?, note?, added }`.
    The id is lowercase letters, digits and dashes and not a sample's id; use it as `recipe.id` too.
-   Give the recipe a `blurb`, drop `done` and `swaps`, and set `added` to today (`YYYY-MM-DD`).
+   Give the recipe a `blurb`, drop `done`, `swaps` and `calendar`, and set `added` to today (`YYYY-MM-DD`).
 4. List it in `GALLERY` in `src/gallery/index.ts`, newest first.
 5. `npm test`: `gallery.test.ts` checks it like a share link and composes it on its van.
 6. Open a PR; once merged, close the issue with a link to it.

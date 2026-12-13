@@ -354,3 +354,29 @@ describe('share link rejection', () => {
     rejects(link({ ...good, name: 'x'.repeat(MAX_PAYLOAD * 2) }));
   });
 });
+
+describe('the weekend calendar never goes into a link', () => {
+  const calendar = { start: '2027-01-02', hours: 7.5, onlineDays: 21, target: '2027-10-02', weekends: { '2027-01-09': 0, '2027-01-16': 4 } };
+  const payloadOf = (hash: string) => JSON.parse(Buffer.from(hash.slice(SHARE_PREFIX.length), 'base64url').toString('utf8')) as Record<string, unknown>;
+
+  it('shareHash writes no calendar, and the decoded build has none', () => {
+    const hash = shareHash({ ...family, calendar });
+    expect(payloadOf(hash)).not.toHaveProperty('calendar');
+    expect(hash).toBe(shareHash(family));
+    const d = decodeShare(hash);
+    if (!d.ok) throw new Error(d.error);
+    expect(d.recipe).not.toHaveProperty('calendar');
+  });
+
+  it('a hand-made v1 payload with a calendar decodes without it', () => {
+    const d = decodeShare(link({ ...good, calendar }));
+    if (!d.ok) throw new Error(d.error);
+    expect(d.recipe).not.toHaveProperty('calendar');
+  });
+
+  it('a hand-made v2 payload with a calendar decodes without it', () => {
+    const d = decodeShare(link({ ...good, v: 2, swaps: {}, finishes: {}, calendar }));
+    if (!d.ok) throw new Error(d.error);
+    expect(d.recipe).not.toHaveProperty('calendar');
+  });
+});

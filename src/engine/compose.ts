@@ -15,6 +15,7 @@ import { applySafety } from '../safety/apply';
 import { buildFacts } from '../safety/rules';
 import { moverProblems, openChecks } from './movers';
 import { mergeDetail } from '../howto/detail';
+import { cleanCalendar } from '../calendar/settings';
 import {
   PHASES, SLOTS, howOf,
   type Anchor, type AnchorType, type BayItem, type BomLine, type Charge, type Check, type Contribution, type Ctx, type Facts, type Fixture, type FloorHole, type Load, type ModuleDef, type Mover, type ParamDefs,
@@ -53,6 +54,7 @@ export function sanitizeRecipe(raw: unknown, fallback: Recipe): Recipe {
   }
   const strings = (x: unknown) => (obj<unknown>(x) ? Object.fromEntries(Object.entries(x).filter(([, v]) => typeof v === 'string')) as Record<string, string> : {});
   const finishes = strings(r.finishes);
+  const calendar = cleanCalendar(r.calendar);
   return {
     id: typeof r.id === 'string' ? r.id : 'custom',
     name: typeof r.name === 'string' && r.name.trim() ? r.name : 'My build',
@@ -64,6 +66,7 @@ export function sanitizeRecipe(raw: unknown, fallback: Recipe): Recipe {
     swaps: strings(r.swaps),
     ...(Object.keys(finishes).length ? { finishes } : {}),
     done: Array.isArray(r.done) ? r.done.filter((x): x is string => typeof x === 'string') : [],
+    ...(calendar ? { calendar } : {}),
   };
 }
 
