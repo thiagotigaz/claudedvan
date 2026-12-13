@@ -8,9 +8,10 @@ low roof is in `docs/vans/transit-130-lr.md`.
 
 ## Read this first
 
-- **No value has a published source I actually read.** Every number in the profile is `estimate`.
-  Nothing is `spec` and nothing is `measured`. A few values have a published figure that I saw only
-  as a search excerpt (height, wheel-tub gap). The rest are copied from the regular 148 high roof
+- **Four values are `spec`, read in Ford's Body Builder Layout Book** (`heightBare`, `wellsBare`,
+  `doorOpening`, `slideWidth`; section "Ford's layout book" below). The rest are `estimate`, and
+  nothing is `measured`. The figures in the Sources table below are excerpt-only readings and are
+  superseded for those four. The other values are copied from the regular 148 high roof
   profile (`docs/vans/transit-148-hr.md`), which is itself mostly estimates. The body is the same
   under a lower roof, so copying is reasonable for the floor, wheel tubs and doors, and not for the
   shape of the roof (see `widthTopBare` and `curveStartBare`).
@@ -62,22 +63,22 @@ source says. A roof can change the load height slightly through weight; not chec
 ## The 17 values
 
 Confidence: **medium** = a published figure agreed by several dealer or builder pages, seen only
-as search excerpts. **guess** = copied from the regular 148 HR profile, no source at all. There is no
-**high** here, because no Ford table was read.
+as search excerpts. **guess** = copied from the regular 148 HR profile, no source at all. **high** = read
+in Ford's Body Builder Layout Book (`spec`).
 
 | Param | Value (in) | Profile source | Confidence | Model years | Source and notes |
 |---|---|---|---|---|---|
-| `heightBare` | 56.9 | `estimate` | medium | 2015 to 2026, not checked year by year; seen on 2025 and 2026 pages | Cornerstone Ford (2025, Long / Low Roof row), Bell Ford (2025), thevansmith (2026, Long / Low row), Eurocampers, Van Reviewer, Jenkins & Wynne give 56.9" (max cargo height, low roof); Emery says about 57. Excerpt only. **Disagree:** Upfit Supply 53" (its "inside roof height" for the low roof, own measurement). **Used: 56.9**, the published figure that many pages agree on. It is "max cargo height" and may not be measured from the floor-rib tops the way the profile defines it. Builders say 1.5 to 3" of floor and 1 to 2" of ceiling build-up (thevansmith: 51.9 to 54.4" usable; Emery: 53 to 54"), which is what the build modules take off. |
+| `heightBare` | 56.9 | `spec` | high (Ford BBLB p. 19, H505) | 2015 to 2026, not checked year by year; seen on 2025 and 2026 pages | Cornerstone Ford (2025, Long / Low Roof row), Bell Ford (2025), thevansmith (2026, Long / Low row), Eurocampers, Van Reviewer, Jenkins & Wynne give 56.9" (max cargo height, low roof); Emery says about 57. Excerpt only. **Disagree:** Upfit Supply 53" (its "inside roof height" for the low roof, own measurement). **Used: 56.9**, the published figure that many pages agree on. It is "max cargo height" and may not be measured from the floor-rib tops the way the profile defines it. Builders say 1.5 to 3" of floor and 1 to 2" of ceiling build-up (thevansmith: 51.9 to 54.4" usable; Emery: 53 to 54"), which is what the build modules take off. |
 | `widthLowBare` | 71.5 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. No source for pillar-face to pillar-face. Published interior width is 70.2" on every length and roof (thevansmith, Van Reviewer; about 70 on Emery). That is probably to the trim, not between bare pillar faces, so it is not used. It is odd that the guess is wider than the published figure; both are unverified. Measure. |
 | `widthTopBare` | 64 | `estimate` | guess | n/a | Copied from the regular 148 HR profile, where it was guessed for a high roof. No source. A low roof's top may be shaped differently. Not changed, because the only alternative is another guess. Measure. |
 | `curveStartBare` | 36 | `estimate` | guess | n/a | **Not copied.** The high roof guess is 51". With a 56.9" roof that leaves under 6" of curve, which is wrong for any roof. 36 is 51 scaled by 56.9 / 81.5 (35.6, rounded up). That is a made-up scaling, not a measurement, so it is a guess and the profile says so. The profile caps it at 45 (`max`): `derive.ts` divides by the roof height minus this value, so it must stay below `heightBare` less the ceiling build-up. Measure. |
 | `slideRear` | 90 | `estimate` | guess | n/a | Copied from the regular 148 HR profile: same body, so the sliding door is at the same place. Passenger side. Measure: it decides where a bathroom can go. |
-| `slideWidth` | 51.2 | `estimate` | low | not stated | Copied from the regular 148 HR profile. Jenkins & Wynne lists a 63.0 x 51.2 side door opening on a high roof page without labelling width and height; 51.2 is read as the width. That is a reading, not a fact, and it is for the high roof. **Disagree:** Upfit Supply 48" on its 148 page (own measurement, probably the narrowest point). Profile keeps 51.2. Measure. |
-| `wellsBare` | 54.8 | `estimate` | medium | 2015 to 2026, not checked year by year | Cornerstone Ford (2025) Long / Low Roof row, Bell Ford, Van Reviewer, thevansmith, Emery (about 55 on its 148" low roof row): 54.8" between the wheelhouses, single rear wheel. Excerpt only; Ford's table not read, so not `spec`. **Disagree:** Upfit Supply 54" (own measurement, rounded). **Used: 54.8.** The same number is listed for every length, so it is a shared figure. |
+| `slideWidth` | 51.2 | `spec` | high (Ford BBLB p. 19, L508) | MY2020, MY2021 | Ford's Body Builder Layout Book, p. 19, L508 Side Cargo Door Opening Width, Sliding, Long wheelbase, low roof. Earlier readings: Jenkins & Wynne lists a 63.0 x 51.2 side door opening on a high roof page without labelling width and height; 51.2 is read as the width. That is a reading, not a fact, and it is for the high roof. **Disagree:** Upfit Supply 48" on its 148 page (own measurement, probably the narrowest point). Profile uses Ford's 51.2. |
+| `wellsBare` | 54.8 | `spec` | high (Ford BBLB p. 19, W201) | 2015 to 2026, not checked year by year | Cornerstone Ford (2025) Long / Low Roof row, Bell Ford, Van Reviewer, thevansmith, Emery (about 55 on its 148" low roof row): 54.8" between the wheelhouses, single rear wheel. Ford's Body Builder Layout Book, p. 19, W201, gives the same 54.8. **Disagree:** Upfit Supply 54" (own measurement, rounded). **Used: 54.8.** The same number is listed for every length, so it is a shared figure. |
 | `wellStart` | 27 | `estimate` | guess | n/a | Copied from the regular 148 HR profile: same body, same wheels. Measure. |
 | `wellLength` | 36 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. **Disagree:** Upfit Supply 35 (SRW). Profile keeps 36: neither origin is known and the difference is 1". Measure. |
 | `wellTub` | 12.625 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. **Disagree:** Upfit Supply 11" high. Profile keeps the taller value so a part drawn to clear it is not too tight. Measure. |
-| `doorOpening` | 61 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. **Disagree:** Upfit Supply 61.5" on its 148 page (close). The regular 148 HR profile's notes also list 59.8 from a 2020 brochure excerpt. Profile keeps 61. Measure. |
+| `doorOpening` | 61.7 | `spec` | high (Ford BBLB p. 19, W203) | MY2020, MY2021 | Ford's Body Builder Layout Book, p. 19, W203 Rear Cargo Door Opening Width, Long wheelbase, low roof. Replaces the 61 copied from the regular 148 HR profile. **Disagree:** Upfit Supply 61.5" on its 148 page (close). The regular 148 HR profile's notes also list 59.8 from a 2020 brochure excerpt. Profile uses Ford's 61.7. |
 | `floorAboveGround` | 27.875 | `estimate` | guess | n/a | Copied from the regular 148 HR profile, "van loaded". No source. Bell Ford lists a 28.7" curb load height for this body; it is an unloaded figure, so it is not comparable and not used. Measure. |
 | `floorRib` | 0.375 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. No source. Measure with a straightedge. |
 | `buildLength` | 111 | `estimate` | guess | n/a | **What it measures: rear doors to the back of the 2nd-row bench**, the same definition and value as the regular 148 HR profile. It is a design choice, not a Ford figure, and not the 143.7" cargo floor length. Measure. |
@@ -102,11 +103,13 @@ and the roof height is 50 less the ceiling build-up (about 1").
 
 ## What would raise confidence
 
-1. Open Ford's table (the PDF above, or Ford's Body Builders Layout Book) in a browser and read the
-   Long / Low Roof rows for height and wheelhouse gap. With a URL actually read, `heightBare` and
-   `wellsBare` can become `spec`.
-2. Find the pillar, wheelhouse and sliding door positions on the 148" body (Body Builders Layout
-   Book). They are shared with the 148 HR profile, so one read promotes both.
+1. Read the dimension drawings (cargo area plan and sections) in Ford's Body Builder Layout Book for
+   the roof top width, the height where the walls start curving, the wheel tub start and the sliding
+   door's rear edge. Searched 2026-12-13: Ford's upfit page returned 403 and its Wayback copy has no
+   PDF links; a 2020 copy of the book on a Ford-linked document host was too large for the fetch tool,
+   so only search excerpts were seen (dimension labels, no values or drawings). Nothing was read, so
+   `widthTopBare`, `curveStartBare`, `wellStart` and `slideRear` keep their values.
+2. The pillar and sliding door positions are shared with the 148 HR profile, so one read promotes both.
 3. The owner measures the real van. That is the only way to get `measured`.
 
 ## Ford's layout book (read 2026-12-02)
