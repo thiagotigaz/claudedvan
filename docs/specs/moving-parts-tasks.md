@@ -97,9 +97,10 @@ Spec §8. **Depends on:** MP-02 and #140. Fully open, the aisle drawers of the f
 toilet cabinet) and of the bathroom-in-front build (into the galley) hit furniture, so #140 fixes
 those builds first and every sample still passes every check.
 
-The checks are made in `compose`, beside `doorCheck` and `fixtureClear`, not in a module's check
-list (the under-bed module composes before the galley and the bathroom). One check per mover: fail
-when `placed(…, 1)` overlaps another solid present at the same step, naming it; for drawers and the
+`openChecks` (`src/engine/movers.ts`) is called in `compose`, beside `doorCheck` and `fixtureClear`.
+It is not a module check: the under-bed module composes before the galley and the bathroom, so its
+module never sees them. One check per mover: fail
+when `placed(…, 1)` overlaps furniture built in the finished build, naming it; for drawers and the
 fridge tray that open into the aisle, an `ok` check whose value is the aisle left beside the open
 part, in inches (`Status` has no "info"). Tests with a sample where a drawer is made to hit the
 galley.
