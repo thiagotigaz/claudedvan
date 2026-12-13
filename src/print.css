@@ -1,0 +1,24 @@
+/* Paper: Ctrl+P prints the page you are on. Screens do not change; everything is inside @media print.
+   !important on the hide list because some phone rules in styles.css are more specific (paper is 739px wide). */
+@media print {
+  /* controls that do nothing on paper; .topbar .brand stays, it is the build name and van */
+  .pagenav, .phonenav, .morebtn, .moresheet, .whatif, .sharebanner, .sharenotice,
+  .stagebar, .sheet-tools, .zoombtns, .fullbtn, .turnhint, .legendtoggle, .donebar, .playbar, .stepnav,
+  .layers, .slider, .steprail,
+  select.swap, .purchase, button.boughtbtn, .pform, .undobar,
+  .boardopts { display: none !important; }
+
+  /* the page flows over as many sheets as it needs, not a scroll box inside one */
+  html, body, #root, .app { height: auto; }
+  .page, .panel, .tablewrap { overflow: visible; }
+  .build, .drawings { display: block; height: auto; min-height: 0; overflow: visible; }
+  .buildpanel, .stage { height: auto; overflow: visible; }
+  .stage .model3d, .model3d { height: auto; min-height: 260px; overflow: visible; }
+  .build { padding-bottom: 0; }
+  /* the drawing sheet is sized by the page on screen; on paper it needs a height of its own */
+  .drawings .stage .sheet { flex: none; height: 520px; min-height: 0; }
+
+  /* wide tables take the page width and wrap, so the last column stays on the page */
+  table.fixed { min-width: 0; width: 100%; }
+  th, td, .num, .mono { overflow-wrap: anywhere; white-space: normal; }
+}
