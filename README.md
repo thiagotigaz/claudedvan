@@ -138,14 +138,14 @@ records everything again.
 | Event | When | Params |
 |---|---|---|
 | `van_selected` | A van is picked | `van_id`, `make`, `source` (`picker` or `setup`) |
-| `sample_selected` | A sample build is picked | `sample_id` |
-| `build_created` | A build is added: a sample picked on Setup, "Use this build" on a shared build, "Start from this build" on a card from Explore, "New build", Duplicate or "Open a file" in My builds (one event per build in the file) | `source` (`sample`, `share`, `gallery`, `new`, `copy` or `file`) |
+| `sample_selected` | "Start from this" on a sample card, on Setup | `sample_id` |
+| `build_created` | A build is added: "Start from this" on a sample or gallery card on Setup, "Use this build" on a shared build, "Start from this build" on a card from Explore, "New build", Duplicate or "Open a file" in My builds (one event per build in the file) | `source` (`sample`, `share`, `gallery`, `new`, `copy` or `file`) |
 | `build_switched` | Another build is opened in My builds | |
 | `build_deleted` | A build is deleted in My builds and not undone (sent when the 10 s Undo closes) | |
 | `build_file_downloaded` | "Download" or "Download all" in My builds, or "Download" in Budget's reminder | `count` (builds in the file) |
 | `build_file_opened` | A file is picked with "Open a file" | `valid` (`yes` if its builds were added, else `no`), `count` (builds added) |
-| `gallery_build_opened` | A card is opened on Explore | `build_id` (the gallery or sample id), `kind` (`gallery` or `sample`) |
-| `explore_filtered` | The van filter on Explore changes | `van_id` (`all` for all vans) |
+| `gallery_build_opened` | "Look around" on a card, on Setup or Explore | `build_id` (the gallery or sample id), `kind` (`gallery` or `sample`) |
+| `explore_filtered` | The van filter on Explore or in Setup's "Start from a build" fold changes | `van_id` (`all` for all vans) |
 | `gallery_submit_clicked` | "Submit to the gallery" is pressed on Setup | `van_id`, `link_in_body` (`no` when the link was too long and went to the clipboard) |
 | `module_changed` | A part of the build is swapped on Setup | `slot`, `from_option`, `to_option` |
 | `finish_changed` | A finish material is picked on Setup | `group`, `material` |

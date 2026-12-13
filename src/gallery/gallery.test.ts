@@ -3,7 +3,7 @@ import { compose } from '../engine/compose';
 import type { Recipe } from '../engine/types';
 import { RECIPES } from '../recipes';
 import { VANS } from '../vans';
-import { ALL_VANS, OWNER_LABEL, OWNER_SAMPLE, cardFacts, exploreCards, galleryErrors } from './explore';
+import { ALL_VANS, OWNER_LABEL, OWNER_SAMPLE, cardFacts, defaultVan, exploreCards, galleryErrors, vansOf } from './explore';
 import { GALLERY, type GalleryBuild } from '.';
 
 const family = RECIPES.find((r) => r.id === OWNER_SAMPLE)!;
@@ -67,6 +67,31 @@ describe('Explore cards', () => {
     }
     expect(exploreCards('transit-148-hr', g, RECIPES).map((c) => c.id)).toContain('on-a-transit');
     expect(exploreCards('transit-148-hr', g, RECIPES).map((c) => c.id)).not.toContain('on-a-sprinter');
+  });
+
+  it('a gallery card keeps its kind and id, so Start from this adds a gallery build', () => {
+    const card = exploreCards(ALL_VANS, g, RECIPES).find((c) => c.id === 'on-a-transit')!;
+    expect(card.kind).toBe('gallery');
+    expect(card.recipe).toBe(g[1].recipe);
+  });
+
+  it('vansOf gives the distinct vans in card order', () => {
+    const cards = exploreCards(ALL_VANS, g, RECIPES);
+    const vans = vansOf(cards);
+    expect(new Set(vans).size).toBe(vans.length);
+    expect(vans[0]).toBe(g[0].recipe.van);
+    expect(vans).toEqual([...new Set(cards.map((c) => c.recipe.van))]);
+  });
+
+  it('defaultVan gives your van when a card is on it', () => {
+    const cards = exploreCards(ALL_VANS, g, RECIPES);
+    expect(defaultVan(cards, 'transit-148-hr')).toBe('transit-148-hr');
+  });
+
+  it('defaultVan gives ALL_VANS when no card is on your van', () => {
+    const cards = exploreCards(ALL_VANS, g, RECIPES);
+    expect(defaultVan(cards, 'no-such-van')).toBe(ALL_VANS);
+    expect(defaultVan([], 'transit-148-hr')).toBe(ALL_VANS);
   });
 
   it('a van with no builds has no cards', () => {

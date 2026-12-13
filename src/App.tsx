@@ -174,25 +174,25 @@ export function App() {
     },
     [previewing, apply, settle],
   );
-  // a sample picked on Setup becomes a new build; the current one stays in the list
-  const pickSample = useCallback(
-    (sample: Recipe) => {
+  // "Start from this" on a card becomes a new build; the current one stays in the list
+  const startCard = useCallback(
+    (card: ExploreCard) => {
       if (previewing) return;
       const replace = fresh.current === true;
+      const added =
+        card.kind === 'gallery' ? addGallery(latest.current, card.recipe, card.id, undefined, replace) : addSample(latest.current, card.recipe, undefined, replace);
       settle();
-      if (apply(addSample(latest.current, sample, undefined, replace), "Couldn't add the build.")) track('build_created', { source: 'sample' });
+      if (apply(added, "Couldn't add the build.")) track('build_created', { source: card.kind });
     },
     [previewing, apply, settle],
   );
-  // A card opened on Explore is shown the same way, read-only. `opened` remembers which card, for
+  // A card looked at (on Setup or Explore) is shown the same way, read-only. `opened` remembers which card, for
   // as long as `shared` is still that card's build (a share link or "Back to my build" clears it).
   const [opened, setOpened] = useState<{ recipe: Recipe; kind: CardKind; id: string } | null>(null);
   const fromCard = opened && opened.recipe === shared ? opened : null;
   const openCard = useCallback((card: ExploreCard) => {
     setShared(card.recipe);
     setOpened({ recipe: card.recipe, kind: card.kind, id: card.id });
-    // the hash names the page only, never the build
-    if (window.location.hash !== '#explore') window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#explore`);
   }, []);
   // "Use this build" adds the shared build and opens it; the visitor's own builds stay. For a card
   // from Explore it reads "Start from this build", and the new build opens on Setup.
@@ -539,7 +539,7 @@ export function App() {
         <SetupPage
           recipe={viewing}
           setRecipe={edit}
-          pickSample={pickSample}
+          cards={{ open: openCard, start: startCard, keep: keepShared, viewing: fromCard }}
           project={project}
           readOnly={previewing}
           my={{ store, purchases: purchasesStore, removed, saving: saving && purchasesSaving, open: openBuild, duplicate: copyBuild, remove: deleteBuild, undo: undoDelete, create: newBuild, addFromFile }}

@@ -37,6 +37,16 @@ export function exploreCards(van: string, gallery: GalleryBuild[] = GALLERY, sam
   return van === ALL_VANS ? cards : cards.filter((c) => c.recipe.van === van);
 }
 
+/** The distinct vans the cards are on, in card order. */
+export function vansOf(cards: ExploreCard[]): string[] {
+  return [...new Set(cards.map((c) => c.recipe.van))];
+}
+
+/** The filter's first value: `van` when a card is on it, otherwise "All vans". */
+export function defaultVan(cards: ExploreCard[], van: string): string {
+  return cards.some((c) => c.recipe.van === van) ? van : ALL_VANS;
+}
+
 export interface CardFacts {
   price: number;
   /** belted seats, when a module says how many; otherwise the seats the van came with, unknown here */
