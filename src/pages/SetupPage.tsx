@@ -623,10 +623,18 @@ export function SetupPage({ recipe, setRecipe, cards, project, my, readOnly = fa
               </button>
             </h2>
             {mapOpen && (
-              <>
-                <LayoutMap project={project} onPick={jump} />
-                <p className="sub muted small">Seen from above, rear doors at the bottom. Click a footprint to open its part.</p>
-              </>
+              <LayoutMap
+                project={project}
+                onPick={jump}
+                tabs
+                caption={(view) => (
+                  <p className="sub muted small">
+                    {view === 'rear'
+                      ? 'Seen from the open rear doors, driver side on the left. Click an area to open its part.'
+                      : 'Seen from above, rear doors at the bottom. Click a footprint to open its part.'}
+                  </p>
+                )}
+              />
             )}
           </aside>
 

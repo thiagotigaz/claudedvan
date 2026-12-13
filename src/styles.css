@@ -626,6 +626,15 @@ tr.pick:hover td { background: var(--bg); }
 .lz.pick { cursor: pointer; }
 .lz.pick:hover { stroke: var(--hot); stroke-width: 2px; }
 .lm-detail { fill: none; stroke: var(--wood-line); stroke-width: 0.75px; vector-effect: non-scaling-stroke; opacity: 0.55; pointer-events: none; }
+.lm-tabs { display: inline-flex; gap: 4px; justify-self: start; }
+.lm-tabs button { padding: 5px 14px; font-weight: 500; }
+.lm-tabs button[aria-selected="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.ln.lm-rear-shell { fill: var(--bg); }
+.ln.lm-rear-floor { stroke: var(--ink); stroke-width: 2px; }
+.lm-rear-tub { fill: var(--well); stroke: var(--muted); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.lm-rear .lm-detail { fill: var(--wood-line); fill-opacity: 0.12; }
+.lm-rear .lm-detail.lm-detail-outline { fill: none; stroke-dasharray: 3 3; }
+@media screen and (max-width: 640px) { .lm-tabs button { min-height: 44px; } }
 .ln.lm-beyond { stroke: var(--muted); stroke-dasharray: 3 4; }
 .ln.lm-slider { stroke: var(--now); stroke-width: 4px; }
 .ln.lm-bar { stroke: var(--ink); stroke-width: 1.5px; }

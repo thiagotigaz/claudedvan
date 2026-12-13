@@ -42,6 +42,10 @@ shot explore explore 1400,1300
 # Setup with three saved builds and "My builds, share and save" open, at desktop and phone width
 SEED=scripts/shots-builds.json SIZE=1400x1600 node scripts/shot3d.mjs setup-builds=setup
 SEED=scripts/shots-builds.json SIZE=390x2000 node scripts/shot3d.mjs setup-builds-phone=setup
+# Setup map, Rear doors tab, for each under-bed option (one seed each: the same three builds, a different one active)
+for u in slab-drawers drawer-bank open-garage; do
+  SEED="scripts/shots-underbed-$u.json" SIZE=1400x1600 node scripts/shot3d.mjs "setup-rear-$u=setup!click:#lm-tab-rear"
+done
 # Setup with "Colours and finishes" open on a build with finishes set, at desktop width
 SEED=scripts/shots-finish.json SIZE=1400x1600 node scripts/shot3d.mjs 'setup-finishes=setup!click:#fold-finishes .fold-head button'
 # Compare builds with three builds (family, couple, family with the bathroom by the bench): three columns and three floor plans
@@ -69,4 +73,8 @@ SEED=scripts/shots-compare.json SIZE=390x844 node scripts/shot3d.mjs 'compare-sc
 SEED=scripts/shots-compare-finish.json SIZE=390x844 node scripts/shot3d.mjs 'compare-finish-phone=setup!click:.cmp-sec-finishes .cmp-fold' || status=1
 # Setup with "Colours and finishes" open at phone width: every group readable, 44 px swatches, no sideways scroll
 SEED=scripts/shots-finish.json SIZE=390x2000 node scripts/shot3d.mjs 'setup-finishes-phone=setup!click:#fold-finishes .fold-head button' || status=1
+# Setup map, Rear doors tab, at phone width: the floor plan is folded, so open it first (;), then the tab. 44 px tabs, no sideways scroll
+for u in slab-drawers drawer-bank open-garage; do
+  SEED="scripts/shots-underbed-$u.json" SIZE=390x1400 node scripts/shot3d.mjs "setup-rear-$u-phone=setup!click:.map-head button;#lm-tab-rear" || status=1
+done
 exit $status

@@ -1,0 +1,66 @@
+{
+  "camper-workbench.builds": {
+    "v": 1,
+    "active": "shot-open-garage",
+    "builds": [
+      {
+        "id": "shot-slab-drawers",
+        "createdAt": "2026-11-02T15:00:00.000Z",
+        "updatedAt": "2026-12-01T18:30:00.000Z",
+        "from": { "kind": "sample", "id": "family-four-transit" },
+        "recipe": {
+          "id": "family-four-transit",
+          "name": "Slab and drawers",
+          "van": "transit-148-hr",
+          "modules": {
+            "floor": "floor-foam-ply", "walls": "walls-ply", "vent": "maxxfan", "seats": "bench-fold", "bed": "bunk-over-bed",
+            "underbed": "slab-drawers", "water": "wheel-well-tanks", "galley": "galley-build", "bathroom": "toilet-cabinet",
+            "storage": "overhead-cabinets", "climate": "roof-ac-12v", "heat": "diesel-heater", "media": "ceiling-tv",
+            "power": "lifepo4-12v", "solar": "solar-rigid", "electrical": "electrical-star", "audio": "sound-dsp", "plumbing": "pex-roughin"
+          },
+          "values": { "galley-build.start": "over", "galley-build.length": 56, "galley-build.stove": "portable", "galley-build.fridge": "upright", "toilet-cabinet.length": 21 },
+          "contingency": 12
+        }
+      },
+      {
+        "id": "shot-drawer-bank",
+        "createdAt": "2026-11-03T15:00:00.000Z",
+        "updatedAt": "2026-12-01T18:30:00.000Z",
+        "from": { "kind": "copy" },
+        "recipe": {
+          "id": "family-four-transit",
+          "name": "Bank of drawers",
+          "van": "transit-148-hr",
+          "modules": {
+            "floor": "floor-foam-ply", "walls": "walls-ply", "vent": "maxxfan", "seats": "bench-fold", "bed": "bunk-over-bed",
+            "underbed": "drawer-bank", "water": "wheel-well-tanks", "galley": "galley-build", "bathroom": "toilet-cabinet",
+            "storage": "overhead-cabinets", "climate": "roof-ac-12v", "heat": "diesel-heater", "media": "ceiling-tv",
+            "power": "lifepo4-12v", "solar": "solar-rigid", "electrical": "electrical-star", "audio": "sound-dsp", "plumbing": "pex-roughin"
+          },
+          "values": { "galley-build.start": "over", "galley-build.length": 56, "galley-build.stove": "portable", "galley-build.fridge": "upright", "toilet-cabinet.length": 21, "drawer-bank.across": 3, "drawer-bank.tiers": 2 },
+          "contingency": 12
+        }
+      },
+      {
+        "id": "shot-open-garage",
+        "createdAt": "2026-11-04T15:00:00.000Z",
+        "updatedAt": "2026-12-01T18:30:00.000Z",
+        "from": { "kind": "copy" },
+        "recipe": {
+          "id": "family-four-transit",
+          "name": "Open garage",
+          "van": "transit-148-hr",
+          "modules": {
+            "floor": "floor-foam-ply", "walls": "walls-ply", "vent": "maxxfan", "seats": "bench-fold", "bed": "bunk-over-bed",
+            "underbed": "open-garage", "water": "wheel-well-tanks", "galley": "galley-build", "bathroom": "toilet-cabinet",
+            "storage": "overhead-cabinets", "climate": "roof-ac-12v", "heat": "diesel-heater", "media": "ceiling-tv",
+            "power": "lifepo4-12v", "solar": "solar-rigid", "electrical": "electrical-star", "audio": "sound-dsp", "plumbing": "pex-roughin"
+          },
+          "values": { "galley-build.start": "over", "galley-build.length": 56, "galley-build.stove": "portable", "galley-build.fridge": "upright", "toilet-cabinet.length": 21 },
+          "contingency": 12
+        }
+      }
+    ]
+  },
+  "camper-workbench.setup.mode": "pick"
+}

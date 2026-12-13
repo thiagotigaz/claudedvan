@@ -64,13 +64,15 @@ try {
       await sleep(Number(process.env.AFTER ?? 1500));
     }
     if (key?.startsWith('click:')) {
-      // name=hash!click:<css selector> clicks the first element that matches (no = or ! in the selector), then waits a moment
-      const selector = key.slice('click:'.length);
-      await send('Runtime.evaluate', {
-        expression: `(() => { const b = document.querySelector(${JSON.stringify(selector)}); if (b) { b.scrollIntoView({ block: 'start' }); b.click(); } return !!b; })()`,
-        returnByValue: true,
-      });
-      await sleep(800);
+      // name=hash!click:<css selector> clicks the first element that matches (no = or ! in the selector), then waits a moment.
+      // Several selectors separated by ; are clicked one after the other (a ; never occurs in a selector).
+      for (const selector of key.slice('click:'.length).split(';')) {
+        await send('Runtime.evaluate', {
+          expression: `(() => { const b = document.querySelector(${JSON.stringify(selector.trim())}); if (b) { b.scrollIntoView({ block: 'start' }); b.click(); } return !!b; })()`,
+          returnByValue: true,
+        });
+        await sleep(800);
+      }
     }
     if (W < 700) {
       // sideways scroll: the page is wider than the phone screen. Still take the shot, and fail at the end.
