@@ -292,15 +292,17 @@ describe('what every powered fixture draws (WS-03)', () => {
     // Re-recorded by WS-08a: the safety rules add instructions (with their sources) to the steps; the bom and the checks did not change.
     // Re-recorded for #316 (finish prices and coverage read from store pages): the paint and clear coat coverage is now the maker's,
     // so the two family builds that finish parts buy different numbers of cans. The other samples did not change.
+    // Re-recorded when the catalog re-sourcing (ADR-0008) gave `bolt-3-8` a group: the bom carries the catalog group,
+    // so the four samples that buy it changed. The other four did not.
     expect(out).toEqual({
-      'Bare bones weekender, Transit 148': '97e45731',
+      'Bare bones weekender, Transit 148': '624dfbf',
       'Couple with a wet bath, power on the passenger side': 'e87df64d',
       'Couple, ProMaster 159': 'b9f77c21',
       'Couple, Sprinter 144': '7b6c174e',
       'Couple, Transit 148': '6dcf81a9',
-      'Family of four, ProMaster 159': 'fd289eba',
-      'Family of four, Transit 148': 'bd409ad8',
-      'Family of four, bathroom by the bench': 'dccf65c5',
+      'Family of four, ProMaster 159': '83239a58',
+      'Family of four, Transit 148': 'fda5abe2',
+      'Family of four, bathroom by the bench': 'a22994fb',
     });
   });
 });
