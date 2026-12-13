@@ -214,7 +214,7 @@ on the real van and change it on the Setup page or in the profile file.
   `placed(solid, project, open)` in `src/engine/movers.ts` shifts a box by `fraction × travel`. A
   duplicate id, a bad step, an unknown mover tag or a mover with no solid goes into `problems` through
   `moverProblems`. The kitchen slab, every drawer and a chest fridge's tray are movers, drawn
-  closed; `compose(r, { open: true })` shifts each by its full travel. On Build, tapping one slides
+  closed. On Build, tapping one slides
   it (`BuildPage` keeps a fraction per mover, not saved, and `Build3D` moves each mover's group);
   `placed(s, project, 1)` gives its open box in tests. `compose` also adds the checks
   `open-<mover id>` (the fully open part hits no furniture) and, for parts that open into the aisle,
