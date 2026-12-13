@@ -1,9 +1,10 @@
-import { memo, useState, type ReactNode } from 'react';
-import { track, viewChangedParams } from '../analytics';
+import { memo, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { setupOpenToggledParams, track, viewChangedParams } from '../analytics';
 import type { Project } from '../engine/compose';
 import { elevation, type ElevationArea } from '../engine/elevation';
 import { layout, type Footprint, type FootprintKind } from '../engine/layout';
-import { SLOTS, type Solid, type SolidKind } from '../engine/types';
+import { fraction, planShift, rearShift } from '../engine/movers';
+import { SLOTS, type Mover, type Solid, type SolidKind } from '../engine/types';
 
 // ---------- what goes where, from above ----------
 // The footprints come from layout() in src/engine/layout.ts, shared with anything else that needs a plan view.
@@ -39,7 +40,7 @@ function slotFor(project: Project, f: Pick<Footprint, 'kind' | 'part'>): string 
 
 /** Boxes that stand on the floor (drawers, a toilet, posts), drawn faintly inside the areas for a sense of what is there. */
 function detailOf(project: Project): Rect[] {
-  return project.solids.filter((s) => floorLevel(s) && s.h0 < 14 && s.kind !== 'future').map(({ x0, x1, d0, d1 }) => ({ x0, x1, d0, d1 }));
+  return project.solids.filter((s) => floorLevel(s) && s.h0 < 14 && s.kind !== 'future').map(({ x0, x1, d0, d1, mover }) => ({ x0, x1, d0, d1, mover }));
 }
 
 // ---------- drawing ----------
@@ -49,7 +50,25 @@ export interface Rect {
   x1: number;
   d0: number;
   d1: number;
+  /** the moving part it slides with: drawn in that mover's group */
+  mover?: string;
 }
+
+const travelOf = (project: Pick<Project, 'movers'>, id: string): Mover['travel'] => project.movers.find((m) => m.id === id)?.travel ?? {};
+
+/** The boxes that stay put, and the boxes of each mover together (in order of first appearance). */
+function byMover<T extends { mover?: string }>(items: T[]): { loose: T[]; groups: [string, T[]][] } {
+  const loose: T[] = [];
+  const groups = new Map<string, T[]>();
+  for (const it of items) {
+    if (it.mover === undefined) loose.push(it);
+    else groups.set(it.mover, [...(groups.get(it.mover) ?? []), it]);
+  }
+  return { loose, groups: [...groups] };
+}
+
+/** The group's CSS transform: x and y in the SVG's own units (inches). */
+const shiftStyle = ([x, y]: [number, number]): CSSProperties => ({ transform: `translate(${x}px, ${y}px)` });
 
 /** Label text height, inches. The map scales to its box, so text stays in step with the drawing. */
 const FS = 5;
@@ -162,7 +181,7 @@ export interface Frame {
 }
 
 /** Everything a map draws, worked out once: areas, where their labels go, and the frame around them. */
-export function planMap(project: Project) {
+export function planMap(project: Project, withOpen = false) {
   const { g } = project;
   const half = g.halfAt(0);
   const len = g.shell.length;
@@ -170,9 +189,25 @@ export function planMap(project: Project) {
   const door = fps.find((f) => f.kind === 'door');
   // the door runs on into the cab; show the van as far as the last thing in it
   const dMax = Math.max(len, ...fps.filter((f) => f.kind !== 'door').map((f) => f.d1)) + 4;
+  const detail = detailOf(project);
+
+  // where the boxes of moving parts stand fully open (as drawn, cropped at dMax): with a Closed / Open
+  // switch the frame holds them, and no label is put there, so nothing needs to move when it is toggled
+  const open: Rect[] = [];
+  if (withOpen) {
+    for (const r of detail) {
+      if (r.mover === undefined) continue;
+      const [sx, sy] = planShift(travelOf(project, r.mover), 1);
+      if (!sx && !sy) continue;
+      open.push({ x0: r.x0 + sx, x1: r.x1 + sx, d0: r.d0 - sy, d1: Math.min(r.d1, dMax) - sy });
+    }
+  }
+  // inches the open boxes reach past the rear doors, and past the front end of the drawing
+  const below = Math.max(0, ...open.map((r) => -r.d0));
+  const above = Math.max(0, ...open.map((r) => r.d1 - dMax));
 
   // drawn before the labels are placed, so no label lands on it
-  const taken: Rect[] = [];
+  const taken: Rect[] = [...open];
   const doorLabel = door && door.d0 < dMax ? (() => {
     const d = (door.d0 + Math.min(door.d1, dMax)) / 2;
     const r = { x0: half + 3, x1: half + 3 + textW(door.label, FS) + PAD, d0: d - FS * 0.8, d1: d + FS * 0.8 };
@@ -182,12 +217,12 @@ export function planMap(project: Project) {
   const labels = placeLabels(project, fps, half, dMax, taken);
   // cropped to the van and the labels beside it; room above for the side names, below for the doors and the scale bar
   const frame: Frame = {
-    xL: Math.min(-half - 2, ...labels.map((l) => l.box.x0)) - 1,
-    xR: Math.max(half + 2, ...labels.map((l) => l.box.x1), doorLabel?.r.x1 ?? 0) + 1,
-    dTop: dMax + FS * 2.6,
-    dBottom: -FS * 4.4,
+    xL: Math.min(-half - 2, ...labels.map((l) => l.box.x0), ...open.map((r) => r.x0)) - 1,
+    xR: Math.max(half + 2, ...labels.map((l) => l.box.x1), doorLabel?.r.x1 ?? 0, ...open.map((r) => r.x1)) + 1,
+    dTop: dMax + above + FS * 2.6,
+    dBottom: -below - FS * 4.4,
   };
-  return { half, len, fps, detail: detailOf(project), dMax, doorLabel, labels, frame, slots: new Map(fps.map((f) => [f.id, slotFor(project, f)])) };
+  return { half, len, fps, detail, dMax, doorLabel, labels, frame, below, above, slots: new Map(fps.map((f) => [f.id, slotFor(project, f)])) };
 }
 export type MapPlan = ReturnType<typeof planMap>;
 
@@ -205,12 +240,17 @@ interface MapProps {
   frame?: Frame;
   onPick?: (slot: string) => void;
   title?: string;
+  /** How far open the moving parts are drawn, 0 (closed, the default) to 1. Only their groups move. */
+  open?: number;
 }
 
 /** The build from above, rear doors at the bottom and the driver side on the left. */
-function AboveMap({ project, plan, frame, onPick, title }: MapProps) {
-  const { half, len, fps, detail, dMax, doorLabel, labels, slots, frame: own } = plan ?? planMap(project);
+export function AboveMap({ project, plan, frame, onPick, title, open = 0 }: MapProps) {
+  const { half, len, fps, detail, dMax, doorLabel, labels, slots, frame: own, below, above } = plan ?? planMap(project);
   const f = frame ?? own;
+  const dEnd = dMax + above; // the front end of the drawing: names above it
+  const dRear = -below; // the rear end: the doors' name and the scale bar below it
+  const { loose, groups } = byMover(detail);
   const Y = (d: number) => f.dTop - d; // drawing d runs up the page; SVG y runs down
   const R = (r: Rect) => ({ x: r.x0, y: Y(Math.min(r.d1, dMax)), width: r.x1 - r.x0, height: Math.max(0, Math.min(r.d1, dMax) - r.d0) });
   const bar = 24; // scale bar, inches
@@ -228,7 +268,13 @@ function AboveMap({ project, plan, frame, onPick, title }: MapProps) {
             <title>{x.note ? `${x.label}: ${x.note}` : x.label}</title>
           </rect>
         ))}
-        {detail.map((r, i) => <rect key={i} {...R(r)} className="lm-detail" />)}
+        {loose.map((r, i) => <rect key={i} {...R(r)} className="lm-detail" />)}
+        {/* a moving part's boxes, drawn closed and moved as one group (+d is up the page) */}
+        {groups.map(([id, rs]) => (
+          <g key={id} data-mover={id} className="lm-mover" style={shiftStyle(planShift(travelOf(project, id), fraction(open, id)))}>
+            {rs.map((r, i) => <rect key={i} {...R(r)} className="lm-detail" />)}
+          </g>
+        ))}
 
         {/* walls: the driver side, then the passenger side with the sliding door left open */}
         <line x1={-half} y1={Y(0)} x2={-half} y2={Y(Math.min(len, dMax))} className="ln shell" />
@@ -261,18 +307,18 @@ function AboveMap({ project, plan, frame, onPick, title }: MapProps) {
         ))}
 
         {/* orientation */}
-        <text x={-half} y={Y(dMax) - FS * 0.9} fontSize={FS * 0.85} className="tx lm-tx note">Driver</text>
-        <text x={half} y={Y(dMax) - FS * 0.9} fontSize={FS * 0.85} textAnchor="end" className="tx lm-tx note">Passenger</text>
-        <text x={0} y={Y(dMax) - FS * 0.9} fontSize={FS * 0.85} textAnchor="middle" className="tx lm-tx note">Front ↑</text>
-        <text x={0} y={Y(0) + FS * 1.5} fontSize={FS * 0.85} textAnchor="middle" className="tx lm-tx note">Rear doors</text>
+        <text x={-half} y={Y(dEnd) - FS * 0.9} fontSize={FS * 0.85} className="tx lm-tx note">Driver</text>
+        <text x={half} y={Y(dEnd) - FS * 0.9} fontSize={FS * 0.85} textAnchor="end" className="tx lm-tx note">Passenger</text>
+        <text x={0} y={Y(dEnd) - FS * 0.9} fontSize={FS * 0.85} textAnchor="middle" className="tx lm-tx note">Front ↑</text>
+        <text x={0} y={Y(dRear) + FS * 1.5} fontSize={FS * 0.85} textAnchor="middle" className="tx lm-tx note">Rear doors</text>
 
         {/* scale bar: two feet, a tick every foot */}
         <g>
-          <line x1={-half} y1={Y(0) + FS * 4} x2={-half + bar} y2={Y(0) + FS * 4} className="ln lm-bar" />
-          {[0, 12, 24].map((t) => <line key={t} x1={-half + t} y1={Y(0) + FS * 4 - 1.6} x2={-half + t} y2={Y(0) + FS * 4} className="ln lm-bar" />)}
-          <text x={-half} y={Y(0) + FS * 4 - 2.4} fontSize={FS * 0.8} textAnchor="middle" className="tx lm-tx note">0</text>
-          <text x={-half + 12} y={Y(0) + FS * 4 - 2.4} fontSize={FS * 0.8} textAnchor="middle" className="tx lm-tx note">1</text>
-          <text x={-half + bar + 1.5} y={Y(0) + FS * 4 - 2.4} fontSize={FS * 0.8} className="tx lm-tx note">2 ft</text>
+          <line x1={-half} y1={Y(dRear) + FS * 4} x2={-half + bar} y2={Y(dRear) + FS * 4} className="ln lm-bar" />
+          {[0, 12, 24].map((t) => <line key={t} x1={-half + t} y1={Y(dRear) + FS * 4 - 1.6} x2={-half + t} y2={Y(dRear) + FS * 4} className="ln lm-bar" />)}
+          <text x={-half} y={Y(dRear) + FS * 4 - 2.4} fontSize={FS * 0.8} textAnchor="middle" className="tx lm-tx note">0</text>
+          <text x={-half + 12} y={Y(dRear) + FS * 4 - 2.4} fontSize={FS * 0.8} textAnchor="middle" className="tx lm-tx note">1</text>
+          <text x={-half + bar + 1.5} y={Y(dRear) + FS * 4 - 2.4} fontSize={FS * 0.8} className="tx lm-tx note">2 ft</text>
         </g>
       </svg>
       <figcaption className="lm-legend">
@@ -317,9 +363,9 @@ const crosses = (r: HRect, a: HRect) => hhit(r, a) && !within(r, a) && !within(a
  * Put each label inside its own area when it fits without crossing another area's outline or
  * label, else beside the van on the area's side with a leader. Small areas go first.
  */
-function placeRear(project: Project, areas: ElevationArea[], tubs: HRect[], half: number, top: number): RearLabel[] {
+function placeRear(project: Project, areas: ElevationArea[], tubs: HRect[], half: number, top: number, reserved: HRect[] = []): RearLabel[] {
   const out: RearLabel[] = [];
-  const taken: HRect[] = [];
+  const taken: HRect[] = [...reserved];
   const area = (a: HRect) => (a.x1 - a.x0) * (a.h1 - a.h0);
   const free = (r: HRect) => !taken.some((t) => hhit(t, r));
   const clear = (r: HRect, self: string) => areas.every((a) => a.id === self || !crosses(r, a)) && !tubs.some((t) => crosses(r, t));
@@ -375,21 +421,41 @@ function placeRear(project: Project, areas: ElevationArea[], tubs: HRect[], half
 }
 
 /**
+ * Everything the rear view draws, worked out once: the shell and areas (closed), where the labels
+ * go, and the frame. Boxes of moving parts at full opening are kept clear of labels and inside the
+ * frame, so opening or closing changes nothing but the groups' transforms.
+ */
+export function planRear(project: Project) {
+  const { shell, areas } = elevation(project, 'rear', 0);
+  const top = Math.max(...shell.outline.map(([, h]) => h));
+  const half = Math.max(...shell.outline.map(([x]) => Math.abs(x)));
+  const open: HRect[] = [];
+  for (const a of areas) {
+    for (const b of a.boxes) {
+      if (b.mover === undefined) continue;
+      const [sx, sy] = rearShift(travelOf(project, b.mover), 1);
+      if (!sx && !sy) continue;
+      open.push({ x0: b.x0 + sx, x1: b.x1 + sx, h0: b.h0 - sy, h1: b.h1 - sy });
+    }
+  }
+  const labels = placeRear(project, areas, shell.tubs, half, top, open);
+  const xL = Math.min(-half - 2, ...labels.map((l) => l.box.x0), ...open.map((r) => r.x0)) - 1;
+  const xR = Math.max(half + 2, ...labels.map((l) => l.box.x1), ...open.map((r) => r.x1)) + 1;
+  const yTop = Math.min(0, top - Math.max(...open.map((r) => r.h1))) - FS * 2.6;
+  const yBottom = top + Math.max(0, ...open.map((r) => -r.h0)) + FS * 4.4;
+  return { shell, areas, labels, top, half, xL, xR, yTop, yBottom };
+}
+export type RearPlan = ReturnType<typeof planRear>;
+
+/**
  * The build seen from the open rear doors, driver side on the left: the doorway outline, the
  * floor and the wheel tubs, each area outlined with its boxes drawn faintly inside. Click an
  * area to jump to its slot. No hooks, so it can be called directly.
  */
-export function RearElevation({ project, onPick, title }: { project: Project; onPick?: (slot: string) => void; title?: string }) {
-  const e = elevation(project, 'rear', 0);
-  const { shell, areas } = e;
-  const top = Math.max(...shell.outline.map(([, h]) => h));
-  const half = Math.max(...shell.outline.map(([x]) => Math.abs(x)));
-  const labels = placeRear(project, areas, shell.tubs, half, top);
-  const xL = Math.min(-half - 2, ...labels.map((l) => l.box.x0)) - 1;
-  const xR = Math.max(half + 2, ...labels.map((l) => l.box.x1)) + 1;
-  const yTop = -FS * 2.6;
-  const yBottom = top + FS * 4.4;
+export function RearElevation({ project, onPick, title, plan, open = 0 }: { project: Project; onPick?: (slot: string) => void; title?: string; plan?: RearPlan; open?: number }) {
+  const { shell, areas, labels, top, half, xL, xR, yTop, yBottom } = plan ?? planRear(project);
   const Y = (h: number) => top - h; // h runs up the page; SVG y runs down
+  const boxes = byMover(areas.flatMap((a) => a.boxes.map((b, i) => ({ key: `${a.id}-${i}`, mover: b.mover, box: b }))));
   const R = (r: HRect) => ({ x: r.x0, y: Y(r.h1), width: r.x1 - r.x0, height: Math.max(0, r.h1 - r.h0) });
   const pick = (slot?: string) => (slot && onPick ? () => onPick(slot) : undefined);
   const bar = 24;
@@ -409,7 +475,13 @@ export function RearElevation({ project, onPick, title }: { project: Project; on
           </rect>
         );
       })}
-      {areas.flatMap((a) => a.boxes.map((b, i) => <rect key={`${a.id}-${i}`} {...R(b)} className={`lm-detail${b.outline ? ' lm-detail-outline' : ''}`} />))}
+      {boxes.loose.map(({ key, box }) => <rect key={key} {...R(box)} className={`lm-detail${box.outline ? ' lm-detail-outline' : ''}`} />)}
+      {/* a moving part's boxes, drawn closed and moved as one group (+h is up the page) */}
+      {boxes.groups.map(([id, bs]) => (
+        <g key={id} data-mover={id} className="lm-mover" style={shiftStyle(rearShift(travelOf(project, id), fraction(open, id)))}>
+          {bs.map(({ key, box }) => <rect key={key} {...R(box)} className={`lm-detail${box.outline ? ' lm-detail-outline' : ''}`} />)}
+        </g>
+      ))}
 
       <line x1={shell.floor.x0} y1={Y(0)} x2={shell.floor.x1} y2={Y(0)} className="ln lm-rear-floor" />
 
@@ -443,10 +515,10 @@ export function RearElevation({ project, onPick, title }: { project: Project; on
   );
 }
 
-function RearMap({ project, onPick, title }: Pick<MapProps, 'project' | 'onPick' | 'title'>) {
+function RearMap({ project, onPick, title, plan, open }: Pick<MapProps, 'project' | 'onPick' | 'title' | 'open'> & { plan?: RearPlan }) {
   return (
     <figure className="lm">
-      <RearElevation project={project} onPick={onPick} title={title} />
+      <RearElevation project={project} onPick={onPick} title={title} plan={plan} open={open} />
       <figcaption className="lm-legend">
         <span><i className="sw lm-sw lz-bed" /> bed</span>
         <span><i className="sw lm-sw lz-underbed" /> under the bed</span>
@@ -467,22 +539,46 @@ export type MapView = 'above' | 'rear';
  */
 export const LayoutMap = memo(function LayoutMap({ tabs, caption, ...props }: MapProps & { tabs?: boolean; caption?: (view: MapView) => ReactNode }) {
   const [view, setView] = useState<MapView>('above');
+  // component state only: not saved, not in the address
+  const [open, setOpen] = useState(false);
+  const { project, plan } = props;
+  // worked out when the build or the view changes, never when the switch is toggled
+  const abovePlan = useMemo(() => (tabs ? plan ?? planMap(project, true) : undefined), [tabs, plan, project]);
+  const rearPlan = useMemo(() => (tabs && view === 'rear' ? planRear(project) : undefined), [tabs, view, project]);
   if (!tabs) return <AboveMap {...props} />;
   const choose = (v: MapView) => {
     if (v === view) return;
     setView(v);
     track('setup_view_changed', viewChangedParams(v));
   };
+  const openTo = (next: boolean) => {
+    if (next === open) return;
+    setOpen(next);
+    track('setup_open_toggled', setupOpenToggledParams(next ? 'open' : 'closed'));
+  };
+  const switchBtn = (next: boolean, label: string) => (
+    <button key={label} type="button" aria-pressed={open === next} className={open === next ? 'on' : undefined} onClick={() => openTo(next)}>{label}</button>
+  );
   const tabBtn = (v: MapView, label: string, id?: string) => (
     <button key={v} type="button" role="tab" id={id} aria-selected={view === v} className={view === v ? 'on' : undefined} onClick={() => choose(v)}>{label}</button>
   );
   return (
     <>
-      <div role="tablist" aria-label="Map view" className="lm-tabs">
-        {tabBtn('above', 'Above')}
-        {tabBtn('rear', 'Rear doors', 'lm-tab-rear')}
+      <div className="lm-controls">
+        <div role="tablist" aria-label="Map view" className="lm-tabs">
+          {tabBtn('above', 'Above')}
+          {tabBtn('rear', 'Rear doors', 'lm-tab-rear')}
+        </div>
+        {project.movers.length > 0 && (
+          <div role="group" aria-label="Drawers and slab" className="lm-switch">
+            {switchBtn(false, 'Closed')}
+            {switchBtn(true, 'Open')}
+          </div>
+        )}
       </div>
-      {view === 'above' ? <AboveMap {...props} /> : <RearMap project={props.project} onPick={props.onPick} title={props.title} />}
+      {view === 'above'
+        ? <AboveMap {...props} plan={abovePlan} open={open ? 1 : 0} />
+        : <RearMap project={project} onPick={props.onPick} title={props.title} plan={rearPlan} open={open ? 1 : 0} />}
       {caption?.(view)}
     </>
   );

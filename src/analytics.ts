@@ -74,6 +74,11 @@ export function viewChangedParams(view: 'above' | 'rear'): { view: string } {
   return { view };
 }
 
+/** The params of `setup_open_toggled`: the state the Closed / Open switch went to, and nothing else. */
+export function setupOpenToggledParams(state: 'open' | 'closed'): { state: string } {
+  return { state };
+}
+
 /** The params of `purchase_recorded`: what kind of purchase and whether it is part of a line. No money, names or notes. */
 export function purchaseRecordedParams(kind: 'plan' | 'other' | 'extra', partial: boolean): { kind: string; partial: 'yes' | 'no' } {
   return { kind, partial: partial ? 'yes' : 'no' };

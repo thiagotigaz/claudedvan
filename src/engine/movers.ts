@@ -27,6 +27,19 @@ export function placed(solid: Solid, project: Pick<Project, 'movers'>, open: Ope
   return { ...solid, x0: solid.x0 + dx, x1: solid.x1 + dx, h0: solid.h0 + dh, h1: solid.h1 + dh, d0: solid.d0 + dd, d1: solid.d1 + dd };
 }
 
+/**
+ * How far the boxes of a mover are shifted in the plan view at this opening, as [x, y] in SVG units:
+ * x across, y down the page. The plan draws d up the page, so +d is -y.
+ */
+export function planShift(travel: Mover['travel'], f: number): [number, number] {
+  return [f * (travel.x ?? 0) || 0, -f * (travel.d ?? 0) || 0];
+}
+
+/** The same for the rear view: [x, y] in SVG units, h up the page so +h is -y. The rear view does not draw d. */
+export function rearShift(travel: Mover['travel'], f: number): [number, number] {
+  return [f * (travel.x ?? 0) || 0, -f * (travel.h ?? 0) || 0];
+}
+
 /** Mistakes in how movers are declared and used, one line each. */
 export function moverProblems(movers: Mover[], solids: Solid[], stepIds: Iterable<string> | Set<string>): string[] {
   const out: string[] = [];
