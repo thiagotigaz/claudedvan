@@ -12,6 +12,7 @@ import type { ResolvedFinish } from '../finishes/resolve';
 import { doorCheck, fixtureClear } from './layout';
 import { applyManual, placeZones } from './manual';
 import { moverProblems, openChecks } from './movers';
+import { mergeDetail } from '../howto/detail';
 import {
   PHASES, SLOTS, howOf,
   type Anchor, type AnchorType, type BayItem, type BomLine, type Charge, type Check, type Contribution, type Ctx, type Facts, type Fixture, type FloorHole, type Load, type ModuleDef, type Mover, type ParamDefs,
@@ -202,7 +203,10 @@ export function compose(recipe: Recipe, opts: { t?: number } = {}): Project {
   for (const [i, m] of [{ def: BASE, values: {} }, ...modules].entries()) {
     const c = m.def.build(ctx, m.values as never);
     slotOrder.set(m.def.id, i);
-    for (const s of c.steps ?? []) steps.push({ ...s, module: m.def.id });
+    // authored sub-step detail goes in first, so no other module's line can shift an index
+    const merged = mergeDetail(c.steps ?? [], c.detail);
+    problems.push(...merged.problems.map((p) => `${m.def.name}: ${p}`));
+    for (const s of merged.steps) steps.push({ ...s, module: m.def.id });
     extensions.push(...(c.extend ?? []));
     const mine = (c.solids ?? []).map((s) => ({ ...s, module: m.def.id }));
     solids.push(...mine);

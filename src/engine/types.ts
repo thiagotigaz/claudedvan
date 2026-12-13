@@ -194,6 +194,56 @@ export interface HowStep {
   view?: ViewKey;
   /** The rules this instruction rests on. */
   cite?: Cite[];
+  /** Parts for this sub-step: catalog ids (bought) or part ids (in the 3D). */
+  parts?: string[];
+  /** Tools for this sub-step only: catalog ids, a subset of Step.tools. */
+  tools?: string[];
+  /** Things used up: sealant, tape, screws. Catalog ids. */
+  consumables?: string[];
+  /** What to verify before the next sub-step. */
+  check?: string;
+  /** The picture for this sub-step. */
+  figure?: Figure;
+  /** Electrical sub-steps: the connections this sub-step makes. */
+  connect?: Connection[];
+  /** A wait that must pass before the next sub-step: "cure 24 h before rain". */
+  wait?: { text: string; hours?: number };
+  /** The system this sub-step belongs to. Defaults to the step's. */
+  system?: SystemId;
+}
+
+/** One end of a wire. `terminal` may be '' until hand-written content fills it. */
+export interface Terminal { part: string; terminal: string }
+
+/** One wire between two terminals. */
+export interface Connection {
+  id: string;
+  from: Terminal;
+  to: Terminal;
+  /** Wire: gauge and length come from circuits() and Run when the model has them. */
+  wire?: { gauge?: string; ft?: number; colour?: string; item?: string };
+  /** How the end is made: "ring lug, crimped", "ferrule", "screw terminal". */
+  lug?: string;
+  /** Torque, N·m, from the maker's manual. Never estimated. */
+  torque?: { nm: number; cite: Cite };
+  /** Where it falls in the order of connecting. */
+  order?: 'first' | 'middle' | 'last' | 'after-power-up';
+  /** Parts of the model that this connection restates; filled by the generator. */
+  run?: string;
+  branch?: string;
+}
+
+export type SystemId =
+  | 'structure' | 'dc' | 'ac' | 'plumbing-fresh' | 'plumbing-grey' | 'plumbing-hot'
+  | 'propane' | 'heat' | 'vent';
+
+/** The picture for a sub-step. Generated figures name what to draw; drawn ones name a file. */
+export interface Figure {
+  kind: 'connection' | 'schematic' | 'drawing' | 'photo';
+  of?: string[];
+  src?: string;
+  caption?: string;
+  cite?: Cite[];
 }
 export type How = string | HowStep;
 export const howOf = (h: How): HowStep => (typeof h === 'string' ? { text: h } : h);
@@ -481,6 +531,11 @@ export interface Contribution {
   steps?: Step[];
   /** instructions added to another module's step, like the marks a bed adds to the layout */
   extend?: { step: string; how: How[] }[];
+  /**
+   * authored detail for this module's own `how` lines, keyed by step id and then by the 0-based
+   * place in the list the module itself returned (before any other module's `extend` lines)
+   */
+  detail?: Record<string, Record<number, Partial<Omit<HowStep, 'text'>>>>;
   solids?: Solid[];
   /** the moving parts this module's solids slide with, closed; compose fills in `module` */
   movers?: Omit<Mover, 'module'>[];
