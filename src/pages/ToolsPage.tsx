@@ -1,4 +1,5 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { BuyButton, PriceStatus } from '../components/Buy';
 import { Fold, type FoldDef } from '../components/Fold';
 import { useCatalogDetails } from '../components/useCatalogDetails';
@@ -92,6 +93,19 @@ export function ToolsPage({ project }: { project: Project }) {
   const uses = useMemo(() => toolsFor(project), [project]);
   const [ownedList, setOwned] = useStored<string[]>('camper-workbench.tools.owned', []);
   const [openFold, setOpenFold] = useStored<string>('camper-workbench.tools.open', 'cut');
+  // Paper shows every group: open them all for the print snapshot. This is plain state, so the stored open group
+  // (camper-workbench.tools.open) is never written while printing and the same group is open afterwards.
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    const before = () => flushSync(() => setPrinting(true));
+    const after = () => setPrinting(false);
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  }, []);
   const owned = useMemo(() => new Set(ownedList), [ownedList]);
   const toggle = useCallback((id: string) => setOwned((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id])), [setOwned]);
   const toggleFold = (id: string) => {
@@ -140,7 +154,7 @@ export function ToolsPage({ project }: { project: Project }) {
       </div>
       <div className="setupmain">
         {folds.map((f, i) => (
-          <Fold key={f.id} n={i + 1} f={f} open={openFold === f.id} onToggle={toggleFold} next={folds[i + 1]} />
+          <Fold key={f.id} n={i + 1} f={f} open={printing || openFold === f.id} onToggle={toggleFold} next={folds[i + 1]} />
         ))}
       </div>
     </main>
