@@ -661,6 +661,8 @@ export interface Recipe {
   finishes?: Record<string, string>;
   /** steps finished on the real van */
   done?: string[];
+  /** the weekend calendar's settings; never in share links */
+  calendar?: CalendarSettings;
 }
 
 /** the weekend calendar's settings; never in share links */

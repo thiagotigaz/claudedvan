@@ -140,6 +140,55 @@ describe('build files with purchases', () => {
   });
 });
 
+describe('build files with a calendar', () => {
+  const calendar = { start: '2027-01-02', hours: 7.5, onlineDays: 21, target: '2027-10-02', weekends: { '2027-01-09': 0, '2027-01-16': 4 } };
+  const withCalendar: Recipe = { ...full, calendar };
+
+  it('a round trip of one build keeps the calendar, with and without purchases', () => {
+    const plain = readBuildFile(fileText(oneBuildFile(withCalendar, day)));
+    if (!plain.ok) throw new Error(plain.error);
+    expect(plain.recipes[0].calendar).toEqual(calendar);
+    expect(plain.recipes).toEqual([withCalendar]);
+
+    const withPurchases = readBuildFile(fileText(oneBuildFile(withCalendar, day, bought[0])));
+    if (!withPurchases.ok) throw new Error(withPurchases.error);
+    expect(withPurchases.recipes[0].calendar).toEqual(calendar);
+    expect(withPurchases.purchases).toEqual([bought[0]]);
+  });
+
+  it('a file of all builds and a bare recipe keep it too', () => {
+    const all = readBuildFile(fileText(allBuildsFile([family, withCalendar], day)));
+    if (!all.ok) throw new Error(all.error);
+    expect(all.recipes[0]).not.toHaveProperty('calendar');
+    expect(all.recipes[1].calendar).toEqual(calendar);
+    const bare = readBuildFile(JSON.stringify(withCalendar));
+    if (!bare.ok) throw new Error(bare.error);
+    expect(bare.recipes[0].calendar).toEqual(calendar);
+  });
+
+  it('a build without one writes no calendar', () => {
+    expect(JSON.stringify(oneBuildFile(full, day))).not.toContain('calendar');
+  });
+
+  it('a file whose calendar has a bad hours still opens, with the rest kept', () => {
+    const r = readBuildFile(fileText(oneBuildFile({ ...full, calendar: { ...calendar, hours: 99 } }, day)));
+    if (!r.ok) throw new Error(r.error);
+    expect(r.recipes[0].calendar).toEqual({ start: calendar.start, onlineDays: 21, target: calendar.target, weekends: calendar.weekends });
+  });
+
+  it('a file whose calendar is all bad still opens, with none', () => {
+    const r = readBuildFile(fileText(oneBuildFile({ ...full, calendar: { hours: 99, start: '2026-02-30' } }, day)));
+    if (!r.ok) throw new Error(r.error);
+    expect(r.recipes[0]).not.toHaveProperty('calendar');
+  });
+
+  it('a file with __proto__ inside the calendar weekends is refused, as for any field', () => {
+    const text = fileText(oneBuildFile(withCalendar, day)).replace('"2027-01-09"', '"__proto__"');
+    expect(text).toContain('"__proto__"');
+    refusedFile(text, /__proto__/);
+  });
+});
+
 describe('the backup reminder', () => {
   const fakeStorage = (initial?: string) => {
     const data = new Map<string, string>(initial === undefined ? [] : [[BACKUP_KEY, initial]]);

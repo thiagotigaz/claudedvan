@@ -14,6 +14,10 @@ describe('the gallery', () => {
     expect(galleryErrors(GALLERY, RECIPES)).toEqual([]);
   });
 
+  it('no gallery build carries a calendar, which is private to a browser or a file', () => {
+    expect(GALLERY.filter((g) => g.recipe.calendar !== undefined).map((g) => g.id)).toEqual([]);
+  });
+
   it('a good entry passes', () => {
     expect(galleryErrors([entry('a-good-one')])).toEqual([]);
   });

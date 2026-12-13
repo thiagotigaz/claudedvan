@@ -171,6 +171,27 @@ describe('save and load', () => {
     expect(loaded.builds[1].recipe.values).not.toHaveProperty('junk');
   });
 
+  it('keeps a build\'s calendar through save and load', () => {
+    const calendar = { start: '2027-01-02', hours: 7.5, onlineDays: 21, target: '2027-10-02', weekends: { '2027-01-09': 0, '2027-01-16': 4 } };
+    const s = ok(updateBuild(three(), 'b1', { ...family, calendar }, deps));
+    const storage = fakeStorage();
+    expect(saveBuilds(storage, s)).toBe(true);
+    const loaded = loadBuilds(storage, family, makeDeps());
+    expect(loaded.builds.find((b) => b.id === 'b1')!.recipe.calendar).toEqual(calendar);
+    expect(loaded.builds.find((b) => b.id === 'b2')!.recipe).not.toHaveProperty('calendar');
+  });
+
+  it('loads a stored build with a bad calendar with the bad fields gone', () => {
+    const raw = JSON.parse(JSON.stringify(three()));
+    raw.builds[1].recipe.calendar = { hours: 99, onlineDays: 21, weekends: { '2027-01-03': 8, '2027-01-09': 6 } };
+    const loaded = loadBuilds(fakeStorage({ [BUILDS_KEY]: JSON.stringify(raw) }), family, deps);
+    expect(loaded.builds).toHaveLength(3);
+    expect(loaded.builds[1].recipe.calendar).toEqual({ onlineDays: 21, weekends: { '2027-01-09': 6 } });
+    raw.builds[1].recipe.calendar = { hours: 99 };
+    const bare = loadBuilds(fakeStorage({ [BUILDS_KEY]: JSON.stringify(raw) }), family, deps);
+    expect(bare.builds[1].recipe).not.toHaveProperty('calendar');
+  });
+
   it('loads the other builds when one entry is corrupt, and warns about it', () => {
     const s = three();
     const raw = JSON.parse(JSON.stringify(s));
