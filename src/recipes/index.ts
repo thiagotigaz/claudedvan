@@ -30,6 +30,8 @@ export const RECIPES: Recipe[] = [
       plumbing: 'pex-roughin',
     },
     values: {
+      // cargo van: no factory 2nd-row anchors (owner decision 2026-12-03, ADR-0012)
+      'bench-fold.anchors': 'drill',
       'ceiling-tv.size': '40',
       // 5" lower than the stock mount: the smallest drop that clears the bunk's front edge from the lower bed, lying down
       'ceiling-tv.drop': 5,
@@ -137,6 +139,8 @@ export const RECIPES: Recipe[] = [
       plumbing: 'pex-roughin',
     },
     values: {
+      // cargo van: no factory 2nd-row anchors (owner decision 2026-12-03, ADR-0012)
+      'bench-fold.anchors': 'drill',
       'ceiling-tv.size': '40',
       'ceiling-tv.drop': 5,
       'toilet-cabinet.side': 'driver',

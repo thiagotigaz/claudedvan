@@ -93,6 +93,9 @@ describe('frozen v1 links', () => {
         // #140 made the passenger-side aisle opening a cupboard. The frozen link has no `slab-drawers.aisle`,
         // so it keeps opening the two aisle drawers it always had.
         delete values['slab-drawers.aisle'];
+        // The cargo-van pick (bench bolted through the floor) came later too: the frozen link has no
+        // `bench-fold.anchors`, so it keeps opening the factory anchors, the module default.
+        delete values['bench-fold.anchors'];
       }
       expect(decodeShare(hash)).toEqual({
         ok: true,

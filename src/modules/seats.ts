@@ -20,7 +20,7 @@ export const BENCH_FOLD = defineModule({
     anchors: {
       kind: 'choice', value: 'factory', label: 'What it bolts to',
       choices: [{ id: 'factory', label: 'Ford\'s 2nd-row seat anchors (crew and passenger vans)' }, { id: 'drill', label: 'New holes through the floor, with backing plates' }],
-      note: 'A van that came with a 2nd-row bench has seat anchors in the floor. Use them if the new bench fits them: no new holes over the fuel tank.',
+      note: 'A crew or passenger van has Ford\'s 2nd-row seat anchors: use them if the new bench fits. A cargo van has none: drill new holes with steel backing plates, and look underneath before each one, as for the post feet.',
     },
     folded: { value: 72, min: BENCH.depth, source: 'estimate', label: 'Folded length, front of the seat to the end of the bed', step: 1, note: 'Guess: take it from the maker\'s drawing before you buy. Set it to the seat depth for a back that only folds down onto the seat, as a table.' },
   },
@@ -96,6 +96,7 @@ export const BENCH_FOLD = defineModule({
                 { text: 'Set the bench\'s base plates on the floor where the layout marks put them, or use the maker\'s template.', show: showBolts },
                 { text: 'Drill a 1/8" pilot at each hole from inside. Push a wire through and find it from underneath before opening it up.', show: showBolts },
                 { text: 'Open each hole to the bolt size, deburr, and prime the bare edge. Steel backing plates go underneath, as for the post feet.', show: showBolts },
+                { text: 'The passenger-side holes sit within an inch of Ford\'s precautionary zone over the fuel tank (the "Floor holes clear of the fuel tank" check gives the numbers). Look underneath for the tank, its straps, lines and wiring before opening each hole.', show: showBolts },
               ],
             }]
           : []),

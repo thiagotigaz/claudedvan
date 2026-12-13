@@ -29,18 +29,18 @@ describe('buildFacts', () => {
   });
 
   // The task said 266 h and 60 steps; the family build has grown since (120V water heater, inverter
-  // and battery picks, 2026-12-07), so today's numbers are 283 h and 64 steps.
-  it("the family build: 4 seats, sleeps 4, 48 gal, 6 days for 4, 283 h, 64 steps (today's numbers)", () => {
+  // and battery picks, 2026-12-07; the bench bolted through the floor, 2026-12-03 decision), so today's numbers are 285 h and 65 steps.
+  it("the family build: 4 seats, sleeps 4, 48 gal, 6 days for 4, 285 h, 65 steps (today's numbers)", () => {
     const f = facts(family);
     expect(f.seats).toBe(4);
     expect(f.sleeps).toBe(4);
     expect(f.freshGal).toBe(48);
     expect(f.waterDays).toBe(6);
-    expect(f.hours).toBe(283);
-    expect(f.steps).toBe(64);
+    expect(f.hours).toBe(285);
+    expect(f.steps).toBe(65);
     const g = glance([f]);
     expect(rowOf(g, 'glance', 'water').cells[0].text).toBe('48 gal, 6 days for 4');
-    expect(rowOf(g, 'glance', 'work').cells[0].text).toBe('283 h · 64 steps');
+    expect(rowOf(g, 'glance', 'work').cells[0].text).toBe('285 h · 65 steps');
   });
 
   it('gives the same facts the second time', () => {

@@ -15,6 +15,8 @@ node scripts/shot3d.mjs \
   b-strip=build/strip/aisle b-layout=build/layout/top b-postholes=build/post-holes/under b-floor=build/floor-insulate/aisle \
   b-rivnuts=build/rivnuts/side b-wires=build/wires/side b-plumbing=build/plumbing/side b-check=build/rough-check/aisle \
   b-panels=build/wall-panels/aisle b-posts=build/posts/aisle b-posts-under=build/posts/under b-lift=build/lift/aisle b-slab=build/slab/rear
+# The bench holes step of the family build (cargo van): four bolts through the floor, seen from underneath
+SIZE=1400x1000 node scripts/shot3d.mjs b-benchholes=build/bench-holes/under
 # Family build with painted walls and ceiling, at the wall-finish step (shows once `finishes` survives loading, FS-07)
 SEED=scripts/shots-finish.json SIZE=1400x1000 node scripts/shot3d.mjs b-wallfinish=build/wall-finish/aisle
 # Family build at the solar panels step: the panels and rack overhang the shell, so the dashed outline carries on under them
@@ -60,6 +62,7 @@ SIZE=390x844 node scripts/shot3d.mjs \
   drawings-phone=drawings/side drawings-rear-phone=drawings/rear drawings-plan-phone=drawings/plan \
   drawings-corner-phone=drawings/corner drawings-floor-phone=drawings/floor cutlist-phone=cutlist budget-phone=budget tools-phone=tools parts-phone=parts \
   wiring-phone=wiring sources-phone=sources about-phone=about || status=1
+SIZE=390x844 node scripts/shot3d.mjs b-benchholes-phone=build/bench-holes/under || status=1
 # A build with a 120V air conditioner and an inverter-charger: shore power in Charging and a 120 V section
 SEED=scripts/shots-shore.json SIZE=390x1600 node scripts/shot3d.mjs wiring-shore-phone=wiring || status=1
 # Budget with purchases, and with the Bought form open on the first line (Save must show, no sideways scroll)
