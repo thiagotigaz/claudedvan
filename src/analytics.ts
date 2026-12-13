@@ -10,7 +10,7 @@
  */
 
 const ID = 'G-HJXCJ7GF1F';
-const PAGES = ['build', 'setup', 'drawings', 'cutlist', 'budget', 'tools', 'sources', 'parts', 'wiring', 'about'];
+const PAGES = ['build', 'setup', 'drawings', 'cutlist', 'budget', 'tools', 'sources', 'parts', 'wiring', 'about', 'compare'];
 
 type Param = string | number | boolean | undefined;
 type Params = Record<string, Param>;
@@ -86,13 +86,14 @@ export function purchaseRecordedParams(kind: 'plan' | 'other' | 'extra', partial
 
 /** The params of `compare_changed`: which change, the column letter, the kind of build and the switch. No build names, ids or recipes. */
 export function compareChangedParams(
-  what: 'build' | 'added' | 'removed' | 'differences',
-  more: { build?: 'A' | 'B' | 'C'; kind?: string; on?: boolean } = {},
-): { what: string; build?: string; kind?: string; on?: 'yes' | 'no' } {
+  what: 'build' | 'added' | 'removed' | 'differences' | 'van',
+  more: { build?: 'A' | 'B' | 'C'; kind?: string; on?: boolean; van?: string } = {},
+): { what: string; build?: string; kind?: string; on?: 'yes' | 'no'; van_id?: string } {
   return {
     what,
     ...(more.build ? { build: more.build } : {}),
     ...(more.kind ? { kind: more.kind } : {}),
+    ...(more.van ? { van_id: more.van } : {}),
     ...(more.on === undefined ? {} : { on: more.on ? 'yes' : 'no' as const }),
   };
 }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildsBucket, cleanUrl, orbitParams, purchaseRecordedParams, routeOf, sendMode, setupOpenToggledParams, slidParams, timingParams, viewChangedParams, viewportClass, wiringViewedParams } from './analytics';
+import { buildsBucket, cleanUrl, compareChangedParams, orbitParams, purchaseRecordedParams, routeOf, sendMode, setupOpenToggledParams, slidParams, timingParams, viewChangedParams, viewportClass, wiringViewedParams } from './analytics';
 
 // analytics.ts keeps its state once turned on, so each test loads a fresh copy
 const load = async () => {
@@ -30,6 +30,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.useRealTimers();
+});
+
+describe('#compare', () => {
+  it('is the compare page', () => {
+    expect(routeOf('#compare')).toEqual({ page: 'compare' });
+  });
+  it('is kept as #compare in the page URL, whatever follows it', () => {
+    expect(cleanUrl('https://claudedvan.com/?x=1#compare/xyz')).toMatch(/#compare$/);
+  });
+  it('compare_changed for a van carries van_id and no names', () => {
+    const p = compareChangedParams('van', { build: 'B', van: 'sprinter-144-hr' });
+    expect(p).toEqual({ what: 'van', build: 'B', van_id: 'sprinter-144-hr' });
+    expect(Object.keys(p).sort()).toEqual(['build', 'van_id', 'what']);
+  });
 });
 
 describe('cleanUrl', () => {

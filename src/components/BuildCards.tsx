@@ -61,10 +61,12 @@ export interface CardProps {
   startTitle?: string;
   /** marks the card as the one the open build came from, without looking at it */
   current?: boolean;
+  /** \"Compare with your build\" shows in the \"Showing now\" line only when this is given */
+  onCompare?: () => void;
 }
 
 /** A build card: what the build is and costs, then "Look around" and, where offered, "Start from this". */
-export function Card({ card, open, onOpen, onStart, startDisabled = false, startTitle, current = false }: CardProps) {
+export function Card({ card, open, onOpen, onStart, startDisabled = false, startTitle, current = false, onCompare }: CardProps) {
   const { ref, facts } = useFacts(card);
   const r = card.recipe;
   return (
@@ -101,6 +103,7 @@ export function Card({ card, open, onOpen, onStart, startDisabled = false, start
       {open && (
         <p className="xnow small">
           Showing now, read-only. See it on <a href="#build">Build</a> or <a href="#budget">Budget</a>, or start from it.
+          {onCompare && <> <button type="button" className="xcompare" onClick={onCompare}>Compare with your build</button></>}
         </p>
       )}
     </div>

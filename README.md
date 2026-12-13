@@ -68,7 +68,10 @@ alone, and a PR that needs more room stops and opens an issue for the owner inst
   yours in the gallery, use "Submit to the gallery" (see [Adding a gallery build](#adding-a-gallery-build)).
   **Compare builds:** the Compare tab shows two or three builds side by side (yours, your other
   saved builds or the samples): what each one costs, what only one of them has, and what differs.
-  "Only what differs" is on at first, and your choices are kept in this browser.
+  "Only what differs" is on at first, and your choices are kept in this browser. Compare has its
+  own address, `#compare`, and Back returns to "Plan the build". The Van row of "At a glance" is
+  a picker: any build can be tried on any van (its modules and options stay, the van's own
+  measurements apply), and "Save as a new build" keeps the result as a build of its own.
   **Build files:** in My builds, "Download" saves one build as `<name>.claudedvan.json` and
   "Download all" saves every build in `claudedvan-builds-<date>.json`. Unlike a share link, a file
   keeps the finished steps, swapped parts and finishes (colours), so it is the backup and the way to
@@ -141,7 +144,7 @@ records everything again.
 |---|---|---|
 | `van_selected` | A van is picked | `van_id`, `make`, `source` (`picker` or `setup`) |
 | `sample_selected` | "Start from this" on a sample card, on Setup | `sample_id` |
-| `build_created` | A build is added: "Start from this" on a sample or gallery card on Setup, "Use this build" on a shared build, "Start from this build", "New build", Duplicate or "Open a file" in My builds (one event per build in the file) | `source` (`sample`, `share`, `gallery`, `new`, `copy` or `file`) |
+| `build_created` | A build is added: "Start from this" on a sample or gallery card on Setup, "Use this build" on a shared build, "Start from this build", "New build", Duplicate or "Open a file" in My builds (one event per build in the file), or "Save as a new build" under a Compare column on another van | `source` (`sample`, `share`, `gallery`, `new`, `copy`, `file` or `compare`) |
 | `build_switched` | Another build is opened in My builds | |
 | `build_deleted` | A build is deleted in My builds and not undone (sent when the 10 s Undo closes) | |
 | `build_file_downloaded` | "Download" or "Download all" in My builds, or "Download" in Budget's reminder | `count` (builds in the file) |
@@ -164,8 +167,8 @@ records everything again.
 | `setup_view_changed` | The Above / Rear doors tab on the Setup map is changed | `view` (`above` or `rear`) |
 | `setup_open_toggled` | The Closed / Open switch on the Setup map is changed | `state` (`open` or `closed`, where it is going) |
 | `purchase_recorded` | A new purchase is saved on Budget (not an edit or a delete) | `kind` (`plan`, `other` or `extra`), `partial` (`yes` or `no`). No money, name, store or note is sent |
-| `compare_opened` | The Compare tab is shown | `source` (`tab`), `builds` (`2` or `3`) |
-| `compare_changed` | A choice in Compare changes | `what` (`build`, `added`, `removed` or `differences`), `build` (`A`, `B` or `C`), `kind` (where a picked build comes from: `current`, `saved` or `sample`), `on` (`yes` or `no`, for `differences`). No build name, id or JSON is sent |
+| `compare_opened` | Compare is shown | `source` (`tab`, `address` for `#compare`, `my_builds` or `explore`, for the buttons in My builds and on an opened card), `builds` (`2` or `3`) |
+| `compare_changed` | A choice in Compare changes | `what` (`build`, `added`, `removed`, `differences` or `van`), `build` (`A`, `B` or `C`), `kind` (where a picked build comes from: `current`, `saved`, `sample` or `gallery`), `on` (`yes` or `no`, for `differences`), `van_id` (the van picked in a column, for `van`). No build name, build id or JSON is sent |
 | `buy_link_clicked` | A store link is clicked | `item_id`, `store`, `page`, `step_id` on Build |
 | `share` | A share link is copied | `method`, `content_type` |
 | `shared_build_opened` | A share link is opened | `valid` |

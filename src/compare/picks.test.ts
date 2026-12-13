@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { COMPARE_KEY, defaultPicks, loadPicks, savePicks, type Available, type Picks } from './picks';
+import { compose } from '../engine/compose';
+import type { Recipe } from '../engine/types';
+import { RECIPES } from '../recipes';
+import { COMPARE_KEY, defaultPicks, galleryOptions, loadPicks, recentOther, recipeOn, savePicks, startWith, type Available, type Picks } from './picks';
 
 /** A Storage-like object kept in memory. */
 function fakeStorage(initial?: string) {
@@ -94,6 +97,13 @@ describe('loadPicks and savePicks', () => {
     expect(loadPicks(s, available).cols).toHaveLength(2);
   });
 
+  it('keeps the van of a column tried on another van', () => {
+    const picks: Picks = { v: 1, cols: [{ kind: 'current', id: 'current', van: 'sprinter-144-hr' }, { kind: 'saved', id: 's1' }], differ: true };
+    const s = fakeStorage();
+    savePicks(s, picks);
+    expect(loadPicks(s, available)).toEqual(picks);
+  });
+
   it('does not save link columns, and drops them on load', () => {
     const out = fakeStorage();
     savePicks(out, { v: 1, cols: [{ kind: 'current', id: 'current' }, { kind: 'link', id: '1' }, { kind: 'sample', id: 'couple' }], differ: true });
@@ -101,5 +111,77 @@ describe('loadPicks and savePicks', () => {
 
     const s = fakeStorage(JSON.stringify({ v: 1, cols: [{ kind: 'current', id: 'current' }, { kind: 'link', id: '1' }, { kind: 'sample', id: 'couple' }], differ: true }));
     expect(loadPicks(s, available).cols.some((c) => c.kind === 'link')).toBe(false);
+  });
+});
+
+describe('startWith', () => {
+  const saved: Picks = { v: 1, cols: [{ kind: 'sample', id: 'weekend' }, { kind: 'sample', id: 'couple' }], differ: false };
+
+  it('shows the given columns and keeps "Only what differs" from what was saved', () => {
+    const cols = [{ kind: 'current' as const, id: 'current' }, { kind: 'sample' as const, id: 'couple' }];
+    expect(startWith(saved, cols, available)).toEqual({ v: 1, cols, differ: false });
+  });
+
+  it('fills to two columns with the first builds not shown yet', () => {
+    const r = startWith({ ...saved, differ: true }, [{ kind: 'saved', id: 's2' }], available);
+    expect(r.cols).toEqual([{ kind: 'saved', id: 's2' }, { kind: 'current', id: 'current' }]);
+    expect(r.differ).toBe(true);
+  });
+
+  it('keeps a column on another van and never more than three columns', () => {
+    const many = [{ kind: 'current' as const, id: 'current', van: 'sprinter-144-hr' }, { kind: 'saved' as const, id: 's1' }, { kind: 'saved' as const, id: 's2' }, { kind: 'sample' as const, id: 'family' }];
+    const r = startWith(saved, many, available);
+    expect(r.cols).toHaveLength(3);
+    expect(r.cols[0].van).toBe('sprinter-144-hr');
+  });
+});
+
+describe('recentOther', () => {
+  const builds = [
+    { id: 'a', updatedAt: '2026-12-01T10:00:00.000Z' },
+    { id: 'b', updatedAt: '2026-12-03T10:00:00.000Z' },
+    { id: 'c', updatedAt: '2026-12-02T10:00:00.000Z' },
+  ];
+
+  it('is the most recently changed build that is not the open one', () => {
+    expect(recentOther(builds, 'a')).toEqual({ kind: 'saved', id: 'b' });
+    expect(recentOther(builds, 'b')).toEqual({ kind: 'saved', id: 'c' });
+  });
+
+  it('is none with one build', () => {
+    expect(recentOther([builds[0]], 'a')).toBeNull();
+    expect(recentOther([], 'a')).toBeNull();
+  });
+});
+
+describe('a column on another van', () => {
+  const family: Recipe = { ...RECIPES[0], values: { ...RECIPES[0].values, 'transit-148-hr.heightBare': 60 } };
+
+  it('composes with that van, keeps the build\'s module options and drops the other van\'s measurements', () => {
+    const on = recipeOn({ kind: 'sample', id: family.id, van: 'sprinter-144-hr' }, family);
+    expect(on.van).toBe('sprinter-144-hr');
+    expect(on.modules).toEqual(family.modules);
+    expect(on.values).toEqual(family.values);
+    expect(compose(on).van.id).toBe('sprinter-144-hr');
+    // the Transit height was typed for the Transit: the Sprinter keeps its own
+    const { 'transit-148-hr.heightBare': _typed, ...without } = on.values;
+    expect(compose(on).facts).toEqual(compose({ ...on, values: without }).facts);
+  });
+
+  it('is the recipe itself without a van, on its own van, or on a van that does not exist', () => {
+    expect(recipeOn({ kind: 'sample', id: 'x' }, family)).toBe(family);
+    expect(recipeOn({ kind: 'sample', id: 'x', van: family.van }, family)).toBe(family);
+    expect(recipeOn({ kind: 'sample', id: 'x', van: 'no-such-van' }, family)).toBe(family);
+  });
+});
+
+describe('galleryOptions', () => {
+  it('is empty for an empty gallery, so the pickers show no Gallery group', () => {
+    expect(galleryOptions([])).toEqual([]);
+  });
+
+  it('gives entries of kind gallery in the Gallery group', () => {
+    const o = galleryOptions([{ id: 'g1', recipe: RECIPES[1] }]);
+    expect(o).toEqual([{ kind: 'gallery', id: 'g1', name: RECIPES[1].name, recipe: RECIPES[1], group: 'Gallery' }]);
   });
 });

@@ -2,6 +2,9 @@
  * Which builds Compare shows, and whether "Only what differs" is on, kept in `camper-workbench.compare`
  * (compare-builds spec §7.1). Ids only, never recipes. Pure over a `Storage`-like object, like `src/builds/store.ts`.
  */
+import type { PickOption } from '../components/CompareBuilds';
+import type { Recipe } from '../engine/types';
+import { vanById } from '../vans';
 
 export const COMPARE_KEY = 'camper-workbench.compare';
 export const MAX_COLS = 3;
@@ -91,6 +94,32 @@ export function loadPicks(storage: Reader, available: Available[]): Picks {
     }
   }
   return { v: 1, cols: fillTo(cols, available, MIN_COLS), differ: r.differ };
+}
+
+/**
+ * Open Compare on the given columns (from My builds or a card): they are kept as given, `differ` comes
+ * from what was saved, and the columns are filled to two with the first builds not shown yet.
+ */
+export function startWith(saved: Picks, cols: Col[], available: Available[]): Picks {
+  const given = cols.filter((c) => c.kind !== 'link').slice(0, MAX_COLS);
+  return { v: 1, cols: fillTo(given, available, MIN_COLS), differ: saved.differ };
+}
+
+/** The most recently changed saved build that isn't the open one, as a column; null when there is none. */
+export function recentOther(builds: { id: string; updatedAt: string }[], activeId: string): Col | null {
+  let best: { id: string; updatedAt: string } | null = null;
+  for (const b of builds) if (b.id !== activeId && (!best || b.updatedAt > best.updatedAt)) best = b;
+  return best ? { kind: 'saved', id: best.id } : null;
+}
+
+/** The Gallery group of the pickers: nothing at all while the gallery is empty. */
+export function galleryOptions(list: { id: string; recipe: Recipe }[]): PickOption[] {
+  return list.map((g) => ({ kind: 'gallery', id: g.id, name: g.recipe.name, recipe: g.recipe, group: 'Gallery' }));
+}
+
+/** A column's recipe on its van: `{ ...recipe, van }` when the column is on another van that exists, else the recipe itself. */
+export function recipeOn(col: Col, recipe: Recipe): Recipe {
+  return col.van && col.van !== recipe.van && vanById(col.van).id === col.van ? { ...recipe, van: col.van } : recipe;
 }
 
 /** Keep the picks. Link columns are left out. Returns false when storage refuses. */
