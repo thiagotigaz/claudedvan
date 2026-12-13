@@ -75,7 +75,7 @@ carried over from it is a guess.
 - Sanity check: `slideRear` 68.8 + `slideWidth` 49 = 117.8", inside the 122.8" body and the
   120.6" floor behind the front row. The 159 profile gives 92 + 49 = 141" against 146".
 
-## The 17 values
+## The 18 values
 
 Confidence: **high** = manufacturer's own table, opened and read (none yet). **medium** = a labelled
 figure from a dealer or builder page, or the manufacturer's table seen only as a search excerpt.
@@ -94,6 +94,7 @@ figure from a dealer or builder page, or the manufacturer's table seen only as a
 | `wellLength` | 34 | `estimate` | guess | n/a | none | Copied from the 159 HR profile. **Disagree:** Upfit Supply says 35" (own measurement). Profile keeps 34; the difference is 1". Measure. |
 | `wellTub` | 17 | `estimate` | low | n/a | https://upfitsupply.com/blogs/measurement-guides/ram-promaster-136-wb-interior-cargo-measurements | Upfit Supply lists the wheel well as 35" W x 17" H x 9" D, and the planner reports the Ranger Design guide has 17" and 9" as well (not re-checked). The 159 profile uses 11", which has no source. **Profile uses 17** (the builder figure; two sources agree), so a part drawn to clear the well is not too tight. This is higher than the 159 profile; the 159 value may need review. Check 9" depth against the width numbers: (75.6 - 55.8) / 2 = 9.9. Measure. |
 | `doorOpening` | 61.6 | `estimate` | guess | n/a | none | Copied from the 159 HR profile; the rear doors are the same on both lengths. **Disagree:** Parked in Paradise has 61.5 (2018) and 63.4 (2022) in an unlabelled column; Upfit Supply says 61" for the rear door (planner's search). Profile keeps 61.6. Measure. |
+| `slideHeight` | 69.1 | `estimate` | low | not stated | https://www.parkedinparadise.com/ram-promaster-dimensions-interior-and-exterior/ | Parked in Paradise lists 69.1 in an unlabelled column of a third-party table. The Ram Body Builder chart excerpt also reads 69.1 in its H508 row (side sliding doors opening height) for the high roof columns, seen only as a search excerpt. Same door as the 159. From the steel floor. Profile stays `estimate`. Measure it. |
 | `floorAboveGround` | 21 | `estimate` | guess | n/a | none | Copied from the 159 HR profile. Parked in Paradise has 21.0 in an unlabelled column (2017, 2018, 2022), which agrees but is not labelled. Depends on load. Measure. |
 | `floorRib` | 0.25 | `estimate` | guess | n/a | none | Copied from the 159 HR profile. No source. Measure with a straightedge. |
 | `buildLength` | 90 | `estimate` | low | n/a | none | **What it measures: rear doors to the back of the seats you keep.** A design choice. It is not the cargo floor length (122.8" body; 120.6" floor behind the front row). Derived: 113 (159 HR profile) minus 23.2 = 89.8, about 90. Kept below 122.8. Measure. |

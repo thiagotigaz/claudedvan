@@ -76,7 +76,7 @@ value below has its source, confidence and model years. Written 2026-12-01. Same
   checks this against the 122.8" body and 120.6" floor length of the high roof. I did not see the
   low roof column's body length. A shared body implies the same length; that is an inference.
 
-## The 17 values
+## The 18 values
 
 Confidence: **medium** = a labelled figure from a dealer or builder page, seen only as an excerpt.
 **low** = derived, copied from an estimate, or an unlabelled table cell. **guess** = no source.
@@ -95,6 +95,7 @@ There is no **high** here, because no manufacturer table was read.
 | `wellLength` | 34 | `estimate` | guess | n/a | none | Copied from the 136 HR profile. **Disagree:** Upfit Supply 35. Profile keeps 34; the difference is 1". Measure. |
 | `wellTub` | 17 | `estimate` | low | n/a | https://upfitsupply.com/blogs/measurement-guides/ram-promaster-136-wb-interior-cargo-measurements | Upfit Supply lists the wheel well 35" W x 17" H x 9" D (HR doc). The HR profile uses 17, and so does this one. Taller is the safer error for a part that has to clear the well. Check 9" depth against the widths: (75.6 - 55.8) / 2 = 9.9. Measure. |
 | `doorOpening` | 61.6 | `estimate` | guess | n/a | none | Copied from the 136 HR profile; the rear doors do not depend on the roof, apart from their height, which no profile parameter holds. **Disagree:** 61 (Upfit Supply), 61.5 and 63.4 (Parked in Paradise, unlabelled). Profile keeps 61.6. Measure. |
+| `slideHeight` | 58.5 | `estimate` | medium | Ram chart; 2015 and 2018 brochures | Ram Body Builder chart (see the Ram `ref` in the profile) | Ram's chart, row H508 (side sliding doors opening height), second column (136 standard roof): 58.5. Seen only as a search excerpt, not opened, so `estimate`. Ram's 2015 and 2018 brochures also give 58.5 (excerpts). From the steel floor. Measure it. |
 | `floorAboveGround` | 21 | `estimate` | guess | n/a | none | Copied from the 136 HR profile. Parked in Paradise has 21.0 in an unlabelled column, which agrees but is unlabelled. Sets the cooking height of a rear slab. Measure. |
 | `floorRib` | 0.25 | `estimate` | guess | n/a | none | Copied from the 136 HR profile. No source. Measure with a straightedge. |
 | `buildLength` | 90 | `estimate` | low | n/a | none | Rear doors to the back of the seats you keep. A design choice, not the cargo body length. Copied from the 136 HR profile (113 on the 159 minus 23.2, about 90). Measure. |

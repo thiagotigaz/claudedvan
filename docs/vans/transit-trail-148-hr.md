@@ -8,7 +8,7 @@ Profile: `src/vans/transit-trail-148-hr.ts` (`transit-trail-148-hr`). Rules: ADR
 **Status: unfinished research.** No value in the profile has been read from a Ford document, and no
 page about the Trail was read in full.
 
-- All 17 values are `estimate`. None has a `ref`. There are no `spec` and no `measured` values.
+- All 18 values are `estimate`. None has a `ref`. There are no `spec` and no `measured` values.
 - 16 values are copied from `transit-148-hr`. The one that differs is `floorAboveGround`, which adds the
   reported 3.5" lift to the regular van's guess. It is a derived guess, **not a published floor height**.
 - Every Ford page was blocked (403). The three third-party pages were fetched, but the fetch tool
@@ -59,7 +59,7 @@ was written to the profile. A URL goes in `ref` only after someone has read the 
 | Interior cargo width | T3 (excerpt): 87.5" interior cargo width next to 81.5" interior height and 143.7" cargo length (same as the regular van's figures). | 87.5" is **not used**. It is not a pillar-to-pillar width: the regular 148 profile has 71.5" (a guess), and Ford's 70.2" figure (see `transit-148el-hr.ts`) is to the trim. 87.5" is far wider than any inside wall-to-wall width recorded for the regular van, and what it measures is not stated in the excerpt (not confirmed). It is not `widthLowBare`. |
 | Interior height and length | T3 (excerpt): 81.5" and 143.7", same as the regular van. | No change. `heightBare` stays 81.5 (not floor-rib-top to roof-bow). |
 
-## The 17 values
+## The 18 values
 
 Columns: value in the profile (inches); the profile's `source`; confidence; model years; what the
 sources say, and which one the profile uses. "Years" means 2023 and later were intended; only 2023 appears
@@ -78,6 +78,7 @@ in a source title and nothing was read in full, so every row says "2023 (not con
 | `doorOpening` | 61 | estimate | low | 2023 (not confirmed) | Copied from `transit-148-hr`. The regular van's doc lists 59.8" and 61.5" too. No Trail-specific source found. |
 | `slideRear` | 90 | estimate | low | 2023 (not confirmed) | Copied from `transit-148-hr`, a guess. No Trail-specific source found. Needs a tape measure. |
 | `slideWidth` | 51.2 | estimate | low | 2023 (not confirmed) | Copied from `transit-148-hr`. The regular van's doc lists 48" from a builder page. No Trail-specific source found. |
+| `slideHeight` | 63.0 | estimate | low | 2023 (not confirmed) | Copied from `transit-148-hr` (Ford H508, 63.0"). Ford's table has no Trail column, so this is not `spec` here. From the steel floor. Measure it. |
 | `floorAboveGround` | 31.375 | estimate | guess | 2023 (not confirmed) | **Derived.** 27.875 (regular 148 HR guess) plus 3.5" (Trail ride height increase, T1 excerpt). Not a published floor height, no `ref`. See "What differs". |
 | `floorRib` | 0.375 | estimate | low | 2023 (not confirmed) | Copied from `transit-148-hr`, a guess. Measure with a straightedge. |
 | `buildLength` | 111 | estimate | n/a | 2023 (not confirmed) | Design choice, not a Ford figure. Copied from `transit-148-hr`. T3's 143.7" cargo length is not the same thing. |

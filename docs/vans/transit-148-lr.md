@@ -59,7 +59,7 @@ Long rows). Only the roof differs. So `wellStart`, `wellLength`, `wellTub`, `doo
 those. That the roof does not move the floor or the sliding door is an inference, not something a
 source says. A roof can change the load height slightly through weight; not checked.
 
-## The 17 values
+## The 18 values
 
 Confidence: **medium** = a published figure agreed by several dealer or builder pages, seen only
 as search excerpts. **guess** = copied from the regular 148 HR profile, no source at all. There is no
@@ -78,6 +78,7 @@ as search excerpts. **guess** = copied from the regular 148 HR profile, no sourc
 | `wellLength` | 36 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. **Disagree:** Upfit Supply 35 (SRW). Profile keeps 36: neither origin is known and the difference is 1". Measure. |
 | `wellTub` | 12.625 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. **Disagree:** Upfit Supply 11" high. Profile keeps the taller value so a part drawn to clear it is not too tight. Measure. |
 | `doorOpening` | 61 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. **Disagree:** Upfit Supply 61.5" on its 148 page (close). The regular 148 HR profile's notes also list 59.8 from a 2020 brochure excerpt. Profile keeps 61. Measure. |
+| `slideHeight` | 49.6 | **spec** (Ford layout book) | high | same table as `slideWidth` | **Ford: 49.6"**, H508 Side Cargo Door Opening Height, Long wheelbase low roof column, layout book p. 19, from the steel floor. The overhead cabinets take their door top from this, less the new floor. |
 | `floorAboveGround` | 27.875 | `estimate` | guess | n/a | Copied from the regular 148 HR profile, "van loaded". No source. Bell Ford lists a 28.7" curb load height for this body; it is an unloaded figure, so it is not comparable and not used. Measure. |
 | `floorRib` | 0.375 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. No source. Measure with a straightedge. |
 | `buildLength` | 111 | `estimate` | guess | n/a | **What it measures: rear doors to the back of the 2nd-row bench**, the same definition and value as the regular 148 HR profile. It is a design choice, not a Ford figure, and not the 143.7" cargo floor length. Measure. |
@@ -94,9 +95,9 @@ and the roof height is 50 less the ceiling build-up (about 1").
 - Cargo volume (277.7 cu ft behind the first row, thevansmith, Bell Ford, Cornerstone Ford). Not a profile parameter.
 - Exterior numbers (237.6" long, 82.9" tall). Other pages say 83.2" or 83.6" for the low roof
   height; none is a profile parameter.
-- Rear door opening height on a low roof (49.5", Jenkins & Wynne). No profile parameter holds it. It
-  matters: the cabinets module's `doorTop` default (61.5") is a high roof figure, and a low roof
-  door is lower. Listed in `docs/BACKLOG.md`.
+- Rear door opening height on a low roof (49.5", Jenkins & Wynne). No profile parameter holds it. The
+  cabinets module does not need it: with its `doorTop` option at 0 it takes the sliding door
+  height from the van's `slideHeight` (49.6", Ford H508), less the new floor.
 - Cargo length at the belt (133.6", Cornerstone Ford, Bell Ford). No profile parameter holds it.
 - The passenger van figures and the Long-EL (see `docs/vans/transit-148el-hr.md`).
 

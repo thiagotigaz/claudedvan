@@ -56,7 +56,7 @@ in this pass.
 A URL goes in `ref` only after someone has read the number there. The `ref` on an `estimate` is
 the page where the number was read, even when the page disagrees with the profile (the `note` says so).
 
-## The 17 values
+## The 18 values
 
 Columns: key; profile value (inches, unchanged by this pass); `source` after this pass;
 confidence in the profile value; model years; every figure found, with its source; and which
@@ -75,6 +75,7 @@ one the profile uses.
 | `doorOpening` | 61.6 | estimate | low | n/a | **Disagree slightly.** 61" (U1 excerpt, "door opening width, rear"). No source for 61.6". Profile keeps 61.6": unopened source, 0.6" apart. Measure. |
 | `slideRear` | 92 | estimate | low | n/a | Guess. No source. U1 excerpt lists "wall space" widths (driver side 135", passenger side 85.5" on the 159) which hint at the passenger-side wall before the door, but that is wall length, not the door position from the rear doors. Not used. Measure: it decides where a bathroom can go. |
 | `slideWidth` | 49 | estimate | low | n/a | **Disagree slightly.** 48.5" (U1 excerpt, "door opening width, side"). No source for 49. Keeps 49: unopened source, 0.5" apart. Measure. |
+| `slideHeight` | 69.1 | estimate, `ref` Parked in Paradise | low | n/a | Parked in Paradise lists 69.1 in an unlabelled column of a third-party table. The Ram Body Builder chart excerpt also reads 69.1 in its H508 row (side sliding doors opening height) for the high roof columns, excerpt only. Same door as the 136 high roof. From the steel floor. Measure it. |
 | `floorAboveGround` | 21 | estimate | low | n/a | The P1 table excerpt has a 21.0" column in every row (2019 and 2021, 159 and 136 wheelbases); the plan reads it as the unloaded load height. Column heading not visible, page not read to that point. Profile keeps 21. Loaded height will be lower. Measure the real van, loaded. |
 | `floorRib` | 0.25 | estimate | low | n/a | Guess. No source. Measure with a straightedge. |
 | `buildLength` | 113 | estimate | n/a | n/a | Design choice, not a Ram figure. Not the cargo floor length: 145.9" (V1, read; D2, F1 excerpts; F1 says that is the "cargo body overall length", to the bumper), 143.5" (Ram load floor length, R2 and P1 table excerpts, 2019 and 2024), 147.1" (J1 excerpt, 2026 2500 HR 159). |

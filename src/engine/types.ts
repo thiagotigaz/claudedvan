@@ -105,7 +105,7 @@ export interface VanManual {
 }
 export type VanKey =
   | 'heightBare' | 'widthLowBare' | 'widthTopBare' | 'curveStartBare'
-  | 'slideRear' | 'slideWidth'
+  | 'slideRear' | 'slideWidth' | 'slideHeight'
   | 'wellsBare' | 'wellStart' | 'wellLength' | 'wellTub'
   | 'doorOpening' | 'floorAboveGround' | 'floorRib'
   | 'buildLength' | 'wallCavity' | 'pillarFirst' | 'pillarSpacing';

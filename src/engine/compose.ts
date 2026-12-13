@@ -71,7 +71,7 @@ export function sanitizeRecipe(raw: unknown, fallback: Recipe): Recipe {
 }
 
 /** Used when a slot is empty, so the shell and bed geometry always resolve. */
-const FALLBACK: Omit<Params, 'slideRear' | 'slideWidth' | 'interiorHeight' | 'widthLow' | 'widthTop' | 'curveStart' | 'betweenWells' | 'wellStart' | 'wellLength' | 'wellHeight' | 'doorOpening' | 'floorAboveGround' | 'buildLength' | 'wallCavity' | 'pillarFirst' | 'pillarSpacing' | 'floorRib'> = {
+const FALLBACK: Omit<Params, 'slideRear' | 'slideWidth' | 'slideHeight' | 'interiorHeight' | 'widthLow' | 'widthTop' | 'curveStart' | 'betweenWells' | 'wellStart' | 'wellLength' | 'wellHeight' | 'doorOpening' | 'floorAboveGround' | 'buildLength' | 'wallCavity' | 'pillarFirst' | 'pillarSpacing' | 'floorRib'> = {
   floorFoam: 0, floorPly: 0, floorVinyl: 0, floorGap: 0.25,
   wallBuild: 0, ceilingBuild: 0, wireChase: 40, frontPostsOnBed: 0, tankDepth: 0, baySide: -1, chaseSide: -1, powerCupboard: 0, aisleCupboardDriver: 0, aisleCupboardPassenger: 0,
   flareDepth: 0, rearGap: 1.5, zoneDepth: 52, beamInset: STOCK.post.w, postTop: 76,
@@ -175,6 +175,7 @@ export function compose(recipe: Recipe, opts: { t?: number } = {}): Project {
     pillarSpacing: vv.pillarSpacing,
     slideRear: vv.slideRear,
     slideWidth: vv.slideWidth,
+    slideHeight: vv.slideHeight - floorUp,
     floorRib: vv.floorRib,
   };
   const g = derive(p);

@@ -4,8 +4,8 @@ Profile: `src/vans/sprinter-170-hr.ts` (`sprinter-170-hr`). Rules: ADR-0010, `do
 Written 2026-12-01.
 
 **Status: unfinished research.** No Mercedes-Benz document could be found or opened, so no value
-is `spec`. All 17 values are `estimate`. Four of them carry a `ref` to a page that was opened and
-read (`heightBare`, `widthLowBare`, `wellsBare`, `slideWidth`); see "Read this first".
+is `spec`. All 18 values are `estimate`. Five of them carry a `ref` to a page that was opened and
+read (`heightBare`, `widthLowBare`, `wellsBare`, `slideWidth`, `slideHeight`); see "Read this first".
 
 **Tests were not run.** This session had no shell, so `npm test` and `npm run typecheck` have not
 been run on the new profile. Nothing here claims they pass. Run both before merging.
@@ -59,7 +59,7 @@ been run on the new profile. Nothing here claims they pass. Run both before merg
 A URL goes in `ref` only after someone has read the number there. The `ref` on an `estimate` is
 the page where the number was read.
 
-## The 17 values
+## The 18 values
 
 Columns: key; profile value (inches); `source`; confidence; model years; every figure found, with
 its source; and which one the profile uses and why.
@@ -77,6 +77,7 @@ its source; and which one the profile uses and why.
 | `doorOpening` | 61 | estimate | low | n/a | 61" (U1 excerpt, rear door opening). The only figure. Unopened, no `ref`. Measure. |
 | `slideRear` | 114 | estimate | low | n/a | **No source found. Guess.** Worked out from V1's 174" floor, a roughly 10" gap behind the front seats and the 50" opening: 174 - 10 - 50 = 114. The 10" gap is itself a guess. Passenger side. Measure: it decides where a bathroom can go. |
 | `slideWidth` | 50 | estimate, `ref` V1 | medium | not year-checked | **Disagree slightly.** 50" (V1, read, 170" High side door 50" x 72"); 51.5" (U1 excerpt). **Uses 50":** read, and the narrower figure. Measure. |
+| `slideHeight` | 72 | estimate, `ref` V1 | medium | not year-checked | 72" (V1, read, 170" High side door 50" x 72"). One page, so `estimate`. From the steel floor. Measure it. |
 | `floorAboveGround` | 27 | estimate | low | n/a | 27" (R1 excerpt, ground to cargo floor on the 170" high roof; the plan reads it as an unloaded load height). Page not read (403), so no `ref`. Loaded will be lower. Measure, loaded. |
 | `floorRib` | 0.25 | estimate | low | n/a | **No source found. Guess.** Lay a straightedge across two ribs and measure down to the valley. |
 | `buildLength` | 141 | estimate | n/a | n/a | **Design choice, not a published figure.** The cargo floor is 174" long (V1, read; the Transit 148 EL (172.2" floor, 139.5" build) and ProMaster 159 (145.9" floor, 113" build) profiles stop about 33" short of the floor, and 174 - 33 = 141). Do not use 174" here. |
