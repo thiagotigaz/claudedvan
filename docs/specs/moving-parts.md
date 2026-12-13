@@ -101,7 +101,8 @@ of `layout()`:
   driver side on the left (as `RearView`). Nearer boxes are drawn over further ones, by `d0`.
 - It draws the shell outline at the rear door frame (`g.shell`), the floor, and the wheel tubs.
 - It groups boxes into the same areas as `layout()` (bed, under-bed, galley, bathroom, bay), so a
-  click jumps to the same slot.
+  click jumps to the same slot. The wheel wells and the sliding door are left out: the tubs are
+  in the shell, and the door is not furniture seen from behind.
 - Each mover is shifted by `open` (0 to 1), so open drawers stick out towards you, drawn over what
   is behind them.
 
