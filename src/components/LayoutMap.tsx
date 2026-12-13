@@ -1,5 +1,7 @@
-import { memo } from 'react';
+import { memo, useState, type ReactNode } from 'react';
+import { track, viewChangedParams } from '../analytics';
 import type { Project } from '../engine/compose';
+import { elevation, type ElevationArea } from '../engine/elevation';
 import { layout, type Footprint, type FootprintKind } from '../engine/layout';
 import { SLOTS, type Solid, type SolidKind } from '../engine/types';
 
@@ -26,7 +28,7 @@ export function layoutOf(project: Project): Footprint[] {
 }
 
 /** The slot a footprint belongs to, for jumping to it: by kind, else by the module that builds its part. */
-function slotFor(project: Project, f: Footprint): string | undefined {
+function slotFor(project: Project, f: Pick<Footprint, 'kind' | 'part'>): string | undefined {
   const byKind: Partial<Record<FootprintKind, string>> = { bed: 'bed', underbed: 'underbed', galley: 'galley', bathroom: 'bathroom', bay: 'electrical' };
   const k = byKind[f.kind];
   if (k && SLOTS.some((s) => s.id === k)) return k;
@@ -197,12 +199,16 @@ export const unionFrame = (plans: MapPlan[]): Frame => ({
   dBottom: Math.min(...plans.map((p) => p.frame.dBottom)),
 });
 
-/**
- * The build from above, rear doors at the bottom and the driver side on the left, as if you
- * stood behind the van looking forward. Click an area to jump to its slot. Pass a `frame` to
- * draw several maps at one scale.
- */
-export const LayoutMap = memo(function LayoutMap({ project, plan, frame, onPick, title }: { project: Project; plan?: MapPlan; frame?: Frame; onPick?: (slot: string) => void; title?: string }) {
+interface MapProps {
+  project: Project;
+  plan?: MapPlan;
+  frame?: Frame;
+  onPick?: (slot: string) => void;
+  title?: string;
+}
+
+/** The build from above, rear doors at the bottom and the driver side on the left. */
+function AboveMap({ project, plan, frame, onPick, title }: MapProps) {
   const { half, len, fps, detail, dMax, doorLabel, labels, slots, frame: own } = plan ?? planMap(project);
   const f = frame ?? own;
   const Y = (d: number) => f.dTop - d; // drawing d runs up the page; SVG y runs down
@@ -278,5 +284,206 @@ export const LayoutMap = memo(function LayoutMap({ project, plan, frame, onPick,
         {doorLabel && <span><i className="sw lm-sw-slider" /> sliding door</span>}
       </figcaption>
     </figure>
+  );
+}
+
+// ---------- the build from the rear doors ----------
+
+interface HRect {
+  x0: number;
+  x1: number;
+  h0: number;
+  h1: number;
+}
+
+interface RearLabel {
+  id: string;
+  slot?: string;
+  lines: string[];
+  sub?: string;
+  /** anchor x, and the height of the first baseline's line top */
+  x: number;
+  anchor: 'middle' | 'end' | 'start';
+  box: HRect;
+  leader?: [number, number, number, number];
+}
+
+const hhit = (a: HRect, b: HRect) => a.x0 < b.x1 && b.x0 < a.x1 && a.h0 < b.h1 && b.h0 < a.h1;
+const within = (r: HRect, a: HRect) => r.x0 >= a.x0 && r.x1 <= a.x1 && r.h0 >= a.h0 && r.h1 <= a.h1;
+/** A label may sit inside an outline or clear of it, but not across its edge. */
+const crosses = (r: HRect, a: HRect) => hhit(r, a) && !within(r, a) && !within(a, r);
+
+/**
+ * Put each label inside its own area when it fits without crossing another area's outline or
+ * label, else beside the van on the area's side with a leader. Small areas go first.
+ */
+function placeRear(project: Project, areas: ElevationArea[], tubs: HRect[], half: number, top: number): RearLabel[] {
+  const out: RearLabel[] = [];
+  const taken: HRect[] = [];
+  const area = (a: HRect) => (a.x1 - a.x0) * (a.h1 - a.h0);
+  const free = (r: HRect) => !taken.some((t) => hhit(t, r));
+  const clear = (r: HRect, self: string) => areas.every((a) => a.id === self || !crosses(r, a)) && !tubs.some((t) => crosses(r, t));
+  const todo = areas.filter((a) => area(a) >= TINY).sort((a, b) => area(a) - area(b));
+  for (const a of todo) {
+    const bw = a.x1 - a.x0;
+    const bh = a.h1 - a.h0;
+    const cx = (a.x0 + a.x1) / 2;
+    const slot = slotFor(project, a);
+    const sub = `${fmt(bw)} × ${fmt(bh)}`;
+    let placed: RearLabel | undefined;
+
+    const lines = wrap(a.label, Math.max(4, Math.floor((bw - 2 * PAD) / (FS * 0.56))));
+    for (const withSub of a.kind === 'bed' ? [false] : [true, false]) {
+      const w = Math.max(...lines.map((l) => textW(l, FS)), withSub ? textW(sub, SUB) : 0) + 2 * PAD;
+      const h = lines.length * LINE + (withSub ? SUB * 1.3 : 0) + 2 * PAD;
+      if (w > bw || h > bh || lines.length > 2) continue;
+      for (const cy of [a.h0 + bh / 2, a.h1 - h / 2, a.h0 + h / 2]) {
+        const r = { x0: cx - w / 2, x1: cx + w / 2, h0: cy - h / 2, h1: cy + h / 2 };
+        if (!free(r) || !clear(r, a.id)) continue;
+        placed = { id: a.id, slot, lines, sub: withSub ? sub : undefined, x: cx, anchor: 'middle', box: r };
+        break;
+      }
+      if (placed) break;
+    }
+
+    if (!placed) {
+      const sl = wrap(a.label, SIDE_CHARS);
+      const w = Math.max(...sl.map((l) => textW(l, FS)));
+      const h = sl.length * LINE + PAD;
+      const cy = Math.min(Math.max(a.h0 + bh / 2, h), top - h);
+      const first = cx < 0 ? -1 : 1;
+      for (const side of [first, -first]) {
+        const tx = side * (half + 3);
+        for (let i = 0; i < 60 && !placed; i++) {
+          const y = cy + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * LINE * 0.5;
+          if (y - h / 2 < 0 || y + h / 2 > top) continue;
+          const r = side < 0 ? { x0: tx - w - PAD / 2, x1: tx + PAD / 2, h0: y - h / 2, h1: y + h / 2 } : { x0: tx - PAD / 2, x1: tx + w + PAD / 2, h0: y - h / 2, h1: y + h / 2 };
+          if (!free(r)) continue;
+          const ex = side < 0 ? a.x0 + Math.min(2.5, bw / 2) : a.x1 - Math.min(2.5, bw / 2);
+          const ey = Math.min(Math.max(y, a.h0 + Math.min(2, bh / 2)), a.h1 - Math.min(2, bh / 2));
+          placed = { id: a.id, slot, lines: sl, x: tx, anchor: side < 0 ? 'end' : 'start', box: r, leader: [tx - (side * PAD) / 2, y, ex, ey] };
+        }
+        if (placed) break;
+      }
+    }
+    if (placed) {
+      taken.push(placed.box);
+      out.push(placed);
+    }
+  }
+  return out;
+}
+
+/**
+ * The build seen from the open rear doors, driver side on the left: the doorway outline, the
+ * floor and the wheel tubs, each area outlined with its boxes drawn faintly inside. Click an
+ * area to jump to its slot. No hooks, so it can be called directly.
+ */
+export function RearElevation({ project, onPick, title }: { project: Project; onPick?: (slot: string) => void; title?: string }) {
+  const e = elevation(project, 'rear', 0);
+  const { shell, areas } = e;
+  const top = Math.max(...shell.outline.map(([, h]) => h));
+  const half = Math.max(...shell.outline.map(([x]) => Math.abs(x)));
+  const labels = placeRear(project, areas, shell.tubs, half, top);
+  const xL = Math.min(-half - 2, ...labels.map((l) => l.box.x0)) - 1;
+  const xR = Math.max(half + 2, ...labels.map((l) => l.box.x1)) + 1;
+  const yTop = -FS * 2.6;
+  const yBottom = top + FS * 4.4;
+  const Y = (h: number) => top - h; // h runs up the page; SVG y runs down
+  const R = (r: HRect) => ({ x: r.x0, y: Y(r.h1), width: r.x1 - r.x0, height: Math.max(0, r.h1 - r.h0) });
+  const pick = (slot?: string) => (slot && onPick ? () => onPick(slot) : undefined);
+  const bar = 24;
+  const by = Y(0) + FS * 4;
+
+  return (
+    <svg className="lm-svg lm-rear" viewBox={`${xL} ${yTop} ${xR - xL} ${yBottom - yTop}`} role="img" aria-label={title ?? 'Rear view of the build, from the open rear doors'}>
+      <polygon points={shell.outline.map(([x, h]) => `${x},${Y(h)}`).join(' ')} className="ln lm-rear-shell" />
+      {shell.tubs.map((t, i) => <rect key={i} {...R(t)} className="lm-rear-tub" />)}
+
+      {/* areas, in the order given: later ones sit on top */}
+      {areas.map((a) => {
+        const slot = slotFor(project, a);
+        return (
+          <rect key={a.id} data-area={a.id} {...R(a)} className={`lz lz-${a.kind}${slot && onPick ? ' pick' : ''}`} onClick={pick(slot)}>
+            <title>{a.label}</title>
+          </rect>
+        );
+      })}
+      {areas.flatMap((a) => a.boxes.map((b, i) => <rect key={`${a.id}-${i}`} {...R(b)} className={`lm-detail${b.outline ? ' lm-detail-outline' : ''}`} />))}
+
+      <line x1={shell.floor.x0} y1={Y(0)} x2={shell.floor.x1} y2={Y(0)} className="ln lm-rear-floor" />
+
+      {labels.map((l) => (
+        <g key={l.id} className={`lm-label${l.slot && onPick ? ' pick' : ''}`} onClick={pick(l.slot)}>
+          {l.leader && <>
+            <line x1={l.leader[0]} y1={Y(l.leader[1])} x2={l.leader[2]} y2={Y(l.leader[3])} className="ln leader" />
+            <circle cx={l.leader[2]} cy={Y(l.leader[3])} r={0.9} className="leader-dot" />
+          </>}
+          <rect {...R(l.box)} rx={1.2} className="lm-plate" />
+          <text x={l.x} y={Y(l.box.h1) + PAD + FS * 0.9} fontSize={FS} textAnchor={l.anchor} className="tx lm-tx lm-name">
+            {l.lines.map((ln, i) => <tspan key={i} x={l.x} dy={i ? LINE : 0}>{ln}</tspan>)}
+          </text>
+          {l.sub && <text x={l.x} y={Y(l.box.h1) + PAD + FS * 0.9 + (l.lines.length - 1) * LINE + SUB * 1.3} fontSize={SUB} textAnchor="middle" className="tx lm-tx lm-sub">{l.sub}</text>}
+        </g>
+      ))}
+
+      {/* orientation */}
+      <text x={-half} y={yTop + FS * 1.7} fontSize={FS * 0.85} className="tx lm-tx note">Driver</text>
+      <text x={half} y={yTop + FS * 1.7} fontSize={FS * 0.85} textAnchor="end" className="tx lm-tx note">Passenger</text>
+
+      {/* scale bar: two feet, a tick every foot */}
+      <g>
+        <line x1={-half} y1={by} x2={-half + bar} y2={by} className="ln lm-bar" />
+        {[0, 12, 24].map((t) => <line key={t} x1={-half + t} y1={by - 1.6} x2={-half + t} y2={by} className="ln lm-bar" />)}
+        <text x={-half} y={by - 2.4} fontSize={FS * 0.8} textAnchor="middle" className="tx lm-tx note">0</text>
+        <text x={-half + 12} y={by - 2.4} fontSize={FS * 0.8} textAnchor="middle" className="tx lm-tx note">1</text>
+        <text x={-half + bar + 1.5} y={by - 2.4} fontSize={FS * 0.8} className="tx lm-tx note">2 ft</text>
+      </g>
+    </svg>
+  );
+}
+
+function RearMap({ project, onPick, title }: Pick<MapProps, 'project' | 'onPick' | 'title'>) {
+  return (
+    <figure className="lm">
+      <RearElevation project={project} onPick={onPick} title={title} />
+      <figcaption className="lm-legend">
+        <span><i className="sw lm-sw lz-bed" /> bed</span>
+        <span><i className="sw lm-sw lz-underbed" /> under the bed</span>
+        <span><i className="sw lm-sw lz-galley" /> galley, bathroom, other</span>
+        <span><i className="sw lm-sw lz-well" /> wheel well</span>
+        <span>Driver side on the left</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+export type MapView = 'above' | 'rear';
+
+/**
+ * The build from above (rear doors at the bottom, driver side on the left) or, with `tabs`, from
+ * the open rear doors too. Click an area to jump to its slot. Pass a `frame` to draw several
+ * Above maps at one scale. `caption` is drawn under the map and follows the tab.
+ */
+export const LayoutMap = memo(function LayoutMap({ tabs, caption, ...props }: MapProps & { tabs?: boolean; caption?: (view: MapView) => ReactNode }) {
+  const [view, setView] = useState<MapView>('above');
+  if (!tabs) return <AboveMap {...props} />;
+  const choose = (v: MapView) => {
+    if (v === view) return;
+    setView(v);
+    track('setup_view_changed', viewChangedParams(v));
+  };
+  const tabBtn = (v: MapView, label: string, id?: string) => (
+    <button key={v} type="button" role="tab" id={id} aria-selected={view === v} className={view === v ? 'on' : undefined} onClick={() => choose(v)}>{label}</button>
+  );
+  return (
+    <>
+      <div role="tablist" aria-label="Map view" className="lm-tabs">
+        {tabBtn('above', 'Above')}
+        {tabBtn('rear', 'Rear doors', 'lm-tab-rear')}
+      </div>
+      {view === 'above' ? <AboveMap {...props} /> : <RearMap project={props.project} onPick={props.onPick} title={props.title} />}
+      {caption?.(view)}
+    </>
   );
 });

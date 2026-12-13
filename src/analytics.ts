@@ -67,6 +67,11 @@ export function wiringViewedParams(section: '12v' | 'charging' | '120v'): { sect
   return { section };
 }
 
+/** The params of `setup_view_changed`: the map view only (`above` or `rear`). */
+export function viewChangedParams(view: 'above' | 'rear'): { view: string } {
+  return { view };
+}
+
 /** The params of `purchase_recorded`: what kind of purchase and whether it is part of a line. No money, names or notes. */
 export function purchaseRecordedParams(kind: 'plan' | 'other' | 'extra', partial: boolean): { kind: string; partial: 'yes' | 'no' } {
   return { kind, partial: partial ? 'yes' : 'no' };

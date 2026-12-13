@@ -159,6 +159,7 @@ records everything again.
 | `voice_played`, `voice_paused` | Play or pause with Read aloud on | `step_id` |
 | `slider_used` | The bunk slider moves, once per step | `step_id` |
 | `part_slid` | A moving part is tapped in 3D, or "Open all" / "Close all" is pressed (one event for each part that changed) | `mover_kind` (`slab` for the slab, `drawer` for drawers and the fridge tray), `state` (`open` or `closed`, where it is going), `via` (`tap` or `all`) |
+| `setup_view_changed` | The Above / Rear doors tab on the Setup map is changed | `view` (`above` or `rear`) |
 | `purchase_recorded` | A new purchase is saved on Budget (not an edit or a delete) | `kind` (`plan`, `other` or `extra`), `partial` (`yes` or `no`). No money, name, store or note is sent |
 | `compare_opened` | The Compare tab is shown | `source` (`tab`), `builds` (`2` or `3`) |
 | `compare_changed` | A choice in Compare changes | `what` (`build`, `added`, `removed` or `differences`), `build` (`A`, `B` or `C`), `kind` (where a picked build comes from: `current`, `saved` or `sample`), `on` (`yes` or `no`, for `differences`). No build name, id or JSON is sent |

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildsBucket, cleanUrl, orbitParams, purchaseRecordedParams, routeOf, sendMode, slidParams, timingParams, viewportClass, wiringViewedParams } from './analytics';
+import { buildsBucket, cleanUrl, orbitParams, purchaseRecordedParams, routeOf, sendMode, slidParams, timingParams, viewChangedParams, viewportClass, wiringViewedParams } from './analytics';
 
 // analytics.ts keeps its state once turned on, so each test loads a fresh copy
 const load = async () => {
@@ -69,6 +69,13 @@ describe('wiringViewedParams', () => {
   it('is the section and nothing else', () => {
     expect(wiringViewedParams('12v')).toEqual({ section: '12v' });
     expect(Object.keys(wiringViewedParams('120v'))).toEqual(['section']);
+  });
+});
+
+describe('viewChangedParams', () => {
+  it('is the view and nothing else', () => {
+    expect(viewChangedParams('rear')).toEqual({ view: 'rear' });
+    expect(viewChangedParams('above')).toEqual({ view: 'above' });
   });
 });
 
