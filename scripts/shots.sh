@@ -62,6 +62,8 @@ SIZE=390x844 node scripts/shot3d.mjs \
   wiring-phone=wiring sources-phone=sources about-phone=about || status=1
 # A build with a 120V air conditioner and an inverter-charger: shore power in Charging and a 120 V section
 SEED=scripts/shots-shore.json SIZE=390x1600 node scripts/shot3d.mjs wiring-shore-phone=wiring || status=1
+# A build on a portable power station: no battery bank, so a different drawing at 390 px
+SEED=scripts/shots-station.json SIZE=390x1600 node scripts/shot3d.mjs wiring-station-phone=wiring || status=1
 # Budget with purchases, and with the Bought form open on the first line (Save must show, no sideways scroll)
 SEED=scripts/shots-purchases.json SIZE=390x1600 node scripts/shot3d.mjs budget-purchases-phone=budget || status=1
 SEED=scripts/shots-purchases.json SIZE=390x844 node scripts/shot3d.mjs 'budget-form-phone=budget!click:button.boughtbtn' || status=1

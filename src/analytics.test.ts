@@ -67,9 +67,10 @@ describe('cleanUrl', () => {
 });
 
 describe('wiringViewedParams', () => {
-  it('is the section and nothing else', () => {
-    expect(wiringViewedParams('12v')).toEqual({ section: '12v' });
-    expect(Object.keys(wiringViewedParams('120v'))).toEqual(['section']);
+  it('is the section and where it came from, and nothing else', () => {
+    expect(wiringViewedParams('12v', 'diagram')).toEqual({ section: '12v', from: 'diagram' });
+    expect(wiringViewedParams('charging', 'list')).toEqual({ section: 'charging', from: 'list' });
+    expect(Object.keys(wiringViewedParams('120v', 'diagram'))).toEqual(['section', 'from']);
   });
 });
 

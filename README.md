@@ -84,8 +84,10 @@ alone, and a PR that needs more room stops and opens an issue for the owner inst
   circuit is a row with its wire, run length, draw, fuse and voltage drop, and a pip for pass,
   warning or fail. Tap a row for what to write on both ends of the wire, where it runs from, the
   step that pulls it and the limits used. Link: `#wiring`; also on the `wires` and `power-connect`
-  steps. A build without Electrical rough-in shows a one-line note. Code: `src/pages/WiringPage.tsx`,
-  `src/components/OneLine.tsx`, no three.js.
+  steps. A drawing of the parts (boxes and wires, colour plus ✓ ▲ ✕ for status) sits above the
+  rows; a tap on a box or a wire scrolls to its part of the rows and opens it. A build without
+  Electrical rough-in shows a one-line note. Code: `src/pages/WiringPage.tsx`,
+  `src/components/OneLine.tsx`, `src/components/WiringDiagram.tsx`, no three.js.
 - **Cut list**: every part with its size, and how the cuts pack onto boards.
 - **Budget**: the shopping list, priced from the catalog, grouped by phase or category.
 - **Tools**: every tool your build's steps call for, by kind (cutting, drilling, measuring, the van's
@@ -150,7 +152,7 @@ records everything again.
 | `module_changed` | A part of the build is swapped on Setup | `slot`, `from_option`, `to_option` |
 | `finish_changed` | A finish material is picked on Setup | `group`, `material` |
 | `setup_section_opened` | A Setup section opens | `section` |
-| `wiring_viewed` | A Wiring section is opened or its segment tapped | `section` (`12v`, `charging`, `120v`) |
+| `wiring_viewed` | A Wiring section is opened or its segment tapped, or a box or wire of the drawing is tapped | `section` (`12v`, `charging`, `120v`), `from` (`diagram`, `list`) |
 | `build_step_viewed` | You stop on a Build step for 1.5 s | `step_index`, `step_id`, `phase`, `method` (`arrow`, `key`, `picker`, `link` or `play`) |
 | `model_orbited` | First drag of the 3D view on a step | `step_id` |
 | `page_timing` | Once per page load, when gtag.js loads | `page`, `fcp_ms`, `lcp_ms`, `content_ms` (Build), `first_3d_ms` (Build), `js_kb`, `net`. Values are whole numbers; a value the browser doesn't report is left out |
