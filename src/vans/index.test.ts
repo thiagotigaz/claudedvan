@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { VANS, vanGroups } from '.';
 import type { Paint } from '../engine/types';
-import { FORD_TRANSIT_PAINTS } from './paints';
+import { FORD_TRANSIT_PAINTS, MERCEDES_SPRINTER_PAINTS } from './paints';
 
 describe('van picker fields', () => {
   it('every van has a make, a roof and a positive wheelbase', () => {
@@ -49,6 +49,7 @@ describe('vanGroups', () => {
 describe('van paints', () => {
   const lists: [string, Paint[]][] = [
     ['FORD_TRANSIT_PAINTS', FORD_TRANSIT_PAINTS],
+    ['MERCEDES_SPRINTER_PAINTS', MERCEDES_SPRINTER_PAINTS],
     ...VANS.filter((v) => v.paints).map((v): [string, Paint[]] => [v.id, v.paints ?? []]),
   ];
 
@@ -80,9 +81,24 @@ describe('van paints', () => {
     }
   });
 
-  it('vans from other makers have no paint list until a maker document is read', () => {
-    for (const v of VANS.filter((v) => v.make !== 'Ford')) {
+  it('the Mercedes-Benz Sprinter list has 23 colours, Arctic White first', () => {
+    expect(MERCEDES_SPRINTER_PAINTS).toHaveLength(23);
+    expect(MERCEDES_SPRINTER_PAINTS[0].code).toBe('9147');
+    expect(MERCEDES_SPRINTER_PAINTS[0].name).toBe('Arctic White');
+  });
+
+  it('every Mercedes-Benz van uses the Sprinter list', () => {
+    const sprinters = VANS.filter((v) => v.make === 'Mercedes-Benz');
+    expect(sprinters.length).toBeGreaterThan(0);
+    for (const v of sprinters) {
+      expect(v.paints, v.id).toEqual(MERCEDES_SPRINTER_PAINTS);
+    }
+  });
+
+  it('Ram vans have no paint list until a Ram document with codes and years is read', () => {
+    for (const v of VANS.filter((v) => v.make === 'Ram')) {
       expect(v.paints, v.id).toBeUndefined();
     }
   });
+
 });

@@ -244,6 +244,9 @@ used only for a code whose name a Ford document gives, never as the list of colo
 - **Sprinter and ProMaster:** only paint supplier pages were found, which mix markets. Their lists
   stay empty until a maker's order guide is read (a `research` follow-up issue). With an empty list,
   Setup says "No maker colours for this van yet" and the steel keeps today's grey.
+  Update: the Sprinter list now exists, from Mercedes-Benz USA's dealer ordering guides
+  ([`docs/vans/sprinter-paints.md`](../vans/sprinter-paints.md)). The ProMaster list is still empty
+  ([`docs/vans/promaster-paints.md`](../vans/promaster-paints.md)).
 - **The family sample:** the owner has no van yet (2026-12-03), so FS-11 sets the family sample's
   `finishes.exterior` to `factory/YZ`, Oxford White, Ford's standard Transit colour. It is a sample
   choice, and the recipe's note says so. When the owner buys a van, its colour replaces it. Nothing

@@ -1,4 +1,5 @@
 import type { VanProfile } from '../engine/types';
+import { MERCEDES_SPRINTER_PAINTS } from './paints';
 
 /**
  * Mercedes-Benz Sprinter 144" wheelbase, standard roof, cargo van (VS30, 2019 and later). Single rear wheel. Bare steel numbers.
@@ -19,6 +20,7 @@ export const sprinter144sr: VanProfile = {
   make: 'Mercedes-Benz',
   wheelbase: 144,
   roof: 'Standard roof',
+  paints: MERCEDES_SPRINTER_PAINTS,
   name: 'Mercedes-Benz Sprinter 144 standard roof',
   blurb: 'Cargo van (VS30, 2019 and later), 144" wheelbase, standard roof, single rear wheel. Years were not checked one by one; the main source says its figures are unchanged since 2022. About 68" of headroom inside, so nobody stands up comfortably, and only about 70" wide and about 133" of floor. The sample build\'s bunk, overhead cabinets and roof gear will not all fit; the checks say what does not. No value comes from a Mercedes document yet: every number is an estimate, and about half of them are guesses.',
   params: {

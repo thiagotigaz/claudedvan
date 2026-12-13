@@ -1,4 +1,5 @@
 import type { VanProfile } from '../engine/types';
+import { MERCEDES_SPRINTER_PAINTS } from './paints';
 
 /**
  * Mercedes-Benz Sprinter 170" wheelbase, extended body (170 EXT), high roof, cargo van,
@@ -21,6 +22,7 @@ export const sprinter170exthr: VanProfile = {
   make: 'Mercedes-Benz',
   wheelbase: 170,
   roof: 'Extended high roof',
+  paints: MERCEDES_SPRINTER_PAINTS,
   name: 'Mercedes Sprinter 170 extended high roof',
   blurb: 'Cargo van, 170\" wheelbase with the extended body, high roof only, 2019 and later (VS30). No Mercedes document has been read: every value is an estimate, from one third-party site and search excerpts. About 15 inches more floor behind the rear wheels than the regular 170, so a 189\" cargo floor, 70\" wide.',
   params: {
