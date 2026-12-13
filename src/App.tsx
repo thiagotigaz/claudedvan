@@ -18,7 +18,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import type { Recipe } from './engine/types';
 import { RECIPES } from './recipes';
 import { SetupPage } from './pages/SetupPage';
-import { ExplorePage } from './pages/ExplorePage';
+import { isExploreHash, pageFromHash } from './nav';
 import type { CardKind, ExploreCard } from './gallery/explore';
 // BuildPage has no three.js in it: the 3D is its own lazy chunk, which starts downloading when the Build page opens
 import { BuildPage, loadBuild3D } from './pages/BuildPage';
@@ -45,7 +45,6 @@ const AboutPage = lazy(() => loadAbout().then((m) => ({ default: m.AboutPage }))
 const PAGES = [
   { id: 'build', label: 'Build' },
   { id: 'setup', label: 'Setup' },
-  { id: 'explore', label: 'Explore' },
   { id: 'drawings', label: 'Drawings' },
   { id: 'wiring', label: 'Wiring' },
   { id: 'cutlist', label: 'Cut list' },
@@ -57,20 +56,12 @@ const PAGES = [
 ] as const;
 type PageId = (typeof PAGES)[number]['id'];
 
-// On a phone the page links become four tabs and a "More" sheet (order as in the spec, not PAGES order)
+// On a phone the page links become four tabs (Build, Setup, Drawings, Budget) and a "More" sheet (order as in the spec, not PAGES order)
 const pageById = (id: PageId) => PAGES.find((p) => p.id === id)!;
-const PHONE_TABS = (['build', 'setup', 'explore', 'budget'] as const).map(pageById);
-const MORE = (['drawings', 'wiring', 'cutlist', 'tools', 'parts', 'sources', 'about'] as const).map(pageById);
+const PHONE_TABS = (['build', 'setup', 'drawings', 'budget'] as const).map(pageById);
+const MORE = (['wiring', 'cutlist', 'tools', 'parts', 'sources', 'about'] as const).map(pageById);
 
-const fromHash = (intro = false): PageId => {
-  const id = window.location.hash.replace('#', '').split('/')[0];
-  if (id === '3d') return 'build';
-  // a share link opens on Setup, where the shared build is shown
-  if (id === 'share') return 'setup';
-  // a first visit with no hash starts on Setup, at the "Pick your van" step
-  if (intro && id === '') return 'setup';
-  return PAGES.some((p) => p.id === id) ? (id as PageId) : 'build';
-};
+const fromHash = (intro = false): PageId => pageFromHash(window.location.hash, intro);
 
 /** `localStorage`, or null where even reading the property throws (storage blocked). */
 function local(): Storage | null {
@@ -106,7 +97,26 @@ function readShare(hash: string): { shared: Recipe | null; error: string | null;
 /** Swap the long share hash for #setup, so a reload or another page's own hash writes don't read it again. */
 const clearShareHash = () => window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#setup`);
 
+/**
+ * `#explore` opens Setup on the "Start from a sample" fold: open it for good (the same key the fold
+ * stores) and swap the hash for #setup, so a reload stays on Setup. Safe to run twice.
+ */
+function openCardsFold() {
+  try {
+    local()?.setItem('camper-workbench.setup.open', JSON.stringify('sample'));
+  } catch {
+    // storage full or blocked: the fold still opens through `cardsFocus`
+  }
+  window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#setup`);
+}
+
 export function App() {
+  // An old #explore link: read before anything below rewrites the hash. It is a pure read, so it survives StrictMode's double initializers.
+  const [cardsFocus, setCardsFocus] = useState(() => (isExploreHash(window.location.hash) ? 1 : 0));
+  // ... and the redirect itself, before the first render: no "Pick your van" intro (a hash already means it is no first visit), no settle()
+  useState(() => {
+    if (isExploreHash(window.location.hash)) openCardsFold();
+  });
   // read before the persistence effect below saves the sample build, which would hide that this is a first visit
   const [firstVisit] = useState(() => {
     const storage = local();
@@ -186,7 +196,7 @@ export function App() {
     },
     [previewing, apply, settle],
   );
-  // A card looked at (on Setup or Explore) is shown the same way, read-only. `opened` remembers which card, for
+  // A card looked at (on Setup) is shown the same way, read-only. `opened` remembers which card, for
   // as long as `shared` is still that card's build (a share link or "Back to my build" clears it).
   const [opened, setOpened] = useState<{ recipe: Recipe; kind: CardKind; id: string } | null>(null);
   const fromCard = opened && opened.recipe === shared ? opened : null;
@@ -195,7 +205,7 @@ export function App() {
     setOpened({ recipe: card.recipe, kind: card.kind, id: card.id });
   }, []);
   // "Use this build" adds the shared build and opens it; the visitor's own builds stay. For a card
-  // from Explore it reads "Start from this build", and the new build opens on Setup.
+  // from the gallery it reads "Start from this build", and the new build opens on Setup.
   const keepShared = () => {
     if (!shared) return;
     const replace = fresh.current === true;
@@ -251,7 +261,7 @@ export function App() {
       commitPurchases(keepAfterDelete(latestPurchases.current, r.build.id));
     }, setRemoved),
   );
-  // The active build's purchases: none while a shared or Explore build is only being previewed.
+  // The active build's purchases: none while a shared or gallery build is only being previewed.
   const purchases = purchasesFor(purchasesStore, activeBuild(store).id, previewing);
   const setPurchases = useCallback(
     (list: Purchase[]) => {
@@ -444,6 +454,14 @@ export function App() {
         setPage('setup');
         return;
       }
+      // an old #explore link: Setup, with the "Start from a sample" fold open and in view, and #setup in the address
+      if (isExploreHash(window.location.hash)) {
+        openCardsFold();
+        setIntro(false);
+        setCardsFocus((n) => n + 1);
+        setPage('setup');
+        return;
+      }
       setPage(fromHash(intro));
       if (window.location.hash.startsWith('#build/')) setBuildHash(window.location.hash);
     };
@@ -540,12 +558,12 @@ export function App() {
           recipe={viewing}
           setRecipe={edit}
           cards={{ open: openCard, start: startCard, keep: keepShared, viewing: fromCard }}
+          focus={cardsFocus}
           project={project}
           readOnly={previewing}
           my={{ store, purchases: purchasesStore, removed, saving: saving && purchasesSaving, open: openBuild, duplicate: copyBuild, remove: deleteBuild, undo: undoDelete, create: newBuild, addFromFile }}
         />
       )}
-      {page === 'explore' && <ExplorePage onOpen={openCard} viewing={fromCard} />}
       <Suspense fallback={<p className="pageloading muted">Loading…</p>}>
         {page === 'drawings' && <DrawingsPage project={project} />}
         {page === 'cutlist' && <CutListPage project={project} />}

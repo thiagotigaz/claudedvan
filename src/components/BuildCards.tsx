@@ -54,8 +54,6 @@ export interface CardProps {
   card: ExploreCard;
   /** the card being looked at */
   open: boolean;
-  /** the page the card is on: Setup is not linked from its own "Showing now" line */
-  page?: 'explore' | 'setup';
   onOpen: (card: ExploreCard) => void;
   /** "Start from this" shows only when this is given */
   onStart?: (card: ExploreCard) => void;
@@ -66,7 +64,7 @@ export interface CardProps {
 }
 
 /** A build card: what the build is and costs, then "Look around" and, where offered, "Start from this". */
-export function Card({ card, open, page = 'explore', onOpen, onStart, startDisabled = false, startTitle, current = false }: CardProps) {
+export function Card({ card, open, onOpen, onStart, startDisabled = false, startTitle, current = false }: CardProps) {
   const { ref, facts } = useFacts(card);
   const r = card.recipe;
   return (
@@ -102,15 +100,7 @@ export function Card({ card, open, page = 'explore', onOpen, onStart, startDisab
       </div>
       {open && (
         <p className="xnow small">
-          {page === 'setup' ? (
-            <>
-              Showing now, read-only. See it on <a href="#build">Build</a> or <a href="#budget">Budget</a>, or start from it.
-            </>
-          ) : (
-            <>
-              Showing now, read-only. See it on <a href="#build">Build</a>, <a href="#setup">Setup</a> or <a href="#budget">Budget</a>.
-            </>
-          )}
+          Showing now, read-only. See it on <a href="#build">Build</a> or <a href="#budget">Budget</a>, or start from it.
         </p>
       )}
     </div>

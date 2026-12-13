@@ -849,9 +849,7 @@ button.danger { border-color: var(--fail); color: var(--fail); }
 }
 /* ---------- end tools page ---------- */
 
-/* ---------- explore page ---------- */
-/* one column no wider than the screen: the van names in the filter would push it past a phone's width */
-.page.explore { grid-template-columns: minmax(0, 1fr); }
+/* ---------- build cards ---------- */
 .xfilter { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
 .xfilter select { max-width: 100%; min-width: 0; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-weight: 400; }
 .xcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; align-items: start; }
@@ -867,11 +865,10 @@ button.danger { border-color: var(--fail); color: var(--fail); }
 .xfacts .mono { font-weight: 600; }
 .xcredit { font-size: 12.5px; font-style: italic; color: var(--muted); }
 .xnow { padding: 0 14px 12px; color: var(--muted); }
-.xempty { padding: 24px 0; }
 @media (max-width: 640px) {
   .xcards { grid-template-columns: 1fr; }
 }
-/* ---------- end explore page ---------- */
+/* ---------- end build cards ---------- */
 
 /* ---------- phone touch targets (spec 3.1): 16px fields so iOS does not zoom on focus, 44px taps ---------- */
 @media (max-width: 700px) {

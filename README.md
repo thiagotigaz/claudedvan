@@ -61,6 +61,11 @@ alone, and a PR that needs more room stops and opens an issue for the owner inst
 - **Setup**: a first-time visitor starts on a "Pick your van" step, then sees the full page. Pick a sample, a van, and a module per slot, then the colours and finishes of the walls, cabinets and the rest (paint, stain, clear coat; the van's own paint for the outside). Each option shows how the whole build's
   price changes with it. Open a module's options to change its dimensions. Copy the build as JSON, or
   paste one in to load it. Your build is saved in this browser.
+  **Builds to start from:** the "Start from a build" fold shows cards, the gallery builds the owner
+  picked (`src/gallery/`) and then the samples, with a van filter. Each card shows the van, price,
+  seats and how many it sleeps; "Look around" opens the build read-only on every page and "Start
+  from this" adds it to your builds. The old link `#explore` opens the cards. To get a build of
+  yours in the gallery, use "Submit to the gallery" (see [Adding a gallery build](#adding-a-gallery-build)).
   **Compare builds:** the Compare tab shows two or three builds side by side (yours, your other
   saved builds or the samples): what each one costs, what only one of them has, and what differs.
   "Only what differs" is on at first, and your choices are kept in this browser.
@@ -74,11 +79,6 @@ alone, and a PR that needs more room stops and opens an issue for the owner inst
   purchase refuses the whole file. Files up to 4 MB open. Budget reminds you to download a build
   with purchases once it has not been downloaded for 14 days (the day is kept in this browser).
   Code: `src/builds/file.ts`.
-- **Explore**: builds to start from, by van: the gallery the owner picked (`src/gallery/`), then the
-  samples. Each card shows the van, price, seats and how many it sleeps; the family sample is "The
-  owner's own build". Open a card to look at the build read-only on every page, then "Start from
-  this build" adds it to your builds. Link: `#explore`. To get a build of yours on Explore, use
-  "Submit to the gallery" on Setup (see [Adding a gallery build](#adding-a-gallery-build)).
 - **Drawings**: dimensioned side, rear, top, corner and floor drawings of the lifting-bunk bed.
 - **Wiring**: the build's one-line diagram as a tree of 12 V, Charging and 120 V parts. Every
   circuit is a row with its wire, run length, draw, fuse and voltage drop, and a pip for pass,
@@ -139,13 +139,13 @@ records everything again.
 |---|---|---|
 | `van_selected` | A van is picked | `van_id`, `make`, `source` (`picker` or `setup`) |
 | `sample_selected` | "Start from this" on a sample card, on Setup | `sample_id` |
-| `build_created` | A build is added: "Start from this" on a sample or gallery card on Setup, "Use this build" on a shared build, "Start from this build" on a card from Explore, "New build", Duplicate or "Open a file" in My builds (one event per build in the file) | `source` (`sample`, `share`, `gallery`, `new`, `copy` or `file`) |
+| `build_created` | A build is added: "Start from this" on a sample or gallery card on Setup, "Use this build" on a shared build, "Start from this build", "New build", Duplicate or "Open a file" in My builds (one event per build in the file) | `source` (`sample`, `share`, `gallery`, `new`, `copy` or `file`) |
 | `build_switched` | Another build is opened in My builds | |
 | `build_deleted` | A build is deleted in My builds and not undone (sent when the 10 s Undo closes) | |
 | `build_file_downloaded` | "Download" or "Download all" in My builds, or "Download" in Budget's reminder | `count` (builds in the file) |
 | `build_file_opened` | A file is picked with "Open a file" | `valid` (`yes` if its builds were added, else `no`), `count` (builds added) |
-| `gallery_build_opened` | "Look around" on a card, on Setup or Explore | `build_id` (the gallery or sample id), `kind` (`gallery` or `sample`) |
-| `explore_filtered` | The van filter on Explore or in Setup's "Start from a build" fold changes | `van_id` (`all` for all vans) |
+| `gallery_build_opened` | "Look around" on a card on Setup | `build_id` (the gallery or sample id), `kind` (`gallery` or `sample`) |
+| `explore_filtered` | The van filter in Setup's "Start from a build" fold changes | `van_id` (`all` for all vans) |
 | `gallery_submit_clicked` | "Submit to the gallery" is pressed on Setup | `van_id`, `link_in_body` (`no` when the link was too long and went to the clipboard) |
 | `module_changed` | A part of the build is swapped on Setup | `slot`, `from_option`, `to_option` |
 | `finish_changed` | A finish material is picked on Setup | `group`, `material` |
@@ -183,12 +183,12 @@ src/engine/    types, compose (recipe to project), layout (top-down footprints),
 src/vans/      one file per van model: bare shell dimensions
 src/modules/   one file per module: options, geometry, steps, parts, shopping list
 src/recipes/   sample builds
-src/gallery/   builds the owner picked for Explore, one file each, checked and composed by gallery.test.ts
+src/gallery/   builds the owner picked, shown as cards on Setup, one file each, checked and composed by gallery.test.ts
 src/finishes/  finish groups' materials, palette and resolve (pure logic, no React)
 src/model/     geometry of the bunk bed and the shell, used by the modules and the drawings
 src/scene/     3D components
 src/views/     2D drawing views
-src/pages/     Build, Setup, Explore, Drawings, Cut list, Budget, Sources
+src/pages/     Build, Setup, Drawings, Cut list, Budget, Sources
 data/          catalog*.csv (prices, shared, one file per area), purchases.csv (what this build has bought)
 ```
 

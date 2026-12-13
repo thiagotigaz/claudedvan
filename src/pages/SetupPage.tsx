@@ -249,7 +249,7 @@ function useMedia(query: string) {
   return on;
 }
 
-export function SetupPage({ recipe, setRecipe, cards, project, my, readOnly = false }: { recipe: Recipe; setRecipe: (r: Recipe) => void; cards: CardsApi; project: Project; my: MyBuildsApi; readOnly?: boolean }) {
+export function SetupPage({ recipe, setRecipe, cards, focus = 0, project, my, readOnly = false }: { recipe: Recipe; setRecipe: (r: Recipe) => void; cards: CardsApi; focus?: number; project: Project; my: MyBuildsApi; readOnly?: boolean }) {
   const [json, setJson] = useState('');
   const [msg, setMsg] = useState('');
   const [mode, setMode] = useStored<'pick' | 'compare'>('camper-workbench.setup.mode', 'pick');
@@ -340,6 +340,14 @@ export function SetupPage({ recipe, setRecipe, cards, project, my, readOnly = fa
       scrollTo(`fold-${id}`);
     }
   }, [openFold, setOpenFold]);
+  // An old #explore link (App bumps `focus`): open the cards' fold and bring it into view, on load and on a hashchange while here
+  useEffect(() => {
+    if (!focus) return;
+    setMode('pick');
+    setOpenFold('sample');
+    scrollTo('fold-sample');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus]);
   const toggleSlot = useCallback((slot: string) => setOpenSlot((o) => (o === slot ? null : slot)), []);
   // a click on the floor plan opens the slot's section and the slot, and scrolls to it
   const jump = useCallback((slot: string) => {
@@ -448,7 +456,7 @@ export function SetupPage({ recipe, setRecipe, cards, project, my, readOnly = fa
             </label>
           )}
           {cardList.length === 0 ? (
-            <p className="xempty muted">No builds for this van yet. Submit yours with "Submit to the gallery" under My builds, share and save.</p>
+            <p className="muted" style={{ padding: '24px 0' }}>No builds for this van yet. Submit yours with "Submit to the gallery" under My builds, share and save.</p>
           ) : (
             <div className="xcards">
               {cardList.map((c) => {
@@ -457,7 +465,6 @@ export function SetupPage({ recipe, setRecipe, cards, project, my, readOnly = fa
                   <Card
                     key={keyOf(c)}
                     card={c}
-                    page="setup"
                     open={viewed}
                     current={c.kind === 'sample' && c.id === recipe.id}
                     onOpen={lookAround}
@@ -565,7 +572,7 @@ export function SetupPage({ recipe, setRecipe, cards, project, my, readOnly = fa
       id: 'share',
       title: 'My builds, share and save',
       summary: `${plural(my.store.builds.length, 'build')} · ${recipe.contingency}% spare money`,
-      guide: 'Every build you start is kept here. Open one to work on it; every page shows the open one. Download saves a build as a file, finished steps and swapped parts included; Open a file adds it here or in another browser. Below, copy a link anyone can open, submit the build to the Explore gallery, or copy the JSON and paste one to load it. A link carries the build, its colours and swapped parts. Your finished steps stay here.',
+      guide: 'Every build you start is kept here. Open one to work on it; every page shows the open one. Download saves a build as a file, finished steps and swapped parts included; Open a file adds it here or in another browser. Below, copy a link anyone can open, submit the build to the gallery, or copy the JSON and paste one to load it. A link carries the build, its colours and swapped parts. Your finished steps stay here.',
       body: (
         <>
           <MyBuilds my={my} recipe={recipe} project={project} readOnly={readOnly} />
