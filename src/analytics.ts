@@ -64,9 +64,9 @@ export function track(event: string, params: Params = {}) {
   gtag('event', event, { ...out, page_location, ...(mode === 'debug' ? { debug_mode: true } : {}) });
 }
 
-/** The params of `wiring_viewed`: the section only (`12v`, `charging` or `120v`). */
-export function wiringViewedParams(section: '12v' | 'charging' | '120v'): { section: string } {
-  return { section };
+/** The params of `wiring_viewed`: the section (`12v`, `charging` or `120v`) and where it came from (a tap on the `diagram` or the `list`). */
+export function wiringViewedParams(section: '12v' | 'charging' | '120v', from: 'diagram' | 'list'): { section: string; from: string } {
+  return { section, from };
 }
 
 /** The params of `setup_view_changed`: the map view only (`above` or `rear`). */

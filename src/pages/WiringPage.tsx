@@ -1,9 +1,20 @@
 import { useRef, type MouseEvent } from 'react';
 import type { Project } from '../engine/compose';
-import { OneLineView, isEmptyOneLine, wiringSections, type WiringSection } from '../components/OneLine';
+import { OneLineView, isEmptyOneLine, openPart, wiringSections, type PartTarget, type WiringSection } from '../components/OneLine';
+import { WiringDiagram } from '../components/WiringDiagram';
 import { track, wiringViewedParams } from '../analytics';
 
 const SEGMENT: Record<WiringSection, string> = { '12v': '12 V', charging: 'Charging', '120v': '120 V' };
+
+/**
+ * A tap on the drawing: open that part of the cards and count it as `from: 'diagram'`. The section goes into `sent`
+ * first, so the row that opens does not also count as a `list` view.
+ */
+export function tapDiagram(target: PartTarget, sent: Set<WiringSection>, doc: Document = document): void {
+  sent.add(target.section);
+  openPart(target, doc);
+  track('wiring_viewed', wiringViewedParams(target.section, 'diagram'));
+}
 
 /**
  * The one-line diagram of the build (docs/specs/wiring-and-safety.md §9): the 12 V, Charging and 120 V parts,
@@ -33,7 +44,7 @@ export function WiringPage({ project }: { project: Project }) {
       if (sent.current.has(s)) return;
       sent.current.add(s);
     }
-    track('wiring_viewed', wiringViewedParams(s));
+    track('wiring_viewed', wiringViewedParams(s, 'list'));
   };
   const jump = (e: MouseEvent, s: WiringSection) => {
     // The page address is the route, so scroll to the section instead of changing the hash.
@@ -48,6 +59,7 @@ export function WiringPage({ project }: { project: Project }) {
       <p className="lede">
         Every circuit of the build, from the battery out. Tap a row for what to write on both ends of the wire, where it runs and the step that pulls it.
       </p>
+      <WiringDiagram oneLine={oneLine} power={project.power} onTap={(t) => tapDiagram(t, sent.current)} />
       <nav className="wseg" aria-label="Wiring sections">
         {sections.map((s) => (
           <a key={s} href="#wiring" onClick={(e) => jump(e, s)}>{SEGMENT[s]}</a>

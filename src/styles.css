@@ -942,7 +942,30 @@ button.danger { border-color: var(--fail); color: var(--fail); }
 .wgrid { display: grid; gap: 18px; align-items: start; min-width: 0; }
 .wcol { display: grid; gap: 18px; min-width: 0; }
 .wsec { scroll-margin-top: 8px; min-width: 0; }
-.wsub-h { text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px; }
+.wsub-h { text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px; scroll-margin-top: 8px; }
+/* the wiring drawing (spec wiring-diagram §5-§8): surfaces are filled, status is the stroke, text is --ink */
+.wd { max-width: 720px; margin: 0 auto; min-width: 0; }
+.wd svg { display: block; max-width: 100%; height: auto; }
+.wd a { cursor: pointer; text-decoration: none; }
+.wd a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.wd a:focus-visible rect { stroke: var(--ink); stroke-width: 4; }
+.wd a:focus-visible .wd-hit { stroke: var(--ink); stroke-opacity: 0.2; }
+.wd-box rect { fill: var(--surface); stroke-width: 2; }
+.wd-box.wd-ok rect { stroke: var(--ok); }
+.wd-box.wd-warn rect { stroke: var(--warn); }
+.wd-box.wd-fail rect { stroke: var(--fail); }
+.wd-box.wd-dashed rect { stroke-dasharray: 6 4; }
+.wd text { fill: var(--ink); }
+.wd .wd-mark { font-weight: 700; }
+.wd-ok .wd-mark { fill: var(--ok); }
+.wd-warn .wd-mark { fill: var(--warn); }
+.wd-fail .wd-mark { fill: var(--fail); }
+.wd-hit { fill: none; stroke: transparent; stroke-width: 44; stroke-linejoin: round; pointer-events: stroke; }
+.wd-line { fill: none; stroke: var(--ink); stroke-opacity: 0.6; stroke-width: 2; pointer-events: none; }
+.wd-line.wd-warn { stroke: var(--warn); stroke-opacity: 1; stroke-width: 3; }
+.wd-line.wd-fail { stroke: var(--fail); stroke-opacity: 1; stroke-width: 3; }
+.wd-line.wd-ac { stroke-dasharray: 2 4; }
+.wd-wlabel { paint-order: stroke; stroke: var(--bg); stroke-width: 3; stroke-linejoin: round; pointer-events: none; }
 .wbox { margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow-wrap: anywhere; }
 .wtree { list-style: none; margin: 0; padding: 0 0 0 12px; border-left: 2px solid var(--line); display: grid; gap: 6px; min-width: 0; }
 .wrow { min-width: 0; }
@@ -975,6 +998,12 @@ button.danger { border-color: var(--fail); color: var(--fail); }
   .wseg { display: none; }
   .wgrid { grid-template-columns: 1fr 1fr; }
   .wrow, .wdet, .wsec { break-inside: avoid; }
+  /* the drawing in black on its own page; the ✓ ▲ ✕ marks stay, so status does not depend on colour */
+  .wd { break-after: page; break-inside: avoid; }
+  .wd-box rect { fill: #fff; stroke: #000; }
+  .wd text, .wd .wd-mark { fill: #000; }
+  .wd-line, .wd-line.wd-warn, .wd-line.wd-fail { stroke: #000; stroke-opacity: 1; }
+  .wd-wlabel { stroke: #fff; }
 }
 
 /* ---------- purchases on Budget: the Bought form in the card, purchase rows, status, Undo bar (spec purchase-tracker 6.1) ---------- */

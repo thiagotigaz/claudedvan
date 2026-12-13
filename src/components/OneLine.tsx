@@ -21,6 +21,37 @@ const FROM: Record<Branch['from'], string> = {
 
 const num = (n: number) => String(Math.round(n * 10) / 10);
 
+/** The "Fuse block (N)" heading: the drawing's fuse block box scrolls to it. */
+export const FUSE_BLOCK_ID = 'wiring-fuse-block';
+
+/** Where a tap on the drawing goes: an element id, a card (`data-run`), and whether to open a row of the group. */
+export interface PartTarget {
+  section: WiringSection;
+  hashId: string;
+  run?: string;
+  /** a group (the fuse block list, the 120 V section): open its worst row, or the first */
+  rows?: boolean;
+}
+
+/**
+ * Scrolls to a part of the cards and opens it, without touching the URL hash. A card opens itself; a group
+ * opens its worst row (a failing one, then a warning, then the first). `doc` is a parameter so a test can pass a stub.
+ */
+export function openPart(target: PartTarget, doc: Document = document): void {
+  const card = target.run ? doc.querySelector(`[data-run="${target.run}"]`) : null;
+  const el = card ?? doc.getElementById(target.hashId) ?? doc.getElementById(`wiring-${target.section}`);
+  if (!el) return;
+  if (card) {
+    if ('open' in card) (card as HTMLDetailsElement).open = true;
+  } else if (target.rows) {
+    // the fuse block heading has its rows in the list after it; the 120 V section holds its own
+    const scope = el.querySelector('details') ? el : el.nextElementSibling;
+    const row = scope?.querySelector('details.fail') ?? scope?.querySelector('details.warn') ?? scope?.querySelector('details');
+    if (row && 'open' in row) (row as HTMLDetailsElement).open = true;
+  }
+  el.scrollIntoView({ block: 'start' });
+}
+
 const PIP: Record<BranchStatus['status'], { mark: string; text: string }> = {
   ok: { mark: '✓', text: 'passes' },
   warn: { mark: '▲', text: 'warning' },
@@ -111,7 +142,7 @@ export function OneLineView({ oneLine, station, onOpen }: { oneLine: OneLineData
           {oneLine.feeders.length > 0 && <Rows rows={oneLine.feeders} onOpen={() => onOpen('12v')} />}
           {oneLine.dc.length > 0 && (
             <>
-              <h3 className="wsub-h small muted">Fuse block ({oneLine.dc.length})</h3>
+              <h3 id={FUSE_BLOCK_ID} className="wsub-h small muted">Fuse block ({oneLine.dc.length})</h3>
               <Rows rows={oneLine.dc} onOpen={() => onOpen('12v')} />
             </>
           )}
