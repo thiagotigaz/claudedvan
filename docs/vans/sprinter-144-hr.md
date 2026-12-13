@@ -4,8 +4,8 @@ Profile: `src/vans/sprinter-144-hr.ts` (`sprinter-144-hr`). Rules: ADR-0010, `do
 Written 2026-12-01. Same layout as `docs/vans/promaster-159-hr.md` and `docs/vans/transit-148-lr.md`.
 
 **Status: unfinished research.** No Mercedes-Benz document could be read, so no value is `spec`.
-All 17 values are `estimate`. Four of them carry a `ref` to a page that was opened and read
-(`heightBare`, `widthLowBare`, `wellsBare`, `slideWidth`); see "Read this first". Nothing is
+All 18 values are `estimate`. Five of them carry a `ref` to a page that was opened and read
+(`heightBare`, `widthLowBare`, `wellsBare`, `slideWidth`, `slideHeight`); see "Read this first". Nothing is
 `measured`.
 
 ## Scope
@@ -72,7 +72,7 @@ the fetch returned. Anything else is labeled.
 A URL goes in `ref` only after someone has read a number there. The `ref` on an `estimate` is the
 page where the number was read, even when the page rounds it (the `note` says so).
 
-## The 17 values
+## The 18 values
 
 Columns: key; profile value (inches); `source`; confidence in the profile value; model years; every
 figure found, with its source; and which one the profile uses and why. Confidence: **medium** = a
@@ -92,6 +92,7 @@ source or a figure read for a different thing. **guess** = no source.
 | `doorOpening` | 61.2 | estimate | medium | not stated | 61.2" "door width, rear" (R1 excerpt); 61" (U1 excerpt, "door opening width, rear"). Close. **Used: 61.2.** Probably the width at the widest point of the opening. Excerpts only, so no `ref`. Measure it. |
 | `slideRear` | 80 | estimate | guess | n/a | No source gives where the sliding door opening starts from the rear doors. Worked out: the 133" cargo floor minus the 50" opening minus about 3" at the front, which assumes the opening runs to near the front of the floor, as on the Transit profile (143.7 − 51.2 − 2.5 = 90). That is a made-up scaling, not a measurement. U1 excerpt lists wall space (driver 116", passenger 71") which hints at the passenger wall before the door, but is a wall length, not the door position. Not used. Measure it: it decides where a bathroom can go. |
 | `slideWidth` | 50 | estimate, `ref` V1 | low | not stated | 50" (V1, read, "side door opening is 50 in wide and 72 in tall", the high roof section). **Disagree:** 51.5" (U1 excerpt, "door opening width, side"); 51" (R1 excerpt, the standard roof and crew van rows, "dual door width-side"). The 49.6" in the plan was not seen (L1). **Used: 50**, the one figure I read on a page. Measure it. |
+| `slideHeight` | 72 | estimate, `ref` V1 | low | not stated | 72" (V1, read, "side door opening is 50 in wide and 72 in tall", the high roof section). One page, so `estimate`. From the steel floor. Measure it. |
 | `floorAboveGround` | 27.4 | estimate | low | not stated | 27.4" "load height, unloaded, ground to cargo floor" (R1 excerpt, 144" HR); 27.5" (R1, standard roof); 27 to 31" across all Sprinters (T1 excerpt). Unloaded, so a loaded van is lower. Excerpt only, so no `ref`. It sets the cooking height of a rear slab. Measure it, loaded. |
 | `floorRib` | 0.25 | estimate | guess | n/a | No source. Same as the ProMaster guess. Measure with a straightedge. |
 | `buildLength` | 100 | estimate | n/a | n/a | **Design choice, not a Mercedes figure.** Not the cargo floor length: 133" (V1, read; also T1 excerpt, G2 excerpt for the standard roof), 132.9" (R1, D1, S1 excerpts). The plan's 137.4" "interior cargo length" was not seen (L1). 100 is the floor length less 33", the margin the Transit 148 HR profile leaves (143.7 − 111 = 32.7) for the seats you keep or a bulkhead. V1 says its length is "the cargo floor behind the front seats". |

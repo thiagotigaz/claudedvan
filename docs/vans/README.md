@@ -36,7 +36,7 @@ Research doc, then profile, then fit. This is the same order as `docs/MISSION.md
 
 ## 2. What each profile parameter means
 
-All 17 keys of `VanKey` in `src/engine/types.ts`. The labels are the ones in
+All 18 keys of `VanKey` in `src/engine/types.ts`. The labels are the ones in
 `src/vans/transit-148-hr.ts`. All values are inches.
 
 | key | what it is | where it is measured |
@@ -55,6 +55,7 @@ All 17 keys of `VanKey` in `src/engine/types.ts`. The labels are the ones in
 | `doorOpening` | Rear door opening width | Across the van at the rear doors. |
 | `slideRear` | Sliding door opening, rear edge, from the rear doors | Passenger side. Nothing gets built across the opening. Decides where a bathroom can go. |
 | `slideWidth` | Sliding door opening width | Passenger side, measured along the van. |
+| `slideHeight` | Sliding door opening height | Top of the opening, measured up from the steel floor. The overhead cabinets use it, less the new floor, to decide where they stop at the door. |
 | `pillarFirst` | First wall pillar ahead of the rear door frame | Depth from the rear door frame. |
 | `pillarSpacing` | Spacing between wall pillars | Some vans, like the Transit, have uneven pillars; measure each and say so in the note. |
 | `buildLength` | Rear doors to the back of the part of the van the build covers | **A design number, not a manufacturer figure.** It says where this build stops (for example, the back of a 2nd-row bench). Never look for it in a guide. |
@@ -207,12 +208,12 @@ Model it on `docs/vans/transit-148-hr.md`:
 
 - a "Read this first" note: what was opened, what was only an excerpt, what is unfinished;
 - a Sources table that says whether each page was **opened**;
-- the value table above, covering all 17 keys;
+- the value table above, covering all 18 keys;
 - an "Open gaps" list, including what only the owner can measure.
 
 ## 6. New-van PR checklist
 
-- [ ] `docs/vans/<van-id>.md` exists and covers all 17 keys: value in inches, URL, confidence,
+- [ ] `docs/vans/<van-id>.md` exists and covers all 18 keys: value in inches, URL, confidence,
       model years, and "figures found, and choice" for each
 - [ ] It has a Sources table saying whether each page was opened, a "Read this first" note and an
       "Open gaps" list

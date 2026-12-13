@@ -47,7 +47,7 @@ export const OVERHEAD_CABINETS = defineModule({
       ],
       note: 'Doors keep things in on a hard stop and look tidy. An open shelf is cheaper and lighter, and a bungee across it holds soft things.',
     },
-    doorTop: { value: 61.5, min: 40, source: 'estimate', label: 'Top of the sliding door opening, above the finished floor', note: 'Ford lists a 63" opening on the Transit high roof, less about 1 1/2" of new floor. A ProMaster high roof is about 70". Measure it: a cabinet lower than this would hang in the door opening, so it stops at the door.', step: 0.5 },
+    doorTop: { value: 0, min: 0, source: 'estimate', label: 'Top of the sliding door opening, above the finished floor (0 = from the van)', note: 'Leave at 0 to use the sliding door height in the van profile, less the new floor. Type a number only if you measured the opening on your van. A cabinet lower than this would hang in the door opening, so it stops at the door.', step: 0.5 },
   },
   build: (ctx, v) => {
     const { g, p } = ctx;
@@ -61,7 +61,8 @@ export const OVERHEAD_CABINETS = defineModule({
     const inner = (s: number) => s * (g.halfAt(bottom) - v.depth);
     const sideName = (s: number) => (s < 0 ? 'driver' : 'passenger');
     const { slider } = g.shell;
-    const intoDoor = bottom < v.doorTop + 1;
+    const doorTop = v.doorTop > 0 ? v.doorTop : p.slideHeight;
+    const intoDoor = bottom < doorTop + 1;
 
     const b = boxes('cabinets');
     b.as({ finish: 'cabinet-boxes' });
@@ -179,8 +180,8 @@ export const OVERHEAD_CABINETS = defineModule({
         value: intoDoor ? 'stops at the door' : atDoor ? 'runs over the door' : 'clear',
         status: 'ok',
         detail: intoDoor
-          ? `The cabinet bottom, ${fmtIn(bottom)}, is below the door opening top, ${fmtIn(v.doorTop)}, so the passenger side stops at ${fmtIn(slider.d0)}.`
-          : `The cabinet bottom, ${fmtIn(bottom)}, is above the door opening top, ${fmtIn(v.doorTop)}, so it may run over the door. Measure the opening.`,
+          ? `The cabinet bottom, ${fmtIn(bottom)}, is below the door opening top, ${fmtIn(doorTop)}, so the passenger side stops at ${fmtIn(slider.d0)}.`
+          : `The cabinet bottom, ${fmtIn(bottom)}, is above the door opening top, ${fmtIn(doorTop)}, so it may run over the door. Measure the opening.`,
       });
     }
     const others = [...stoppedFor].filter((x) => x !== 'sliding door');

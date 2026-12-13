@@ -101,7 +101,7 @@ are as good, and as unsourced, as those. That a roof does not move the floor, th
 door is an inference, not something a source says. A medium roof has a taller rear door; the door
 height is not a profile value.
 
-## The 17 values
+## The 18 values
 
 Confidence: **medium** = a published figure agreed by a page I read and several excerpts, but no Ford
 table read. **low** = reasoned from a reading that is itself unclear. **guess** = copied from the regular
@@ -120,6 +120,7 @@ table read. **low** = reasoned from a reading that is itself unclear. **guess** 
 | `wellLength` | 36 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. **Disagree:** Upfit Supply 35 (SRW). **Used: 36**: neither origin is known and the difference is 1". Measure. |
 | `wellTub` | 12.625 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. **Disagree:** Upfit Supply 11" high. **Used: 12.625**, the taller value, so a part drawn to clear it is not too tight. Measure. |
 | `doorOpening` | 61 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. **Disagree:** Upfit Supply 61.5" on its 148 page (close). The 148 HR profile's notes also list 59.8" from a 2020 brochure excerpt. **Used: 61.** Measure. |
+| `slideHeight` | 63.0 | **spec** (Ford layout book) | high | same table as `slideWidth` | **Ford: 63.0"**, H508 Side Cargo Door Opening Height, Long wheelbase medium roof column, layout book p. 19, from the steel floor. The overhead cabinets take their door top from this, less the new floor. |
 | `floorAboveGround` | 27.875 | `estimate` | guess | n/a | Copied from the regular 148 HR profile, "van loaded". No source. Measure. |
 | `floorRib` | 0.375 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. No source. Measure with a straightedge. |
 | `buildLength` | 111 | `estimate` | guess | n/a | **What it measures: rear doors to the back of the 2nd-row bench**, the same definition and value as the regular 148 HR profile. It is a design choice, not a Ford figure, and not the 143.7" cargo floor length. Measure. |
@@ -179,7 +180,8 @@ build-up is 1 1/8" and the ceiling build-up is 1", so the finished interior heig
 - Exterior numbers (101.3" tall, 235.5" long; Ford 2027 lists 99.8" to 101.3"). Not profile parameters.
 - Interior width 70.2" (to the trim), and cargo volume (357.1 cu ft behind the first row, thevansmith).
 - Rear door opening height on a medium roof (64.9", thedailyautomotive excerpt). No profile parameter holds
-  it. It matters to the cabinets module's `doorTop` default, which is a high roof figure.
+  it. The cabinets module does not need it: with its `doorTop` option at 0 it takes the sliding
+  door height from the van's `slideHeight` (63.0", Ford H508), less the new floor.
 - Passenger van figures, and the Long-EL (`docs/vans/transit-148el-hr.md`).
 
 ## What would raise confidence

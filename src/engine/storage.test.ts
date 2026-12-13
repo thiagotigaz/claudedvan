@@ -181,6 +181,34 @@ describe('overhead cabinets', () => {
     expect(pass(cab({ 'overhead-cabinets.doorTop': 50 })).some((s) => s.d1 > slider.d0)).toBe(true);
   });
 
+  describe('with the door top left at 0, the sliding door height comes from the van', () => {
+    const slideText = (van: string) => {
+      const p = compose({ ...cab(), van });
+      return { p, detail: p.checks.find((c) => c.id === 'cab-slider')?.detail ?? '' };
+    };
+
+    it('on the Transit 148 high roof it is the Ford 63.0" less the floor build-up', () => {
+      const { p, detail } = slideText('transit-148-hr');
+      expect(p.p.slideHeight).toBeLessThan(63.0);
+      expect(p.p.slideHeight).toBeGreaterThan(60);
+      expect(detail).toContain(`door opening top, ${fmtIn(p.p.slideHeight)}`);
+    });
+
+    it('on the Transit 148 low roof it is the Ford 49.6" less the floor build-up', () => {
+      const { p, detail } = slideText('transit-148-lr');
+      expect(p.p.slideHeight).toBeLessThan(49.6);
+      expect(p.p.slideHeight).toBeGreaterThan(46);
+      expect(detail).toContain(`door opening top, ${fmtIn(p.p.slideHeight)}`);
+    });
+
+    it('on the low roof the passenger side cabinets stop at the slider', () => {
+      const r = { ...cab(), van: 'transit-148-lr' };
+      const { slider } = compose(r).g.shell;
+      const pass = boxesOf(r).filter((s) => s.x0 > 0);
+      for (const s of pass) expect(s.d1 <= slider.d0 || s.d0 >= slider.d1).toBe(true);
+    });
+  });
+
   it('never hits the fan, the air conditioner, the TV or anything else hanging from the ceiling', () => {
     // a deep cabinet and a big TV, so the TV is in the way
     const r = cab({ 'overhead-cabinets.depth': 20, 'ceiling-tv.size': 40 });

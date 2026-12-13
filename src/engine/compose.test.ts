@@ -294,6 +294,9 @@ describe('what every powered fixture draws (WS-03)', () => {
     // so the two family builds that finish parts buy different numbers of cans. The other samples did not change.
     // Re-recorded when the catalog re-sourcing (ADR-0008) gave `bolt-3-8` a group: the bom carries the catalog group,
     // so the four samples that buy it changed. The other four did not.
+    // Re-recorded when the overhead cabinets took the sliding door height from the van (`slideHeight`): the Transit 148 family
+    // build's cab-slider text now says the door top is 61 7/8" (Ford's 63.0" less the 1 1/8" floor build-up), not 61 1/2".
+    // The status and value of every cab-* check are the same. The other samples did not change.
     expect(out).toEqual({
       'Bare bones weekender, Transit 148': '624dfbf',
       'Couple with a wet bath, power on the passenger side': 'e87df64d',
@@ -301,7 +304,7 @@ describe('what every powered fixture draws (WS-03)', () => {
       'Couple, Sprinter 144': '7b6c174e',
       'Couple, Transit 148': '6dcf81a9',
       'Family of four, ProMaster 159': '83239a58',
-      'Family of four, Transit 148': 'fda5abe2',
+      'Family of four, Transit 148': '32c51caa',
       'Family of four, bathroom by the bench': 'a22994fb',
     });
   });
@@ -686,14 +689,19 @@ describe('modules report numbers (CB-01)', () => {
   });
 });
 
-describe('the family build under a medium roof', () => {
+describe('the family build under a lower roof', () => {
   const statusOf = (van: string, id: string) => compose({ ...family, van }).checks.find((c) => c.id === id)?.status;
 
-  it('composes on the Transit 148 medium roof, and the bunk checks say the posts and bunk do not fit', () => {
-    expect(compose({ ...family, van: 'transit-148-mr' }).problems).toEqual([]);
-    for (const id of ['postheight', 'topgap', 'kids']) expect(statusOf('transit-148-mr', id), id).not.toBe('ok');
-    expect(statusOf('transit-148-mr', 'postheight')).toBe('fail');
-  });
+  for (const van of ['transit-130-lr', 'transit-148-lr', 'transit-130-mr', 'transit-148-mr', 'promaster-136-lr', 'sprinter-144-sr']) {
+    it(`composes on ${van}, and the checks say the posts, the top gap and the kids' bunk do not fit`, () => {
+      const p = compose({ ...family, van });
+      expect(p.problems).toEqual([]);
+      for (const id of ['postheight', 'topgap', 'kids']) expect(statusOf(van, id), `${van} ${id}`).toBe('fail');
+      const head = p.checks.find((c) => c.id === 'cab-head');
+      expect(head, `${van} cab-head exists`).toBeDefined();
+      expect(head?.status, `${van} cab-head`).not.toBe('ok');
+    });
+  }
 
   it('the same checks are fine under the 148 high roof', () => {
     for (const id of ['postheight', 'topgap', 'kids']) expect(statusOf('transit-148-hr', id), id).toBe('ok');

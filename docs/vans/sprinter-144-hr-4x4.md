@@ -4,7 +4,7 @@ Profile: `src/vans/sprinter-144-hr-4x4.ts` (`sprinter-144-hr-4x4`). Rules: ADR-0
 Written 2026-12-01. Same layout as `docs/vans/sprinter-144-hr.md` (the 2WD sibling, which this doc does not change).
 
 **Status: unfinished research.** No Mercedes-Benz document could be read, so no value is `spec`.
-All 17 values are `estimate`. Sixteen are copied unchanged from the 2WD profile. The seventeenth,
+All 18 values are `estimate`. Seventeen are copied unchanged from the 2WD profile. The eighteenth,
 `floorAboveGround`, is the one value that should differ for a 4x4 or AWD van, and **no figure for
 it was found**: it keeps the 2WD value (27.4"). Nothing is `measured`.
 
@@ -155,7 +155,7 @@ excerpt only, 2025, general text).
   excerpt only) and D2 shows 3,737 and 3,384 lb lines marked "RWD driveshaft"; neither says RWD or 4x4 clearly or gives a
   year, so they are not used.
 
-## The 17 values
+## The 18 values
 
 Columns: key; profile value (inches); `source`; confidence in the profile value; model years; every figure
 found, with its source; and which one the profile uses and why. Confidence: **medium** = a published figure
@@ -177,6 +177,7 @@ version follows. Nothing found in this pass gives a 4x4 or AWD value for any of 
 | `doorOpening` | 61.2 | estimate | medium | not stated | 61.2" (R1 excerpt); 61" (upfit shop excerpt). **Used: 61.2.** Measure it. |
 | `slideRear` | 80 | estimate | guess | n/a | No source. A worked guess: the 133" floor less the 50" opening less about 3". Measure it: it decides where a bathroom can go. |
 | `slideWidth` | 50 | estimate, `ref` V1 | low | not stated | 50" (V1, read in the 2WD session); 51.5" (upfit shop excerpt); 51" (R1 excerpt, another van row). **Used: 50.** Measure it. |
+| `slideHeight` | 72 | estimate, `ref` V1 | low | not stated | 72" (V1, read in the 2WD session, the high roof side door). Copied from the 2WD profile. From the steel floor. Measure it. |
 | `floorAboveGround` | 27.4 | estimate | low for a 2WD van; **unknown for a 4x4 or AWD van** | not stated (2WD figure); nothing found for 4x4 (2019 to 2022) or AWD (2023 and later) | 27.4" unloaded (R1 excerpt, **2WD or unstated**); 28" (rounded, 2024 dealer pages, excerpts). For 4x4/AWD: **no figure**. Leads, none used: about 3 to 4" higher than RWD, overall, no wheelbase or roof (T1 excerpt); 29" / 31" load heights, rows not labeled (N1, 403, excerpt); same ground clearance as the 4x4 (K1, excerpt). **Used: 27.4, the 2WD value, and no lift is added.** The note in the profile says so. A real 4x4 or AWD van is likely higher: measure it, loaded. |
 | `floorRib` | 0.25 | estimate | guess | n/a | No source. Same as the ProMaster guess. Measure with a straightedge. |
 | `buildLength` | 100 | estimate | n/a | n/a | **Design choice, not a Mercedes figure.** The 133" cargo floor (V1, read in the 2WD session; 132.9" R1 excerpt) less about 33", the margin the Transit 148 HR profile leaves. Does not depend on driveline. |

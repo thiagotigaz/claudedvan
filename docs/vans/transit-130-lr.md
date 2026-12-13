@@ -6,8 +6,8 @@ value below has its source, confidence and model years. Written 2026-12-01. Same
 
 ## Read this first
 
-- **Four values are `spec`, read in Ford's Body Builder Layout Book** (`heightBare`, `wellsBare`,
-  `doorOpening`, `slideWidth`; section "Ford's layout book" below). The rest are `estimate`, and
+- **Five values are `spec`, read in Ford's Body Builder Layout Book** (`heightBare`, `wellsBare`,
+  `doorOpening`, `slideWidth`, `slideHeight`; section "Ford's layout book" below). The rest are `estimate`, and
   nothing is `measured`. The figures in the Sources table are excerpt-only readings and are
   superseded for those four. The other values are copied or worked out from the regular 148 high
   roof profile, which is itself mostly estimates.
@@ -72,7 +72,7 @@ Pages also list 235.5" as the overall length of a 148" body, next to 237.6" for 
 217.8" appears next to 219.9" in the 2020 brochure excerpt in the lineup matrix). I did not work out
 which body each belongs to. It does not change the 17.7" above, which uses the low roof pair.
 
-## The 17 values
+## The 18 values
 
 Confidence: **medium** = a published figure agreed by several dealer or builder pages, seen only
 as search excerpts. **low** = worked out from an estimate. **guess** = copied from the regular 148
@@ -91,6 +91,7 @@ HR profile, no source at all. **high** = read in Ford's Body Builder Layout Book
 | `wellLength` | 36 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. **Disagree:** Upfit Supply 35 (its 130 page). Profile keeps 36: neither origin is known and the difference is 1". Measure. |
 | `wellTub` | 12.625 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. **Disagree:** Upfit Supply 11" high. Profile keeps the taller value so a part drawn to clear it is not too tight. Measure. |
 | `doorOpening` | 61.7 | `spec` | high (Ford BBLB p. 19, W203) | MY2020, MY2021 | Ford's Body Builder Layout Book, p. 19, W203 Rear Cargo Door Opening Width, 130" wheelbase, low roof. Replaces the 61 copied from the regular 148 HR profile. **Disagree:** Upfit Supply 53" on its 130 page (own measurement, probably the narrowest point). The regular 148 HR profile's notes also list 59.8 and 61.5 from other pages. Profile uses Ford's 61.7. |
+| `slideHeight` | 49.6 | `spec` | high (Ford BBLB p. 19, H508) | MY2020, MY2021 | Ford's Body Builder Layout Book, p. 19, H508 Side Cargo Door Opening Height, Medium wheelbase, low roof column, from the steel floor. The overhead cabinets take their door top from this, less the new floor. |
 | `floorAboveGround` | 27.875 | `estimate` | guess | n/a | Copied from the regular 148 HR profile, "van loaded". No source. Bell Ford lists a 28.7" curb load height for the 148 low roof; it is an unloaded height and for the 148 body, so it is not comparable and not used. Measure. |
 | `floorRib` | 0.375 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. No source. Measure with a straightedge. |
 | `buildLength` | 93.3 | `estimate` | low | n/a | **What it measures: rear doors to the back of the 2nd-row bench**, the same definition as the regular 148 HR profile (111"). It is not the 126.0" cargo floor length. Derived: 111 minus 17.7. This assumes the bench sits at the same place relative to the front seats on both lengths, which I have not checked. Measure. |
@@ -107,9 +108,9 @@ and the roof height is 50 less the ceiling build-up (about 1").
 - Cargo volume (246.7 cu ft behind the first row, thevansmith and Jenkins & Wynne). Not a profile parameter.
 - Exterior numbers (219.9" long, 82.2" tall). Other pages say 83.2", 83.6" or 83.9" for the low
   roof height; none is a profile parameter.
-- Rear door opening height on a low roof (49.5", Jenkins & Wynne). No profile parameter holds it. It
-  matters: the cabinets module's `doorTop` default (61.5") is a high roof figure, and a low roof
-  door is lower. Listed in `docs/BACKLOG.md`.
+- Rear door opening height on a low roof (49.5", Jenkins & Wynne). No profile parameter holds it. The
+  cabinets module does not need it: with its `doorTop` option at 0 it takes the sliding door
+  height from the van's `slideHeight` (49.6", Ford H508), less the new floor.
 - Vanometry (`vanometry.com`). Its 130" row is the medium roof (72" tall), not the low roof.
 - The passenger van figures (52.8" cargo height on the 148 low roof, Cornerstone Ford).
 
@@ -139,7 +140,7 @@ in the profile:
 | `doorOpening` | 61.7" (was 61") | W203 Rear Cargo Door Opening Width |
 | `slideWidth` | 51.2" | L508 Side Cargo Door Opening Width, Sliding |
 
-Also from p. 19, not profile values: rear door opening height 49.5", side door opening height 49.6",
-cargo length at the floor 126.0". Drill zones, mounting points and upfitter power (CCP1/CCP2), which
+Also from p. 19 (`slideHeight`, 49.6", is the side door opening height, H508): rear door opening
+height 49.5" is not a profile value, nor is the cargo length at the floor 126.0". Drill zones, mounting points and upfitter power (CCP1/CCP2), which
 apply to every Transit body: `docs/vans/transit-ford-manuals.md`. Every other value in the profile
 is still an estimate.

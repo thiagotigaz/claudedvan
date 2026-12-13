@@ -81,7 +81,7 @@ published wheel-tub gap (54.8" on every roof), and it is not checked for anythin
 adds a taller roof section and a different rear door; the pillars below the belt line are assumed
 the same.
 
-## The 17 values
+## The 18 values
 
 Confidence: **medium** = a published figure agreed by several dealer or builder pages, seen only
 as search excerpts. **low** = worked out from an estimate. **guess** = copied from another profile,
@@ -100,6 +100,7 @@ no source at all. There is no **high** here, because no Ford table was read.
 | `wellLength` | 36 | `estimate` | guess | n/a | Shared. Copied from the regular 148 HR profile. **Disagree:** Upfit Supply 35 (its 130 page). Profile keeps 36: neither origin is known and the difference is 1". Measure. |
 | `wellTub` | 12.625 | `estimate` | guess | n/a | Shared. Copied from the regular 148 HR profile. **Disagree:** Upfit Supply 11" high. Profile keeps the taller value so a part drawn to clear it is not too tight. Measure. |
 | `doorOpening` | 61 | `estimate` | guess | n/a | Shared. Copied from the regular 148 HR profile. **Disagree:** Upfit Supply 53" on its 130 page (probably the narrowest point). Profile keeps 61. Measure. |
+| `slideHeight` | 63.0 | **spec** (Ford layout book) | high | same table as `slideWidth` | **Ford: 63.0"**, H508 Side Cargo Door Opening Height, Medium wheelbase medium roof column, layout book p. 19, from the steel floor. The overhead cabinets take their door top from this, less the new floor. |
 | `floorAboveGround` | 27.875 | `estimate` | guess | n/a | Shared. Copied from the regular 148 HR profile, "van loaded". No source. Measure. |
 | `floorRib` | 0.375 | `estimate` | guess | n/a | Shared. Copied from the regular 148 HR profile. No source. Measure with a straightedge. |
 | `buildLength` | 93.3 | `estimate` | low | n/a | Shared. **What it measures: rear doors to the back of the 2nd-row bench**, the same definition as the regular 148 HR profile (111"). It is not the 126.0" cargo floor length. Derived: 111 minus 17.7. Assumes the bench sits at the same place relative to the front seats on both lengths; not checked. Measure. |

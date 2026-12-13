@@ -83,7 +83,7 @@ that gives these three numbers for the EXT directly.
 Sanity check on `slideRear`: 106.4 + 49.2 = 155.6", inside the 160.2" cargo length. The regular 159
 profile gives 92 + 49 = 141" against 146.0". Both leave about 5".
 
-## The 17 values
+## The 18 values
 
 Confidence: **high** = Ram's own table, opened and read (none yet). **medium** = a dealer or builder
 page whose number means what the profile means, or Ram's own table seen only as a search excerpt. **low** = worked out from an estimate, or the number may be
@@ -105,6 +105,7 @@ all, or the source number is only a guess.
 | `wellLength` | 35 | `estimate` | medium | n/a (Upfit Supply page, no year) | Source URL: Upfit Supply, https://upfitsupply.com/blogs/measurement-guides/ram-promaster-159-ext-wb-interior-cargo-measurements. Wheel well "35 W x 17 H x 9 D". I read W as the length along the van, because the 9" depth matches (75.6 - 56) / 2 = 9.8. That is a reading, not a labelled fact. The 159 HR profile has 34 (no source). Profile uses 35. Same page shows the same well for the regular 159. Measure. |
 | `wellTub` | 17 | `estimate` | low | n/a (Upfit Supply page, no year) | Source URL: Upfit Supply (same page), the "17 H" of the wheel well, read as height above the floor. It is a builder's own measurement and may include the floor ribs or trim. The 159 HR profile has 11 (no source). The profile uses the taller number so a part drawn to clear it will not be too tight (the same choice the Transit EL doc made). Measure with a straightedge. |
 | `doorOpening` | 61 | `estimate` | low | n/a (Upfit Supply page, no year) | Source URL: Upfit Supply (same page): rear door opening width 61. Disagree: 63.4 (Parked in Paradise, probably Ram's maximum figure); 60 (Weekly Driver, Bay Dodge, "opens to 60 inches"); 61.6 (the 159 HR profile, no source). Profile uses 61: the middle of the readings, and it matches Upfit's measurement for the 159 and EXT. Definition of "width" differs between pages. Measure at the narrowest point. |
+| `slideHeight` | 69.1 | `estimate` (`ref` Parked in Paradise) | low | n/a | Parked in Paradise lists 69.1 in an unlabelled column of a third-party table. The Ram Body Builder chart excerpt also reads 69.1 in its H508 row (side sliding doors opening height) for the high roof columns, excerpt only. The sliding door is the same as on the regular 159. From the steel floor. Measure it. |
 | `floorAboveGround` | 21 | `estimate` | medium | 2020 to 2022 rows, 2025 and 2026 pages | Source URL: Parked in Paradise (same page): 21.0 in the 2020 to 2022 EXT rows. Weekly Driver and Bluebonnet also say a 21" load floor. Published figure is the unloaded load floor height; the profile wants "van loaded", so it may sit a little lower. The 159 HR profile has the same 21. Measure. |
 | `floorRib` | 0.25 | `estimate` | guess | n/a | Copied from the regular 159 HR profile. No source. Measure with a straightedge. |
 | `buildLength` | 127.4 | `estimate` | low | n/a | **What it measures: rear doors to the back of the seats you keep**, the same definition as the regular 159 HR profile (113"). It is not the cargo floor length (160.2" per Ram). Derived: 113 + 14.4. This assumes the seats sit at the same place relative to the front of the van on both lengths, which I have not checked. Measure. |

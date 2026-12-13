@@ -28,6 +28,8 @@ export interface Params {
   /** passenger-side sliding door: where its opening starts, measured forward from the rear doors, and how wide it is */
   slideRear: number;
   slideWidth: number;
+  /** top of the sliding door opening, above the finished floor */
+  slideHeight: number;
   // floor build-up
   floorRib: number;
   floorFoam: number;

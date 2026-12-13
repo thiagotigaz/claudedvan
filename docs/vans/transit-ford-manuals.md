@@ -32,7 +32,7 @@ are not the cargo van's.
 | W203 | Rear Cargo Door Opening Width | 61.7 | 61.7 | 61.7 | 61.7 | 61.7 | 61.7 | `doorOpening` |
 | L508 | Side Cargo Door Opening Width, Sliding | 51.2 | 51.2 | 51.2 | 51.2 | 51.2 | 51.2 | `slideWidth` |
 | H202 | Rear Cargo Door Opening Height | 49.5 | 64.9 | 49.5 | 64.9 | 74.3 | 74.3 | not a profile value |
-| H508 | Side Cargo Door Opening Height | 49.6 | 63.0 | 49.6 | 63.0 | 63.0 | 63.0 | not a profile value |
+| H508 | Side Cargo Door Opening Height | 49.6 | 63.0 | 49.6 | 63.0 | 63.0 | 63.0 | `slideHeight` |
 | L202 | Cargo Length (at Floor) | 126.0 | 126.0 | 143.7 | 143.7 | 143.7 | 172.2 | not a profile value |
 | L204 | Cargo Length (at Belt) | 115.9 | 115.9 | 133.6 | 133.6 | 133.6 | 162.0 | not a profile value |
 

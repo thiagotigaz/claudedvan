@@ -60,7 +60,7 @@ three numbers for the EL directly.
 Sanity check on `slideRear`: 118.5 + 51.2 = 169.7", inside the 172.2" floor length. The regular 148
 profile gives 90 + 51.2 = 141.2" against 143.7". Both leave about 2.5".
 
-## The 17 values
+## The 18 values
 
 Confidence: **high** = Ford's own table, opened and read (none yet). **medium** = a dealer or builder
 page, or Ford's table seen only as a search excerpt. **low** = worked
@@ -79,6 +79,7 @@ out from an estimate. **guess** = copied from the regular 148 HR profile, no sou
 | `wellLength` | 36 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. The wheel and tub are the same part on both lengths. Disagree: Upfit Supply says 35" (SRW, own measurement, rounded to the inch). Profile keeps 36: the origin of 36 is unknown, but so is how Upfit Supply measured, and the difference is 1". Measure. |
 | `wellTub` | 12.625 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. Disagree: Upfit Supply says 11" high (probably above the floor ribs or trim). Profile keeps 12.625, the taller value, so a part drawn to clear it will not be too tight. Measure. |
 | `doorOpening` | 61 | `estimate` | guess | n/a | Copied from the regular 148 HR profile, which marks it `spec` with no URL. No source found, so it is `estimate` here. Disagree: Upfit Supply says 53" for the rear door width (own measurement, definition unknown, probably the narrowest point). Profile keeps 61. Measure. |
+| `slideHeight` | 63.0 | **spec** (Ford layout book) | high | same table as `slideWidth` | **Ford: 63.0"**, H508 Side Cargo Door Opening Height, Jumbo wheelbase high roof column, layout book p. 19, from the steel floor. The overhead cabinets take their door top from this, less the new floor. |
 | `floorAboveGround` | 27.875 | `estimate` | guess | n/a | Copied from the regular 148 HR profile, "van loaded". No source. The longer rear overhang may sit slightly differently under load. Measure. |
 | `floorRib` | 0.375 | `estimate` | guess | n/a | Copied from the regular 148 HR profile. No source. Measure with a straightedge. |
 | `buildLength` | 139.5 | `estimate` | low | n/a | **What it measures: rear doors to the back of the 2nd-row bench**, the same definition as the regular 148 HR profile (111"). It is not the cargo floor length. The Ford cargo floor length is 172.2" (from the rear doors forward to the back of the front seats, per engineneeds.com); do not use it here. Derived: 111 + 28.5. This assumes the bench sits at the same place relative to the front seats on both lengths, which I have not checked. Measure. |

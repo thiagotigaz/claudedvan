@@ -11,6 +11,7 @@ import type { VanProfile } from '../engine/types';
  * Near-vertical walls and a low front-wheel-drive floor.
  */
 const VANDIM = 'https://vandimensions.com/database/ram/promaster';
+const PARKED = 'https://www.parkedinparadise.com/ram-promaster-dimensions-interior-and-exterior/';
 const GUESS = 'Guess: no source found. Measure it.';
 
 export const promaster159hr: VanProfile = {
@@ -32,6 +33,7 @@ export const promaster159hr: VanProfile = {
     doorOpening: { value: 61.6, source: 'estimate', label: 'Rear door opening width', note: 'Guess. One upfit shop (not opened) lists 61\". Measure it.' },
     slideRear: { value: 92, min: 20, source: 'estimate', label: 'Sliding door opening, rear edge, from the rear doors', note: 'Passenger side. Nothing gets built across the opening. No source found. Measure it: it decides where a bathroom can go.' },
     slideWidth: { value: 49, min: 30, source: 'estimate', label: 'Sliding door opening width', note: 'Guess. One upfit shop (not opened) lists 48.5\". Measure it.' },
+    slideHeight: { value: 69.1, min: 30, source: 'estimate', ref: PARKED, label: 'Sliding door opening height', note: 'A third-party table lists 69.1 in an unlabelled column. From the steel floor. Same door as the 136 high roof. Measure it.' },
     floorAboveGround: { value: 21, source: 'estimate', label: 'Steel floor above the ground at the rear doors', note: 'A dealer-site table (not fully read) has a 21.0\" column, probably the unloaded load height. Loaded will be lower. Measure it, loaded.' },
     floorRib: { value: 0.25, source: 'estimate', label: 'Height of the steel floor ribs', note: `${GUESS} Lay a straightedge across two ribs and measure down to the valley.` },
     buildLength: { value: 113, min: 60, source: 'estimate', label: 'Rear doors to the back of the seats you keep', note: 'A design choice, not a Ram figure. The cargo floor is about 145.9\" long (the ref page); do not use that here.' },

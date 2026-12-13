@@ -39,7 +39,7 @@ F3 is the only source that was read. Its four values are `spec` with `ref` set t
 publications page; the note on each names the book, edition, page and table row. F1, F2 and B1 to
 B4 were never opened, and their figures are kept below only for comparison.
 
-## The 17 values
+## The 18 values
 
 Columns: value in the profile (inches); the profile's `source`; confidence; model years; what
 the sources say, and which one the profile uses.
@@ -57,6 +57,7 @@ the sources say, and which one the profile uses.
 | `doorOpening` | 61.7 | **spec** (F3) | high | MY2020, MY2021 | **Ford: 61.7"**, W203 Rear Cargo Door Opening Width, layout book p. 19 (was 61"). The 59.8" in the F1 excerpt is the passenger wagon. Ford also gives the opening height: 74.3" (H202). |
 | `slideRear` | 90 | estimate | low | not confirmed | Guess. Ford gives the opening width (`slideWidth`) but no position from the rear doors: not in the layout book p. 19 table or the BEMM (FB-04). It needs a tape measure. |
 | `slideWidth` | 51.2 | **spec** (F3) | high | MY2020, MY2021 | **Ford: 51.2"**, L508 Side Cargo Door Opening Width - Sliding, layout book p. 19. Height 63.0" (H508). B1's 48" is a builder figure. |
+| `slideHeight` | 63.0 | **spec** (F3) | high | MY2020, MY2021 | **Ford: 63.0"**, H508 Side Cargo Door Opening Height, layout book p. 19, from the steel floor. The overhead cabinets take their door top from this, less the new floor. |
 | `floorAboveGround` | 27.875 | estimate | low | not confirmed | Guess. Depends on load; no source. |
 | `floorRib` | 0.375 | estimate | low | not confirmed | Guess. No source found; measure with a straightedge. |
 | `buildLength` | 111 | estimate | n/a | not confirmed | Design choice, not a Ford figure. The F1 excerpt has cargo length at floor 143.7" (column unconfirmed) and B4 quotes 143.7" at floor and 133.6" at belt for the 148 HR; neither is the same as this build's length. |

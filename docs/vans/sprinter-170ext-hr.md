@@ -94,7 +94,7 @@ the wall from the rear doors to the rear edge of the sliding door, `slideRear` w
 less than the 129" used. The excerpt does not say what the 124.5" measures, so it is not used. If it is
 right, 129" is the unsafe side for "nothing gets built across the opening". Measure it.
 
-## The 17 values
+## The 18 values
 
 Columns: key; profile value (inches); `source`; confidence; model years; every figure found, with its
 source; and which one the profile uses and why. "n/a" means no source.
@@ -112,6 +112,7 @@ source; and which one the profile uses and why. "n/a" means no source.
 | `doorOpening` | 61 | estimate, `ref` U1 | medium | n/a | 61″ (U1 excerpt, rear door); 61″ (R1 excerpt). Everyone agrees. Measure at the narrowest point. |
 | `slideRear` | 129 | estimate | low | n/a | **Worked out**, no direct source: 114 (sister, itself worked out) + 15. See "The shift", including the 124.5″ lead. Measure: it decides where a bathroom can go. |
 | `slideWidth` | 50 | estimate, `ref` V1 | medium | 2026 per V1 | **Disagree slightly.** 50″ (V1 read, 170″ EXT High side door 50″ x 72″); 51.5″ (U1 excerpt); 51″ (R1 excerpt). **Uses 50″:** read, and the narrowest. Same door as the regular 170. Measure. |
+| `slideHeight` | 72 | estimate, `ref` V1 | medium | 2026 per V1 | 72″ (V1 read, 170″ EXT High side door 50″ x 72″). Same door as the regular 170. One page, so `estimate`. From the steel floor. Measure it. |
 | `floorAboveGround` | 27 | estimate | low | n/a | **No figure found for the EXT.** 27″ (R1 excerpt) is for the regular 170 high roof and is unloaded. The EXT has the same wheelbase and probably the same floor height, but nothing seen says so, so this is **a guess inherited from the 170**. Loaded will be lower. Measure, loaded. |
 | `floorRib` | 0.25 | estimate | low | n/a | **No source. Guess**, inherited. Lay a straightedge across two ribs and measure down to the valley. |
 | `buildLength` | 156 | estimate | n/a | n/a | **Design choice, not a published figure.** Cargo floor is 189″ (V1 read). 141 (sister) + 15. Do not use 189″ here. DVA's 200″ is an outlier and not used. |

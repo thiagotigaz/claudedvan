@@ -5,7 +5,7 @@ import { FORD_TRANSIT_PAINTS } from './paints';
 /**
  * Ford Transit 130" wheelbase, regular length, low roof, cargo van.
  * Research, sources and confidence for every number: docs/vans/transit-130-lr.md.
- * `heightBare`, `wellsBare`, `doorOpening` and `slideWidth` are `spec`: read in Ford's Body Builder Layout Book
+ * `heightBare`, `wellsBare`, `doorOpening`, `slideWidth` and `slideHeight` are `spec`: read in Ford's Body Builder Layout Book
  * (MY2020, p. 19; same figures in MY2021). No other value in this profile has been read in a Ford document,
  * so the rest are estimates (ADR-0010). The Layout Book's dimension drawings were looked for again (see
  * SEARCHED) and could not be read, so that is not proof that Ford omits these values.
@@ -40,6 +40,7 @@ export const transit130lr: VanProfile = {
     doorOpening: { value: 61.7, source: 'spec', ref: FORD_PUBS, label: 'Rear door opening width', note: `${BBLB}: W203 Rear Cargo Door Opening Width 61.7" for the 130" wheelbase low roof van ("Medium" wheelbase, Low roof column). (59.8" in the same table is the passenger wagon.)` },
     slideRear: { value: 72.3, min: 20, source: 'estimate', label: 'Sliding door opening, rear edge, from the rear doors', note: 'Worked out: 90 on the regular 148 minus the 17.7 the 130 loses between the wheels. Assumes the sliding door sits at the same place behind the cab on both lengths; not checked. ' + SEARCHED + ' Passenger side. Nothing gets built across the opening. Measure it: it decides where a bathroom can go.' },
     slideWidth: { value: 51.2, min: 30, source: 'spec', ref: FORD_PUBS, label: 'Sliding door opening width', note: `${BBLB}: L508 Side Cargo Door Opening Width - Sliding 51.2" for the 130" wheelbase low roof van ("Medium" wheelbase, Low roof column).` },
+    slideHeight: { value: 49.6, min: 30, source: 'spec', ref: FORD_PUBS, label: 'Sliding door opening height', note: `${BBLB}: H508 Side Cargo Door Opening Height 49.6" for the 130" wheelbase low roof van ("Medium" wheelbase, Low roof column). From the steel floor.` },
     floorAboveGround: { value: 27.875, source: 'estimate', label: 'Steel floor above the ground at the rear doors', note: `${INHERITED} Van loaded. Sets the cooking height of a rear slab. One dealer lists a 28.7 curb load height for the 148 low roof. AWD vs RWD: Ford says its AWD does not raise the load floor (2020 brochure, excerpt only), so no AWD difference is applied here. See docs/vans/transit-awd-notes.md.` },
     floorRib: { value: 0.375, source: 'estimate', label: 'Height of the steel floor ribs', note: `${INHERITED} Lay a straightedge across two ribs and measure down to the valley.` },
     buildLength: { value: 93.3, min: 60, source: 'estimate', label: 'Rear doors to the back of the 2nd-row bench', note: 'Not the 126.0" cargo floor length. Worked out: 111 on the regular 148 minus 17.7 (the 130 is shorter between the wheels), assuming the bench sits at the same place behind the front seats. ' + SEARCHED + ' Measure.' },

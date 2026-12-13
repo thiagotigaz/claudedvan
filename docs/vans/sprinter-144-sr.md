@@ -5,8 +5,8 @@ Written 2026-12-01. Same layout as `docs/vans/sprinter-144-hr.md`, which is the 
 floor, a roof about 11" lower.
 
 **Status: unfinished research.** No Mercedes-Benz document could be read, so no value is `spec`.
-All 17 values are `estimate`. Four carry a `ref` to a page that was opened and read (`heightBare`,
-`widthLowBare`, `wellsBare`, `slideWidth`). Nothing is `measured`.
+All 18 values are `estimate`. Five carry a `ref` to a page that was opened and read (`heightBare`,
+`widthLowBare`, `wellsBare`, `slideWidth`, `slideHeight`). Nothing is `measured`.
 
 ## Scope
 
@@ -54,7 +54,7 @@ the 170" extended, the high roof (`sprinter-144-hr`), the crew van and the passe
 A URL goes in `ref` only after someone read a number there. The `ref` on an `estimate` is the page where the number
 was read, even when the page rounds it (the `note` says so).
 
-## The 17 values
+## The 18 values
 
 Confidence: **medium** = a published figure several pages agree on, but no Mercedes document read. **low** = one weak
 source, or a figure read for a different thing. **guess** = no source.
@@ -72,6 +72,7 @@ source, or a figure read for a different thing. **guess** = no source.
 | `doorOpening` | 61 | estimate | medium | not stated | 61" (K1, P1, U1 excerpts); 61.2" (R1 excerpt, high-roof row). **Used: 61.** The standard-roof rear doors are the same width as the high roof's. Excerpts only, so no `ref`. Measure it. |
 | `slideRear` | 80 | estimate | guess | n/a | No source gives where the sliding door opening starts. Copied from the high-roof guess (133" floor less the opening less about 3"). That is a made-up scaling. Measure it: it decides where a bathroom can go. |
 | `slideWidth` | 51 | estimate, `ref` V1 | medium | not stated | 51" by 60" (V1, read, standard roof section); 51" (K1, P1, R1 excerpts); 51.5" (U1 excerpt). **Used: 51.** The high-roof profile uses V1's 50 for the high roof, so this one differs by 1". Measure it. |
+| `slideHeight` | 60 | estimate, `ref` V1 | medium | not stated | 60" (V1, read, "51\" by 60\"" in the standard roof section). One page, so `estimate`. From the steel floor. Measure it. |
 | `floorAboveGround` | 27.5 | estimate | low | not stated | 27.5" "load height" (R1 excerpt, standard roof); 28" (K1, P1 excerpts); 27 to 31" across all Sprinters (T1 excerpt). **Used: 27.5.** Unloaded, so a loaded van is lower. Excerpt only, so no `ref`. Measure it, loaded. |
 | `floorRib` | 0.25 | estimate | guess | n/a | No source. Same as the high-roof guess. Measure with a straightedge. |
 | `buildLength` | 100 | estimate | n/a | n/a | **Design choice, not a Mercedes figure.** The cargo floor is 133" (V1, read) or 132.9" (S1, D1, R1 excerpts). 100 is the floor less 33", the margin the high-roof profile uses. |
