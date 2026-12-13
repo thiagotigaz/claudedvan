@@ -7,7 +7,7 @@ import { CITES, type Check, type Cite, type Fixture, type PowerPart } from '../e
 import { INVERTER_EFFICIENCY, voltageDropPct, type Branch, type OneLine } from './circuits';
 import { maxFuse, WIRES } from './wire';
 
-// ---- Sources, by the ids of spec §4.2. `CITES` in types.ts holds the safety ids only. ----
+// ---- Sources, by the ids of spec §4.2. `CITES` in types.ts holds the safety ids; these are the electrical ones. ----
 const ABYC_URL = 'https://law.resource.org/pub/us/cfr/ibr/inc/ansi/abyc.e-11.2003.pdf';
 const NEC_URL = 'https://archive.org/details/gov.law.nfpa.nec.2017';
 const VICTRON_URL = 'https://www.victronenergy.com/upload/documents/Wiring-Unlimited.pdf';
@@ -15,7 +15,7 @@ const ABYC = 'ABYC E-11 (2003)';
 const NEC = 'NFPA 70 (2017)';
 const VICTRON = 'Victron, Wiring Unlimited';
 
-const E_CITES = {
+export const E_CITES = {
   'A-OCP': { name: ABYC, section: '11.12.1.4, 11.12.1.5.2', url: ABYC_URL },
   'A-AMP': { name: ABYC, section: 'Table IV', url: ABYC_URL },
   'A-FUSE7': { name: ABYC, section: '11.12.1.2', url: ABYC_URL },

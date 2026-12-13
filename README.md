@@ -241,6 +241,11 @@ pillar. `src/engine/manual.ts` marks the zones at layout, adds the maker's drill
 step whose holes fall inside one, and adds the "Floor holes clear of the fuel tank" check. The
 Transits use Ford's BEMM (`src/vans/fordTransitManual.ts`, notes in `docs/vans/transit-ford-manuals.md`).
 
+**Safety rules**: `SAFETY_RULES` in `src/safety/rules.ts` are instructions tied to a step id and to
+what the build has (a battery bank, 120V branches, propane, a bed, floor holes). `compose` adds
+them to the steps after the van maker's rules, through `applySafety` in `src/safety/apply.ts`.
+Each one carries its sources (`cite`), never in its text.
+
 **Phases** are fixed: prep, floor, rough-in, close, furniture, finish. Every step sits in one of
 them, so wiring always comes before the panels. `compose` sorts the steps and reports any step that
 needs something later.
