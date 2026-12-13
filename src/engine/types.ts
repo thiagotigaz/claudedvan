@@ -278,6 +278,10 @@ export interface Step {
   needs?: string[];
   tools?: string[];
   hours?: number;
+  /** why a second person is needed, e.g. "4 × 8 ft panels go up overhead" */
+  helper?: string;
+  /** the steps that need this one wait this many days: glue, sealant or finish curing */
+  wait?: { days: number; why: string; ref: string };
   view?: ViewKey;
   /** filled in by compose */
   module?: string;
@@ -658,6 +662,15 @@ export interface Recipe {
   /** steps finished on the real van */
   done?: string[];
 }
+
+/** the weekend calendar's settings; never in share links */
+export type CalendarSettings = {
+  start?: string;                    // YYYY-MM-DD; absent: this or the next weekend
+  hours?: number;                    // a weekend, 1 to 40, in halves; absent: 8
+  weekends?: Record<string, number>; // a Saturday → that weekend's hours, 0 to 40; 0 = off
+  onlineDays?: number;               // 0 to 90; absent: 14
+  target?: string;                   // YYYY-MM-DD, "Keep this finish date"
+};
 
 export const defineModule = <D extends ParamDefs>(m: ModuleDef<D>) => m as unknown as ModuleDef<ParamDefs>;
 
