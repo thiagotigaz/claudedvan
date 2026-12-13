@@ -207,7 +207,12 @@ on the real van and change it on the Setup page or in the profile file.
   the `inverter-size` check says so,
 - `facts`: numbers it reports for comparing builds (`freshGal`, `greyGal`, `powerDays`,
   `usableWh`), from `build` or from `settle`; `compose` merges them into `Project.facts`, `{}` when
-  no module reports any.
+  no module reports any,
+- `solids` may carry `mover: <id>`, and `movers` (`Contribution.movers`) declare each moving part's
+  closed travel in inches. `compose` fills in `module` and collects them in `Project.movers`;
+  `placed(solid, project, open)` in `src/engine/movers.ts` shifts a box by `fraction × travel`. A
+  duplicate id, a bad step, an unknown mover tag or a mover with no solid goes into `problems` through
+  `moverProblems`.
 
 Modules talk to each other through fixtures. The bed, galley and fan ask for a USB socket, a fridge
 feed or a water stub at a point. The electrical and plumbing modules route a run to every one of them.

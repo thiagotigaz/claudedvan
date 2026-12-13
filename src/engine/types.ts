@@ -235,6 +235,8 @@ export interface Solid {
   d1: number;
   /** moves with the bunk */
   move?: boolean;
+  /** slides with this moving part (Project.movers) */
+  mover?: string;
   /** part of a wall or the ceiling: hidden when you look from that side, so you can see in */
   layer?: 'wall' | 'ceiling';
   /** hidden from this step on, because something covers it */
@@ -243,6 +245,20 @@ export interface Solid {
   finish?: FinishGroupId;
   /** filled in by compose: the module that added it */
   module?: string;
+}
+
+/** A part that slides, swings or lifts: the solids that name it with `mover` move by `fraction × travel`. */
+export interface Mover {
+  id: string;
+  label: string;
+  /** filled in by compose: the module that declared it */
+  module: string;
+  step: string;
+  /** inches moved when fully open, from closed */
+  travel: { x?: number; h?: number; d?: number };
+  source: Exclude<Source, 'measured'>;
+  ref?: string;
+  note?: string;
 }
 
 /** A ribbon that follows the wall curve, `offset` inches outboard of the finished wall face. Side 0 is the ceiling, `offset` inches above it, across the full width. */
@@ -466,6 +482,8 @@ export interface Contribution {
   /** instructions added to another module's step, like the marks a bed adds to the layout */
   extend?: { step: string; how: How[] }[];
   solids?: Solid[];
+  /** the moving parts this module's solids slide with, closed; compose fills in `module` */
+  movers?: Omit<Mover, 'module'>[];
   surfaces?: Surface[];
   runs?: Run[];
   fixtures?: Fixture[];
