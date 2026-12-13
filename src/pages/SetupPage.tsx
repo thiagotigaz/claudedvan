@@ -7,6 +7,7 @@ import { LayoutMap } from '../components/LayoutMap';
 import { MyBuilds, type MyBuildsApi } from '../components/MyBuilds';
 import { VanPicker } from '../components/VanPicker';
 import { groupOf, groupSlots } from '../components/slotGroups';
+import { FinishPicker, groupsInBuild } from '../components/FinishPicker';
 import { recipeKey, whatIfs, type Summary } from '../components/whatIf';
 import { ahPerDay } from '../engine/energy';
 import { choicesFor, compose, sanitizeRecipe, valuesFor, withModule, type Project } from '../engine/compose';
@@ -275,6 +276,12 @@ export function SetupPage({ recipe, setRecipe, pickSample, project, my, readOnly
     track('module_changed', { slot, from_option: latest.current.modules[slot] ?? 'none', to_option: id ?? 'none' });
     setRecipe(withModule(latest.current, slot, id));
   }, [setRecipe, readOnly]);
+  const setFinishes = useCallback((finishes: Record<string, string>) => {
+    if (readOnly) return;
+    setRecipe({ ...latest.current, finishes });
+  }, [setRecipe, readOnly]);
+  const finishGroups = useMemo(() => groupsInBuild(project).length, [project]);
+  const finishChanges = Object.keys(recipe.finishes ?? {}).length;
 
   // The whole build with each alternative in each slot: about one compose per option. It runs on a
   // deferred copy of the recipe, so a number field takes the keystroke first and the prices follow.
@@ -481,6 +488,13 @@ export function SetupPage({ recipe, setRecipe, pickSample, project, my, readOnly
         ),
       };
     }),
+    {
+      id: 'finishes',
+      title: 'Colours and finishes',
+      summary: `${plural(finishGroups, 'group')}${finishChanges ? ` · ${finishChanges} changed` : ''}`,
+      guide: 'Pick what each part of the build is finished with: paint, stain, clear coat or bare. Each choice shows the price it adds to the whole build, and paint or stain adds the primer and paint to Budget. Set one part apart from its group under Per part.',
+      body: <FinishPicker recipe={recipe} project={project} onChange={setFinishes} readOnly={readOnly} />,
+    },
     {
       id: 'checks',
       title: 'Checks',

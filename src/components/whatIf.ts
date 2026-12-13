@@ -42,7 +42,7 @@ export function summarize(p: Project): Summary {
 }
 
 /** What changes prices, steps and checks; the name, blurb, spare money and finished steps do not. */
-export const recipeKey = (r: Recipe) => JSON.stringify([r.van, r.modules, r.values, r.swaps ?? {}]);
+export const recipeKey = (r: Recipe) => JSON.stringify([r.van, r.modules, r.values, r.swaps ?? {}, r.finishes ?? {}]);
 
 // Builds composed earlier, by key. Flipping an option and back, or comparing, costs nothing the second time.
 const cache = new Map<string, Summary>();
@@ -56,6 +56,17 @@ export function summaryOf(r: Recipe, project?: Project): Summary {
   }
   return s;
 }
+
+/**
+ * The build with one group's finish swapped for `finish` (a string `formatFinish` made, valid for
+ * its material: an invalid one is ignored when composing and would price as the old finish).
+ */
+export const priceWithFinish = (recipe: Recipe, group: string, finish: string | undefined): Summary => {
+  const finishes = { ...recipe.finishes };
+  if (finish === undefined) delete finishes[group];
+  else finishes[group] = finish;
+  return summaryOf({ ...recipe, finishes });
+};
 
 /**
  * The build as it is, and the build with each alternative in each slot: `slot:module`, and
