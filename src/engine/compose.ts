@@ -11,9 +11,10 @@ import { applyFinishes, FINISH_MODULE } from './finishes';
 import type { ResolvedFinish } from '../finishes/resolve';
 import { doorCheck, fixtureClear } from './layout';
 import { applyManual, placeZones } from './manual';
+import { moverProblems } from './movers';
 import {
   PHASES, SLOTS, howOf,
-  type Anchor, type AnchorType, type BayItem, type BomLine, type Charge, type Check, type Contribution, type Ctx, type Facts, type Fixture, type FloorHole, type Load, type ModuleDef, type ParamDefs,
+  type Anchor, type AnchorType, type BayItem, type BomLine, type Charge, type Check, type Contribution, type Ctx, type Facts, type Fixture, type FloorHole, type Load, type ModuleDef, type Mover, type ParamDefs,
   type PartInfo, type PartRow, type PhaseId, type PowerPart, type Recipe, type Run, type SlotId, type Solid, type Step, type Surface, type Value,
 } from './types';
 
@@ -96,6 +97,8 @@ export interface Project {
   surfaces: Surface[];
   runs: Run[];
   fixtures: Fixture[];
+  /** the moving parts modules declared, closed; solids name them with `mover` */
+  movers: Mover[];
   anchors: Anchor[];
   /** every hole through the floor steel, checked against the van maker's no-drill zones */
   holes: FloorHole[];
@@ -187,6 +190,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   const parts: PartRow[] = [];
   const info: Record<string, PartInfo> = {};
   const checks: Check[] = [];
+  const movers: Mover[] = [];
   const slotOrder = new Map<string, number>();
   const extensions: { step: string; how: Step['how'] }[] = [];
   const loads: Load[] = [];
@@ -206,6 +210,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
     surfaces.push(...(c.surfaces ?? []));
     runs.push(...(c.runs ?? []).map((r) => ({ ...r, ft: runFeet(r) })));
     fixtures.push(...(c.fixtures ?? []).map((f) => ({ ...f, module: m.def.id })));
+    movers.push(...(c.movers ?? []).map((mv) => ({ ...mv, module: m.def.id })));
     anchors.push(...(c.anchors ?? []));
     holes.push(...(c.holes ?? []));
     anchorTypes.push(...(c.anchorTypes ?? []));
@@ -279,6 +284,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
     if (!stepIndex.has(step)) problems.push(`${what} belongs to step "${step}", which is not in this build.`);
   };
   for (const x of [...solids, ...surfaces, ...runs, ...fixtures, ...anchors, ...lines]) known(x.step, 'part' in x ? x.part : 'id' in x ? x.id : 'item' in x ? x.item : x.type);
+  problems.push(...moverProblems(movers, solids, new Set(steps.map((s) => s.id))));
 
   // ---- lumber: pack every cut of the same stock onto boards ----
   const cutsByItem = new Map<string, { cuts: number[]; step: string }>();
@@ -338,7 +344,7 @@ export function compose(recipe: Recipe, opts: { t?: number; open?: boolean } = {
   }
 
   return {
-    recipe, van, modules, p, g, steps, stepIndex, solids, surfaces, runs, fixtures, anchors, holes, anchorTypes, bom, parts, info, checks, loads, power, circuits: oneLine, charges, facts, problems, finishes,
+    recipe, van, modules, p, g, steps, stepIndex, solids, surfaces, runs, fixtures, movers, anchors, holes, anchorTypes, bom, parts, info, checks, loads, power, circuits: oneLine, charges, facts, problems, finishes,
     totals: { now, later, contingency: Math.round((now * recipe.contingency) / 100), byStep, byModule },
   };
 }
