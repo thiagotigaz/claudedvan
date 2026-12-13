@@ -1,10 +1,13 @@
 import { boxes, sheetsFor, SIDES } from '../engine/geom';
-import { defineModule, type Anchor, type BomLine, type Check, type PartRow } from '../engine/types';
+import { defineModule, type Anchor, type BomLine, type Check, type Mover, type PartRow } from '../engine/types';
 import { fmtIn, numWord } from '../model/format';
 import { STOCK, STOVE } from '../model/params';
 import { SLIDE_T, slideFor } from './hardware';
 
 const SLAB_CHECKS = new Set(['drawer', 'cook', 'cubby']);
+/** The aisle drawers run on 22" locking slides: how far each comes out, and the bom line it buys. */
+const AISLE_SLIDE_LEN = 22;
+const AISLE_SLIDE_ITEM = `slides-${AISLE_SLIDE_LEN}`;
 
 /**
  * Rear half: one slide-out slab to cook on outside the rear doors, with an open shelf above.
@@ -38,7 +41,7 @@ export const SLAB_DRAWERS = defineModule({
     aisleCupboardDriver: v.aisle === 'driver-cupboard' || v.aisle === 'both-cupboards' ? 1 : 0,
     aisleCupboardPassenger: v.aisle === 'passenger-cupboard' || v.aisle === 'both-cupboards' ? 1 : 0,
   }),
-  build: ({ g, open, has }) => {
+  build: ({ g, has }) => {
     const { zone, lower, drawers, slab, shelf, partition } = g;
     const cT = drawers.carcassT;
     const b = boxes('layout');
@@ -54,13 +57,23 @@ export const SLAB_DRAWERS = defineModule({
     b.add('shelf', 'ply', -drawers.innerW / 2, drawers.innerW / 2, shelf.bottom, shelf.top, shelf.d0, shelf.d1);
 
     b.at('slab');
-    const pull = open ? slab.travel : 0;
-    b.as({ finish: 'counters' });
-    b.add('slab', 'ply', slab.x0, slab.x0 + slab.w, slab.bottom, slab.top, slab.d0 - pull, slab.d1 - pull);
-    b.as({ finish: 'cabinet-fronts' });
-    b.add('slab-fascia', 'ply', -drawers.innerW / 2 + 0.125, drawers.innerW / 2 - 0.125, slab.fasciaBottom, slab.fasciaTop, zone.d0 - pull, zone.d0 + drawers.frontT - pull);
-    b.as({});
-    b.add('stove', 'metal', slab.x0 + 3, slab.x0 + 3 + STOVE.w, slab.top, slab.top + STOVE.h, slab.d0 + 1.5 - pull, slab.d0 + 1.5 + STOVE.d - pull);
+    // drawn closed; the 'slab' mover carries the slab, its fascia and the stove out past the rear doors
+    const movers: Omit<Mover, 'module'>[] = [
+      {
+        id: 'slab',
+        label: 'Kitchen slab',
+        step: 'slab',
+        travel: { d: -slab.travel },
+        source: 'design',
+        note: `Locking ${fmtIn(slab.travel)} slides (slides-26); the slab comes out its own length, past the rear doors.`,
+      },
+    ];
+    b.as({ finish: 'counters', mover: 'slab' });
+    b.add('slab', 'ply', slab.x0, slab.x0 + slab.w, slab.bottom, slab.top, slab.d0, slab.d1);
+    b.as({ finish: 'cabinet-fronts', mover: 'slab' });
+    b.add('slab-fascia', 'ply', -drawers.innerW / 2 + 0.125, drawers.innerW / 2 - 0.125, slab.fasciaBottom, slab.fasciaTop, zone.d0, zone.d0 + drawers.frontT);
+    b.as({ mover: 'slab' });
+    b.add('stove', 'metal', slab.x0 + 3, slab.x0 + 3 + STOVE.w, slab.top, slab.top + STOVE.h, slab.d0 + 1.5, slab.d0 + 1.5 + STOVE.d);
 
     // with a power cupboard, the driver-side aisle drawer space is the cupboard: no drawer there
     const cup = g.p.powerCupboard > 0;
@@ -71,7 +84,6 @@ export const SLAB_DRAWERS = defineModule({
     const nDoors = cups.filter(Boolean).length;
     const sideName = ['driver', 'passenger'];
     b.at('drawers');
-    const out = open ? drawers.len * 0.75 : 0;
     const outIdx = [0, 1].find((i) => !cups[i]);
     drawers.boxXs.forEach((x, i) => {
       const fx = i === 0 ? -drawers.innerW / 2 : drawers.dividerX + cT;
@@ -82,11 +94,20 @@ export const SLAB_DRAWERS = defineModule({
         }
         return;
       }
-      const o = i === outIdx ? out : 0; // only one drawer comes out, so both states show
-      b.as({});
-      b.add('drawer', 'drawer', x, x + drawers.boxW, drawers.boxBottom, drawers.boxTop, drawers.d0 + o, drawers.d1 + o);
-      b.as({ finish: 'cabinet-fronts' });
-      b.add('drawer-front', 'ply', fx, fx + drawers.opening, 0.25, lower.beamBottom - 0.25, drawers.d1 + o, drawers.d1 + drawers.frontT + o);
+      // drawn closed; each aisle drawer is its own mover, out into the aisle on its slides
+      const moverId = i === 0 ? 'underbed-drawer-driver' : 'underbed-drawer-passenger';
+      movers.push({
+        id: moverId,
+        label: `Aisle drawer, ${sideName[i]} side`,
+        step: 'drawers',
+        travel: { d: AISLE_SLIDE_LEN },
+        source: 'design',
+        note: `Locking ${fmtIn(AISLE_SLIDE_LEN)} slides (${AISLE_SLIDE_ITEM}); the drawer comes out into the aisle.`,
+      });
+      b.as({ mover: moverId });
+      b.add('drawer', 'drawer', x, x + drawers.boxW, drawers.boxBottom, drawers.boxTop, drawers.d0, drawers.d1);
+      b.as({ finish: 'cabinet-fronts', mover: moverId });
+      b.add('drawer-front', 'ply', fx, fx + drawers.opening, 0.25, lower.beamBottom - 0.25, drawers.d1, drawers.d1 + drawers.frontT);
     });
     if (cup) {
       b.as({ finish: 'cabinet-fronts' });
@@ -112,6 +133,7 @@ export const SLAB_DRAWERS = defineModule({
 
     return {
       solids: b.out,
+      movers,
       anchors,
       anchorTypes: [{ type: 'carcass', label: 'Carcass to floor', note: 'Angle brackets into the floor plywood, sides screwed to the wheel well boxes.', color: '--a-carcass' }],
       fixtures: [
@@ -138,7 +160,7 @@ export const SLAB_DRAWERS = defineModule({
         { item: 'kreg-screws', qty: 1, step: 'carcass' },
         { item: 'l-brackets', qty: 1, step: 'carcass', for: 'carcass to the floor plywood' },
         { item: 'slides-26', qty: 1, step: 'slab', for: 'kitchen slab' },
-        ...(nDrawers > 0 ? [{ item: 'slides-22', qty: nDrawers, step: 'drawers', for: nDrawers === 1 ? `the ${sideName[outIdx ?? 1]}-side aisle drawer` : 'two aisle drawers' }] : []),
+        ...(nDrawers > 0 ? [{ item: AISLE_SLIDE_ITEM, qty: nDrawers, step: 'drawers', for: nDrawers === 1 ? `the ${sideName[outIdx ?? 1]}-side aisle drawer` : 'two aisle drawers' }] : []),
         { item: 'ply-half', qty: nDrawers === 2 ? 2 : 1, step: 'drawers', for: nDrawers === 2 ? 'drawer boxes and the rear shelf' : nDrawers === 1 ? 'the drawer box, the rear shelf and the cupboard lining' : 'the rear shelf and the cupboard lining' },
         { item: 'magnets', qty: 30, step: 'drawers', for: 'printed catches' },
         ...(nDoors > 0
@@ -322,7 +344,7 @@ export const DRAWER_BANK = defineModule({
   },
   // the cross partition, and so the middle beam, sits where the slab would have ended
   resolve: (v) => ({ slabLength: v.rearDepth }),
-  build: ({ g, open, has }, v) => {
+  build: ({ g, has }, v) => {
     const { zone, lower, drawers: dr, partition } = g;
     const cT = dr.carcassT;
     const n = Math.max(1, Math.min(3, Math.round(v.across)));
@@ -369,21 +391,33 @@ export const DRAWER_BANK = defineModule({
     b.at('drawers');
     const slides = rows.map((r) => slideFor(r.d1 - r.d0, 'lock'));
     const lenOf = (ri: number) => slides[ri]?.len ?? rows[ri].d1 - rows[ri].d0;
+    // every drawer is drawn closed and is its own mover: out through the rear doors (dir -1) or into the aisle (dir 1)
+    const movers: Omit<Mover, 'module'>[] = [];
+    const colWord = (ci: number) => (n === 1 ? '' : n === 2 ? (ci === 0 ? ', driver-side column' : ', passenger-side column') : ci === 0 ? ', driver-side column' : ci === 1 ? ', middle column' : ', passenger-side column');
+    const tierWord = (t: number) => (tiers === 1 ? '' : tiers === 2 ? (t === 0 ? ', bottom' : ', top') : t === 0 ? ', bottom' : t === 1 ? ', middle' : ', top');
     rows.forEach((r, ri) => {
       const len = lenOf(ri);
       colX.forEach((x, ci) => {
         if (inCup(ri, ci)) return;
         for (let t = 0; t < tiers; t++) {
-          // open: the top drawer of the first column in each row comes out, so both states show
-          const pull = open && ci === (cup && ri === 1 ? 1 : 0) && t === tiers - 1 ? r.dir * len * 0.75 : 0;
           const h0 = 0.25 + t * tierH;
           const face = r.dir < 0 ? r.d0 : r.d1;
           const [b0, b1] = r.dir < 0 ? [face, face + len] : [face - len, face];
-          b.as({});
-          b.add('bank-drawer', 'drawer', x + SLIDE_T.lock, x + col - SLIDE_T.lock, h0 + 0.5, h0 + 0.5 + boxH, b0 + pull, b1 + pull);
+          const moverId = `bank-drawer-${r.name}-${ci}-${t}`;
+          const sl = slides[ri];
+          movers.push({
+            id: moverId,
+            label: `Drawer at the ${r.name === 'rear' ? 'rear doors' : 'aisle'}${colWord(ci)}${tierWord(t)}`,
+            step: 'drawers',
+            travel: { d: r.dir * len },
+            source: sl ? 'design' : 'estimate',
+            note: sl ? `Locking ${L(sl.len)} slides (${sl.item}); the drawer comes out its own length.` : 'No stock slide fits this length; the travel is the row length.',
+          });
+          b.as({ mover: moverId });
+          b.add('bank-drawer', 'drawer', x + SLIDE_T.lock, x + col - SLIDE_T.lock, h0 + 0.5, h0 + 0.5 + boxH, b0, b1);
           const [f0, f1] = r.dir < 0 ? [face - frontT, face] : [face, face + frontT];
-          b.as({ finish: 'cabinet-fronts' });
-          b.add('bank-front', 'ply', x + 0.0625, x + col - 0.0625, h0, h0 + tierH - 0.125, f0 + pull, f1 + pull);
+          b.as({ finish: 'cabinet-fronts', mover: moverId });
+          b.add('bank-front', 'ply', x + 0.0625, x + col - 0.0625, h0, h0 + tierH - 0.125, f0, f1);
         }
       });
     });
@@ -474,6 +508,7 @@ export const DRAWER_BANK = defineModule({
 
     return {
       solids: b.out,
+      movers,
       anchors: g.anchors.filter((a) => a.type === 'carcass').map((a) => ({ ...a, step: 'carcass' })),
       anchorTypes: [{ type: 'carcass', label: 'Carcass to floor', note: 'Angle brackets into the floor plywood, sides screwed to the wheel well boxes.', color: '--a-carcass' }],
       parts,

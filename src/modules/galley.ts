@@ -1,5 +1,5 @@
 import { boxes, sheetsFor } from '../engine/geom';
-import { defineModule, type Anchor, type BomLine, type Check, type Ctx, type Fixture, type How, type PartRow, type Solid, type Step } from '../engine/types';
+import { defineModule, type Anchor, type BomLine, type Check, type Ctx, type Fixture, type How, type Mover, type PartRow, type Solid, type Step } from '../engine/types';
 import { fmtIn, numWord } from '../model/format';
 import { COOKTOP, FRIDGE_AIR, fridgeFor, SINK, SLIDE_T, slideFor, TANK } from './hardware';
 
@@ -248,7 +248,7 @@ export const GALLEY_BUILD = defineModule({
     drawersPerBay: { value: 3, min: 1, max: 5, source: 'design', label: 'Drawers stacked in a drawer bay', step: 1 },
   },
   build: (ctx, v) => {
-    const { g, open } = ctx;
+    const { g } = ctx;
     const at = galleyAt(ctx, v.side, v.length, v.depth, v.height, v.gapToSeat, v.start === 'over');
     const { s, d0, d1, X, wall } = at;
     const hasSink = v.sink !== 'none';
@@ -379,15 +379,26 @@ export const GALLEY_BUILD = defineModule({
       panel(cup.d1 - cup.d0, railBottom);
     }
     b.at('galley-fronts');
+    const movers: Omit<Mover, 'module'>[] = [];
     for (const r of drawerRows) {
       const w = r.bay.d1 - r.bay.d0;
       const boxW = w - 2 * SLIDE_T.bb;
       const boxH = r.h1 - r.h0 - 1.5;
-      const pulled = open && r.i === drawerRows.filter((q) => q.bay === r.bay).length - 1 ? boxLen * 0.75 : 0;
-      b.as({});
-      b.add('galley-drawer', 'drawer', X(frontX - boxLen + pulled), X(frontX + pulled), r.h0 + 0.75, r.h0 + 0.75 + boxH, r.bay.d0 + SLIDE_T.bb, r.bay.d1 - SLIDE_T.bb);
-      b.as({ finish: 'cabinet-fronts' });
-      b.add('galley-front', 'ply', X(frontX + pulled), X(frontX + PLY_T + pulled), r.h0 + 0.0625, r.h1 - 0.0625, r.bay.d0 + 0.0625, r.bay.d1 - 0.0625);
+      // drawn closed; the mover carries it across the van towards the aisle
+      const bayNo = bays.indexOf(r.bay);
+      const moverId = `galley-drawer-${bayNo}-${r.i}`;
+      movers.push({
+        id: moverId,
+        label: `Galley drawer ${r.i + 1}${n > 1 ? `, bay ${bayNo + 1}` : ''}`,
+        step: 'galley-fronts',
+        travel: { x: X(frontX + boxLen) - X(frontX) },
+        source: slide ? 'design' : 'estimate',
+        note: slide ? `Full-extension ${fmtIn(slide.len)} slides (${slide.item}); the drawer comes out its own length.` : 'No stock slide fits this cabinet depth; the travel is the drawer box length.',
+      });
+      b.as({ mover: moverId });
+      b.add('galley-drawer', 'drawer', X(frontX - boxLen), X(frontX), r.h0 + 0.75, r.h0 + 0.75 + boxH, r.bay.d0 + SLIDE_T.bb, r.bay.d1 - SLIDE_T.bb);
+      b.as({ finish: 'cabinet-fronts', mover: moverId });
+      b.add('galley-front', 'ply', X(frontX), X(frontX + PLY_T), r.h0 + 0.0625, r.h1 - 0.0625, r.bay.d0 + 0.0625, r.bay.d1 - 0.0625);
       panel(w, r.h1 - r.h0);
       ply12.push([boxLen, boxH], [boxLen, boxH], [boxW, boxH], [boxW, boxH], [boxW, boxLen]);
     }
@@ -420,9 +431,22 @@ export const GALLEY_BUILD = defineModule({
     const fridgeOnWell = !!fridgeBay && at.wells.some((q) => q.d1 > fridgeBay.d0 && q.d0 < fridgeBay.d1);
     if (fm && fridgeBay) {
       const fd0 = (fridgeBay.d0 + fridgeBay.d1) / 2 - fm.l / 2;
-      const out = open && v.fridge === 'chest' ? fridgeOut : 0;
-      if (v.fridge === 'chest') b.add('fridge-tray', 'ply', X(0.5 + out), X(carcD - 0.5 + out), 0.5, fridgeBase, fridgeBay.d0 + SLIDE_T.lock, fridgeBay.d1 - SLIDE_T.lock);
-      b.add('fridge-unit', 'metal', X(FRIDGE_AIR + out), X(FRIDGE_AIR + fm.w + out), fridgeBase, fridgeBase + fm.h, fd0, fd0 + fm.l);
+      // a chest fridge on its slide is a mover: drawn closed, it comes out sideways into the aisle
+      const tray = v.fridge === 'chest' && fridgeSlide;
+      if (tray) {
+        movers.push({
+          id: 'galley-fridge',
+          label: 'Fridge tray',
+          step: 'galley-appliances',
+          travel: { x: X(0.5 + fridgeOut) - X(0.5) },
+          source: 'design',
+          note: `Locking ${fmtIn(fridgeSlide.len)} slides (${fridgeSlide.item}); the tray comes out its own length so the lid clears the counter.`,
+        });
+        b.as({ mover: 'galley-fridge' });
+      }
+      if (v.fridge === 'chest') b.add('fridge-tray', 'ply', X(0.5), X(carcD - 0.5), 0.5, fridgeBase, fridgeBay.d0 + SLIDE_T.lock, fridgeBay.d1 - SLIDE_T.lock);
+      b.add('fridge-unit', 'metal', X(FRIDGE_AIR), X(FRIDGE_AIR + fm.w), fridgeBase, fridgeBase + fm.h, fd0, fd0 + fm.l);
+      if (tray) b.as({});
     }
     const tankFits = tankBay.kind === 'doors' && tankBay.d1 - tankBay.d0 >= TANK.l && carcD - 0.5 >= TANK.w && railBottom - floorTop >= TANK.h;
     const tankD = (tankBay.d0 + tankBay.d1) / 2;
@@ -674,6 +698,7 @@ export const GALLEY_BUILD = defineModule({
 
     return {
       solids: b.out,
+      movers,
       fixtures,
       anchors,
       loads: [

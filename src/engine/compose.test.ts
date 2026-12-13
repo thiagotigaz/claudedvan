@@ -3,9 +3,11 @@ import { compose, choicesFor, sanitizeRecipe, withModule } from './compose';
 import { MODULES } from '../modules';
 import { BASE } from '../modules/base';
 import { FINISH_GROUPS, PHASES, SLOTS, howOf } from './types';
-import type { Fixture } from './types';
+import type { Fixture, Recipe, Solid } from './types';
 import { RECIPES, recipeById } from '../recipes';
 import { VANS } from '../vans';
+import { placed } from './movers';
+import { slideFor } from '../modules/hardware';
 import { CATALOG, item } from './catalog';
 import { describe as describeThing } from './describe';
 import { fuseListText } from '../electrical/circuits';
@@ -82,8 +84,10 @@ describe('every module in every van', () => {
     for (const slot of SLOTS) {
       for (const m of choicesFor(slot.id)) {
         it(`${m.id} in ${van.id}`, () => {
-          const p = compose({ ...withModule(family, slot.id, m.id), van: van.id });
-          expect(p.problems).toEqual([]);
+          const r = { ...withModule(family, slot.id, m.id), van: van.id };
+          expect(compose(r).problems).toEqual([]);
+          // and with every moving part pulled out
+          expect(compose(r, { open: true }).problems).toEqual([]);
         });
       }
     }
@@ -682,5 +686,170 @@ describe('the family build under a medium roof', () => {
 
   it('the same checks are fine under the 148 high roof', () => {
     for (const id of ['postheight', 'topgap', 'kids']) expect(statusOf('transit-148-hr', id), id).toBe('ok');
+  });
+});
+
+describe('slide-out parts are movers drawn closed', () => {
+  const slabRecipe = (values: Recipe['values'] = {}): Recipe => ({
+    ...withModule(family, 'underbed', 'slab-drawers'),
+    values: { ...family.values, 'lifepo4-12v.place': 'bay', 'slab-drawers.aisle': 'drawers', ...values },
+  });
+  const bankRecipe = (values: Recipe['values'] = {}): Recipe => ({ ...withModule(family, 'underbed', 'drawer-bank'), values: { ...family.values, ...values } });
+  const galleyRecipe = (values: Recipe['values'] = {}): Recipe => ({
+    ...withModule(family, 'galley', 'galley-build'),
+    values: { ...family.values, 'galley-build.storage': 'drawers', 'galley-build.fridge': 'chest', ...values },
+  });
+  const GALLEY_PLY_T = 0.75; // galley.ts PLY_T: carcD = depth - 1 - PLY_T
+
+  /** Every box with a mover has one, every mover has a box, and open is the closed boxes shifted by their travel. */
+  const expectMoversConsistent = (r: Recipe) => {
+    const closed = compose(r);
+    const open = compose(r, { open: true });
+    expect(closed.problems).toEqual([]);
+    expect(open.problems).toEqual([]);
+    const ids = new Set(closed.movers.map((m) => m.id));
+    for (const s of closed.solids) if (s.mover !== undefined) expect(ids.has(s.mover), `${s.part} -> ${s.mover}`).toBe(true);
+    for (const m of closed.movers) {
+      expect(closed.solids.some((s) => s.mover === m.id), m.id).toBe(true);
+      expect(['design', 'estimate', 'spec']).toContain(m.source);
+      expect(closed.steps.some((st) => st.id === m.step), m.id).toBe(true);
+    }
+    expect(open.solids).toHaveLength(closed.solids.length);
+    closed.solids.forEach((s, i) => {
+      if (s.part === 'cabinet-door') return; // a hinged door still reads ctx.open in its module (MP-06)
+      expect(open.solids[i]).toEqual(placed(s, closed, 1));
+      if (s.mover === undefined) expect(open.solids[i]).toEqual(s);
+    });
+    return { closed, open };
+  };
+  const first = (p: ReturnType<typeof compose>, part: string, mover?: string): Solid => {
+    const s = p.solids.find((q) => q.part === part && (mover === undefined || q.mover === mover));
+    if (!s) throw new Error(`no ${part}`);
+    return s;
+  };
+
+  for (const r of RECIPES) {
+    it(`${r.name}: closed boxes shifted by their travel give the open boxes`, () => {
+      expectMoversConsistent(r);
+    });
+  }
+
+  it('the slab, its fascia and the stove move together, out past the rear doors by the slab travel', () => {
+    const { closed, open } = expectMoversConsistent(slabRecipe());
+    const m = closed.movers.find((x) => x.id === 'slab');
+    expect(m?.label).toBe('Kitchen slab');
+    expect(m?.step).toBe('slab');
+    expect(m?.source).toBe('design');
+    expect(m?.travel).toEqual({ d: -closed.g.slab.travel });
+    expect(m?.note).toContain('slides-26');
+    for (const part of ['slab', 'slab-fascia', 'stove']) {
+      expect(first(closed, part).mover).toBe('slab');
+      expect(first(open, part).d0 - first(closed, part).d0).toBeCloseTo(-closed.g.slab.travel, 9);
+    }
+    expect(first(closed, 'slab').finish).toBe('counters');
+    expect(first(closed, 'slab-fascia').finish).toBe('cabinet-fronts');
+  });
+
+  it('each aisle drawer is its own mover and comes out 22"', () => {
+    const { closed, open } = expectMoversConsistent(slabRecipe());
+    const ids = closed.movers.filter((m) => m.id.startsWith('underbed-drawer-')).map((m) => m.id);
+    expect(ids).toEqual(['underbed-drawer-driver', 'underbed-drawer-passenger']);
+    for (const id of ids) {
+      const m = closed.movers.find((x) => x.id === id);
+      expect(m?.travel).toEqual({ d: 22 });
+      expect(m?.step).toBe('drawers');
+      expect(m?.source).toBe('design');
+      expect(m?.note).toContain('slides-22');
+      for (const part of ['drawer', 'drawer-front']) {
+        expect(open.solids.find((s) => s.part === part && s.mover === id)?.d0).toBeCloseTo(first(closed, part, id).d0 + 22, 9);
+      }
+    }
+    expect(closed.movers.find((m) => m.id === 'underbed-drawer-driver')?.label).toBe('Aisle drawer, driver side');
+    expect(closed.movers.find((m) => m.id === 'underbed-drawer-passenger')?.label).toBe('Aisle drawer, passenger side');
+  });
+
+  it('with a power cupboard there is no driver aisle drawer mover', () => {
+    const { closed } = expectMoversConsistent(slabRecipe({ 'lifepo4-12v.place': 'cupboard' }));
+    expect(closed.movers.some((m) => m.id === 'underbed-drawer-driver')).toBe(false);
+    expect(closed.movers.some((m) => m.id === 'underbed-drawer-passenger')).toBe(true);
+    expect(closed.solids.filter((s) => s.part === 'drawer')).toHaveLength(1);
+  });
+
+  for (const rows of ['one', 'two']) {
+    for (const tiers of [1, 2, 3]) {
+      it(`drawer-bank, ${rows} row${rows === 'two' ? 's' : ''}, ${tiers} tier${tiers > 1 ? 's' : ''}: every drawer is a mover`, () => {
+        const { closed } = expectMoversConsistent(bankRecipe({ 'drawer-bank.rows': rows, 'drawer-bank.tiers': tiers }));
+        const mine = closed.movers.filter((m) => m.id.startsWith('bank-drawer-'));
+        expect(mine.length).toBeGreaterThan(0);
+        expect(mine).toHaveLength(closed.solids.filter((s) => s.part === 'bank-drawer').length);
+        expect(mine).toHaveLength(closed.solids.filter((s) => s.part === 'bank-front').length);
+        for (const m of mine) {
+          expect(m.step).toBe('drawers');
+          const dir = m.id.includes('-rear-') ? -1 : 1;
+          expect(Math.sign(m.travel.d ?? 0)).toBe(dir);
+        }
+        expect(mine[0].label).toMatch(/^Drawer at the rear doors/);
+        if (rows === 'two') expect(mine.some((m) => m.label.startsWith('Drawer at the aisle'))).toBe(true);
+      });
+    }
+  }
+
+  it('drawer-bank: a row with no stock slide is an estimate, one with a slide is design', () => {
+    const { closed } = expectMoversConsistent(bankRecipe({ 'drawer-bank.rows': 'two', 'drawer-bank.rearDepth': 14 }));
+    const rear = closed.movers.filter((m) => m.id.startsWith('bank-drawer-rear-'));
+    const front = closed.movers.filter((m) => m.id.startsWith('bank-drawer-front-'));
+    expect(rear.length).toBeGreaterThan(0);
+    for (const m of rear) {
+      expect(m.source).toBe('estimate');
+      expect(m.note).toContain('No stock slide fits this length');
+    }
+    for (const m of front) {
+      expect(m.source).toBe('design');
+      expect(m.note).toMatch(/slides-\d+/);
+    }
+    const drawer = first(closed, 'bank-drawer', rear[0].id);
+    expect(rear[0].travel.d).toBeCloseTo(-(drawer.d1 - drawer.d0), 9);
+  });
+
+  it('every galley drawer, in every row, is a mover that comes out across the van towards the aisle', () => {
+    const r = galleyRecipe({ 'galley-build.bays': 2 });
+    const { closed, open } = expectMoversConsistent(r);
+    const mine = closed.movers.filter((m) => m.id.startsWith('galley-drawer-'));
+    const fronts = closed.solids.filter((s) => s.part === 'galley-front');
+    expect(mine.length).toBeGreaterThan(1);
+    expect(mine).toHaveLength(fronts.length);
+    expect(mine).toHaveLength(closed.solids.filter((s) => s.part === 'galley-drawer').length);
+    const depth = Number(r.values['galley-build.depth'] ?? 22);
+    const slide = slideFor(depth - 1 - GALLEY_PLY_T - 1, 'bb');
+    expect(slide).toBeDefined();
+    for (const m of mine) {
+      const box = first(closed, 'galley-drawer', m.id);
+      const openBox = first(open, 'galley-drawer', m.id);
+      expect(m.step).toBe('galley-fronts');
+      expect(m.source).toBe('design');
+      expect(m.note).toContain(slide?.item ?? '');
+      expect(Math.abs(m.travel.x ?? 0)).toBeCloseTo(slide?.len ?? 0, 9);
+      expect(Math.sign(m.travel.x ?? 0)).toBe(-Math.sign(box.x0 + box.x1)); // towards the aisle
+      expect(openBox.x0 - box.x0).toBeCloseTo(m.travel.x ?? 0, 9);
+      expect(box.x1 - box.x0).toBeCloseTo(slide?.len ?? 0, 9);
+    }
+  });
+
+  it('a chest fridge rides a mover, and an upright one stays put', () => {
+    const { closed, open } = expectMoversConsistent(galleyRecipe());
+    const m = closed.movers.find((x) => x.id === 'galley-fridge');
+    expect(m?.label).toBe('Fridge tray');
+    expect(m?.step).toBe('galley-appliances');
+    expect(m?.source).toBe('design');
+    expect(m?.note).toMatch(/slides-\d+/);
+    expect(first(closed, 'fridge-tray').mover).toBe('galley-fridge');
+    expect(first(closed, 'fridge-unit').mover).toBe('galley-fridge');
+    const tray = first(closed, 'fridge-tray');
+    expect(Math.sign(m?.travel.x ?? 0)).toBe(-Math.sign(tray.x0 + tray.x1));
+    expect(first(open, 'fridge-tray').x0 - tray.x0).toBeCloseTo(m?.travel.x ?? 0, 9);
+
+    const up = expectMoversConsistent(galleyRecipe({ 'galley-build.fridge': 'upright' })).closed;
+    expect(up.movers.some((x) => x.id === 'galley-fridge')).toBe(false);
+    expect(up.solids.filter((s) => s.part === 'fridge-unit').every((s) => s.mover === undefined)).toBe(true);
   });
 });
