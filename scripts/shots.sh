@@ -46,6 +46,8 @@ SEED=scripts/shots-builds.json SIZE=390x2000 node scripts/shot3d.mjs setup-build
 SEED=scripts/shots-finish.json SIZE=1400x1600 node scripts/shot3d.mjs 'setup-finishes=setup!click:#fold-finishes .fold-head button'
 # Compare builds with three builds (family, couple, family with the bathroom by the bench): three columns and three floor plans
 SEED=scripts/shots-compare.json SIZE=1400x1600 node scripts/shot3d.mjs compare=setup
+# Compare builds, Colours and finishes: the family build with navy fronts and a factory van paint against the plain one
+SEED=scripts/shots-compare-finish.json SIZE=1400x1600 node scripts/shot3d.mjs compare-finish=setup
 # Every page at phone width. Headless --screenshot lays a narrow window out wider than it is; DevTools
 # emulates a real phone. shot3d.mjs prints OVERFLOW and exits non-zero for a page that scrolls sideways;
 # that is kept until the end so the shots above are still taken.
@@ -63,6 +65,8 @@ SEED=scripts/shots-purchases.json SIZE=390x844 node scripts/shot3d.mjs 'budget-f
 # Compare builds at phone width: the whole view (no sideways scroll, values readable), then scrolled to the first fold so the header with the A/B/C letters and selects shows it stays at the top
 SEED=scripts/shots-compare.json SIZE=390x1800 node scripts/shot3d.mjs compare-phone=setup || status=1
 SEED=scripts/shots-compare.json SIZE=390x844 node scripts/shot3d.mjs 'compare-scrolled-phone=setup!click:.cmp-fold' || status=1
+# The same at phone width with the Colours and finishes fold open: both swatches readable, no sideways scroll
+SEED=scripts/shots-compare-finish.json SIZE=390x844 node scripts/shot3d.mjs 'compare-finish-phone=setup!click:.cmp-sec-finishes .cmp-fold' || status=1
 # Setup with "Colours and finishes" open at phone width: every group readable, 44 px swatches, no sideways scroll
 SEED=scripts/shots-finish.json SIZE=390x2000 node scripts/shot3d.mjs 'setup-finishes-phone=setup!click:#fold-finishes .fold-head button' || status=1
 exit $status

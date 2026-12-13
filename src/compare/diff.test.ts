@@ -18,7 +18,7 @@ const section = (s: Section[], id: Section['id']) => s.find((x) => x.id === id)!
 const names = (...ids: string[]) => ids.map((id) => moduleById(id)!.name);
 
 describe('compareBuilds', () => {
-  it('returns the six sections in order, even with no rows', () => {
+  it('returns the seven sections in order, even with no rows', () => {
     const s = compare(family, family);
     expect(s.map((x) => [x.id, x.name])).toEqual([
       ['only', 'Only in this build'],
@@ -27,6 +27,7 @@ describe('compareBuilds', () => {
       ['store', 'Store parts'],
       ['lines', 'Shopping lines'],
       ['checks', 'Checks'],
+      ['finishes', 'Colours and finishes'],
     ]);
     // nothing differs between two copies, so these have no rows at all
     expect(section(s, 'options').rows).toEqual([]);
@@ -147,6 +148,60 @@ describe('compareBuilds', () => {
       if (found) break;
     }
     expect(found).toBe(true);
+  });
+
+  describe('colours and finishes', () => {
+    const rowsOf = (...rs: Recipe[]) => section(compare(...rs), 'finishes').rows;
+    const fronts = (r: Recipe) => compose(r).solids.find((s) => s.finish === 'cabinet-fronts')!;
+
+    it('two builds differing only in the cabinet fronts colour give exactly one differing row', () => {
+      const navy: Recipe = { ...family, finishes: { ...family.finishes, 'cabinet-fronts': 'paint/navy' } };
+      const rows = rowsOf(navy, family);
+      const differing = rows.filter((r) => !r.same);
+      expect(differing.map((r) => r.id)).toEqual(['finishes:cabinet-fronts']);
+      expect(differing[0].label).toBe('Doors and drawer fronts');
+      expect(differing[0].cells[0].text).toContain('Navy');
+      expect(differing[0].cells[0].swatch).toMatch(/^#[0-9a-f]{6}$/i);
+      // the default is a clear coat, which keeps the look of the part: a label and no swatch
+      expect(differing[0].cells[1].text).toBe('Clear coat');
+      expect(differing[0].cells[1].swatch).toBeUndefined();
+    });
+
+    it('a part override shows as its own row and the group row stays the same', () => {
+      const part = fronts(family).part;
+      const over: Recipe = { ...family, finishes: { ...family.finishes, [part]: 'paint/navy' } };
+      const rows = rowsOf(over, family);
+      const own = rows.find((r) => r.id === `finishes:cabinet-fronts:${part}`)!;
+      expect(own).toBeDefined();
+      expect(own.same).toBe(false);
+      expect(own.label.startsWith('Doors and drawer fronts · ')).toBe(true);
+      expect(rows.find((r) => r.id === 'finishes:cabinet-fronts')!.same).toBe(true);
+      expect(rows.findIndex((r) => r.id === own.id)).toBe(rows.findIndex((r) => r.id === 'finishes:cabinet-fronts') + 1);
+    });
+
+    it('two all-default builds give every finishes row the same', () => {
+      const rows = rowsOf(family, family);
+      expect(rows.length).toBeGreaterThan(0);
+      for (const r of rows) expect(r.same, r.id).toBe(true);
+    });
+
+    it('a build with no exterior finish reads "Not set"; an estimated paint is approximate', () => {
+      // the family sample carries exterior factory/YZ (Oxford White); the bare copy has none
+      const bare: Recipe = { ...family, finishes: undefined };
+      const rows = rowsOf(bare, family);
+      const van = rows.find((r) => r.id === 'finishes:exterior')!;
+      expect(van.label).toBe('Van paint');
+      expect(van.cells[0]).toEqual({ text: 'Not set' });
+      expect(van.cells[1].approx).toBe(true);
+      expect(van.cells[1].swatch).toBeDefined();
+      expect(van.same).toBe(false);
+    });
+
+    it('gives every row one cell per build, with no row twice', () => {
+      const ids = rowsOf(family, couple).map((r) => r.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const r of rowsOf(family, couple, bath)) expect(r.cells).toHaveLength(3);
+    });
   });
 
   it('only lists checks that are not ok in at least one build', () => {

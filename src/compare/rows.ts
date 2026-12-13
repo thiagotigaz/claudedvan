@@ -12,6 +12,10 @@ export interface Cell {
   none?: boolean;
   /** lines folded under the cell: the names only in this build, the shopping lines not in every build */
   list?: string[];
+  /** a colour (`#rrggbb`) the view draws as a swatch before the text */
+  swatch?: string;
+  /** the colour is our estimate, not a published swatch */
+  approx?: boolean;
 }
 
 export interface Row {
