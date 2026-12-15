@@ -1,6 +1,6 @@
 # ADR-0016: Open work and its status live in GitHub issues; docs change only when work is done
 
-**Status:** Accepted — 2026-12-03. Amends ADR-0001 ("open work goes in `docs/BACKLOG.md`").
+**Status:** Accepted — 2026-12-03. Amends ADR-0001 ("open work goes in `docs/BACKLOG.md`"). Amended 2026-12-14: how mergecrew marks its work, who adds `agent-ready`, and more labels (see the last section).
 (ADR-0015 is taken by the finishes plan in PR #47.)
 
 ## Context
@@ -65,6 +65,29 @@ Markdown files, for status, only when everything is fully complete.
   hostnames, IP addresses, key paths, personal details or secrets.
 - Agents need `gh` to read and update issues. The rules are in CLAUDE.md.
 - Specs read as plans, not live trackers. To know what is done, look at the milestone.
+
+## Amendment, 2026-12-14: what the board does in practice
+
+Found in the project review of 2026-12-14.
+
+- **mergecrew marks its own runs.** It claims an issue with `mergecrew:in-progress` and a run
+  comment, not `in-progress` and a branch name. Other agents still use `in-progress`. Skip an
+  issue that has either label.
+- **`agent-ready` is the owner's approval.** mergecrew queues an issue only when a person adds
+  `agent-ready`. `gh` runs with the owner's account, so an agent adds it only in two cases: to tasks
+  of a plan the owner approved, or when the owner approved that issue. An issue an agent files for
+  itself is labelled `mergecrew:proposed` and waits for the owner. `mergecrew:needs-owner` marks
+  one stopped on an owner decision.
+- **`agent-ready` and `blocked` together.** A task of an approved plan may carry both. mergecrew
+  waits on its "Depends on" line. `blocked` comes off, and `agent-ready` goes on if it's missing,
+  when the last issue it depends on closes. Any other agent skips anything labelled `blocked`.
+- **More labels:**
+  - `visual`: changes people can see; mergecrew takes these first;
+  - `wiring` and `data`: areas;
+  - `documentation`.
+- **Parked tasks get their own milestone.** When the owner parks part of a plan, its tasks move to
+  a milestone named "… (gated)", for example "Propane (gated)". The plan's own milestone can then
+  close, and its status line can change.
 
 ## Alternatives considered
 

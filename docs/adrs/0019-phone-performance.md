@@ -1,6 +1,6 @@
 # ADR-0019: A size budget in every build; the page before the 3D, the 3D before analytics
 
-**Status:** Accepted — 2026-12-03. Plan: [`specs/phone-performance.md`](../specs/phone-performance.md).
+**Status:** Accepted — 2026-12-03. Amended 2026-12-14: only the owner changes `scripts/budget.json`, lowering included (CLAUDE.md, README "Size budget"); the `css` line counts the CSS of the first visit, and a lazy page's own CSS counts in that page's line (owner, 2026-12-14; #474). Plan: [`specs/phone-performance.md`](../specs/phone-performance.md).
 
 ## Context
 
@@ -15,7 +15,7 @@ runs `npm test` and `npm run build`. mergecrew can't change CI (ADR-0011).
 - **A size budget, checked by `npm run build`.** A Vite plugin adds up the gzip size of what each
   page downloads before its content shows, compares it with `scripts/budget.json`, and fails the
   build when a line is over. It also fails if three.js or React Three Fiber end up in the shell
-  every page loads. Lowering a budget is fine in any PR; raising one needs the owner's OK in that PR.
+  every page loads. Only the owner changes a budget (amended 2026-12-14, see the status line).
 - **Content first, then 3D, then analytics.** A page's text never waits for three.js. The 3D is its
   own chunk and loads while the text is already readable. Third-party scripts (gtag.js today) load
   after the page is ready: on Build, after the first 3D frame.

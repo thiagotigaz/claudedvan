@@ -1,8 +1,8 @@
 # ADR-0021: A power cupboard under the bed, and water tanks held by what surrounds them
 
 **Status:** Accepted — 2026-12-03. Plan: [`specs/family-build-fixes.md`](../specs/family-build-fixes.md).
-Amends ADR-0007 (one electrical bay) and ADR-0009 (tank straps) if the owner picks D1 = A and
-D4 = A. If the owner picks otherwise, the matching half of this ADR is withdrawn.
+Amends ADR-0007 (one electrical bay) and ADR-0009 (tank straps): the owner picked D1 = A and D4 = A
+on 2026-12-03 (tasks FB-06, #67, and FB-09, #89).
 
 ## Context
 

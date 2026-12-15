@@ -1,6 +1,6 @@
 # ADR-0029: Explore folds into Setup until the gallery has builds of its own
 
-**Status:** Accepted — 2026-12-08. Spec: [explore-into-setup.md](../specs/explore-into-setup.md).
+**Status:** Accepted — 2026-12-08. Amends ADR-0014 (the Explore page). Spec: [explore-into-setup.md](../specs/explore-into-setup.md).
 
 ## Context
 

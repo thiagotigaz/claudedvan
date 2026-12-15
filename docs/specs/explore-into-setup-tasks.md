@@ -54,14 +54,14 @@ Spec §4, §6, §7. Explore stays in the nav in this task and must look and work
    `build_created` say Setup too.
 
 **Done when:**
-- [ ] On Setup at 1400 and 390 px, the first fold shows cards with price, seats and sleeps, the
+- On Setup at 1400 and 390 px, the first fold shows cards with price, seats and sleeps, the
   van filter set to the open build's van, and two 44 px buttons per card on phones.
-- [ ] "Start from this" on a sample adds it and opens it; on a gallery card (add one in a test,
+- "Start from this" on a sample adds it and opens it; on a gallery card (add one in a test,
   not in `GALLERY`) it adds a gallery build.
-- [ ] "Look around" shows the build read-only; the address stays `#setup`; a reload stays on
+- "Look around" shows the build read-only; the address stays `#setup`; a reload stays on
   Setup; only that card's "Start from this" is enabled, and it keeps the build like the banner.
-- [ ] Explore looks and works as before.
-- [ ] `npm test`, `npm run typecheck`, `npm run build` pass; size table before and after; shots
+- Explore looks and works as before.
+- `npm test`, `npm run typecheck`, `npm run build` pass; size table before and after; shots
   of Setup and Explore before and after in the PR.
 
 ### EX-02: Explore leaves the nav
@@ -87,16 +87,16 @@ Spec §5, §6, §8. Needs EX-01 merged.
    Explore card into the card's "Showing now" line, keeping `compare_opened` source `explore`.
 
 **Done when:**
-- [ ] No Explore link on desktop or phone; the phone tabs read Build, Setup, Drawings, Budget,
+- No Explore link on desktop or phone; the phone tabs read Build, Setup, Drawings, Budget,
   More.
-- [ ] `/#explore` in a fresh browser (no storage) shows Setup's cards, not "Pick your van", and the
+- `/#explore` in a fresh browser (no storage) shows Setup's cards, not "Pick your van", and the
   address reads `#setup`; starting a build from a card replaces the untouched first sample
   (one build in My builds, not two).
-- [ ] `/#explore` in a browser with builds opens Setup on the cards; typing `#explore` in the
+- `/#explore` in a browser with builds opens Setup on the cards; typing `#explore` in the
   address while on Build does the same.
-- [ ] Tests: `fromHash` / the redirect (`#explore` → `setup`), `routeOf('#explore').page` is
+- Tests: `fromHash` / the redirect (`#explore` → `setup`), `routeOf('#explore').page` is
   `setup`.
-- [ ] `npm test`, `npm run typecheck`, `npm run build` pass; size table before and after (the
+- `npm test`, `npm run typecheck`, `npm run build` pass; size table before and after (the
   shell should shrink); Setup and phone-nav shots before and after in the PR.
 
 ### EX-03: Try it on a real iPhone and Android

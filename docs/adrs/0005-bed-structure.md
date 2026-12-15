@@ -1,6 +1,6 @@
 # ADR-0005: Bed on wall ledgers and beams; rear post feet through the floor on steel plates
 
-**Status:** Accepted — 2026-11-30. Front posts amended by ADR-0009.
+**Status:** Accepted — 2026-11-30. Front posts amended by ADR-0009. "Nothing else is screwed into the van's steel" amended by ADR-0012 (the folding bench bolts through the floor on steel plates) and ADR-0025 (the propane locker bolts through the floor).
 
 ## Context
 

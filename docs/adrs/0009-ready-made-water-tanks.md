@@ -1,6 +1,6 @@
 # ADR-0009: Ready-made water tanks over the wheel wells; front posts start at the bed
 
-**Status:** Accepted and built — 2026-12-01. Amends ADR-0005 for the front posts.
+**Status:** Accepted — 2026-12-01. Amends ADR-0005 for the front posts. Tank straps amended by ADR-0021 (tanks held by what surrounds them).
 
 ## Context
 
