@@ -1,7 +1,7 @@
 # Spec: drawings for every build, readable on a phone
 
-**Status:** Proposed — 2026-12-14, waiting for the owner's decisions (§11). Decision record:
-[ADR-0031](../adrs/0031-drawings-from-the-model.md) (proposed). Tasks:
+**Status:** Approved by the owner — 2026-12-16 (all recommendations). Decision record:
+[ADR-0031](../adrs/0031-drawings-from-the-model.md). Tasks:
 [drawings-everywhere-tasks.md](drawings-everywhere-tasks.md). Related plans:
 [print-binder.md](print-binder.md) (PB-10 prints the drawings) and
 [moving-parts.md](moving-parts.md) (`elevation()`, `placed()`).
@@ -247,9 +247,9 @@ over 20 KB, it stops and says so in the PR.
 | Pixel-sized markers break the "text in inches" rule | ADR-0031 limits the exception to markers on phones; everything else stays in inches |
 | The registry and the binder drift apart | PB-10 reads `drawingsFor`, and DE-01 rewrites its issue |
 
-## 11. Decisions for the owner
+## 11. Decisions
 
-Recommended answers first.
+The owner took every recommendation on 2026-12-16: 1A, 2A, 3A, 4A, 5A.
 
 1. **How drawings are made.**
    - **A (recommended):** a hybrid. The bed keeps its hand-made views; every other module's are

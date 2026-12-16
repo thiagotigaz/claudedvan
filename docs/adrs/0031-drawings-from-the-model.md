@@ -1,6 +1,6 @@
 # ADR-0031: Drawings come from one registry; every module's are generated from its solids unless curated; phone labels are numbered markers in screen pixels
 
-**Status:** Proposed — 2026-12-14. Spec: [drawings-everywhere.md](../specs/drawings-everywhere.md).
+**Status:** Accepted — 2026-12-16 (proposed 2026-12-14). Spec: [drawings-everywhere.md](../specs/drawings-everywhere.md).
 Amends the CLAUDE.md rule "Text in drawings is sized in inches", for phone markers only.
 
 ## Context

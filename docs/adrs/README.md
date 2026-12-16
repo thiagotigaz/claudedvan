@@ -38,4 +38,4 @@ write the superseding ADR in the same PR, or ask the owner.
 | [0028](0028-moving-parts.md) | Modules declare moving parts closed, with a travel; views slide them without composing again; Setup gets a rear elevation from the solids | Accepted |
 | [0029](0029-explore-into-setup.md) | Explore folds into Setup's first fold until the gallery has builds of its own; `#explore` opens that fold | Accepted; amends 0014 |
 | [0030](0030-wiring-diagram-drawing.md) | The Wiring page gets a computed drawing of the parts above its cards, in screen pixels; groups of circuits are one box | Accepted |
-| [0031](0031-drawings-from-the-model.md) | Drawings come from one registry; generated from solids unless curated; phone labels are numbered markers in screen pixels | Proposed |
+| [0031](0031-drawings-from-the-model.md) | Drawings come from one registry; generated from solids unless curated; phone labels are numbered markers in screen pixels | Accepted |
