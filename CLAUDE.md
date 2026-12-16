@@ -37,7 +37,7 @@ URL for every number, then the van profile.
 - A van parameter's `source` stays `estimate` until it has a published source (`spec`, with the URL in `ref`) or the user says they measured it on the real van (`measured`). Never invent a number: an unsourced value is `estimate` with a note that says it is a guess.
 - Prices live in `data/catalog*.csv` (one file per area, ids unique across files) and purchases in `data/purchases.csv`; keep the column names, the app reads them by header. Modules compute quantities, they never hard-code a price. Several buying options per part, best value as the default, preferred stores first (ADR-0008). A catalog-only PR may re-pin the BOM hash in `src/engine/compose.test.ts` if it lists every BOM line that changed (owner, 2026-12-14).
 - View code uses the primitives in `src/draw/prims.tsx`, which take y pointing up. Do not write raw negative y values in views.
-- Text in drawings is sized in inches (it zooms with the drawing). Close-up views wrap their content in `ScaleCtx` to shrink text.
+- Text in drawings is sized in inches (it zooms with the drawing). Close-up views wrap their content in `ScaleCtx` to shrink text. The one exception: on phones, labels are numbered markers in screen pixels, with a list under the drawing (ADR-0031).
 - **After changing any view or page, run `npm run shots` and look at the PNGs.** Check for labels overlapping linework or each other, and that the 3D steps show what they say. The user rejected an earlier drawing for being unreadable; legibility is the acceptance test.
 - Part ids link 3D boxes, drawing shapes, callouts, the parts panel and the cut list. Reuse the ids in `derive.ts` `parts`.
 
