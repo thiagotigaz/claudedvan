@@ -47,6 +47,7 @@ confirm (MW-09).
 
 - The top bar keeps the title and shows four tabs: **Build, Setup, Explore, Budget**, plus a
   **More** button.
+  (Amended by ADR-0029: Explore folded into Setup, and Drawings took its tab.)
 - More opens a sheet with Drawings, Cut list, Tools, Parts and Sources, as full-width 48 px rows.
   It closes on pick, on tap outside and on Escape.
 - If the open page is one of the five in More, the More button shows its name ("Cut list ▾") so

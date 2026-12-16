@@ -1,6 +1,6 @@
 # ADR-0008: Prices from shared catalog files; several options per part, best value first
 
-**Status:** Accepted — 2026-12-01.
+**Status:** Accepted — 2026-12-01. Where purchases live amended by ADR-0020.
 
 ## Context
 
@@ -27,4 +27,4 @@ store search pages and many small or unknown websites.
 - The owner first said "only these five stores", then corrected it the same day: keep other
   sites as options, add eTrailer, favor cost-benefit. This ADR records the corrected rule.
 - 3D sizes for swappable appliances (fridges, batteries) come from the default item today; a
-  swapped item of a different size isn't redrawn yet (BACKLOG).
+  swapped item of a different size isn't redrawn yet (#74).

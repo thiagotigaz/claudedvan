@@ -1,6 +1,6 @@
 # ADR-0001: Record decisions as ADRs
 
-**Status:** Accepted — 2026-12-01.
+**Status:** Accepted — 2026-12-01. Where open work goes amended by ADR-0016 (GitHub issues).
 
 ## Context
 

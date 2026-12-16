@@ -15,4 +15,4 @@
 ## Consequences
 
 - The current Transit 148 HR and ProMaster 159 HR profiles are mostly estimates and need their
-  research docs (BACKLOG).
+  research docs. Those docs now live in `docs/vans/`; open van-data gaps are GitHub issues labelled `van-data`.
